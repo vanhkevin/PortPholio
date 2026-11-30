@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import fs from 'fs'
 import path from 'path'
 
-const SITE_URL = 'https://port-pholio-frontend.vercel.app'
+const SITE_URL = 'https://portpholio.vanhkevin.workers.dev'
 
 interface RouteMeta {
   route: string
@@ -14,7 +14,7 @@ interface RouteMeta {
 
 // Link previews (Zalo, Messenger, LinkedIn…) read the HTML before any JS runs, so each
 // shareable route gets its own copy of index.html with its own title and thumbnail.
-// Vercel serves these static files before the SPA rewrite.
+// Cloudflare serves these static files before the SPA fallback.
 const ROUTE_META: RouteMeta[] = [
   {
     route: 'roadmap',
