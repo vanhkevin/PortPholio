@@ -45,6 +45,9 @@ interface History {
 
 const SWIPE_PX = 70
 
+type KeyOf = (question: ChoiceQuestion) => string
+const getQuestionId: KeyOf = (question) => question.id
+
 function shuffle<T>(items: T[]): T[] {
   const out = [...items]
   for (let i = out.length - 1; i > 0; i--) {
@@ -58,19 +61,19 @@ const pickRandom = <T,>(items: T[]): T => items[Math.floor(Math.random() * items
 
 // One question per concept (a random sample of concepts for week tests). For each concept,
 // avoid the question answered wrong last time and prefer questions not seen yet.
-function pickQuestions(questions: ChoiceQuestion[], sampleSize: number | undefined, history: History): ChoiceQuestion[] {
+function pickQuestions(questions: ChoiceQuestion[], sampleSize: number | undefined, history: History, keyOf: KeyOf): ChoiceQuestion[] {
   const groups = groupByConcept(questions)
   const chosenGroups = sampleSize ? shuffle(groups).slice(0, sampleSize) : groups
   return chosenGroups.map((group) => {
-    const notWrong = group.filter((q) => !history.wrongIds.has(q.id))
+    const notWrong = group.filter((q) => !history.wrongIds.has(keyOf(q)))
     const pool = notWrong.length > 0 ? notWrong : group
-    const unseen = pool.filter((q) => !history.seen.has(q.id))
+    const unseen = pool.filter((q) => !history.seen.has(keyOf(q)))
     return pickRandom(unseen.length > 0 ? unseen : pool)
   })
 }
 
-function createState(questions: ChoiceQuestion[], sampleSize?: number, history: History = { wrongIds: new Set(), seen: new Set(), results: [] }): TestState {
-  const picked = pickQuestions(questions, sampleSize, history)
+function createState(questions: ChoiceQuestion[], sampleSize: number | undefined, keyOf: KeyOf, history: History = { wrongIds: new Set(), seen: new Set(), results: [] }): TestState {
+  const picked = pickQuestions(questions, sampleSize, history, keyOf)
   return {
     attempt: { questions: picked, orders: picked.map((q) => shuffle(q.options.map((_, i) => i))) },
     answers: picked.map(() => null),
@@ -78,7 +81,7 @@ function createState(questions: ChoiceQuestion[], sampleSize?: number, history: 
     current: 0,
     startedAt: null,
     finishedAt: null,
-    seen: [...new Set([...history.seen, ...picked.map((q) => q.id)])],
+    seen: [...new Set([...history.seen, ...picked.map(keyOf)])],
     results: history.results,
   }
 }
@@ -97,11 +100,11 @@ const savedStateSchema = z.object({
 })
 
 // Returns null when the saved state no longer fits the questions (e.g. the test was edited).
-function restoreState(saved: string | undefined, questions: ChoiceQuestion[]): TestState | null {
+function restoreState(saved: string | undefined, questions: ChoiceQuestion[], keyOf: KeyOf): TestState | null {
   if (!saved) return null
   try {
     const s = savedStateSchema.parse(JSON.parse(saved))
-    const byId = new Map(questions.map((q) => [q.id, q]))
+    const byId = new Map(questions.map((q) => [keyOf(q), q]))
     const picked = s.ids.map((id) => byId.get(id))
     const isValid =
       picked.length > 0 &&
@@ -125,9 +128,9 @@ function restoreState(saved: string | undefined, questions: ChoiceQuestion[]): T
   }
 }
 
-function serializeState(s: TestState): string {
+function serializeState(s: TestState, keyOf: KeyOf): string {
   return JSON.stringify({
-    ids: s.attempt.questions.map((q) => q.id),
+    ids: s.attempt.questions.map(keyOf),
     orders: s.attempt.orders,
     answers: s.answers,
     isSubmitted: s.isSubmitted,
@@ -160,11 +163,13 @@ interface ChoiceTestProps {
   // Saved answers of the signed-in account (JSON), and how to save new ones.
   savedState?: string
   onSaveState?: (state: string) => void
+  // Tells questions apart in the saved answers; a test that mixes lessons needs more than the id.
+  keyOf?: KeyOf
 }
 
 // One question per screen: answer, read why, move on. Ends with a summary of the attempt.
-export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState, onSaveState }: ChoiceTestProps) {
-  const [state, setState] = useState<TestState>(() => restoreState(savedState, questions) ?? createState(questions, sampleSize))
+export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState, onSaveState, keyOf = getQuestionId }: ChoiceTestProps) {
+  const [state, setState] = useState<TestState>(() => restoreState(savedState, questions, keyOf) ?? createState(questions, sampleSize, keyOf))
   const [direction, setDirection] = useState(1)
   const deck = useReviewDeck()
   const isTouch = useMediaQuery('(pointer: coarse)')
@@ -189,7 +194,7 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
 
   function update(next: TestState) {
     setState(next)
-    onSaveState?.(serializeState(next))
+    onSaveState?.(serializeState(next, keyOf))
   }
 
   function choose(optionIndex: number) {
@@ -230,8 +235,8 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
   // New attempt: concepts answered wrong get a different question, and unseen questions come first.
   function retake() {
     setDirection(1)
-    const wrongIds = new Set(attempt.questions.filter((q, i) => answers[i] !== q.answer).map((q) => q.id))
-    update(createState(questions, sampleSize, { wrongIds, seen: new Set(state.seen), results: state.results }))
+    const wrongIds = new Set(attempt.questions.filter((q, i) => answers[i] !== q.answer).map(keyOf))
+    update(createState(questions, sampleSize, keyOf, { wrongIds, seen: new Set(state.seen), results: state.results }))
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {

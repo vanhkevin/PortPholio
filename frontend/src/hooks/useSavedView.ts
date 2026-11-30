@@ -7,8 +7,8 @@ const STORAGE_KEY = 'roadmap:view'
 const TABS: RoadmapTab[] = ['today', 'courses', 'notes']
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
-// Pages of Big Tech's course; the other courses have only the map.
-export type CourseMode = 'map' | 'topics' | 'schedule'
+// Pages of a course. Topics and schedule are Big Tech's only.
+export type CourseMode = 'map' | 'topics' | 'schedule' | 'weak'
 
 export interface RoadmapView {
   tab: RoadmapTab
@@ -21,7 +21,7 @@ export interface RoadmapView {
   courseMode: CourseMode
 }
 
-const isCourseMode = (value: unknown): value is CourseMode => value === 'map' || value === 'topics' || value === 'schedule'
+const isCourseMode = (value: unknown): value is CourseMode => value === 'map' || value === 'topics' || value === 'schedule' || value === 'weak'
 
 const TRACK_RE = /^[a-z][a-z0-9-]*$/
 
@@ -55,7 +55,7 @@ export function getViewPath(view: RoadmapView): string {
     }
     case 'courses':
       if (view.course === null) return '/roadmap/courses'
-      return view.course === MAIN_TRACK && view.courseMode !== 'map' ? `/roadmap/courses/${view.course}/${view.courseMode}` : `/roadmap/courses/${view.course}`
+      return view.courseMode === 'weak' || (view.course === MAIN_TRACK && view.courseMode !== 'map') ? `/roadmap/courses/${view.course}/${view.courseMode}` : `/roadmap/courses/${view.course}`
     case 'notes':
       return '/roadmap/notes'
   }

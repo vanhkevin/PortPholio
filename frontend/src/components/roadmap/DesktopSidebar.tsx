@@ -22,9 +22,11 @@ interface DesktopSidebarProps {
   onChangeTab: (tab: RoadmapTab) => void
   onOpenDay: (day: number) => void
   onSelectCourse: (id: string) => void
+  passed: Set<string>
+  onOpenTest: (day: number) => void
 }
 
-export function DesktopSidebar({ tab, courses, selectedDay, currentDay, doneIds, onChangeTab, onOpenDay, onSelectCourse }: DesktopSidebarProps) {
+export function DesktopSidebar({ tab, courses, selectedDay, currentDay, doneIds, onChangeTab, onOpenDay, onSelectCourse, passed, onOpenTest }: DesktopSidebarProps) {
   return (
     <nav className="flex max-h-[calc(100dvh-9rem)] flex-col gap-6" aria-label="Roadmap">
       <ul className="flex flex-col gap-1">
@@ -78,7 +80,7 @@ export function DesktopSidebar({ tab, courses, selectedDay, currentDay, doneIds,
       <section className="min-h-0 flex flex-col">
         <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Course map</p>
         <div data-course-map-scroll className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 [scrollbar-width:thin]">
-          <CourseMap key={selectedDay.track} selectedDay={selectedDay} currentDay={currentDay} doneIds={doneIds} isSelectionShown={tab === 'today'} onSelect={onOpenDay} />
+          <CourseMap key={selectedDay.track} selectedDay={selectedDay} currentDay={currentDay} doneIds={doneIds} isSelectionShown={tab === 'today'} onSelect={onOpenDay} passed={passed} onOpenTest={onOpenTest} />
         </div>
       </section>
     </nav>

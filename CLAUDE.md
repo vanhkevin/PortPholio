@@ -107,6 +107,9 @@ Mỗi bài mới phải có đủ:
   thành câu trả lời. **Không đưa đáp án, giải thích, lời giải, gợi ý, flag vào chỉ mục.** Block bài mới phải thêm vào `lessonEntries`.
   Đọc được câu hỏi: `getQueryTokens` (`lib/normalize.ts`) bỏ từ để hỏi ("what is", "là gì"); chữ 1 ký tự chỉ khớp nguyên từ ("o" trong
   "big o"); câu hỏi hay gặp mà chưa có từ trong glossary thì thêm vào glossary.
+- **Weak spots** (`lib/weakSpots.ts`, Courses → khóa → Weak spots): ý sai lấy từ flashcard (level < 2) và lần làm gần nhất của bài test; luyện ở đây
+  không đẩy sớm thẻ chưa tới hạn (`practiceCard`). **Module test** của khóa riêng (`lib/moduleTests.ts`, id `module-<khóa>-<module>`): 15 câu trộn, ở Day cuối
+  module, không khóa gì. Id câu hỏi chỉ duy nhất trong một bài: test trộn nhiều bài phải truyền `keyOf={getMixedKey}` cho `ChoiceTest`.
 - Chuyển màn hình không có hiệu ứng vào/ra, và cuộn do `hooks/useScrollMemory.ts` lo: back từ bài học về đúng chỗ cũ. CSS bật
   `scroll-behavior: smooth`, nên nhảy trang phải dùng `jumpTo` (instant); đừng gọi `window.scrollTo` cạnh `navigate` (màn hình cũ bị giật).
 

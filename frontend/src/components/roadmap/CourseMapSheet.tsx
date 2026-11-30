@@ -11,10 +11,12 @@ interface CourseMapSheetProps {
   currentDay: StudyDay
   doneIds: Set<string>
   onSelect: (day: number) => void
+  passed: Set<string>
+  onOpenTest: (day: number) => void
 }
 
 // Phone: a bar with where the selected day sits in the course; tapping it opens the whole course map.
-export function CourseMapSheet({ day, currentDay, doneIds, onSelect }: CourseMapSheetProps) {
+export function CourseMapSheet({ day, currentDay, doneIds, onSelect, passed, onOpenTest }: CourseMapSheetProps) {
   const [isOpen, setIsOpen] = useState(false)
   const trackDays = getTrackDays(day.track)
   const modules = getTrackModules(day.track)
@@ -36,6 +38,11 @@ export function CourseMapSheet({ day, currentDay, doneIds, onSelect }: CourseMap
   const select = (number: number) => {
     setIsOpen(false)
     onSelect(number)
+  }
+
+  const openTest = (number: number) => {
+    setIsOpen(false)
+    onOpenTest(number)
   }
 
   return (
@@ -111,7 +118,7 @@ export function CourseMapSheet({ day, currentDay, doneIds, onSelect }: CourseMap
                 </button>
               </div>
               <div data-course-map-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
-                <CourseMap selectedDay={day} currentDay={currentDay} doneIds={doneIds} isSelectionShown onSelect={select} />
+                <CourseMap selectedDay={day} currentDay={currentDay} doneIds={doneIds} isSelectionShown onSelect={select} passed={passed} onOpenTest={openTest} />
               </div>
             </motion.div>
           </>

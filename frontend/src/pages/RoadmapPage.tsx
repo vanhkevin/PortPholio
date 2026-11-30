@@ -16,6 +16,7 @@ import { LessonOutlinePanel, scrollToAnchor } from '@/components/learn/LessonOut
 import { SearchDialog } from '@/components/roadmap/SearchDialog'
 import type { SearchEntry } from '@/lib/searchIndex'
 import { LESSON_BY_ID, LESSON_TESTS, isLessonTestPassed } from '@/data/lessons'
+import { isModuleTestId } from '@/lib/moduleTests'
 import { WEEK_TEST_LESSON, getDayMockTest, isMockPassed, isTaskLocked } from '@/lib/testGate'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useLessonProgress, useMarkExercisePassed, useSaveCode, useSavedCode } from '@/hooks/useLessonData'
@@ -208,6 +209,10 @@ export default function RoadmapPage() {
             setToast('Week test passed — you can tick it now')
             return
           }
+          if (isModuleTestId(lessonId)) {
+            setToast('Module test passed')
+            return
+          }
           const next = new Set(passedItems).add(`${lessonId}:${itemId}`)
           const mock = lessonId.startsWith('mock-') ? getDayMockTest(lessonId.slice(5)) : null
           if (mock) {
@@ -300,8 +305,9 @@ export default function RoadmapPage() {
       setPendingAnchor(hash)
       return
     }
-    if (!isTodayView || hash !== 'test') return
-    const timer = setTimeout(() => document.getElementById('day-test')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 450)
+    if (!isTodayView || (hash !== 'test' && hash !== 'module-test')) return
+    const id = hash === 'test' ? 'day-test' : 'module-test'
+    const timer = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 450)
     return () => clearTimeout(timer)
   }, [location.key, hash, lesson, isTodayView])
 
@@ -371,6 +377,9 @@ export default function RoadmapPage() {
     if (selectedDay.track === track && tab === 'today' && !lesson && (day ?? currentDay.number) === selectedDay.number) window.scrollTo({ top: 0 })
     goTo({ tab: 'today', track, day: day === getCurrentDay(doneIds, days).number ? null : day })
   }
+
+  // The quiz over a whole module, on the module's last day.
+  const openModuleTest = (track: string, day: number) => goTo({ tab: 'today', track, day }, { hash: 'module-test' })
 
   // A day of the main plan (its course pages, notes).
   const openMainDay = (day: number) => studyCourse(MAIN_TRACK, day)
@@ -490,6 +499,8 @@ export default function RoadmapPage() {
               tab={tab}
               courses={courses}
               onSelectCourse={(id) => studyCourse(id, null)}
+              passed={passedItems}
+              onOpenTest={(day) => openModuleTest(selectedDay.track, day)}
               selectedDay={selectedDay}
               currentDay={currentDay}
               doneIds={doneIds}
@@ -538,6 +549,7 @@ export default function RoadmapPage() {
             currentDay={currentDay}
             courses={courses}
             onOpenSearch={() => setIsSearchOpen(true)}
+            onOpenModuleTest={(day) => openModuleTest(selectedDay.track, day)}
             onSelectTrack={(id: string) => studyCourse(id, null)}
             today={today}
             doneIds={doneIds}
@@ -576,8 +588,17 @@ export default function RoadmapPage() {
             doneIds={doneIds}
             onOpen={(id) => {
               scrollToTopNext()
-              goTo({ course: id })
+              goTo({ course: id, courseMode: 'map' })
             }}
+            onOpenWeak={(id) => {
+              scrollToTopNext()
+              goTo({ course: id, courseMode: 'weak' })
+            }}
+            passed={passedItems}
+            onOpenTest={openModuleTest}
+            savedCode={savedCode}
+            isAnswersReady={isAnswersReady}
+            onOpenLesson={(id, anchor) => openLessonById(id, anchor)}
             onChangeMode={(mode) => goTo({ courseMode: mode })}
             onStudy={studyCourse}
             topics={

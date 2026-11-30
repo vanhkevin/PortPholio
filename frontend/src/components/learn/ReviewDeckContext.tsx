@@ -1,5 +1,5 @@
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
-import { DECK_KEY, addCard, getChoiceRef, gradeCard, parseDeck, type Deck } from '@/lib/reviewDeck'
+import { DECK_KEY, addCard, getChoiceRef, gradeCard, parseDeck, practiceCard, type Deck } from '@/lib/reviewDeck'
 import type { ChoiceQuestion } from '@/data/lessons/types'
 
 interface ReviewDeckValue {
@@ -10,6 +10,8 @@ interface ReviewDeckValue {
   // A coding task or interview question from a test (`testId` = lesson id or mock-<date>).
   addTestItem: (kind: 'code' | 'explain', testId: string, itemId: string) => void
   grade: (cardId: string, isCorrect: boolean) => void
+  // An answer given while practising weak spots.
+  practice: (question: ChoiceQuestion, isCorrect: boolean) => void
 }
 
 const ReviewDeckContext = createContext<ReviewDeckValue | null>(null)
@@ -58,6 +60,7 @@ export function ReviewDeckProvider({ today, isReady, saved, onSave, children }: 
     addTerm: (key) => commit((prev) => addCard(prev, 'term', key, today)),
     addTestItem: (kind, testId, itemId) => commit((prev) => addCard(prev, kind, `${testId}/${itemId}`, today)),
     grade: (cardId, isCorrect) => commit((prev) => gradeCard(prev, cardId, isCorrect, today)),
+    practice: (question, isCorrect) => commit((prev) => practiceCard(prev, question, isCorrect, today)),
   }
 
   return <ReviewDeckContext.Provider value={value}>{children}</ReviewDeckContext.Provider>

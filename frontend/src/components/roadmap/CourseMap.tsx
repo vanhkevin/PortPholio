@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, ClipboardCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EASE_OUT } from '@/lib/motion'
 import { ProgressBar } from '@/components/roadmap/ProgressBar'
+import { getModuleTest, isModuleTestPassed } from '@/lib/moduleTests'
 import { PHASES } from '@/data/roadmap/plan'
 import { MAIN_TRACK, formatDayRange, getDayState, getModuleTitle, getTrackModules, type DayState, type StudyDay } from '@/data/roadmap/studyDays'
 
@@ -26,11 +27,14 @@ interface CourseMapProps {
   // Mark the selected day (off while another tab is on screen).
   isSelectionShown: boolean
   onSelect: (day: number) => void
+  // Progress keys, for the module tests.
+  passed: Set<string>
+  onOpenTest: (day: number) => void
 }
 
 // Every week (main plan) or module (private track) with its days; the module of the selected day
 // starts open, the others fold so the whole course fits on one screen.
-export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, onSelect }: CourseMapProps) {
+export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, onSelect, passed, onOpenTest }: CourseMapProps) {
   const track = selectedDay.track
   const modules = getTrackModules(track)
   const isMain = track === MAIN_TRACK
@@ -66,6 +70,8 @@ export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, 
         const doneDays = days.filter((d) => getDayState(d, doneIds) === 'done').length
         const isComplete = doneDays === days.length
         const hasCurrent = days.some((d) => d.number === currentDay.number)
+        const test = getModuleTest(track, week.id)
+        const isTestPassed = test !== null && isModuleTestPassed(test, passed)
         const phase = isMain && week.phaseId !== modules[index - 1]?.week.phaseId ? PHASES.find((p) => p.id === week.phaseId) : undefined
         return (
           <li key={week.id}>
@@ -133,6 +139,21 @@ export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, 
                         </li>
                       )
                     })}
+                    {test && (
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => onOpenTest(test.day)}
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-foreground/[0.05] transition-colors"
+                        >
+                          <span className="flex w-12 shrink-0">
+                            <ClipboardCheck className={cn('h-4 w-4', isTestPassed ? 'text-emerald-500' : 'text-violet-500')} />
+                          </span>
+                          <span className="min-w-0 flex-1 font-medium">Module test</span>
+                          {isTestPassed && <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" aria-label="Passed" />}
+                        </button>
+                      </li>
+                    )}
                   </ul>
                 </motion.div>
               )}

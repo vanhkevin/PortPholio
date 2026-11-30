@@ -16,6 +16,7 @@ import type { RoadmapReview } from '@/hooks/useRoadmapReviews'
 import { formatMinutes } from '@/hooks/useStudySessions'
 import type { Course } from '@/data/courses'
 import type { RoadmapTask } from '@/data/roadmap/types'
+import { MODULE_TEST_SIZE, getMixedKey, getModuleTest, isModuleTestPassed } from '@/lib/moduleTests'
 import { CourseMapSheet } from '@/components/roadmap/CourseMapSheet'
 import type { RoadmapNote } from '@/hooks/useRoadmapNotes'
 import type { NoteTopic } from '@/data/roadmap/topics'
@@ -31,6 +32,7 @@ interface TodayViewProps {
   // The courses the learner can switch between.
   courses: Course[]
   onOpenSearch: () => void
+  onOpenModuleTest: (day: number) => void
   onSelectTrack: (id: string) => void
   // Calendar date, for reviews and flashcards that fall due.
   today: string
@@ -72,6 +74,7 @@ export function TodayView({
   currentDay,
   courses,
   onOpenSearch,
+  onOpenModuleTest,
   onSelectTrack,
   today,
   doneIds,
@@ -119,6 +122,8 @@ export function TodayView({
   const testDay = tasks.find((t) => t.isWeekTest)?.id.slice(0, 10) ?? null
   const dayMock = testDay ? getDayMockTest(testDay) : null
   const weekTestQuestions = testDay && !dayMock ? getWeekTestQuestions(week, testDay) : []
+  const moduleTest = getModuleTest(day.track, week.id)
+  const isModuleTestHere = moduleTest !== null && moduleTest.day === day.number
   const references = [...new Map(tasks.flatMap((t) => (t.reference ? [[t.reference.title, t.reference] as const] : []))).values()]
 
   // Slide direction follows the day number: a later day comes in from the right.
@@ -159,7 +164,7 @@ export function TodayView({
           ))}
         </div>
       )}
-      {!isDesktop && <CourseMapSheet day={day} currentDay={currentDay} doneIds={doneIds} onSelect={onSelectDay} />}
+      {!isDesktop && <CourseMapSheet day={day} currentDay={currentDay} doneIds={doneIds} onSelect={onSelectDay} passed={passed} onOpenTest={onOpenModuleTest} />}
 
       <AnimatePresence mode="wait" initial={false} custom={direction}>
         <motion.div key={`${day.track}-${day.number}`} custom={direction} variants={slide} initial="enter" animate="center" exit="exit">
@@ -331,6 +336,33 @@ export function TodayView({
                   }}
                   savedState={savedCode.get(`${WEEK_TEST_LESSON}:${testDay}:choice-state`)}
                   onSaveState={canSaveAnswers ? (state) => onSaveCode(`${WEEK_TEST_LESSON}:${testDay}:choice-state`, state) : undefined}
+                />
+              </div>
+            </motion.section>
+          )}
+
+          {moduleTest && isModuleTestHere && isAnswersReady && (
+            <motion.section variants={section} layout="position" id="module-test" className="scroll-mt-32">
+              <SectionTitle>Module test</SectionTitle>
+              <div className="rounded-2xl border border-violet-500/30 bg-violet-500/[0.04] p-4">
+                <p className="flex items-center gap-2 font-semibold">
+                  {isModuleTestPassed(moduleTest, passed) ? <CircleCheck className="h-5 w-5 shrink-0 text-emerald-500" /> : <CalendarCheck className="h-5 w-5 shrink-0 text-violet-500" />}
+                  {Math.min(MODULE_TEST_SIZE, getConceptCount(moduleTest.questions))} mixed questions from {moduleTest.lessonCount} lessons
+                </p>
+                <p className="mt-1 mb-4 text-sm text-muted-foreground">
+                  Try it without opening the lessons. New questions are drawn on every attempt. It does not lock anything; mistakes go to your flashcards and weak spots.
+                </p>
+                <ChoiceTest
+                  key={moduleTest.id}
+                  questions={moduleTest.questions}
+                  sampleSize={MODULE_TEST_SIZE}
+                  keyOf={getMixedKey}
+                  isPassed={isModuleTestPassed(moduleTest, passed)}
+                  onPass={() => {
+                    if (canSaveAnswers) onTestPassed(moduleTest.id, 'test:choice')
+                  }}
+                  savedState={savedCode.get(`${moduleTest.id}:test:choice-state`)}
+                  onSaveState={canSaveAnswers ? (state) => onSaveCode(`${moduleTest.id}:test:choice-state`, state) : undefined}
                 />
               </div>
             </motion.section>

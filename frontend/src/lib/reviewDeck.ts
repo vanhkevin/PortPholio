@@ -73,6 +73,21 @@ export function addCard(deck: Deck, kind: DeckCard['kind'], ref: string, today: 
   return { ...deck, [id]: { kind, ref, level: 0, due: shiftDay(today, REVIEW_INTERVALS[0]), added: existing?.added ?? today } }
 }
 
+// A practice answer outside the flashcards. Wrong: the idea's cards start again (or a card is made).
+// Right: a card that is due moves on; one that is not due keeps its date, so the spacing still counts;
+// an idea without a card gets one, already remembered once.
+export function practiceCard(deck: Deck, question: ChoiceQuestion, isCorrect: boolean, today: string): Deck {
+  const ref = getChoiceRef(question)
+  if (!ref) return deck
+  const lessonId = CHOICE_LESSON.get(question) ?? ''
+  const concept = question.concept ?? question.id
+  const same = new Set((LESSON_TESTS[lessonId]?.choice ?? []).filter((q) => (q.concept ?? q.id) === concept).map((q) => `choice:${lessonId}/${q.id}`))
+  const ids = Object.keys(deck).filter((id) => same.has(id))
+  if (!isCorrect) return (ids.length > 0 ? ids.map((id) => deck[id].ref) : [ref]).reduce((next, r) => addCard(next, 'choice', r, today), deck)
+  if (ids.length === 0) return gradeCard(addCard(deck, 'choice', ref, today), `choice:${ref}`, true, today)
+  return ids.filter((id) => !isMastered(deck[id]) && deck[id].due <= today).reduce((next, id) => gradeCard(next, id, true, today), deck)
+}
+
 export function gradeCard(deck: Deck, id: string, isCorrect: boolean, today: string): Deck {
   const card = deck[id]
   if (!card) return deck
