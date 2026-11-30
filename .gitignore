@@ -10,3 +10,7 @@ Thumbs.db
 .vscode/settings.json
 coverage/
 .turbo/
+
+# Cloudflare local state
+.wrangler/
+.dev.vars
