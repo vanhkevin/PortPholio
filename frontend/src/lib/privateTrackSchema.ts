@@ -18,6 +18,18 @@ const choiceSchema = z.object({
   primer: primerSchema.optional(),
 })
 
+const codeSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  prompt: z.string(),
+  starter: z.string(),
+  tests: z.string(),
+  hint: z.string().optional(),
+  solution: z.string(),
+  ref: linkSchema.optional(),
+  primer: primerSchema.optional(),
+})
+
 const explainSchema = z.object({
   id: z.string(),
   question: z.string(),
@@ -45,6 +57,7 @@ const missionSchema = z.object({
       foul: z.boolean().optional(),
     })
   ),
+  files: z.record(z.string(), z.object({ content: z.string(), mode: z.string().regex(/^[r-][w-][x-][r-][w-][x-][r-][w-][x-]$/).optional(), owner: z.string().optional() })).optional(),
   fallback: z.string(),
   hints: z.array(z.string()),
   debrief: z.string(),
@@ -61,12 +74,23 @@ const spotSchema = z.object({
   explain: z.string(),
 })
 
-// Blocks a private lesson may use (no runnable Python or animated visuals).
+// Blocks a private lesson may use (no animated visuals).
 const blockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('text'), md: z.string() }),
   z.object({ type: z.literal('callout'), tone: z.enum(['tip', 'warning', 'interview', 'compare']), md: z.string() }),
   z.object({ type: z.literal('diagram'), mermaid: z.string(), caption: z.string().optional() }),
   z.object({ type: z.literal('quiz'), items: z.array(z.object({ question: z.string(), answer: z.string() })) }),
+  z.object({ type: z.literal('code'), id: z.string(), code: z.string(), caption: z.string().optional() }),
+  z.object({
+    type: z.literal('exercise'),
+    id: z.string(),
+    title: z.string(),
+    prompt: z.string(),
+    starter: z.string(),
+    tests: z.string(),
+    hint: z.string().optional(),
+    solution: z.string(),
+  }),
   z.object({ type: z.literal('mission'), mission: missionSchema }),
   z.object({ type: z.literal('spot'), challenge: spotSchema }),
 ])
@@ -104,7 +128,7 @@ export const trackSchema = z.object({
   lessons: z.array(lessonSchema),
   tests: z.record(
     z.string(),
-    z.object({ choice: z.array(choiceSchema), explain: z.array(explainSchema), missions: z.array(missionSchema).default([]), sources: z.array(linkSchema).default([]) })
+    z.object({ choice: z.array(choiceSchema), code: z.array(codeSchema).default([]), explain: z.array(explainSchema), missions: z.array(missionSchema).default([]), sources: z.array(linkSchema).default([]) })
   ),
   glossary: z.record(z.string(), z.object({ en: z.string(), example: z.string() })).default({}),
 })

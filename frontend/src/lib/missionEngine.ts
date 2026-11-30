@@ -1,3 +1,4 @@
+import { SHELL_HOME, runShell } from '@/lib/miniShell'
 import type { Mission, MissionRule } from '@/data/lessons/types'
 
 // Runs a hacking mission: a simulated target described as data. Nothing is sent to any network;
@@ -10,6 +11,8 @@ export interface MissionReply {
   hasFlag: boolean
   // Steps reached so far, including the one this input reached.
   seen: string[]
+  // Current folder of a mission with files.
+  cwd: string
 }
 
 export const MISSION_POINTS = 100
@@ -39,16 +42,22 @@ function matchesRule(rule: MissionRule, input: string, seen: string[]): boolean 
   return rule.match.every(test) && !(rule.not ?? []).some(test) && (rule.needs ?? []).every((step) => seen.includes(step))
 }
 
-export function runMission(mission: Mission, input: string, seen: string[]): MissionReply {
+export function runMission(mission: Mission, input: string, seen: string[], cwd = SHELL_HOME): MissionReply {
   const normal = normalizeMissionInput(input)
   // A terminal command is one line; extra spaces do not matter.
   const text = mission.skin === 'terminal' ? normal.replace(/\s+/g, ' ') : normal
   const rule = mission.rules.find((r) => matchesRule(r, text, seen))
-  if (!rule) return { text: mission.fallback, isFoul: false, hasFlag: false, seen }
+  if (!rule) {
+    // The shell sees the line as typed: spaces inside quotes matter.
+    const shell = mission.files ? runShell(normal, mission.files, cwd) : null
+    if (shell?.isKnown) return { text: shell.text, isFoul: false, hasFlag: shell.text.includes(mission.flag), seen, cwd: shell.cwd }
+    return { text: mission.fallback, isFoul: false, hasFlag: false, seen, cwd }
+  }
   return {
     text: rule.reply,
     isFoul: rule.foul ?? false,
     hasFlag: rule.reply.includes(mission.flag),
     seen: rule.id && !seen.includes(rule.id) ? [...seen, rule.id] : seen,
+    cwd,
   }
 }

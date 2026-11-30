@@ -326,7 +326,7 @@ export function LessonView({
           <span className="font-semibold text-foreground">How this lesson was made.</span> Written for this app by Claude
           (Anthropic’s AI), based on the official docs and books in “Further reading” above.{' '}
           {hasMissions
-            ? 'Missions run inside this page: the companies and servers are invented, and no request leaves your device. Each mission was solved step by step to check it.'
+            ? 'Missions run inside this page: the companies and servers are invented, and no request leaves your device. Each mission was solved step by step to check it, and every Python example was run.'
             : 'Every code example was run in Python 3 and its printed output matches the comments; every exercise’s solution passes its tests.'}{' '}
           Videos are made by their creators and only linked here.
         </p>

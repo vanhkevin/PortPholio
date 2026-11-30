@@ -89,6 +89,8 @@ Mỗi bài mới phải có đủ:
   viết bằng dữ liệu (`lib/missionEngine.ts`: luật đầu tiên khớp sẽ trả lời; `needs`/`id` = bước; `foul` = ra ngoài scope, trừ điểm), không gửi gì ra mạng.
   `missions` trong test = Boss, bắt buộc để pass. `walkthrough` phải ra flag, `build-private-track.ts` chơi thử để kiểm tra. Tên công ty hư cấu, host
   `.example`, IP 203.0.113.x/198.51.100.x. Điểm lưu ở roadmap_code (`<bài>:<mission>`), cấp bậc tính ở `lib/agentRank.ts`. Push app trước, dán SQL sau.
+  Mission terminal có `files` thì chạy bằng `lib/miniShell.ts` (ls, find, grep, cut, sort, uniq… và pipe; chỉ đọc): viết bài theo hành vi bash thật,
+  đáp án dùng luật `submit …` để không dò được flag bằng `grep -r`. Track riêng dùng được block `code`/`exercise` và test `code` (Python chạy thật khi build).
 - Test đã pass thì luôn tính là pass; làm lại thoải mái (kết quả mỗi lần + điểm cao nhất lưu trong `choice-state`).
 - URL giữ màn hình đang mở (`hooks/useSavedView.ts` → `useRoadmapRoute`): `/roadmap/today` (Day hiện tại),
   `/roadmap/day/<n>` (`#test` = cuộn tới bài test), link cũ `/roadmap/today/<ngày>` tự chuyển sang Day chứa ngày đó,

@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { EASE_OUT } from '@/lib/motion'
 import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import { MISSION_POINTS, getMissionPoints, normalizeMissionInput, runMission } from '@/lib/missionEngine'
+import { SHELL_HOME } from '@/lib/miniShell'
 import type { Mission } from '@/data/lessons/types'
 
 interface MissionCardProps {
@@ -18,6 +19,8 @@ interface MissionCardProps {
 
 interface LogEntry {
   input: string
+  // Folder the command ran in.
+  cwd: string
   text: string
   isFoul: boolean
 }
@@ -25,12 +28,16 @@ interface LogEntry {
 // 16 px on phones: iOS zooms the page when a smaller field gets focus.
 const FIELD = 'bg-transparent font-mono text-[16px] sm:text-[13px] text-slate-100 outline-none placeholder:text-slate-500'
 
+// "/home/agent/mail" → "~/mail ".
+const showFolder = (path: string) => `${path === SHELL_HOME || path.startsWith(`${SHELL_HOME}/`) ? `~${path.slice(SHELL_HOME.length)}` : path} `
+
 // A simulated target (terminal or HTTP requests). The flag in a reply is a button: tap it to capture.
 export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, onCapture }: MissionCardProps) {
   const isHttp = mission.skin === 'http'
   const [input, setInput] = useState(mission.start)
   const [log, setLog] = useState<LogEntry[]>([])
   const [seen, setSeen] = useState<string[]>([])
+  const [cwd, setCwd] = useState(SHELL_HOME)
   const [hints, setHints] = useState(0)
   const [fouls, setFouls] = useState(0)
   const [captured, setCaptured] = useState<number | null>(null)
@@ -47,10 +54,11 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
   function send() {
     const text = normalizeMissionInput(input)
     if (!text) return
-    const reply = runMission(mission, text, seen)
+    const reply = runMission(mission, text, seen, cwd)
+    setCwd(reply.cwd)
     setSeen(reply.seen)
     if (reply.isFoul) setFouls((n) => n + 1)
-    setLog((prev) => [...prev, { input: text, text: reply.text, isFoul: reply.isFoul }])
+    setLog((prev) => [...prev, { input: text, cwd, text: reply.text, isFoul: reply.isFoul }])
     setHistory(null)
     if (!isHttp) setInput('')
   }
@@ -59,6 +67,7 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
     setInput(mission.start)
     setLog([])
     setSeen([])
+    setCwd(SHELL_HOME)
     setHistory(null)
   }
 
@@ -184,6 +193,7 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
               {log.map((entry, i) => (
                 <div key={i} className="mb-2">
                   <p className="break-words">
+                    {mission.files && <span className="text-sky-400">{showFolder(entry.cwd)}</span>}
                     <span className="text-emerald-400">$ </span>
                     {entry.input}
                   </p>
@@ -202,7 +212,10 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
             }}
             className="flex items-center gap-2 border-t border-white/10 px-3 py-2"
           >
-            <span className="text-emerald-400">$</span>
+            <span className="max-w-[40%] truncate">
+              {mission.files && <span className="text-sky-400">{showFolder(cwd)}</span>}
+              <span className="text-emerald-400">$</span>
+            </span>
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}

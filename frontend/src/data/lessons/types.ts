@@ -45,6 +45,15 @@ export interface MissionRule {
   foul?: boolean
 }
 
+// A file of a mission's simulated machine (lib/miniShell.ts).
+export interface MissionFile {
+  content: string
+  // "rw-r--r--" when not given.
+  mode?: string
+  // The learner's user, "agent", when not given.
+  owner?: string
+}
+
 // A target simulated in the page (lib/missionEngine.ts); no network traffic is made.
 export interface Mission {
   id: string
@@ -59,6 +68,8 @@ export interface Mission {
   flag: string
   // First rule that matches answers.
   rules: MissionRule[]
+  // Terminal only: files by absolute path. Lines no rule answers run in a small shell over them.
+  files?: Record<string, MissionFile>
   fallback: string
   hints: string[]
   // Shown after the capture: why it worked and how to fix it.
