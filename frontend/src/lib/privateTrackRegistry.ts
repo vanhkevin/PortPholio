@@ -1,4 +1,4 @@
-import { LESSON_BY_ID, LESSON_TESTS } from '@/data/lessons'
+import { CHOICE_LESSON, LESSON_BY_ID, LESSON_TESTS } from '@/data/lessons'
 import { GLOSSARY } from '@/data/lessons/glossary'
 import type { Lesson, LessonBlock, LessonTest } from '@/data/lessons/types'
 import type { RoadmapTask, RoadmapWeek } from '@/data/roadmap/types'
@@ -35,14 +35,20 @@ export function registerTrack(raw: unknown): PrivateTrack {
   const lessons = new Map(track.lessons.map((l) => [l.id, l as Lesson & { blocks: LessonBlock[] }]))
   for (const lesson of lessons.values()) LESSON_BY_ID.set(lesson.id, lesson)
   for (const [lessonId, test] of Object.entries(track.tests)) {
+    // Like the main track's tests: one "Learn first" for every question of the same concept.
+    const primers = new Map(test.choice.flatMap((q) => (q.primer ? [[q.concept ?? q.id, q.primer] as const] : [])))
     const built: LessonTest = {
       sources: test.sources,
-      choice: test.choice.map((q) => ({ ...q, answer: 0, primer: q.primer && { ...q.primer, lessonId } })),
+      choice: test.choice.map((q) => {
+        const primer = q.primer ?? primers.get(q.concept ?? q.id)
+        return { ...q, answer: 0, primer: primer && { ...primer, lessonId } }
+      }),
       code: test.code.map((q) => ({ ...q, primer: q.primer && { ...q.primer, lessonId } })),
       missions: test.missions,
       explain: test.explain.map((q) => ({ ...q, primer: q.primer && { ...q.primer, lessonId } })),
     }
     LESSON_TESTS[lessonId] = built
+    for (const q of built.choice) CHOICE_LESSON.set(q, lessonId)
   }
   for (const [key, entry] of Object.entries(track.glossary)) {
     if (!GLOSSARY[key]) GLOSSARY[key] = { area: 'System design', ...entry }

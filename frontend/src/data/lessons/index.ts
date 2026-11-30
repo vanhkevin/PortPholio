@@ -55,8 +55,10 @@ export const LESSON_TESTS: Record<string, LessonTest> = Object.fromEntries(
   })
 )
 
-// Each multiple-choice question → the lesson whose test it belongs to (week tests mix lessons).
-export const CHOICE_LESSON = new Map(
+// Each multiple-choice question → the lesson whose test it belongs to (week tests mix lessons). Tests added
+// later (private tracks) must be set here too, or their wrong answers never become flashcards. Weak: a
+// track that loads again brings new question objects.
+export const CHOICE_LESSON = new WeakMap<ChoiceQuestion, string>(
   Object.entries(LESSON_TESTS).flatMap(([lessonId, test]) => test.choice.map((q) => [q, lessonId] as const))
 )
 
