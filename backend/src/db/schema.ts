@@ -75,6 +75,7 @@ export const userProgress = pgTable('user_progress', {
   userProblemIdx: index('user_progress_user_problem_idx').on(t.userId, t.problemId),
 }))
 
+export type Language = (typeof languageEnum.enumValues)[number]
 export type Problem = typeof problems.$inferSelect
 export type NewProblem = typeof problems.$inferInsert
 export type Submission = typeof submissions.$inferSelect
