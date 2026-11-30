@@ -10,6 +10,8 @@ import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { trackSchema } from '../src/lib/privateTrackSchema'
+import { runMission } from '../src/lib/missionEngine'
+import type { Mission } from '../src/data/lessons/types'
 import { GLOSSARY } from '../src/data/lessons/glossary'
 
 const [input, output] = process.argv.slice(2)
@@ -50,6 +52,38 @@ function checkTerms(where: string, md: string) {
   for (const m of md.replace(/```[\s\S]*?```|`[^`\n]*`/g, '').matchAll(TERM)) if (!words.has(m[1].trim().toLowerCase())) fail(`${where}: unknown word "${m[1]}"`)
 }
 for (const lesson of track.lessons) for (const b of lesson.blocks) if (b.type === 'text' || b.type === 'callout') checkTerms(lesson.id, b.md)
+
+// Plays the walkthrough: the flag must appear at its end, not before, and without a foul.
+function checkMission(where: string, mission: Mission) {
+  checkTerms(where, `${mission.story}\n${mission.debrief}`)
+  if (runMission(mission, mission.start || 'help', []).hasFlag) fail(`${where}: the starting input already shows the flag`)
+  const steps = new Set(mission.rules.flatMap((r) => (r.id ? [r.id] : [])))
+  for (const rule of mission.rules) for (const need of rule.needs ?? []) if (!steps.has(need)) fail(`${where}: no rule sets step "${need}"`)
+  let seen: string[] = []
+  mission.walkthrough.forEach((input, i) => {
+    const reply = runMission(mission, input, seen)
+    seen = reply.seen
+    const isLast = i === mission.walkthrough.length - 1
+    if (reply.text === mission.fallback) fail(`${where}: step ${i + 1} of the walkthrough matches no rule`)
+    if (reply.isFoul) fail(`${where}: step ${i + 1} of the walkthrough is a foul`)
+    if (reply.hasFlag !== isLast) fail(`${where}: step ${i + 1} of the walkthrough ${isLast ? 'does not show' : 'already shows'} the flag`)
+  })
+}
+const missionIds = new Set<string>()
+for (const lesson of track.lessons) {
+  for (const b of lesson.blocks) {
+    const id = b.type === 'mission' ? b.mission.id : b.type === 'spot' ? b.challenge.id : null
+    if (id && missionIds.has(`${lesson.id}:${id}`)) fail(`${lesson.id}: duplicate challenge id ${id}`)
+    if (id) missionIds.add(`${lesson.id}:${id}`)
+    if (b.type === 'mission') checkMission(`${lesson.id}/${b.mission.id}`, b.mission)
+    if (b.type === 'spot') {
+      checkTerms(`${lesson.id}/${id}`, `${b.challenge.prompt}\n${b.challenge.explain}`)
+      const lines = b.challenge.code.split('\n')
+      for (const n of b.challenge.lines) if (!lines[n - 1]?.trim()) fail(`${lesson.id}/${id}: line ${n} is empty`)
+    }
+  }
+}
+for (const [lessonId, test] of Object.entries(track.tests)) for (const m of test.missions) checkMission(`${lessonId}/test/${m.id}`, m)
 
 for (const [lessonId, test] of Object.entries(track.tests)) {
   if (!lessonIds.has(lessonId)) fail(`test for unknown lesson ${lessonId}`)

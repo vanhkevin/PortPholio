@@ -26,6 +26,57 @@ export type LessonBlock =
   | { type: 'quiz'; items: Array<{ question: string; answer: string }> }
   // Interactive, animated diagram (components/learn/visuals).
   | { type: 'visual'; visual: VisualId; caption?: string }
+  // Simulated hacking target with a flag to capture (components/learn/MissionCard).
+  | { type: 'mission'; mission: Mission }
+  // Find the insecure line (components/learn/SpotBug).
+  | { type: 'spot'; challenge: SpotChallenge }
+
+export interface MissionRule {
+  // Set once this rule has answered; other rules can need it.
+  id?: string
+  // Regular expressions (flags i, m) that must all match the input.
+  match: string[]
+  // None of these may match.
+  not?: string[]
+  // Steps that must have been reached.
+  needs?: string[]
+  reply: string
+  // Leaving the agreed scope: costs points.
+  foul?: boolean
+}
+
+// A target simulated in the page (lib/missionEngine.ts); no network traffic is made.
+export interface Mission {
+  id: string
+  title: string
+  skin: 'terminal' | 'http'
+  story: string
+  objective: string
+  // Terminal welcome text.
+  banner?: string
+  // Text in the input at the start (the request to edit, for http).
+  start: string
+  flag: string
+  // First rule that matches answers.
+  rules: MissionRule[]
+  fallback: string
+  hints: string[]
+  // Shown after the capture: why it worked and how to fix it.
+  debrief: string
+  // Inputs that capture the flag, checked by scripts/build-private-track.ts.
+  walkthrough: string[]
+}
+
+export interface SpotChallenge {
+  id: string
+  title: string
+  prompt: string
+  code: string
+  // 1-based numbers of the insecure lines; any of them counts.
+  lines: number[]
+  hint: string
+  explain: string
+}
 
 export type VisualId =
   | 'aliasing'
@@ -99,6 +150,8 @@ export interface LessonTest {
   choice: ChoiceQuestion[]
   code: CodeQuestion[]
   explain: ExplainQuestion[]
+  // Boss fights.
+  missions?: Mission[]
   // References the test was written from.
   sources?: TaskLink[]
 }

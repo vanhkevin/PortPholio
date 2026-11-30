@@ -95,16 +95,18 @@ export const CATEGORY_LESSON: Record<string, string> = {
 }
 
 export function getExerciseIds(lesson: Lesson): string[] {
-  return lesson.blocks.flatMap((b) => (b.type === 'exercise' ? [b.id] : []))
+  return lesson.blocks.flatMap((b) => (b.type === 'exercise' ? [b.id] : b.type === 'mission' ? [b.mission.id] : b.type === 'spot' ? [b.challenge.id] : []))
 }
 
 export function getPassMark(total: number): number {
   return Math.ceil(total * PASS_RATIO)
 }
 
+export const missionItemId = (missionId: string) => `test:mission:${missionId}`
+
 // Progress item ids (stored per lesson) that together mean "test passed".
 export function getTestItemIds(test: LessonTest): string[] {
-  return [...(test.choice.length > 0 ? ['test:choice'] : []), ...test.code.map((q) => `test:code:${q.id}`), ...test.explain.map((q) => `test:explain:${q.id}`)]
+  return [...(test.choice.length > 0 ? ['test:choice'] : []), ...test.code.map((q) => `test:code:${q.id}`), ...test.explain.map((q) => `test:explain:${q.id}`), ...(test.missions ?? []).map((m) => missionItemId(m.id))]
 }
 
 // `passed` holds "lessonId:itemId" keys. Lessons without a test count as passed.
@@ -121,6 +123,8 @@ export function getLessonTerms(lesson: Lesson): string[] {
   const texts = lesson.blocks.flatMap((b) => {
     if (b.type === 'text' || b.type === 'callout') return [b.md]
     if (b.type === 'exercise') return [b.prompt]
+    if (b.type === 'mission') return [b.mission.story, b.mission.debrief]
+    if (b.type === 'spot') return [b.challenge.prompt, b.challenge.explain]
     return []
   })
   const keys = texts.flatMap((t) => [...t.matchAll(TERM_RE)].map((m) => m[1].trim().toLowerCase()))
@@ -188,7 +192,7 @@ export function toPlainText(md: string): string {
     .trim()
 }
 
-export type OutlineKind = 'section' | 'visual' | 'exercise' | 'quiz' | 'words' | 'reading' | 'finish'
+export type OutlineKind = 'section' | 'visual' | 'exercise' | 'mission' | 'spot' | 'quiz' | 'words' | 'reading' | 'finish'
 
 export interface OutlineItem {
   // DOM id of the place to scroll to.
@@ -237,6 +241,10 @@ export function getLessonOutline(lesson: Lesson): OutlineItem[] {
       items.push({ anchor, label: VISUAL_TITLES[block.visual], kind: 'visual' })
     } else if (block.type === 'exercise') {
       items.push({ anchor, label: block.title, kind: 'exercise', exerciseId: block.id })
+    } else if (block.type === 'mission') {
+      items.push({ anchor, label: block.mission.title, kind: 'mission', exerciseId: block.mission.id })
+    } else if (block.type === 'spot') {
+      items.push({ anchor, label: block.challenge.title, kind: 'spot', exerciseId: block.challenge.id })
     } else if (block.type === 'quiz') {
       items.push({ anchor, label: 'Check yourself', kind: 'quiz' })
     }

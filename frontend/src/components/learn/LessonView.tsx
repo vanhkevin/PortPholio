@@ -2,8 +2,11 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock, Info, Languages, Lightbulb, PlayCircle, Search, Shuffle, Target, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { AgentBadge } from '@/components/learn/AgentBadge'
 import { CodeCell } from '@/components/learn/CodeCell'
 import { InlineText } from '@/components/learn/InlineText'
+import { MissionCard } from '@/components/learn/MissionCard'
+import { SpotBug } from '@/components/learn/SpotBug'
 import { Reveal } from '@/components/learn/Reveal'
 import { MermaidDiagram } from '@/components/learn/MermaidDiagram'
 import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
@@ -72,6 +75,7 @@ export function LessonView({
   const next = position >= 0 && position < LESSONS.length - 1 ? LESSONS[position + 1] : null
   const terms = getLessonTerms(lesson).filter((key) => GLOSSARY[key])
   const exerciseIds = getExerciseIds(lesson)
+  const hasMissions = lesson.blocks.some((b) => b.type === 'mission')
   const passedCount = exerciseIds.filter((id) => passed.has(`${lesson.id}:${id}`)).length
   const codeKey = (blockId: string) => `${lesson.id}:${blockId}`
   const articleRef = useRef<HTMLElement>(null)
@@ -171,6 +175,35 @@ export function LessonView({
           </div>
         )
       }
+      case 'mission': {
+        const { mission } = block
+        return (
+          <MissionCard
+            key={mission.id}
+            mission={mission}
+            isPassed={passed.has(codeKey(mission.id))}
+            savedPoints={savedCode.get(codeKey(mission.id))}
+            onCapture={(points) => {
+              if (!canSave) return
+              onSaveCode(codeKey(mission.id), String(points))
+              onPassed(mission.id)
+            }}
+          />
+        )
+      }
+      case 'spot': {
+        const { challenge } = block
+        return (
+          <SpotBug
+            key={challenge.id}
+            challenge={challenge}
+            isPassed={passed.has(codeKey(challenge.id))}
+            onPassed={() => {
+              if (canSave) onPassed(challenge.id)
+            }}
+          />
+        )
+      }
       case 'quiz':
         return (
           <div>
@@ -212,7 +245,7 @@ export function LessonView({
           Lesson <span>·</span> <Clock className="h-3.5 w-3.5" /> {lesson.minutes} min
           {exerciseIds.length > 0 && (
             <>
-              <span>·</span> {passedCount}/{exerciseIds.length} exercises
+              <span>·</span> {passedCount}/{exerciseIds.length} {hasMissions ? 'challenges' : 'exercises'}
             </>
           )}
         </p>
@@ -221,6 +254,7 @@ export function LessonView({
         <p className="mt-3 text-xs text-muted-foreground">
           Words with a <span className="underline decoration-sky-500/70 decoration-dotted decoration-2 underline-offset-4">dotted line</span> are technical terms — hover over one (or tap it on a phone) to see what it means. Tapping also adds it to your flashcards.
         </p>
+        {hasMissions && <AgentBadge passed={passed} savedCode={savedCode} />}
       </motion.div>
 
       {lesson.videos && lesson.videos.length > 0 && (
@@ -290,9 +324,11 @@ export function LessonView({
 
         <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
           <span className="font-semibold text-foreground">How this lesson was made.</span> Written for this app by Claude
-          (Anthropic’s AI), based on the official docs and books in “Further reading” above. Every code example was run in Python
-          3 and its printed output matches the comments; every exercise’s solution passes its tests. Videos are made by their
-          creators and only linked here.
+          (Anthropic’s AI), based on the official docs and books in “Further reading” above.{' '}
+          {hasMissions
+            ? 'Missions run inside this page: the companies and servers are invented, and no request leaves your device. Each mission was solved step by step to check it.'
+            : 'Every code example was run in Python 3 and its printed output matches the comments; every exercise’s solution passes its tests.'}{' '}
+          Videos are made by their creators and only linked here.
         </p>
 
         <div id={LESSON_ANCHORS.finish} className="scroll-mt-32" />

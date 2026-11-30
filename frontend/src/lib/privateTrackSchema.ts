@@ -26,12 +26,49 @@ const explainSchema = z.object({
   primer: primerSchema.optional(),
 })
 
+const missionSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  skin: z.enum(['terminal', 'http']),
+  story: z.string(),
+  objective: z.string(),
+  banner: z.string().optional(),
+  start: z.string(),
+  flag: z.string().min(1),
+  rules: z.array(
+    z.object({
+      id: z.string().optional(),
+      match: z.array(z.string()).min(1),
+      not: z.array(z.string()).optional(),
+      needs: z.array(z.string()).optional(),
+      reply: z.string(),
+      foul: z.boolean().optional(),
+    })
+  ),
+  fallback: z.string(),
+  hints: z.array(z.string()),
+  debrief: z.string(),
+  walkthrough: z.array(z.string()).min(1),
+})
+
+const spotSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  prompt: z.string(),
+  code: z.string(),
+  lines: z.array(z.number().int().positive()).min(1),
+  hint: z.string(),
+  explain: z.string(),
+})
+
 // Blocks a private lesson may use (no runnable Python or animated visuals).
 const blockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('text'), md: z.string() }),
   z.object({ type: z.literal('callout'), tone: z.enum(['tip', 'warning', 'interview', 'compare']), md: z.string() }),
   z.object({ type: z.literal('diagram'), mermaid: z.string(), caption: z.string().optional() }),
   z.object({ type: z.literal('quiz'), items: z.array(z.object({ question: z.string(), answer: z.string() })) }),
+  z.object({ type: z.literal('mission'), mission: missionSchema }),
+  z.object({ type: z.literal('spot'), challenge: spotSchema }),
 ])
 
 const lessonSchema = z.object({
@@ -67,7 +104,7 @@ export const trackSchema = z.object({
   lessons: z.array(lessonSchema),
   tests: z.record(
     z.string(),
-    z.object({ choice: z.array(choiceSchema), explain: z.array(explainSchema), sources: z.array(linkSchema).default([]) })
+    z.object({ choice: z.array(choiceSchema), explain: z.array(explainSchema), missions: z.array(missionSchema).default([]), sources: z.array(linkSchema).default([]) })
   ),
   glossary: z.record(z.string(), z.object({ en: z.string(), example: z.string() })).default({}),
 })

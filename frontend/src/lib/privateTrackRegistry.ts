@@ -39,6 +39,7 @@ export function registerTrack(raw: unknown): PrivateTrack {
       sources: test.sources,
       choice: test.choice.map((q) => ({ ...q, answer: 0, primer: q.primer && { ...q.primer, lessonId } })),
       code: [],
+      missions: test.missions,
       explain: test.explain.map((q) => ({ ...q, primer: q.primer && { ...q.primer, lessonId } })),
     }
     LESSON_TESTS[lessonId] = built

@@ -1,20 +1,21 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, ChevronDown, Info, CircleCheck, ClipboardCheck, Code2, ListChecks, MessagesSquare, type LucideIcon } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronDown, Info, CircleCheck, ClipboardCheck, Code2, ListChecks, MessagesSquare, Skull, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ChoiceTest } from '@/components/learn/ChoiceTest'
 import { CodeCell } from '@/components/learn/CodeCell'
 import { ExplainItem } from '@/components/learn/ExplainItem'
 import { LearnFirst } from '@/components/learn/LearnFirst'
+import { MissionCard } from '@/components/learn/MissionCard'
 import { Reveal } from '@/components/learn/Reveal'
 import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import { EASE_OUT } from '@/lib/motion'
-import { getConceptCount, getPassMark, getTestItemIds } from '@/data/lessons'
+import { getConceptCount, getPassMark, getTestItemIds, missionItemId } from '@/data/lessons'
 import type { LessonTest } from '@/data/lessons/types'
 import { TestTimer } from '@/components/learn/TestTimer'
 import { useReviewDeck } from '@/components/learn/ReviewDeckContext'
 
-type PartId = 'choice' | 'code' | 'explain'
+type PartId = 'choice' | 'code' | 'explain' | 'boss'
 
 interface PartInfo {
   id: PartId
@@ -58,6 +59,7 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
   const itemIds = getTestItemIds(test)
   const doneCount = itemIds.filter(has).length
   const isAllDone = doneCount === itemIds.length
+  const missions = test.missions ?? []
   const pass = (itemId: string) => {
     if (canSave && !has(itemId)) onPassed(itemId)
   }
@@ -86,6 +88,14 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
       done: test.explain.filter((q) => has(`test:explain:${q.id}`)).length,
       total: test.explain.length,
       note: 'Answer in your own words, as if the interviewer asked you. Then compare with the key points; questions where you missed a point go to your flashcards. Saying it out loud in English is great practice.',
+    },
+    {
+      id: 'boss',
+      label: 'Boss',
+      icon: Skull,
+      done: missions.filter((m) => has(missionItemId(m.id))).length,
+      total: missions.length,
+      note: 'One new target, no new theory: everything you need was in the lesson. Capture the flag. Hints and leaving the scope cost points.',
     },
   ]
   const parts = allParts.filter((p) => (p.id === 'choice' ? test.choice.length > 0 : p.total > 0))
@@ -215,6 +225,27 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
             })}
           </div>
         )
+      case 'boss':
+        return (
+          <div className="space-y-4">
+            {missions.map((m) => {
+              const itemId = missionItemId(m.id)
+              return (
+                <MissionCard
+                  key={m.id}
+                  mission={m}
+                  isBoss
+                  isPassed={has(itemId)}
+                  savedPoints={savedCode.get(`${id}:${itemId}`)}
+                  onCapture={(points) => {
+                    if (canSave && !has(itemId)) onSaveCode(`${id}:${itemId}`, String(points))
+                    pass(itemId)
+                  }}
+                />
+              )
+            })}
+          </div>
+        )
     }
   }
 
@@ -243,6 +274,7 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
               test.choice.length > 0 && `${questionCount} questions`,
               test.code.length > 0 && `${test.code.length} coding`,
               test.explain.length > 0 && `${test.explain.length} interview`,
+              missions.length > 0 && `${missions.length} boss`,
               minutes && `${minutes} min`,
             ]
               .filter(Boolean)
@@ -277,7 +309,7 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
               <div
                 role="tablist"
                 aria-label="Test parts"
-                className={cn('grid gap-1 rounded-2xl bg-foreground/[0.05] p-1', parts.length === 3 ? 'grid-cols-3' : parts.length === 2 ? 'grid-cols-2' : 'grid-cols-1')}
+                className={cn('grid gap-1 rounded-2xl bg-foreground/[0.05] p-1', parts.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : parts.length === 3 ? 'grid-cols-3' : parts.length === 2 ? 'grid-cols-2' : 'grid-cols-1')}
               >
                 {parts.map((part, i) => {
                   const isActive = part.id === activeId
@@ -370,8 +402,8 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
                 </p>
                 <p>
                   The questions, explanations and model answers were written for this app by Claude (Anthropic’s AI), using the
-                  references below — they are not copied from a question bank. Every “What does this print?” answer and every coding
-                  test was checked by running real Python. Each explanation links the exact page behind it.
+                  references below — they are not copied from a question bank.
+                  {missions.length === 0 && ' Every “What does this print?” answer and every coding test was checked by running real Python.'} Each explanation links the exact page behind it.
                 </p>
                 {test.sources && test.sources.length > 0 && (
                   <ul className="mt-2 space-y-1">
