@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Must match the Worker name in the Cloudflare dashboard.
+  "name": "portpholio",
+  "compatibility_date": "2026-05-01",
+  "assets": {
+    "directory": "./frontend/dist",
+    // Client-side routes (/roadmap/day/12) get index.html, like the rewrite in frontend/vercel.json.
+    "not_found_handling": "single-page-application",
+    // /roadmap serves roadmap/index.html without redirecting to /roadmap/.
+    "html_handling": "drop-trailing-slash"
+  }
+}
