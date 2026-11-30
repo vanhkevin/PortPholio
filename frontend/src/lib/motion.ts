@@ -27,12 +27,6 @@ export const slide: Variants = {
   exit: (direction: number) => ({ opacity: 0, x: direction * -28, transition: { duration: 0.16, ease: 'easeIn' } }),
 }
 
-export const fadeSwap: Variants = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.24, ease: EASE_OUT } },
-  exit: { opacity: 0, y: -6, transition: { duration: 0.14, ease: 'easeIn' } },
-}
-
 // Fade-up for content that mounts later (data arriving), with an optional per-item delay.
 export function appear(index = 0) {
   return {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarCheck, CircleCheck, Lock, Timer } from 'lucide-react'
+import { CalendarCheck, CircleCheck, Lock, Search, Timer } from 'lucide-react'
 import { ChoiceTest } from '@/components/learn/ChoiceTest'
 import { FlashcardSession } from '@/components/learn/FlashcardSession'
 import { useReviewDeck } from '@/components/learn/ReviewDeckContext'
@@ -14,6 +14,7 @@ import { TheoryCard } from '@/components/roadmap/TheoryCard'
 import { ReviewList } from '@/components/roadmap/ReviewList'
 import type { RoadmapReview } from '@/hooks/useRoadmapReviews'
 import { formatMinutes } from '@/hooks/useStudySessions'
+import type { Course } from '@/data/courses'
 import type { RoadmapTask } from '@/data/roadmap/types'
 import { CourseMapSheet } from '@/components/roadmap/CourseMapSheet'
 import type { RoadmapNote } from '@/hooks/useRoadmapNotes'
@@ -27,10 +28,9 @@ interface TodayViewProps {
   day: StudyDay
   // The first day with work left: flashcards and due reviews show there.
   currentDay: StudyDay
-  // Study tracks the learner can switch between (the main plan first), each with its own days.
-  tracks: Array<{ id: string; title: string }>
-  // About the private track on screen (null on the main plan).
-  trackAbout: string | null
+  // The courses the learner can switch between.
+  courses: Course[]
+  onOpenSearch: () => void
   onSelectTrack: (id: string) => void
   // Calendar date, for reviews and flashcards that fall due.
   today: string
@@ -70,8 +70,8 @@ function SectionTitle({ children }: { children: string }) {
 export function TodayView({
   day,
   currentDay,
-  tracks,
-  trackAbout,
+  courses,
+  onOpenSearch,
   onSelectTrack,
   today,
   doneIds,
@@ -131,9 +131,17 @@ export function TodayView({
 
   return (
     <div>
-      {tracks.length > 1 && (
-        <div role="tablist" aria-label="Study track" className="mb-4 flex gap-1 overflow-x-auto rounded-2xl bg-foreground/[0.05] p-1 [scrollbar-width:none]">
-          {tracks.map((t) => (
+      <button
+        type="button"
+        onClick={onOpenSearch}
+        className="mb-4 flex w-full items-center gap-2.5 rounded-2xl border border-border px-4 py-3 text-left text-sm text-muted-foreground hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
+      >
+        <Search className="h-4 w-4 shrink-0" />
+        <span className="min-w-0 flex-1 truncate">{courses.length > 1 ? `Search all ${courses.length} courses…` : 'Search every day…'}</span>
+      </button>
+      {!isDesktop && courses.length > 1 && (
+        <div role="tablist" aria-label="Course" className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-foreground/[0.05] p-1 sm:grid-cols-4">
+          {courses.map((t) => (
             <button
               key={t.id}
               type="button"
@@ -141,20 +149,20 @@ export function TodayView({
               aria-selected={t.id === day.track}
               onClick={() => t.id !== day.track && onSelectTrack(t.id)}
               className={cn(
-                'shrink-0 flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition-colors',
+                'flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-sm font-semibold transition-colors',
                 t.id === day.track ? 'bg-background shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:bg-foreground/[0.05]'
               )}
             >
-              {t.title}
+              <t.icon className="h-4 w-4 shrink-0" />
+              <span className="truncate">{t.title}</span>
             </button>
           ))}
         </div>
       )}
-      {trackAbout && <p className="mb-4 text-xs leading-relaxed text-muted-foreground">{trackAbout}</p>}
       {!isDesktop && <CourseMapSheet day={day} currentDay={currentDay} doneIds={doneIds} onSelect={onSelectDay} />}
 
-      <AnimatePresence mode="wait" custom={direction}>
-        <motion.div key={day.number} custom={direction} variants={slide} initial="enter" animate="center" exit="exit">
+      <AnimatePresence mode="wait" initial={false} custom={direction}>
+        <motion.div key={`${day.track}-${day.number}`} custom={direction} variants={slide} initial="enter" animate="center" exit="exit">
           <motion.div variants={section} className={cn('flex items-end justify-between gap-3', !isDesktop && 'mt-5')}>
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">

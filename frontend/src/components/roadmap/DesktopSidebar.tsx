@@ -1,30 +1,32 @@
 import { motion } from 'framer-motion'
-import { CalendarCheck, Library, Map as MapIcon, NotebookPen, type LucideIcon } from 'lucide-react'
+import { BookOpen, LayoutGrid, NotebookPen, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SPRING } from '@/lib/motion'
 import { getTrackPercent, type StudyDay } from '@/data/roadmap/studyDays'
 import { CourseMap } from '@/components/roadmap/CourseMap'
+import type { Course } from '@/data/courses'
 import type { RoadmapTab } from '@/components/roadmap/BottomTabBar'
 
 const NAV: Array<{ id: RoadmapTab; label: string; icon: LucideIcon }> = [
-  { id: 'today', label: 'Today', icon: CalendarCheck },
-  { id: 'plan', label: 'Plan', icon: MapIcon },
-  { id: 'library', label: 'Library', icon: Library },
+  { id: 'today', label: 'Study', icon: BookOpen },
+  { id: 'courses', label: 'Courses', icon: LayoutGrid },
   { id: 'notes', label: 'Notes', icon: NotebookPen },
 ]
 
 interface DesktopSidebarProps {
   tab: RoadmapTab
+  courses: Course[]
   selectedDay: StudyDay
   currentDay: StudyDay
   doneIds: Set<string>
   onChangeTab: (tab: RoadmapTab) => void
   onOpenDay: (day: number) => void
+  onSelectCourse: (id: string) => void
 }
 
-export function DesktopSidebar({ tab, selectedDay, currentDay, doneIds, onChangeTab, onOpenDay }: DesktopSidebarProps) {
+export function DesktopSidebar({ tab, courses, selectedDay, currentDay, doneIds, onChangeTab, onOpenDay, onSelectCourse }: DesktopSidebarProps) {
   return (
-    <nav className="flex max-h-[calc(100dvh-9rem)] flex-col gap-8" aria-label="Roadmap">
+    <nav className="flex max-h-[calc(100dvh-9rem)] flex-col gap-6" aria-label="Roadmap">
       <ul className="flex flex-col gap-1">
         {NAV.map(({ id, label, icon: Icon }) => (
           <li key={id}>
@@ -45,13 +47,38 @@ export function DesktopSidebar({ tab, selectedDay, currentDay, doneIds, onChange
         ))}
       </ul>
 
+      {courses.length > 1 && (
+        <section>
+          <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Courses</p>
+          <ul className="flex flex-col gap-0.5">
+            {courses.map((course) => {
+              const isActive = course.id === selectedDay.track
+              return (
+                <li key={course.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectCourse(course.id)}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={cn(
+                      'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors',
+                      isActive ? 'bg-foreground/[0.08] font-semibold' : 'text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground'
+                    )}
+                  >
+                    <course.icon className={cn('h-4 w-4 shrink-0', isActive && 'text-emerald-600 dark:text-emerald-400')} />
+                    <span className="min-w-0 flex-1 truncate">{course.title}</span>
+                    <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">{`${getTrackPercent(course.id, doneIds)}%`}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
       <section className="min-h-0 flex flex-col">
-        <div className="mb-2 flex items-baseline justify-between px-3">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Course map</p>
-          <p className="font-mono text-[11px] text-muted-foreground">{`${getTrackPercent(selectedDay.track, doneIds)}%`}</p>
-        </div>
+        <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Course map</p>
         <div data-course-map-scroll className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 [scrollbar-width:thin]">
-          <CourseMap selectedDay={selectedDay} currentDay={currentDay} doneIds={doneIds} isSelectionShown={tab === 'today'} onSelect={onOpenDay} />
+          <CourseMap key={selectedDay.track} selectedDay={selectedDay} currentDay={currentDay} doneIds={doneIds} isSelectionShown={tab === 'today'} onSelect={onOpenDay} />
         </div>
       </section>
     </nav>

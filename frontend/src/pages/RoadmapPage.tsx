@@ -25,7 +25,7 @@ import { useAddSession, useStudySessions } from '@/hooks/useStudySessions'
 import type { RoadmapTask } from '@/data/roadmap/types'
 import { AccountSheet } from '@/components/roadmap/AccountSheet'
 import { BottomTabBar, type RoadmapTab } from '@/components/roadmap/BottomTabBar'
-import { LibraryView, type LibraryRequest } from '@/components/roadmap/LibraryView'
+import { CoursesView } from '@/components/roadmap/CoursesView'
 import { NotesView } from '@/components/roadmap/NotesView'
 import { PlanView } from '@/components/roadmap/PlanView'
 import { TodayView } from '@/components/roadmap/TodayView'
@@ -33,22 +33,21 @@ import { NEETCODE_150_TOTAL } from '@/data/roadmap/neetcode'
 import { useOwnerSession } from '@/hooks/useOwnerSession'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useRoadmapRoute } from '@/hooks/useSavedView'
+import { useScrollMemory } from '@/hooks/useScrollMemory'
+import { getCourses } from '@/data/courses'
 import { useRoadmapNotes } from '@/hooks/useRoadmapNotes'
 import { useRoadmapProgress, useToggleTask } from '@/hooks/useRoadmapProgress'
 import { useRoadmapResources } from '@/hooks/useRoadmapResources'
-import { MAIN_TRACK, STUDY_DAYS, getCurrentDay, getStudyDay, getStudyDayByDate, getStudyDayOfTask } from '@/data/roadmap/studyDays'
+import { MAIN_TRACK, STUDY_DAYS, getCurrentDay, getStudyDay, getStudyDayByDate, getStudyDayOfTask, getTrackPercent } from '@/data/roadmap/studyDays'
 import { usePrivateTracks } from '@/lib/privateTracks'
 import {
-  ALL_TASKS,
   TASK_BY_ID,
   getActivityDates,
   getNeetCodeSolved,
-  getProgress,
   getStreak,
   getTodayIso,
-  toPercent,
 } from '@/lib/roadmapStats'
-import { EASE_OUT, SPRING, fadeSwap } from '@/lib/motion'
+import { EASE_OUT, SPRING } from '@/lib/motion'
 
 // Re-mounts on change so a new value rolls in instead of snapping.
 function RollingValue({ value }: { value: string }) {
@@ -75,7 +74,7 @@ const PAGE_LOADED_AT = Date.now()
 export default function RoadmapPage() {
   useDocumentTitle('Road to Big Tech · Study plan')
   const today = getTodayIso()
-  const { tab, track: routeTrack, day: routeDay, planMode, libraryTopic, viewPath, goTo } = useRoadmapRoute()
+  const { tab, track: routeTrack, day: routeDay, course: routeCourse, courseMode, viewPath, goTo } = useRoadmapRoute()
   const [isAccountOpen, setIsAccountOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
@@ -100,7 +99,6 @@ export default function RoadmapPage() {
   // Opening a search result: where to look for the words that were searched.
   const [lessonFind, setLessonFind] = useState<LessonFindRequest | null>(null)
   const [dayFind, setDayFind] = useState<{ id: number; query: string } | null>(null)
-  const [libraryRequest, setLibraryRequest] = useState<LibraryRequest | null>(null)
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const location = useLocation()
   const navigate = useNavigate()
@@ -132,13 +130,13 @@ export default function RoadmapPage() {
   const openedTaskId = (location.state as { taskId?: string } | null)?.taskId
   const lessonTask =
     (openedTaskId ? TASK_BY_ID.get(openedTaskId) : undefined) ?? [...TASK_BY_ID.values()].find((t) => t.lessonId === lessonId && t.title.startsWith('Lesson:'))
+  const isFromApp = Boolean((location.state as { isFromApp?: boolean } | null)?.isFromApp)
   const lessonTaskId = lessonTask?.title.startsWith('Lesson:') ? lessonTask.id : null
 
   const doneIds = useMemo(() => new Set(rows.map((r) => r.task_id)), [rows])
   const passedItems = useMemo(() => lessonProgress.data ?? new Set<string>(), [lessonProgress.data])
   const savedCode = useMemo(() => savedCodeQuery.data ?? new Map<string, string>(), [savedCodeQuery.data])
   const activity = useMemo(() => getActivityDates(rows.map((r) => r.completed_at)), [rows])
-  const overall = toPercent(getProgress(ALL_TASKS, doneIds))
   const solved = getNeetCodeSolved(doneIds)
   const streak = getStreak(activity)
   const minutesByDay = useMemo(() => {
@@ -154,10 +152,13 @@ export default function RoadmapPage() {
   const mainCurrentDay = useMemo(() => getCurrentDay(doneIds), [doneIds])
   const currentDay = useMemo(() => getCurrentDay(doneIds, trackDays), [doneIds, trackDays])
   const selectedDay = (routeDay !== null ? getStudyDay(Math.min(routeDay, trackDays.length), trackDays) : undefined) ?? currentDay
-  const todayTasks = mainCurrentDay.tasks
-  const trackOptions = [{ id: MAIN_TRACK, title: 'Big Tech' }, ...(privateTracks.data ?? []).map((t) => ({ id: t.id, title: t.title }))]
+  // Private courses only for the signed-in owner (the query keeps its data after signing out).
+  const courses = useMemo(() => getCourses(isOwner ? (privateTracks.data ?? []) : []), [isOwner, privateTracks.data])
+  const coursePercent = getTrackPercent(selectedDay.track, doneIds)
+  const courseTitle = courses.find((c) => c.id === selectedDay.track)?.title ?? 'Course'
   // A lesson of a private track opened before the track has loaded.
   const isLessonLoading = Boolean(lessonId) && !lesson && (!isSessionReady || (isOwner && privateTracks.isLoading))
+  const scrollToTopNext = useScrollMemory({ lessonId: lesson?.id, viewPath, tab, hasHash: location.hash !== '' })
   const runningTask = focus.timer?.taskId ? TASK_BY_ID.get(focus.timer.taskId) : undefined
 
   useEffect(() => {
@@ -268,9 +269,14 @@ export default function RoadmapPage() {
     )
   }
 
-  function changeTab(next: RoadmapTab, extra: { libraryTopic?: 'all' } = {}) {
-    goTo({ tab: next, ...extra })
-    window.scrollTo({ top: 0 })
+  // The tab that is already open goes back to its start: the current day, the list of courses.
+  function changeTab(next: RoadmapTab) {
+    if (next === tab && !lesson) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      if (next === 'courses') goTo({ course: null })
+      return
+    }
+    goTo({ tab: next, course: null })
   }
 
   // Ctrl+K / ⌘K opens search from anywhere.
@@ -301,12 +307,12 @@ export default function RoadmapPage() {
 
   useEffect(() => {
     if (!pendingAnchor || !lesson) return
-    const first = setTimeout(() => scrollToAnchor(pendingAnchor), 450)
-    // The lesson animates in; a second try lands exactly once the layout has settled.
+    const first = setTimeout(() => scrollToAnchor(pendingAnchor), 60)
+    // Diagrams and editors get their height later; a second try lands exactly.
     const second = setTimeout(() => {
       scrollToAnchor(pendingAnchor)
       setPendingAnchor(null)
-    }, 1100)
+    }, 900)
     return () => {
       clearTimeout(first)
       clearTimeout(second)
@@ -315,25 +321,20 @@ export default function RoadmapPage() {
 
   // With `query`, the lesson opens its find bar on the first match (inside or after `anchor`).
   function openLessonById(id: string, anchor?: string, query?: string) {
-    if (query && query.trim().length >= 2) {
-      navigate(`/roadmap/learn/${id}`)
-      window.scrollTo({ top: 0 })
-      setLessonFind({ id: Date.now(), lessonId: id, query: query.trim(), anchor })
-    } else if (anchor) navigate(`/roadmap/learn/${id}#${encodeURIComponent(anchor)}`)
-    else {
-      navigate(`/roadmap/learn/${id}`)
-      window.scrollTo({ top: 0 })
-    }
+    const hasQuery = query !== undefined && query.trim().length >= 2
+    // From lesson to lesson the history entry is replaced, so Back still leaves the lessons.
+    navigate(`/roadmap/learn/${id}${anchor && !hasQuery ? `#${encodeURIComponent(anchor)}` : ''}`, { state: { isFromApp: true }, replace: Boolean(lesson) && isFromApp })
+    if (hasQuery) setLessonFind({ id: Date.now(), lessonId: id, query: query.trim(), anchor })
   }
 
   function handleSearchSelect(entry: SearchEntry, query: string) {
     const { action } = entry
-    if (action.type === 'lesson') openLessonById(action.lessonId, action.anchor, query)
-    else if (action.type === 'library') {
-      changeTab('library', { libraryTopic: 'all' })
-      setLibraryRequest({ id: Date.now(), query, entryId: action.entryId })
-    } else {
-      openDayOfDate(action.date)
+    if (!action) return
+    // A test is closed until it is opened, so there is no text to look for yet.
+    if (action.type === 'lesson') openLessonById(action.lessonId, action.anchor, entry.kind === 'test' ? undefined : query)
+    else {
+      if (action.type === 'date') openDayOfDate(action.date)
+      else studyCourse(action.track, action.day)
       if (query.length >= 2) setDayFind({ id: Date.now(), query })
     }
   }
@@ -346,13 +347,12 @@ export default function RoadmapPage() {
 
   function openLesson(task: RoadmapTask) {
     if (!task.lessonId) return
-    navigate(`/roadmap/learn/${task.lessonId}`, { state: { taskId: task.id } })
-    window.scrollTo({ top: 0 })
+    navigate(`/roadmap/learn/${task.lessonId}`, { state: { taskId: task.id, isFromApp: true } })
   }
 
   function closeLesson() {
-    navigate(viewPath)
-    window.scrollTo({ top: 0 })
+    if (isFromApp) navigate(-1)
+    else navigate(viewPath)
   }
 
   function handleSaveCode(key: string, code: string) {
@@ -361,15 +361,19 @@ export default function RoadmapPage() {
 
   // A study day of the track on Today by number; null = its current day.
   function openDay(day: number | null) {
-    goTo({ tab: 'today', day: day === currentDay.number ? null : day })
-    window.scrollTo({ top: 0 })
+    studyCourse(selectedDay.track, day)
   }
 
-  // A day of the main plan (Plan tab, notes, search results).
-  function openMainDay(day: number) {
-    goTo({ tab: 'today', track: MAIN_TRACK, day: day === mainCurrentDay.number ? null : day })
-    window.scrollTo({ top: 0 })
+  // A day of a course on Study; null = its current day.
+  function studyCourse(track: string, day: number | null) {
+    const days = courses.find((c) => c.id === track)?.days ?? STUDY_DAYS
+    scrollToTopNext()
+    if (selectedDay.track === track && tab === 'today' && !lesson && (day ?? currentDay.number) === selectedDay.number) window.scrollTo({ top: 0 })
+    goTo({ tab: 'today', track, day: day === getCurrentDay(doneIds, days).number ? null : day })
   }
+
+  // A day of the main plan (its course pages, notes).
+  const openMainDay = (day: number) => studyCourse(MAIN_TRACK, day)
 
   // Something saved under a calendar date of the plan (a note, a search result).
   const openDayOfDate = (date: string) => openMainDay(getStudyDayByDate(date).number)
@@ -456,11 +460,13 @@ export default function RoadmapPage() {
         </div>
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 pb-2.5 lg:max-w-[1440px] lg:px-8 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
           <span>
-            <RollingValue value={`${overall}%`} /> plan
+            <RollingValue value={`${coursePercent}%`} /> {courseTitle}
           </span>
-          <span>
-            <RollingValue value={`${solved}/${NEETCODE_150_TOTAL}`} /> NeetCode
-          </span>
+          {selectedDay.track === MAIN_TRACK && (
+            <span>
+              <RollingValue value={`${solved}/${NEETCODE_150_TOTAL}`} /> NeetCode
+            </span>
+          )}
           <span className="flex items-center gap-1">
             <motion.span key={streak} initial={{ scale: 0.6, rotate: -15 }} animate={{ scale: 1, rotate: 0 }} transition={SPRING}>
               <Flame className="h-3.5 w-3.5 text-orange-500" />
@@ -482,6 +488,8 @@ export default function RoadmapPage() {
           <aside className="sticky top-32 self-start">
             <DesktopSidebar
               tab={tab}
+              courses={courses}
+              onSelectCourse={(id) => studyCourse(id, null)}
               selectedDay={selectedDay}
               currentDay={currentDay}
               doneIds={doneIds}
@@ -491,11 +499,12 @@ export default function RoadmapPage() {
           </aside>
         )}
         <main className="min-w-0">
-          <AnimatePresence mode="wait" initial={false}>
+          {/* A new presence per screen: what is on it appears at once, with no entrance or exit animation. */}
+          <AnimatePresence key={lesson ? lesson.id : tab} initial={false}>
             {isLessonLoading ? (
               <motion.div key="lesson-loading" className="h-64 rounded-2xl bg-foreground/[0.04] animate-pulse" />
             ) : lesson ? (
-              <motion.div key={`lesson-${lesson.id}`} variants={fadeSwap} initial="initial" animate="animate" exit="exit">
+              <motion.div key={`lesson-${lesson.id}`}>
                 <LessonView
                   findRequest={lessonFind}
                   onFindMiss={(request) => request.anchor && setPendingAnchor(request.anchor)}
@@ -521,15 +530,15 @@ export default function RoadmapPage() {
                 />
               </motion.div>
             ) : (
-              <motion.div key={tab} variants={fadeSwap} initial="initial" animate="animate" exit="exit">
+              <motion.div key={tab}>
         {tab === 'today' && isTrackLoading && <div className="h-64 rounded-2xl bg-foreground/[0.04] animate-pulse" />}
         {tab === 'today' && !isTrackLoading && (
           <TodayView
             day={selectedDay}
             currentDay={currentDay}
-            tracks={trackOptions}
-            trackAbout={activeTrack ? `${activeTrack.about} Checked against its sources on ${activeTrack.checkedOn}.` : null}
-            onSelectTrack={(id: string) => goTo({ track: id, day: null })}
+            courses={courses}
+            onOpenSearch={() => setIsSearchOpen(true)}
+            onSelectTrack={(id: string) => studyCourse(id, null)}
             today={today}
             doneIds={doneIds}
             isOwner={isOwner}
@@ -556,26 +565,50 @@ export default function RoadmapPage() {
             onTestPassed={handleTestPassed}
           />
         )}
-        {tab === 'plan' && (
-          <PlanView
+        {tab === 'courses' && (
+          <CoursesView
+            courses={courses}
+            isLoading={isOwner && privateTracks.isLoading}
+            openId={routeCourse}
+            activeId={selectedDay.track}
+            selectedDay={selectedDay.number}
+            mode={courseMode}
             doneIds={doneIds}
-            today={today}
-            onToggle={handleToggle}
-            onOpenDay={openMainDay}
-            currentDay={mainCurrentDay}
-            sessions={sessions}
-            passed={passedItems}
-            savedCode={savedCode}
-            onOpenLesson={(id) => openLessonById(id)}
-            mode={planMode}
-            onChangeMode={(mode) => goTo({ planMode: mode })}
+            onOpen={(id) => {
+              scrollToTopNext()
+              goTo({ course: id })
+            }}
+            onChangeMode={(mode) => goTo({ courseMode: mode })}
+            onStudy={studyCourse}
+            topics={
+              <PlanView
+                doneIds={doneIds}
+                today={today}
+                onToggle={handleToggle}
+                onOpenDay={openMainDay}
+                currentDay={mainCurrentDay}
+                sessions={sessions}
+                passed={passedItems}
+                savedCode={savedCode}
+                onOpenLesson={(id) => openLessonById(id)}
+                mode="topics"
+              />
+            }
+            schedule={
+              <PlanView
+                doneIds={doneIds}
+                today={today}
+                onToggle={handleToggle}
+                onOpenDay={openMainDay}
+                currentDay={mainCurrentDay}
+                sessions={sessions}
+                passed={passedItems}
+                savedCode={savedCode}
+                onOpenLesson={(id) => openLessonById(id)}
+                mode="schedule"
+              />
+            }
           />
-        )}
-        {tab === 'library' && (
-          <LibraryView
-            request={libraryRequest}
-            topic={libraryTopic}
-            onChangeTopic={(topic) => goTo({ libraryTopic: topic })} onOpenLesson={(id, query) => openLessonById(id, undefined, query)} />
         )}
         {tab === 'notes' && (
           <NotesView
@@ -627,7 +660,7 @@ export default function RoadmapPage() {
       </AnimatePresence>
 
       {!isDesktop && <BottomTabBar active={tab} onChange={changeTab} />}
-      <SearchDialog isOpen={isSearchOpen} notes={notesQuery.data ?? []} onClose={() => setIsSearchOpen(false)} onSelect={handleSearchSelect} />
+      <SearchDialog isOpen={isSearchOpen} courses={courses} activeCourse={selectedDay.track} notes={notesQuery.data ?? []} onClose={() => setIsSearchOpen(false)} onSelect={handleSearchSelect} />
       <FocusSheet
         isOpen={isFocusOpen}
         isRunning={focus.timer !== null}
@@ -635,7 +668,7 @@ export default function RoadmapPage() {
         targetSeconds={focus.targetSeconds}
         isTargetReached={focus.isTargetReached}
         runningTaskTitle={runningTask?.title ?? null}
-        tasks={todayTasks}
+        tasks={currentDay.tasks}
         todayMinutes={minutesByDay.get(today) ?? 0}
         isSaving={addSession.isPending}
         onStart={handleFocusStart}

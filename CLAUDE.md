@@ -31,7 +31,7 @@ App học tập cá nhân (PWA), người dùng học hằng ngày trên iPhone 
   Không có tiếng Việt trên giao diện; chỉ công cụ bôi đen để dịch (`SelectionTranslator`) mới hiện tiếng Việt.
 - Thuật ngữ khó trong bài: đánh dấu `[[key]]` hoặc `[[key|chữ hiển thị]]`, và thêm vào
   `frontend/src/data/lessons/glossary.ts` dạng `{ area, en, example }`: giải thích tiếng Anh dễ hiểu +
-  **một ví dụ thực tế**. `area` quyết định chủ đề trong tab Library.
+  **một ví dụ thực tế**. `area` là nhóm của từ.
 - Thẻ lý thuyết chỉ chọn kiến thức đáng giá nhất: hay hỏi khi phỏng vấn, dùng nhiều khi đi làm, rèn tư
   duy. Mỗi thẻ trả lời: nhận ra khi nào dùng, mô hình tư duy, mẫu dùng lại, đánh đổi, lỗi hay gặp, dùng ở đâu
   khi đi làm.
@@ -58,15 +58,14 @@ Mỗi bài mới phải có đủ:
 - Chạy `npm run check:lessons` (chạy Python thật trên mọi ví dụ, bài tập và câu "What does this print?").
 - Thêm task vào lịch trong `frontend/src/data/roadmap/plan.ts`. Đổi lịch không được làm đổi id của task
   ở các ngày khác (id = `ngày:slug-tiêu-đề`; tiến độ đã lưu dựa vào id).
-- Mục lục bài, tìm kiếm và tab Library tự sinh từ cấu trúc bài (`## heading`, bài tập, sơ đồ động).
+- Mục lục bài và tìm kiếm tự sinh từ cấu trúc bài (`## heading`, bài tập, sơ đồ động).
   Sơ đồ động mới: thêm vào `components/learn/visuals` và `VISUAL_TITLES`.
 - Thẻ AI/Career nằm ở `data/roadmap/practicalReferences.ts`, gắn vào task theo tiêu đề (`PRACTICAL_RULES`).
-  Key mới trong `CS_REFERENCES` cần thêm vào `CS_GROUPS` trong `data/library.ts`.
-- Tab Library không liệt kê 150 bài NeetCode (đã có ở Today) — người dùng không muốn.
+- Không còn tab Library (bỏ 12/2026): mọi kiến thức tìm qua ô tìm kiếm, kết quả xếp theo khóa và Day.
 
 ### Khóa học, lộ trình tháng và bài kiểm tra
 - Lộ trình chia theo tháng từ 16/11/2026: `m1` (16/11–13/12), `m2` (14/12–31/12), từ 2027 là các phase cũ.
-- Plan → **Course** (`data/course.ts`, `components/roadmap/CourseView.tsx`) gom mọi thứ theo chủ đề; người học
+- Courses → Big Tech → **Topics** (`data/course.ts`, `components/roadmap/CourseView.tsx`) gom mọi thứ theo chủ đề; người học
   học bất kỳ bài nào, lúc nào; test của bài nằm cuối mỗi bài (làm lại được). Bài mới phải thêm vào đúng module ở đây.
 - Bài chưa viết trong lịch dùng `plannedLesson(id, title, kind)` trong `plan.ts`; khi viết bài, `id` và `title`
   phải trùng y hệt để id task không đổi (plan.ts báo lỗi nếu lệch).
@@ -94,7 +93,7 @@ Mỗi bài mới phải có đủ:
 - Test đã pass thì luôn tính là pass; làm lại thoải mái (kết quả mỗi lần + điểm cao nhất lưu trong `choice-state`).
 - URL giữ màn hình đang mở (`hooks/useSavedView.ts` → `useRoadmapRoute`): `/roadmap/today` (Day hiện tại),
   `/roadmap/day/<n>` (`#test` = cuộn tới bài test), link cũ `/roadmap/today/<ngày>` tự chuyển sang Day chứa ngày đó,
-  `/roadmap/plan/course|schedule`, `/roadmap/library[/<topic>]`, `/roadmap/notes`, `/roadmap/learn/<id>[#<mục>]`.
+  `/roadmap/courses[/<khóa>[/topics|schedule]]`, `/roadmap/notes`, `/roadmap/learn/<id>[#<mục>]`.
   `/roadmap` (start_url của PWA) mở lại tab lần trước, Today luôn mở Day hiện tại. Đổi Day/chế độ/topic dùng `replace`,
   đổi tab thì thêm vào lịch sử. Màn hình mới phải có path, không giữ trạng thái chỉ trong state.
 - Flashcard (`lib/reviewDeck.ts`, lưu trong roadmap_code key `review-deck`, ôn 1/3/7/30 ngày): câu trắc nghiệm sai,
@@ -103,11 +102,13 @@ Mỗi bài mới phải có đủ:
   qua từng thẻ không đọc được chứ không xóa cả bộ.
 - Key lưu đáp án của test luôn bắt đầu bằng id của test (`<id>:test:…`). Đừng đặt tên biến cục bộ là `id`
   trong `LessonTestCard` (12–16/11/2026 lỗi này làm đáp án lưu sai key; có đọc bù key cũ).
-- Tìm kiếm (Library `searchLibrary`, ô tìm chung `lib/searchIndex.ts`) đọc được câu hỏi: `getQueryTokens` (`lib/normalize.ts`)
-  bỏ từ để hỏi ("what is", "how does", "là gì"); chữ 1 ký tự chỉ khớp nguyên từ ("o" trong "big o"); không mục nào đủ
-  mọi từ thì hiện mục khớp nhiều từ nhất, và mục có cả tiêu đề nằm trong câu hỏi luôn được giữ. Câu hỏi hay gặp mà chưa
-  có từ trong glossary thì thêm vào glossary (đó là "câu trả lời" hiện đầu tiên).
-- Bài có id `sd-` hiện ở chủ đề System design của Library (`lessonTopic` trong `data/library.ts`).
+- Ba tab: **Study** (id `today`), **Courses**, **Notes**; 4 khóa trong `data/courses.ts`. Link cũ `/roadmap/plan…`, `/roadmap/library…` tự chuyển.
+- Tìm kiếm (`lib/searchIndex.ts`, `SearchDialog`) đọc mọi Day của mọi khóa, xếp theo khóa → Day; từ, hàm Python, thẻ lý thuyết hiện ngay
+  thành câu trả lời. **Không đưa đáp án, giải thích, lời giải, gợi ý, flag vào chỉ mục.** Block bài mới phải thêm vào `lessonEntries`.
+  Đọc được câu hỏi: `getQueryTokens` (`lib/normalize.ts`) bỏ từ để hỏi ("what is", "là gì"); chữ 1 ký tự chỉ khớp nguyên từ ("o" trong
+  "big o"); câu hỏi hay gặp mà chưa có từ trong glossary thì thêm vào glossary.
+- Chuyển màn hình không có hiệu ứng vào/ra, và cuộn do `hooks/useScrollMemory.ts` lo: back từ bài học về đúng chỗ cũ. CSS bật
+  `scroll-behavior: smooth`, nên nhảy trang phải dùng `jumpTo` (instant); đừng gọi `window.scrollTo` cạnh `navigate` (màn hình cũ bị giật).
 
 ### Dữ liệu và đồng bộ giữa các máy
 - Đọc Supabase qua `fetchAllRows` (vượt giới hạn 1.000 dòng, cần `order` ổn định).

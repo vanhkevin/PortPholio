@@ -138,12 +138,15 @@ export interface TermPlace {
 }
 
 let termPlaces: Map<string, TermPlace> | null = null
+let termLessonCount = 0
 
 // The first lesson block that explains a glossary word, in course order; null for a word no lesson uses.
 export function getTermPlace(term: string): TermPlace | null {
-  if (!termPlaces) {
+  // Private tracks add lessons once they have loaded.
+  if (!termPlaces || termLessonCount !== LESSON_BY_ID.size) {
     termPlaces = new Map()
-    for (const lesson of LESSONS) {
+    termLessonCount = LESSON_BY_ID.size
+    for (const lesson of LESSON_BY_ID.values()) {
       for (const key of getLessonTerms(lesson)) {
         if (termPlaces.has(key)) continue
         const mark = `[[${key}`

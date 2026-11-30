@@ -1,25 +1,58 @@
-import { LESSONS, VISUAL_TITLES, blockAnchor, getSectionHeading, getTermPlace, sectionAnchor, splitTextSections, toPlainText } from '@/data/lessons'
+import {
+  LESSONS,
+  LESSON_ANCHORS,
+  LESSON_BY_ID,
+  LESSON_TESTS,
+  VISUAL_TITLES,
+  blockAnchor,
+  getSectionHeading,
+  getTermPlace,
+  sectionAnchor,
+  splitTextSections,
+  toPlainText,
+} from '@/data/lessons'
 import { GLOSSARY } from '@/data/lessons/glossary'
-import { WEEKS } from '@/data/roadmap/plan'
-import { getStudyDayByDate } from '@/data/roadmap/studyDays'
-import { LIBRARY } from '@/data/library'
+import type { Lesson, LessonTest } from '@/data/lessons/types'
+import { PYTHON_REFERENCE, type ReferenceItem } from '@/data/reference/python'
+import { CATEGORY_REFERENCES, CS_REFERENCES, PYTHON_REFERENCES, SD_REFERENCES } from '@/data/roadmap/references'
+import { AI_REFERENCES, CAREER_REFERENCES } from '@/data/roadmap/practicalReferences'
+import { MAIN_TRACK, getStudyDayByDate, getTrackDays } from '@/data/roadmap/studyDays'
+import type { TaskReference } from '@/data/roadmap/types'
 import { getQueryTokens, normalize } from '@/lib/normalize'
 
-export type SearchGroup = 'Lessons' | 'Reference' | 'Theory' | 'Words' | 'Problems' | 'Plan' | 'Notes'
+// Search over every study day of every course: lessons and their parts, tests (questions only, never
+// answers or flags), tasks and problems. Words, Python functions and theory cards are shown as answers.
+
+export type SearchKind = 'day' | 'lesson' | 'section' | 'exercise' | 'mission' | 'spot' | 'visual' | 'test' | 'problem' | 'task' | 'note' | 'word' | 'ref' | 'theory'
 
 export type SearchAction =
   | { type: 'lesson'; lessonId: string; anchor?: string }
-  | { type: 'day'; date: string }
-  // A theory card in the Library.
-  | { type: 'library'; entryId: string }
+  | { type: 'day'; track: string; day: number }
+  // Notes are saved under a calendar date of the main plan.
+  | { type: 'date'; date: string }
+
+export type SearchCard =
+  | { kind: 'word'; title: string; en: string; example: string }
+  | { kind: 'ref'; item: ReferenceItem }
+  | { kind: 'theory'; reference: TaskReference }
+
+export interface SearchCourse {
+  id: string
+  title: string
+}
 
 export interface SearchEntry {
   id: string
-  group: SearchGroup
+  kind: SearchKind
+  // Course (track) id; null for notes and for cards of no single course.
+  course: string | null
+  day: number | null
   title: string
   subtitle: string
-  action: SearchAction
-  // Normalised text used for matching.
+  action: SearchAction | null
+  card?: SearchCard
+  // Plain text, for the snippet.
+  text: string
   titleKey: string
   textKey: string
 }
@@ -31,136 +64,340 @@ export interface SearchNote {
   content: string
 }
 
-// Plan items and notes are saved under a calendar date of the plan; show the study day it became.
-const dayLabel = (date: string) => `Day ${getStudyDayByDate(date).number}`
-
-function entry(id: string, group: SearchGroup, title: string, subtitle: string, action: SearchAction, text = ''): SearchEntry {
-  return { id, group, title, subtitle, action, titleKey: normalize(title), textKey: normalize(`${title} ${subtitle} ${text}`) }
+export interface SearchHit {
+  entry: SearchEntry
+  snippet: string | null
 }
 
-let staticEntries: SearchEntry[] | null = null
+export interface DayHits {
+  day: number | null
+  title: string
+  hits: SearchHit[]
+}
 
-// Lessons, their sections, glossary words and the study plan never change at run time.
-function buildStaticEntries(): SearchEntry[] {
-  const entries: SearchEntry[] = []
+export interface SearchResults {
+  cards: SearchHit[]
+  courses: Array<{ course: SearchCourse; days: DayHits[]; dayCount: number }>
+  notes: SearchHit[]
+}
 
-  for (const lesson of LESSONS) {
-    entries.push(entry(`lesson:${lesson.id}`, 'Lessons', lesson.title, 'Lesson', { type: 'lesson', lessonId: lesson.id }, lesson.summary))
-    lesson.blocks.forEach((block, i) => {
-      const anchor = blockAnchor(i)
-      if (block.type === 'text') {
-        const parts = splitTextSections(block.md)
-        parts.forEach((part, j) => {
-          // Text before the block's first heading is searched with that first section.
-          if (j === 0 && parts.length > 1 && !getSectionHeading(part)) return
-          const body = j === 1 && !getSectionHeading(parts[0]) ? `${parts[0]}\n${part}` : part
-          const id = j === 0 ? `section:${lesson.id}:${i}` : `section:${lesson.id}:${i}-${j}`
-          entries.push(entry(id, 'Lessons', getSectionHeading(part) ?? lesson.title, lesson.title, { type: 'lesson', lessonId: lesson.id, anchor: sectionAnchor(i, j) }, toPlainText(body)))
+type EntryInput = Omit<SearchEntry, 'titleKey' | 'textKey'> & { aliases?: string }
+
+function toEntry({ aliases, ...input }: EntryInput): SearchEntry {
+  const titleKey = normalize(`${input.title} ${aliases ?? ''}`)
+  return { ...input, titleKey, textKey: normalize(`${input.title} ${aliases ?? ''} ${input.text}`) }
+}
+
+function referenceText(ref: TaskReference): string {
+  return [
+    ref.summary ?? '',
+    ...(ref.recognize ?? []),
+    ...(ref.inWork ?? []),
+    ...ref.points,
+    ...(ref.complexity ?? []).map((c) => `${c.op} ${c.cost} ${c.note ?? ''}`),
+    ref.example ?? '',
+    ...(ref.pitfalls ?? []).flatMap((p) => [p.title, p.fix]),
+    ref.interview?.when ?? '',
+    ...(ref.quiz ?? []).flatMap((q) => [q.question, q.answer]),
+  ]
+    .join('\n')
+    .replace(/`/g, '')
+}
+
+// Questions only: the options, explanations, solutions, hints and flags stay out.
+function testText(test: LessonTest): string {
+  return toPlainText(
+    [
+      ...test.choice.map((q) => q.question),
+      ...test.code.flatMap((q) => [q.title, q.prompt]),
+      ...test.explain.map((q) => q.question),
+      ...(test.missions ?? []).flatMap((m) => [m.title, m.story, m.objective]),
+    ].join('\n')
+  )
+}
+
+function lessonEntries(lesson: Lesson, course: string, day: number | null): SearchEntry[] {
+  const place = { course, day }
+  const entries: EntryInput[] = []
+  const add = (kind: SearchKind, key: string, title: string, subtitle: string, anchor: string | undefined, text: string) =>
+    entries.push({ ...place, id: `${kind}:${lesson.id}:${key}`, kind, title, subtitle, action: { type: 'lesson', lessonId: lesson.id, anchor }, text })
+  add('lesson', '', lesson.title, 'Lesson', undefined, lesson.summary)
+  // Callouts, examples and diagrams belong to the section they follow.
+  let section: EntryInput | null = null
+  const append = (text: string) => {
+    const target = section ?? entries[0]
+    target.text += `\n${text}`
+  }
+  lesson.blocks.forEach((block, i) => {
+    const anchor = blockAnchor(i)
+    switch (block.type) {
+      case 'text':
+        splitTextSections(block.md).forEach((part, j) => {
+          const heading = getSectionHeading(part)
+          if (!heading) return append(toPlainText(part))
+          add('section', `${i}-${j}`, heading, lesson.title, sectionAnchor(i, j), toPlainText(part.replace(/^## .*$/m, '')))
+          section = entries[entries.length - 1]
         })
-      } else if (block.type === 'exercise') {
-        entries.push(entry(`exercise:${lesson.id}:${block.id}`, 'Lessons', block.title, `Exercise · ${lesson.title}`, { type: 'lesson', lessonId: lesson.id, anchor }, toPlainText(block.prompt)))
-      } else if (block.type === 'visual') {
-        entries.push(entry(`visual:${lesson.id}:${i}`, 'Lessons', VISUAL_TITLES[block.visual], `Animated diagram · ${lesson.title}`, { type: 'lesson', lessonId: lesson.id, anchor }))
-      }
-    })
-  }
-
-  for (const item of LIBRARY) {
-    if (item.kind === 'ref') {
-      const ref = entry(`reference:${item.id}`, 'Reference', item.title, `${item.item.module} · ${item.summary}`, { type: 'library', entryId: item.id }, item.search)
-      // Its search words ("popleft" for deque) rank like its name.
-      entries.push({ ...ref, titleKey: normalize(`${item.title} ${item.item.aliases ?? ''}`) })
-      continue
+        break
+      case 'callout':
+        append(toPlainText(block.md))
+        break
+      case 'code':
+        append(`${block.code}\n${block.caption ?? ''}`)
+        break
+      case 'diagram':
+        append(block.caption ?? '')
+        break
+      case 'quiz':
+        append(block.items.map((q) => q.question).join('\n'))
+        break
+      case 'exercise':
+        add('exercise', block.id, block.title, `Exercise · ${lesson.title}`, anchor, toPlainText(block.prompt))
+        break
+      case 'visual':
+        add('visual', String(i), VISUAL_TITLES[block.visual], `Animated diagram · ${lesson.title}`, anchor, block.caption ?? '')
+        break
+      case 'mission':
+        add('mission', block.mission.id, block.mission.title, `Mission · ${lesson.title}`, anchor, toPlainText(`${block.mission.story}\n${block.mission.objective}`))
+        break
+      case 'spot':
+        add('spot', block.challenge.id, block.challenge.title, `Spot the hole · ${lesson.title}`, anchor, toPlainText(block.challenge.prompt))
+        break
     }
-    if (item.kind !== 'theory') continue
-    const topic = item.topic === 'sd' ? 'System design' : item.topic === 'ai' ? 'AI engineering' : item.topic === 'cs' ? 'CS' : item.topic === 'dsa' ? 'DSA' : item.topic === 'career' ? 'Career' : 'Python'
-    entries.push(entry(`theory:${item.id}`, 'Theory', item.title, `Theory card · ${topic}`, { type: 'library', entryId: item.id }, item.search))
-  }
+  })
+  const test = LESSON_TESTS[lesson.id]
+  if (test) add('test', '', `Test: ${lesson.title}`, 'Questions of the test', LESSON_ANCHORS.finish, testText(test))
+  return entries.map(toEntry)
+}
 
-  // A word opens the first block that explains it.
-  for (const [key, value] of Object.entries(GLOSSARY)) {
-    const place = getTermPlace(key)
-    entries.push(entry(`word:${key}`, 'Words', key, `${value.en} — e.g. ${value.example}`, { type: 'lesson', lessonId: place?.lessonId ?? LESSONS[0].id, anchor: place?.anchor }))
-  }
-
-  const seenProblems = new Set<string>()
-  const seenTasks = new Set<string>()
-  for (const week of WEEKS) {
-    entries.push(entry(`week:${week.id}`, 'Plan', week.label, week.goal, { type: 'day', date: week.start }))
-    for (const day of week.days) {
-      for (const task of day.tasks) {
-        if (task.difficulty) {
-          if (seenProblems.has(task.title)) continue
-          seenProblems.add(task.title)
-          const [name, category] = task.title.split(' · ')
-          entries.push(entry(`problem:${task.id}`, 'Problems', name, `${category ?? ''} · ${task.difficulty} · ${week.label}, ${dayLabel(day.date)}`, { type: 'day', date: day.date }))
-        } else {
-          if (seenTasks.has(task.title)) continue
-          seenTasks.add(task.title)
-          entries.push(entry(`task:${task.id}`, 'Plan', task.title, `${week.label} · ${dayLabel(day.date)}`, { type: 'day', date: day.date }))
-        }
+function courseEntries(course: string): SearchEntry[] {
+  const entries: SearchEntry[] = []
+  const lessonIds = new Set<string>()
+  const seen = new Set<string>()
+  const isNew = (key: string) => !seen.has(key) && Boolean(seen.add(key))
+  let weekId = ''
+  for (const day of getTrackDays(course)) {
+    const action: SearchAction = { type: 'day', track: course, day: day.number }
+    const place = { course, day: day.number, action }
+    // The week's name and goal are searched with its first day.
+    const weekText = day.week.id === weekId ? '' : `${day.week.label} ${day.week.goal}`
+    weekId = day.week.id
+    entries.push(toEntry({ ...place, id: `day:${course}:${day.number}`, kind: 'day', title: day.title, subtitle: day.week.label, text: weekText }))
+    for (const task of day.tasks) {
+      const lesson = task.lessonId ? LESSON_BY_ID.get(task.lessonId) : undefined
+      const isLessonTask = task.title.startsWith('Lesson:')
+      if (lesson && isLessonTask && !lessonIds.has(lesson.id)) {
+        lessonIds.add(lesson.id)
+        entries.push(...lessonEntries(lesson, course, day.number))
+      }
+      if (!isLessonTask && isNew(`task:${task.title}`)) {
+        const [name, category] = task.title.split(' · ')
+        entries.push(
+          toEntry(
+            task.difficulty
+              ? { ...place, id: `problem:${task.id}`, kind: 'problem', title: name, subtitle: `${category ?? ''} · ${task.difficulty}`, text: category ?? '' }
+              : { ...place, id: `task:${task.id}`, kind: 'task', title: task.title, subtitle: 'Task', text: '' }
+          )
+        )
+      }
+      if (task.reference && isNew(`theory:${task.reference.title}`)) {
+        entries.push(theoryEntry(task.reference, course, day.number))
       }
     }
+  }
+  if (course !== MAIN_TRACK) return entries
+  for (const lesson of LESSONS) if (!lessonIds.has(lesson.id)) entries.push(...lessonEntries(lesson, course, null))
+  for (const references of [PYTHON_REFERENCES, CATEGORY_REFERENCES, CS_REFERENCES, SD_REFERENCES, AI_REFERENCES, CAREER_REFERENCES]) {
+    for (const reference of Object.values(references)) if (isNew(`theory:${reference.title}`)) entries.push(theoryEntry(reference, course, null))
+  }
+  for (const item of PYTHON_REFERENCE) {
+    const text = [item.what, item.signature, item.gotcha ?? '', item.other ?? '', item.example].join('\n').replace(/`/g, '')
+    entries.push(toEntry({ id: `ref:${item.id}`, kind: 'ref', course, day: null, title: item.name, subtitle: item.module, action: null, card: { kind: 'ref', item }, text, aliases: item.aliases }))
   }
   return entries
 }
 
-export function getSearchEntries(notes: SearchNote[]): SearchEntry[] {
-  staticEntries ??= buildStaticEntries()
-  const noteEntries = notes.map((n) =>
-    entry(`note:${n.id}`, 'Notes', n.title?.trim() || 'Untitled note', `Note · ${dayLabel(n.day)}`, { type: 'day', date: n.day }, n.content.slice(0, 2000))
-  )
-  return [...staticEntries, ...noteEntries]
+function theoryEntry(reference: TaskReference, course: string, day: number | null): SearchEntry {
+  return toEntry({
+    id: `theory:${course}:${reference.title}`,
+    kind: 'theory',
+    course,
+    day,
+    title: reference.title,
+    subtitle: 'Theory card',
+    action: day === null ? null : { type: 'day', track: course, day },
+    card: { kind: 'theory', reference },
+    text: referenceText(reference),
+  })
 }
 
-const GROUP_LIMIT = 6
+// A word opens the first lesson part that explains it. Words of a course the reader cannot see are left out.
+function wordEntries(entries: SearchEntry[]): SearchEntry[] {
+  const dayOfLesson = new Map(entries.flatMap((e) => (e.kind === 'lesson' && e.action?.type === 'lesson' ? [[e.action.lessonId, e] as const] : [])))
+  return Object.entries(GLOSSARY).flatMap(([key, value]) => {
+    const place = getTermPlace(key)
+    const lesson = place ? dayOfLesson.get(place.lessonId) : undefined
+    if (place && !lesson) return []
+    return [
+      toEntry({
+        id: `word:${key}`,
+        kind: 'word',
+        course: lesson?.course ?? null,
+        day: lesson?.day ?? null,
+        title: key,
+        subtitle: place ? place.lessonTitle : 'Word',
+        action: place ? { type: 'lesson', lessonId: place.lessonId, anchor: place.anchor } : null,
+        card: { kind: 'word', title: key, en: value.en, example: value.example },
+        text: `${value.en} ${value.example}`.replace(/`/g, ''),
+      }),
+    ]
+  })
+}
 
-// Question words are ignored ("what is", "how does"). Every word should appear; matches in the title,
-// at the start of a word and the whole phrase rank higher. A one-letter word must be a whole word
-// ("o" in "big o"). When nothing has every word, entries with the most of them are shown.
-export function search(entries: SearchEntry[], query: string): SearchEntry[] {
-  const tokens = getQueryTokens(query)
-  if (tokens.length === 0) return []
+let cache: { courses: SearchCourse[]; entries: SearchEntry[] } | null = null
+
+// Built once per list of courses (a new list is passed when private courses have loaded).
+export function getSearchEntries(courses: SearchCourse[]): SearchEntry[] {
+  if (cache?.courses !== courses) {
+    const entries = courses.flatMap((c) => courseEntries(c.id))
+    cache = { courses, entries: [...entries, ...wordEntries(entries)] }
+  }
+  return cache.entries
+}
+
+export function getNoteEntries(notes: SearchNote[]): SearchEntry[] {
+  return notes.map((n) =>
+    toEntry({
+      id: `note:${n.id}`,
+      kind: 'note',
+      course: null,
+      day: null,
+      title: n.title?.trim() || 'Untitled note',
+      subtitle: `Note · Day ${getStudyDayByDate(n.day).number}`,
+      action: { type: 'date', date: n.day },
+      text: n.content.slice(0, 2000),
+    })
+  )
+}
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+// A short piece of the text around the first match.
+function getSnippet(text: string, tokens: string[]): string | null {
+  const flat = text.replace(/\s+/g, ' ')
+  for (const token of tokens) {
+    const match = new RegExp(`(^|[^a-z0-9])${escape(token)}`, 'i').exec(flat)
+    if (!match) continue
+    const at = match.index + match[1].length
+    let start = Math.max(0, at - 50)
+    if (start > 0) start = flat.indexOf(' ', start) + 1
+    const end = Math.min(flat.length, at + 110)
+    return `${start > 0 ? '…' : ''}${flat.slice(start, end).trim()}${end < flat.length ? '…' : ''}`
+  }
+  return null
+}
+
+const CARD_LIMIT = 4
+const MENTION_LIMIT = 2
+const HITS_PER_DAY = 4
+const DAYS_PER_COURSE = 4
+const NOTE_LIMIT = 6
+
+const isCard = (entry: SearchEntry) => entry.card !== undefined
+
+interface Scored {
+  entry: SearchEntry
+  score: number
+  matched: number
+  titleMatches: number
+  isTitleInQuery: boolean
+}
+
+// Question words are ignored ("what is", "how does"). A word must start a word of the text; a one-letter
+// word must be a whole word ("o" in "big o"). When nothing has every word, entries with the most of
+// them are shown.
+function score(entries: SearchEntry[], tokens: string[]): Scored[] {
   const phrase = tokens.join(' ')
-  const isWord = (text: string, token: string) => ` ${text} `.includes(` ${token} `)
-  const scored: Array<{ entry: SearchEntry; score: number; matched: number; isTitleInQuery: boolean }> = []
-  for (const e of entries) {
-    let score = 0
+  const patterns = tokens.map((t) => ({
+    start: new RegExp(`(^|[^a-z0-9])${escape(t)}${t.length === 1 ? '($|[^a-z0-9])' : ''}`),
+    whole: new RegExp(`(^|[^a-z0-9])${escape(t)}(s|es)?($|[^a-z0-9])`),
+  }))
+  const phraseRe = tokens.length > 1 ? new RegExp(`(^|[^a-z0-9])${escape(phrase)}($|[^a-z0-9])`) : null
+  const scored: Scored[] = []
+  for (const entry of entries) {
+    let points = 0
     let matched = 0
-    for (const token of tokens) {
-      const before = score
-      if (token.length === 1) {
-        if (isWord(e.titleKey, token)) score += 4
-        else if (isWord(e.textKey, token)) score += 1.5
-      } else if (e.titleKey.startsWith(token)) score += 6
-      else if (e.titleKey.includes(` ${token}`)) score += 4
-      else if (e.titleKey.includes(token)) score += 3
-      else if (e.textKey.includes(` ${token}`) || e.textKey.startsWith(token)) score += 1.5
-      else if (e.textKey.includes(token)) score += 1
-      if (score > before) matched++
+    let titleMatches = 0
+    for (const { start, whole } of patterns) {
+      if (start.test(entry.titleKey)) {
+        points += whole.test(entry.titleKey) ? 10 : 6
+        matched++
+        titleMatches++
+      } else if (start.test(entry.textKey)) {
+        points += whole.test(entry.textKey) ? 2.5 : 1
+        matched++
+      }
     }
     if (matched === 0) continue
-    if (e.titleKey === phrase) score += 5
-    // The words appear together, in order ("do tre" inside "do tre lan truyen").
-    if (tokens.length > 1 && isWord(e.textKey, phrase)) score += 8
+    if (entry.titleKey === phrase) points += 8
+    if (phraseRe?.test(entry.titleKey)) points += 10
+    else if (phraseRe?.test(entry.textKey)) points += 8
     // The whole title is in the question: "what is big o notation" → the word "big o".
-    const isTitleInQuery = tokens.length > 1 && e.titleKey.length > 1 && isWord(phrase, e.titleKey)
-    if (isTitleInQuery) score += 10
-    if (e.id.startsWith('lesson:')) score += 1
-    scored.push({ entry: e, score, matched, isTitleInQuery })
+    const isTitleInQuery = tokens.length > 1 && entry.titleKey.length > 1 && ` ${phrase} `.includes(` ${entry.titleKey} `)
+    if (isTitleInQuery) points += 10
+    if (entry.kind === 'lesson' || entry.kind === 'section') points += 1
+    scored.push({ entry, score: points, matched, titleMatches, isTitleInQuery })
   }
   const best = Math.max(0, ...scored.map((s) => s.matched))
-  const kept = scored.filter((s) => s.isTitleInQuery || (s.matched === best && (best === tokens.length || best >= 2 || tokens.length <= 2)))
-  kept.sort((a, b) => b.score - a.score)
-  const perGroup = new Map<SearchGroup, number>()
-  const out: SearchEntry[] = []
-  for (const { entry: e } of kept) {
-    const count = perGroup.get(e.group) ?? 0
-    if (count >= GROUP_LIMIT) continue
-    perGroup.set(e.group, count + 1)
-    out.push(e)
-  }
-  // Groups follow their best match, so the most relevant group comes first.
-  const groups = [...new Set(out.map((e) => e.group))]
-  return groups.flatMap((group) => out.filter((e) => e.group === group))
+  return scored
+    .filter((s) => s.isTitleInQuery || (s.matched === best && (best === tokens.length || best >= 2 || tokens.length <= 2)))
+    .sort((a, b) => b.score - a.score)
+}
+
+interface SearchOptions {
+  courses: SearchCourse[]
+  // Shown first.
+  activeCourse: string
+  // Only this course; null = everything.
+  course: string | null
+}
+
+export function search(entries: SearchEntry[], query: string, { courses, activeCourse, course }: SearchOptions): SearchResults {
+  const tokens = getQueryTokens(query)
+  if (tokens.length === 0) return { cards: [], courses: [], notes: [] }
+  const toHit = ({ entry }: Scored): SearchHit => ({ entry, snippet: getSnippet(entry.text, tokens) })
+  const found = score(
+    entries.filter((e) => course === null || e.course === course),
+    tokens
+  )
+  // A word, function or theory card is an answer when it is named; otherwise theory cards that mention it.
+  const named = found.filter((s) => isCard(s.entry) && s.titleMatches > 0)
+  const cards = named.length > 0 ? named.slice(0, CARD_LIMIT) : found.filter((s) => s.entry.kind === 'theory').slice(0, MENTION_LIMIT)
+
+  const ordered = [...courses].sort((a, b) => Number(b.id === activeCourse) - Number(a.id === activeCourse))
+  const results = ordered.flatMap((c) => {
+    const byDay = new Map<number | null, Scored[]>()
+    for (const s of found) {
+      if (s.entry.course !== c.id || isCard(s.entry)) continue
+      byDay.set(s.entry.day, [...(byDay.get(s.entry.day) ?? []), s])
+    }
+    if (byDay.size === 0) return []
+    const days = [...byDay.entries()].sort(([, a], [, b]) => b[0].score - a[0].score)
+    const titles = new Map(getTrackDays(c.id).map((d) => [d.number, d.title]))
+    const shown = course === null ? days.slice(0, DAYS_PER_COURSE) : days
+    return [
+      {
+        course: c,
+        dayCount: days.length,
+        days: shown.map(([day, hits]) => ({
+          day,
+          title: day === null ? 'Not in a day yet' : (titles.get(day) ?? ''),
+          // The day itself is the header; list it only when nothing inside it matched.
+          hits: (hits.length > 1 ? hits.filter((h) => h.entry.kind !== 'day') : hits).slice(0, HITS_PER_DAY).map(toHit),
+        })),
+      },
+    ]
+  })
+  const notes = found.filter((s) => s.entry.kind === 'note').slice(0, NOTE_LIMIT).map(toHit)
+  return { cards: cards.map(toHit), courses: results, notes }
 }

@@ -1,7 +1,5 @@
-import type { PlanMode } from '@/hooks/useSavedView'
 import { motion } from 'framer-motion'
 import { CourseView } from '@/components/roadmap/CourseView'
-import { cn } from '@/lib/utils'
 import { format, parseISO, startOfWeek } from 'date-fns'
 import { formatMinutes, type StudySession } from '@/hooks/useStudySessions'
 import { ActivityHeatmap } from '@/components/roadmap/ActivityHeatmap'
@@ -30,8 +28,8 @@ interface PlanViewProps {
   passed: Set<string>
   savedCode: Map<string, string>
   onOpenLesson: (lessonId: string) => void
-  mode: PlanMode
-  onChangeMode: (mode: PlanMode) => void
+  // Everything to learn by topic, or progress week by week.
+  mode: 'topics' | 'schedule'
 }
 
 function SectionLabel({ eyebrow, title }: { eyebrow: string; title: string }) {
@@ -43,7 +41,7 @@ function SectionLabel({ eyebrow, title }: { eyebrow: string; title: string }) {
   )
 }
 
-export function PlanView({ doneIds, today, onToggle, onOpenDay, currentDay, sessions, passed, savedCode, onOpenLesson, mode, onChangeMode }: PlanViewProps) {
+export function PlanView({ doneIds, today, onToggle, onOpenDay, currentDay, sessions, passed, savedCode, onOpenLesson, mode }: PlanViewProps) {
   const weekStart = format(startOfWeek(parseISO(today), { weekStartsOn: 1 }), 'yyyy-MM-dd')
   const totalMinutes = sessions.reduce((sum, s) => sum + s.minutes, 0)
   const weekMinutes = sessions.filter((s) => s.day >= weekStart && s.day <= today).reduce((sum, s) => sum + s.minutes, 0)
@@ -53,33 +51,9 @@ export function PlanView({ doneIds, today, onToggle, onOpenDay, currentDay, sess
     { label: 'Sessions', value: String(sessions.length) },
   ]
 
-  const modes: Array<{ id: PlanMode; label: string; note: string }> = [
-    { id: 'course', label: 'Course', note: 'Everything to learn, by topic' },
-    { id: 'schedule', label: 'Schedule', note: 'Day by day, at your own pace' },
-  ]
-
   return (
     <div>
-      <div role="tablist" aria-label="Plan view" className="mb-8 grid grid-cols-2 gap-1 rounded-2xl bg-foreground/[0.05] p-1">
-        {modes.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            role="tab"
-            aria-selected={mode === m.id}
-            onClick={() => onChangeMode(m.id)}
-            className={cn(
-              'rounded-xl px-3 py-2 text-left transition-colors',
-              mode === m.id ? 'bg-background shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:bg-foreground/[0.05]'
-            )}
-          >
-            <span className="block text-sm font-semibold">{m.label}</span>
-            <span className="block truncate text-[11px] text-muted-foreground">{m.note}</span>
-          </button>
-        ))}
-      </div>
-
-      {mode === 'course' ? (
+      {mode === 'topics' ? (
         <CourseView currentDay={currentDay} passed={passed} savedCode={savedCode} onOpenLesson={onOpenLesson} onOpenDay={onOpenDay} />
       ) : (
         <>

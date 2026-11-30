@@ -1,23 +1,33 @@
-import { getSearchPhrase } from '@/lib/normalize'
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookMarked, BookOpen, CalendarDays, SquareFunction, Clock, CornerDownLeft, Languages, NotebookPen, Search, SquareCode, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BookOpen, Bug, CalendarDays, ClipboardCheck, Clock, Crosshair, FileText, Languages, NotebookPen, PlayCircle, Search, SquareCode, SquareFunction, X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EASE_OUT } from '@/lib/motion'
-import { getSearchEntries, search, type SearchEntry, type SearchGroup, type SearchNote } from '@/lib/searchIndex'
+import { getQueryTokens, getSearchPhrase } from '@/lib/normalize'
+import { getNoteEntries, getSearchEntries, search, type SearchCourse, type SearchEntry, type SearchHit, type SearchKind, type SearchNote } from '@/lib/searchIndex'
+import { InlineText } from '@/components/learn/InlineText'
+import { ReferenceCard } from '@/components/roadmap/ReferenceCard'
+import { TheoryCard } from '@/components/roadmap/TheoryCard'
 
-const GROUP_ICON: Record<SearchGroup, LucideIcon> = {
-  Lessons: BookOpen,
-  Theory: BookMarked,
-  Reference: SquareFunction,
-  Words: Languages,
-  Problems: SquareCode,
-  Plan: CalendarDays,
-  Notes: NotebookPen,
+const KIND_ICON: Record<SearchKind, LucideIcon> = {
+  day: CalendarDays,
+  lesson: BookOpen,
+  section: FileText,
+  exercise: SquareCode,
+  mission: Crosshair,
+  spot: Bug,
+  visual: PlayCircle,
+  test: ClipboardCheck,
+  problem: SquareCode,
+  task: CalendarDays,
+  note: NotebookPen,
+  word: Languages,
+  ref: SquareFunction,
+  theory: BookOpen,
 }
 const RECENT_KEY = 'roadmap:recent-searches'
-const SUGGESTIONS = ['sorted', 'Counter', 'latency', 'two sum', 'deadlock', 'Week 2']
+const SUGGESTIONS = ['sorted', 'Counter', 'latency', 'two sum', 'pipe', 'threat model']
 
 function readRecent(): string[] {
   try {
@@ -37,28 +47,53 @@ function saveRecent(query: string) {
   }
 }
 
+// Marks the query words where they start a word.
+function Marked({ text, tokens }: { text: string; tokens: string[] }) {
+  if (tokens.length === 0) return text
+  const words = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+  return text.split(new RegExp(`((?<![a-z0-9])(?:${words}))`, 'i')).length < 2
+    ? text
+    : text.split(new RegExp(`((?<![a-z0-9])(?:${words}))`, 'gi')).map((part, i) =>
+        i % 2 === 1 ? (
+          <mark key={i} className="rounded bg-amber-400/30 text-inherit">
+            {part}
+          </mark>
+        ) : (
+          <Fragment key={i}>{part}</Fragment>
+        )
+      )
+}
+
 interface SearchDialogProps {
   isOpen: boolean
+  courses: SearchCourse[]
+  activeCourse: string
   notes: SearchNote[]
   onClose: () => void
   // `query` is what was typed, so the page can jump to the first place it appears.
   onSelect: (entry: SearchEntry, query: string) => void
 }
 
-// Search everything in the app: lessons and their sections, glossary words (English or
-// Vietnamese, with or without accents), NeetCode problems, the plan and your notes.
-export function SearchDialog({ isOpen, notes, onClose, onSelect }: SearchDialogProps) {
+// Search every study day of every course. Words, Python functions and theory cards answer right here;
+// everything else is listed under its day and opens at the matching part.
+export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, onSelect }: SearchDialogProps) {
   const [query, setQuery] = useState('')
+  const [course, setCourse] = useState<string | null>(null)
   const [cursor, setCursor] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
-  const entries = useMemo(() => (isOpen ? getSearchEntries(notes) : []), [isOpen, notes])
-  const results = useMemo(() => search(entries, query), [entries, query])
+  const deferredQuery = useDeferredValue(query)
+  const entries = useMemo(() => (isOpen ? [...getSearchEntries(courses), ...getNoteEntries(notes)] : []), [isOpen, courses, notes])
+  const results = useMemo(() => search(entries, deferredQuery, { courses, activeCourse, course }), [entries, deferredQuery, courses, activeCourse, course])
+  const flat = [...results.courses.flatMap((c) => c.days.flatMap((d) => d.hits)), ...results.notes]
+  const isEmpty = flat.length === 0 && results.cards.length === 0
+  const tokens = getQueryTokens(deferredQuery)
   const recent = isOpen ? readRecent() : []
 
   useEffect(() => {
     if (!isOpen) return
     setQuery('')
+    setCourse(null)
     setCursor(0)
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -70,8 +105,14 @@ export function SearchDialog({ isOpen, notes, onClose, onSelect }: SearchDialogP
   }, [isOpen])
 
   useEffect(() => {
-    listRef.current?.querySelector(`[data-index="${cursor}"]`)?.scrollIntoView({ block: 'nearest' })
+    if (cursor > 0) listRef.current?.querySelector(`[data-index="${cursor}"]`)?.scrollIntoView({ block: 'nearest' })
   }, [cursor])
+
+  function update(next: string) {
+    setQuery(next)
+    setCursor(0)
+    if (listRef.current) listRef.current.scrollTop = 0
+  }
 
   function choose(entry: SearchEntry) {
     if (query.trim()) saveRecent(query.trim())
@@ -80,30 +121,94 @@ export function SearchDialog({ isOpen, notes, onClose, onSelect }: SearchDialogP
   }
 
   function handleKeyDown(e: ReactKeyboardEvent) {
+    if (e.key === 'Escape') return onClose()
+    // Buttons inside the results keep their own Enter key.
+    if (e.target !== inputRef.current) return
     if (e.key === 'ArrowDown') {
       e.preventDefault()
-      setCursor((c) => Math.min(c + 1, results.length - 1))
+      setCursor((c) => Math.max(0, Math.min(c + 1, flat.length - 1)))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
       setCursor((c) => Math.max(c - 1, 0))
-    } else if (e.key === 'Enter' && results[cursor]) {
+    } else if (e.key === 'Enter' && flat[cursor]) {
       e.preventDefault()
-      choose(results[cursor])
-    } else if (e.key === 'Escape') {
-      onClose()
+      choose(flat[cursor].entry)
     }
   }
 
-  let lastGroup: SearchGroup | null = null
+  const courseTitle = (id: string | null) => courses.find((c) => c.id === id)?.title ?? ''
+
+  function renderHit(hit: SearchHit): ReactNode {
+    const { entry, snippet } = hit
+    const Icon = KIND_ICON[entry.kind]
+    const index = flat.indexOf(hit)
+    return (
+      <button
+        key={entry.id}
+        type="button"
+        data-index={index}
+        onMouseMove={() => setCursor(index)}
+        onClick={() => choose(entry)}
+        className={cn('flex w-full items-start gap-3 rounded-xl px-3 py-2 text-left transition-colors', index === cursor ? 'bg-foreground/[0.07]' : 'hover:bg-foreground/[0.04]')}
+      >
+        <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium leading-snug">
+            <Marked text={entry.title} tokens={tokens} />
+          </span>
+          <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{snippet ? <Marked text={snippet} tokens={tokens} /> : entry.subtitle}</span>
+        </span>
+      </button>
+    )
+  }
+
+  function renderCard({ entry }: SearchHit): ReactNode {
+    const { card } = entry
+    if (!card) return null
+    const open = entry.action && (
+      <button type="button" onClick={() => choose(entry)} className="mt-1.5 inline-flex max-w-full items-center gap-1 text-left text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300">
+        <span className="truncate">
+          {entry.course ? `${courseTitle(entry.course)}${entry.day !== null ? ` · Day ${entry.day}` : ''}` : 'Open'}
+          {entry.kind === 'word' && ` · ${entry.subtitle}`}
+        </span>
+        <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+      </button>
+    )
+    if (card.kind === 'word') {
+      return (
+        <div key={entry.id} className="rounded-2xl border border-violet-500/25 bg-violet-500/[0.04] px-4 py-3">
+          <p className="text-sm font-semibold">
+            <Marked text={card.title} tokens={tokens} />
+          </p>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            <InlineText text={card.en} />
+          </p>
+          <p className="mt-0.5 text-[13px] text-muted-foreground/80">
+            <span className="font-medium">e.g.</span> <InlineText text={card.example} />
+          </p>
+          {open}
+        </div>
+      )
+    }
+    return (
+      <div key={entry.id}>
+        {card.kind === 'ref' ? <ReferenceCard item={card.item} /> : <TheoryCard reference={card.reference} isOpenByDefault={false} />}
+        {open && <div className="px-4">{open}</div>}
+      </div>
+    )
+  }
+
+  const label = 'px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground first:pt-1'
 
   return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-[75] flex items-start justify-center bg-black/40 backdrop-blur-[2px] sm:px-4 sm:pt-[12vh]"
+          className="fixed inset-0 z-[75] flex items-start justify-center bg-black/40 backdrop-blur-[2px] sm:px-4 sm:pt-[10vh]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) onClose()
           }}
@@ -111,35 +216,59 @@ export function SearchDialog({ isOpen, notes, onClose, onSelect }: SearchDialogP
           <motion.div
             role="dialog"
             aria-label="Search"
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
             onKeyDown={handleKeyDown}
-            className="flex h-[100dvh] w-full flex-col overflow-hidden bg-background pt-[env(safe-area-inset-top)] shadow-2xl sm:h-auto sm:max-h-[70vh] sm:max-w-xl sm:rounded-2xl sm:border sm:border-border sm:pt-0"
+            className="flex h-[100dvh] w-full flex-col overflow-hidden bg-background pt-[env(safe-area-inset-top)] shadow-2xl sm:h-auto sm:max-h-[78vh] sm:max-w-2xl sm:rounded-2xl sm:border sm:border-border sm:pt-0"
           >
             <div className="flex items-center gap-2 border-b border-border px-4">
               <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
               <input
                 ref={inputRef}
                 value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value)
-                  setCursor(0)
-                }}
-                placeholder="Search lessons, Python functions, theory, problems…"
+                onChange={(e) => update(e.target.value)}
+                placeholder="Search every day of every course…"
                 aria-label="Search"
                 autoCapitalize="off"
                 autoCorrect="off"
                 spellCheck={false}
+                enterKeyHint="search"
                 className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
               />
               <button type="button" onClick={onClose} aria-label="Close search" className="rounded-lg p-1.5 text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors">
                 <X className="h-5 w-5" />
               </button>
             </div>
+            {courses.length > 1 && (
+              <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-border px-4 py-2 [scrollbar-width:none]">
+                {[{ id: null, title: 'All' }, ...courses].map((c) => (
+                  <button
+                    key={c.id ?? 'all'}
+                    type="button"
+                    aria-pressed={course === c.id}
+                    // pointerdown: iOS drops the first click while the keyboard is open.
+                    onPointerDown={(e) => {
+                      e.preventDefault()
+                      setCourse(c.id)
+                      setCursor(0)
+                    }}
+                    onClick={(e) => {
+                      if (e.detail === 0) setCourse(c.id)
+                    }}
+                    className={cn(
+                      'shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                      course === c.id ? 'bg-foreground text-background' : 'bg-foreground/[0.06] text-muted-foreground hover:bg-foreground/[0.12]'
+                    )}
+                  >
+                    {c.title}
+                  </button>
+                ))}
+              </div>
+            )}
 
-            <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto p-2">
+            <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
               {query.trim() === '' ? (
                 <div className="space-y-4 p-2">
                   {recent.length > 0 && (
@@ -147,7 +276,7 @@ export function SearchDialog({ isOpen, notes, onClose, onSelect }: SearchDialogP
                       <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Recent</p>
                       <div className="flex flex-wrap gap-1.5">
                         {recent.map((q) => (
-                          <button key={q} type="button" onClick={() => setQuery(q)} className="inline-flex items-center gap-1 rounded-full bg-foreground/[0.06] px-2.5 py-1 text-xs hover:bg-foreground/[0.12] transition-colors">
+                          <button key={q} type="button" onClick={() => update(q)} className="inline-flex items-center gap-1 rounded-full bg-foreground/[0.06] px-2.5 py-1 text-xs hover:bg-foreground/[0.12] transition-colors">
                             <Clock className="h-3 w-3" /> {q}
                           </button>
                         ))}
@@ -158,41 +287,45 @@ export function SearchDialog({ isOpen, notes, onClose, onSelect }: SearchDialogP
                     <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Try</p>
                     <div className="flex flex-wrap gap-1.5">
                       {SUGGESTIONS.map((q) => (
-                        <button key={q} type="button" onClick={() => setQuery(q)} className="rounded-full border border-border px-2.5 py-1 text-xs hover:border-foreground/40 hover:bg-foreground/[0.04] transition-colors">
+                        <button key={q} type="button" onClick={() => update(q)} className="rounded-full border border-border px-2.5 py-1 text-xs hover:border-foreground/40 hover:bg-foreground/[0.04] transition-colors">
                           {q}
                         </button>
                       ))}
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground">Opening a result jumps to the first place your words appear and marks it.</p>
+                  <p className="text-xs text-muted-foreground">Results show the day that teaches it. Opening one jumps to the place your words appear.</p>
                 </div>
-              ) : results.length === 0 ? (
+              ) : isEmpty ? (
                 <p className="p-6 text-center text-sm text-muted-foreground">No results for “{query}”.</p>
               ) : (
-                results.map((entry, i) => {
-                  const Icon = GROUP_ICON[entry.group]
-                  const header = entry.group !== lastGroup ? entry.group : null
-                  lastGroup = entry.group
-                  return (
-                    <div key={entry.id}>
-                      {header && <p className="px-2 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground first:pt-1">{header}</p>}
-                      <button
-                        type="button"
-                        data-index={i}
-                        onMouseMove={() => setCursor(i)}
-                        onClick={() => choose(entry)}
-                        className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors', i === cursor ? 'bg-foreground/[0.07]' : 'hover:bg-foreground/[0.04]')}
-                      >
-                        <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium">{entry.title}</span>
-                          <span className="block truncate text-xs text-muted-foreground">{entry.subtitle}</span>
-                        </span>
-                        {i === cursor && <CornerDownLeft className="hidden h-3.5 w-3.5 shrink-0 text-muted-foreground sm:block" />}
-                      </button>
-                    </div>
-                  )
-                })
+                <>
+                  {results.cards.length > 0 && <div className="space-y-2 px-1 pb-1 pt-1">{results.cards.map(renderCard)}</div>}
+                  {results.courses.map(({ course: c, days, dayCount }) => (
+                    <section key={c.id}>
+                      <p className={label}>{c.title}</p>
+                      {days.map((d) => (
+                        <div key={d.day ?? 'none'} className="mb-1">
+                          <p className="px-3 pt-1.5 text-xs leading-snug">
+                            {d.day !== null && <span className="mr-1.5 font-semibold text-emerald-700 dark:text-emerald-400">Day {d.day}</span>}
+                            <span className="text-muted-foreground">{d.title}</span>
+                          </p>
+                          {d.hits.map(renderHit)}
+                        </div>
+                      ))}
+                      {dayCount > days.length && (
+                        <button type="button" onClick={() => setCourse(c.id)} className="mx-3 mb-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:underline">
+                          {dayCount - days.length} more {dayCount - days.length === 1 ? 'day' : 'days'} in {c.title}
+                        </button>
+                      )}
+                    </section>
+                  ))}
+                  {results.notes.length > 0 && (
+                    <section>
+                      <p className={label}>Notes</p>
+                      {results.notes.map(renderHit)}
+                    </section>
+                  )}
+                </>
               )}
             </div>
 

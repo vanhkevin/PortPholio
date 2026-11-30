@@ -221,7 +221,7 @@ export function LessonView({
   }
 
   return (
-    <motion.article ref={articleRef} variants={listContainer} initial="hidden" animate="show" className="pb-10">
+    <motion.article ref={articleRef} variants={listContainer} initial={false} animate="show" className="pb-10">
       <LessonFind rootRef={articleRef} isOpen={isFindOpen} onClose={() => setIsFindOpen(false)} request={activeRequest} onMiss={onFindMiss} />
       <motion.div variants={listItem}>
         <div className="flex items-center justify-between gap-2">
