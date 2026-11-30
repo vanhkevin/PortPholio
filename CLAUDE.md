@@ -52,7 +52,8 @@ Mỗi bài mới phải có đủ:
   `mock-<ngày>`, phải ghi `lessonId`): giải thích ý cần để trả lời bằng chữ đơn giản + một ví dụ nhỏ, **không lộ đáp án**
   của cả hai câu cùng concept, và `section` = tên một mục trong mục lục bài. Ví dụ Python ghi output bằng `# comment`
   (`check:lessons` chạy và so khớp). Đã có cho tuần 1 (dsa-arrays-hashing, net-latency-tcp, mock 22/11) và tuần 2
-  (dsa-two-pointers, dsa-sliding-window, net-udp-tls, mock 29/11); bài khác viết dần theo góp ý của người dùng.
+  (dsa-two-pointers, dsa-sliding-window, net-udp-tls, mock 29/11), tuần 3–4 (`primersWeek34.ts`: dsa-stack, dsa-binary-search,
+  net-http-dns, mock 06/12 và 13/12); bài khác viết dần theo góp ý của người dùng.
   Mỗi `## heading` (kể cả nhiều heading trong một khối text) là một mục lục riêng (`splitTextSections`, `sectionAnchor`).
 - Test **chỉ được dùng kiến thức bài đó hoặc bài trước đã dạy**; thiếu thì dạy thêm trong bài hoặc đổi câu.
 - Chạy `npm run check:lessons` (chạy Python thật trên mọi ví dụ, bài tập và câu "What does this print?").

@@ -1,4 +1,5 @@
 import type { Primer } from '../types'
+import { WEEK_3_4_PRIMERS } from './primersWeek34'
 
 // "Learn first" for every question: the idea it needs, explained simply with a small example,
 // and the lesson part that teaches it. A primer teaches the idea, not the answer — it is shared
@@ -40,6 +41,7 @@ const HASH_TABLE = md(
 )
 
 export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
+  ...WEEK_3_4_PRIMERS,
   'dsa-arrays-hashing': {
     'tuple-key': {
       section: CANONICAL,
