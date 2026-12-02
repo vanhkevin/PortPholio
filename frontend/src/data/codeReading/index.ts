@@ -6,6 +6,7 @@ type Readings = Record<string, CodeReading>
 // One chunk per NeetCode category, loaded only when a panel is opened.
 const LOADERS: Record<string, () => Promise<Readings>> = {
   'Arrays & Hashing': async () => (await import('./arraysHashing')).ARRAYS_HASHING,
+  'Two Pointers': async () => (await import('./twoPointers')).TWO_POINTERS,
 }
 
 let grammarsLoaded: Promise<void> | null = null
