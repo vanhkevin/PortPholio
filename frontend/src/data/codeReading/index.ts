@@ -10,6 +10,7 @@ const LOADERS: Record<string, () => Promise<Readings>> = {
   'Sliding Window': async () => (await import('./slidingWindow')).SLIDING_WINDOW,
   Stack: async () => (await import('./stack')).STACK,
   'Binary Search': async () => (await import('./binarySearch')).BINARY_SEARCH,
+  'Linked List': async () => (await import('./linkedList')).LINKED_LIST,
 }
 
 let grammarsLoaded: Promise<void> | null = null
