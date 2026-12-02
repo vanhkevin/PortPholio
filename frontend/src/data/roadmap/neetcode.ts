@@ -244,6 +244,7 @@ export function createProblemTask(slug: string): TaskSeed {
     title: `${problem.title} · ${problem.category}`,
     difficulty: problem.difficulty,
     category: problem.category,
+    problemSlug: slug,
     reference: CATEGORY_REFERENCES[problem.category],
     lessonId: CATEGORY_LESSON[problem.category],
     links: problem.isPremium

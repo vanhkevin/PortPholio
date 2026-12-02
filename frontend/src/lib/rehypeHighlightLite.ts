@@ -6,11 +6,17 @@ import python from 'highlight.js/lib/languages/python'
 import sql from 'highlight.js/lib/languages/sql'
 import typescript from 'highlight.js/lib/languages/typescript'
 import type { Element, ElementContent, Root, RootContent } from 'hast'
+import type { LanguageFn } from 'highlight.js'
 
 // Syntax highlighting for ```code``` blocks in lessons and notes, with only the languages this
 // app uses. rehype-highlight always bundles ~37 grammars (52 KB gzipped); this keeps 6.
 const lowlight = createLowlight({ bash, javascript, json, python, sql, typescript })
 lowlight.registerAlias({ bash: ['sh', 'shell', 'zsh'], javascript: ['js', 'jsx'], python: ['py'], typescript: ['ts', 'tsx'] })
+
+// Extra grammars added by lazily loaded features (e.g. PHP and Java for "Read the code").
+export function registerLanguages(grammars: Record<string, LanguageFn>) {
+  lowlight.register(grammars)
+}
 
 function textOf(node: Root | RootContent | ElementContent): string {
   if (node.type === 'text') return node.value

@@ -38,6 +38,8 @@ export interface TaskSeed {
   difficulty?: ProblemDifficulty
   // NeetCode category, set on problem tasks only.
   category?: string
+  // NeetCode / LeetCode slug, set on problem tasks only.
+  problemSlug?: string
   reference?: TaskReference
   // In-app lesson that teaches this task (data/lessons).
   lessonId?: string

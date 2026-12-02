@@ -1,0 +1,30 @@
+import { registerLanguages } from '@/lib/rehypeHighlightLite'
+import type { CodeReading } from './types'
+
+type Readings = Record<string, CodeReading>
+
+// One chunk per NeetCode category, loaded only when a panel is opened.
+const LOADERS: Record<string, () => Promise<Readings>> = {
+  'Arrays & Hashing': async () => (await import('./arraysHashing')).ARRAYS_HASHING,
+}
+
+let grammarsLoaded: Promise<void> | null = null
+
+function loadGrammars(): Promise<void> {
+  grammarsLoaded ??= (async () => {
+    const [php, java] = await Promise.all([import('highlight.js/lib/languages/php'), import('highlight.js/lib/languages/java')])
+    registerLanguages({ php: php.default, java: java.default })
+  })()
+  return grammarsLoaded
+}
+
+export function hasCodeReading(category: string | undefined): boolean {
+  return category !== undefined && category in LOADERS
+}
+
+export async function loadCodeReading(category: string, slug: string): Promise<CodeReading | null> {
+  const load = LOADERS[category]
+  if (!load) return null
+  const [readings] = await Promise.all([load(), loadGrammars()])
+  return readings[slug] ?? null
+}

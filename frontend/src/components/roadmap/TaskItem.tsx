@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, ArrowUpRight, BookOpen, CalendarClock, GraduationCap, Lock, RotateCcw } from 'lucide-react'
+import { Check, ArrowUpRight, BookOpen, CalendarClock, Code2, GraduationCap, Lock, RotateCcw } from 'lucide-react'
+import { CodeReadingCard } from '@/components/roadmap/CodeReadingCard'
 import { TheoryCard } from '@/components/roadmap/TheoryCard'
+import { hasCodeReading } from '@/data/codeReading'
 import { cn } from '@/lib/utils'
 import { EASE_OUT, SPRING, listItem } from '@/lib/motion'
 import { TOPICS } from '@/data/roadmap/topics'
@@ -29,6 +31,8 @@ interface TaskItemProps {
 export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isReviewScheduled = false, onToggleReview, onOpenLesson, isLocked = false }: TaskItemProps) {
   const showLock = isLocked && !isDone
   const [isTheoryOpen, setIsTheoryOpen] = useState(false)
+  const [isReadingOpen, setIsReadingOpen] = useState(false)
+  const readingSlug = hasCodeReading(task.category) ? task.problemSlug : undefined
 
   return (
     <motion.li variants={listItem} className="flex items-start gap-3 py-3">
@@ -121,6 +125,22 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
                 {isReviewScheduled ? 'Review set' : 'Missed it'}
               </button>
             )}
+            {readingSlug && (
+              <button
+                type="button"
+                onClick={() => setIsReadingOpen((v) => !v)}
+                aria-expanded={isReadingOpen}
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+                  isReadingOpen
+                    ? 'bg-violet-500/20 text-violet-700 dark:text-violet-300'
+                    : 'bg-violet-500/10 text-violet-700 dark:text-violet-300 hover:bg-violet-500/20'
+                )}
+              >
+                <Code2 className="h-3.5 w-3.5" />
+                Read the code
+              </button>
+            )}
             {showTheoryToggle && task.reference && (
               <button
                 type="button"
@@ -137,6 +157,21 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
             )}
           </div>
         )}
+        <AnimatePresence initial={false}>
+          {isReadingOpen && readingSlug && task.category && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.28, ease: EASE_OUT }}
+              className="overflow-hidden"
+            >
+              <div className="pt-3">
+                <CodeReadingCard category={task.category} slug={readingSlug} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <AnimatePresence initial={false}>
           {isTheoryOpen && task.reference && (
             <motion.div
