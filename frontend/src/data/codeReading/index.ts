@@ -8,6 +8,7 @@ const LOADERS: Record<string, () => Promise<Readings>> = {
   'Arrays & Hashing': async () => (await import('./arraysHashing')).ARRAYS_HASHING,
   'Two Pointers': async () => (await import('./twoPointers')).TWO_POINTERS,
   'Sliding Window': async () => (await import('./slidingWindow')).SLIDING_WINDOW,
+  Stack: async () => (await import('./stack')).STACK,
 }
 
 let grammarsLoaded: Promise<void> | null = null
