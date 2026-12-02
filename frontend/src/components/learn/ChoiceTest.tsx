@@ -171,6 +171,7 @@ interface ChoiceTestProps {
 export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState, onSaveState, keyOf = getQuestionId }: ChoiceTestProps) {
   const [state, setState] = useState<TestState>(() => restoreState(savedState, questions, keyOf) ?? createState(questions, sampleSize, keyOf))
   const [direction, setDirection] = useState(1)
+  const [isConfirmingRestart, setIsConfirmingRestart] = useState(false)
   const deck = useReviewDeck()
   const isTouch = useMediaQuery('(pointer: coarse)')
   const dragControls = useDragControls()
@@ -238,6 +239,17 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
     const wrongIds = new Set(attempt.questions.filter((q, i) => answers[i] !== q.answer).map(keyOf))
     update(createState(questions, sampleSize, keyOf, { wrongIds, seen: new Set(state.seen), results: state.results }))
   }
+
+  // Mid-attempt: drop the answers so far and start over with another set (unseen questions first). The
+  // attempt is not counted, and a passed test stays passed.
+  function restart() {
+    setIsConfirmingRestart(false)
+    setDirection(1)
+    const wrongIds = new Set(attempt.questions.filter((q, i) => answers[i] !== null && answers[i] !== q.answer).map(keyOf))
+    update(createState(questions, sampleSize, keyOf, { wrongIds, seen: new Set(state.seen), results: state.results }))
+  }
+
+  const answeredCount = answers.filter((a) => a !== null).length
 
   function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (isSubmitted || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return
@@ -414,6 +426,33 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
           {isLast && firstOpen === -1 ? 'See results' : 'Next'} <ArrowRight className="h-4 w-4" />
         </button>
       </div>
+
+      {isConfirmingRestart ? (
+        <div role="alert" className="mt-4 rounded-xl border border-border bg-foreground/[0.03] p-3 text-sm">
+          <p>
+            Start over with new questions? Your {answeredCount} {answeredCount === 1 ? 'answer' : 'answers'} in this attempt will be dropped.
+            {isPassed ? ' Your pass stays.' : ''}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button type="button" onClick={restart} className="rounded-full bg-foreground px-4 py-1.5 text-sm font-semibold text-background hover:bg-foreground/85 transition-colors">
+              Start over
+            </button>
+            <button type="button" onClick={() => setIsConfirmingRestart(false)} className="rounded-full px-4 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors">
+              Keep going
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-3 flex justify-center">
+          <button
+            type="button"
+            onClick={() => (answeredCount === 0 ? restart() : setIsConfirmingRestart(true))}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> New questions
+          </button>
+        </div>
+      )}
     </div>
   )
 }
