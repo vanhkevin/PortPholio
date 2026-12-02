@@ -23,10 +23,11 @@ const experience = [
     period: '2024 – Present',
     location: 'Singapore / Remote',
     bullets: [
-      'Lead full-stack development and product architecture for the NullifyMatter platform and all sub-products',
-      'Built and shipped nullifymatter.com.sg, gatewayoftalent.com, and client.gatewayofasia.com to production',
-      'Designed Supabase database schemas, RLS security policies, and REST APIs with Hono & Drizzle ORM',
-      'Primary tool: lovable.dev — enabling rapid, high-quality product delivery from design to deployment',
+      'Lead full-stack development and product architecture for NullifyMatter and its client products',
+      'Built and shipped nullifymatter.com.sg, gatewayoftalent.com and client.gatewayofasia.com to production',
+      'Designed Postgres schemas and row level security policies for client data across many companies',
+      'Built Supabase Edge Functions for PDF documents, email notifications, payments and scheduled jobs',
+      'Ship fast with Lovable and Claude Code, with AI agents in the daily development process',
     ],
   },
   {
@@ -48,8 +49,8 @@ const projects = [
     stack: 'lovable.dev · React · TypeScript · Supabase · Tailwind CSS',
     link: 'nullifymatter.com.sg',
     bullets: [
-      'Official company website for NullifyMatter — a Singapore-based tech company',
-      'Full-stack architecture with Supabase Auth, PostgreSQL database, and Row Level Security',
+      'Company website and client platform for NullifyMatter, a Singapore-based tech company',
+      'Full-stack architecture with Supabase Auth, PostgreSQL and Row Level Security',
       'Responsive, SEO-optimized, production-deployed and live',
     ],
   },
@@ -58,9 +59,9 @@ const projects = [
     stack: 'lovable.dev · React · TypeScript · Supabase · Tailwind CSS',
     link: 'gatewayoftalent.com',
     bullets: [
-      'Talent discovery platform matching businesses with qualified candidates',
-      'Real users, live on production — built as part of the NullifyMatter product suite',
-      'Supabase backend with secure authentication and data policies',
+      'Platform for a Singapore HR firm: work pass applications, CV submissions and recruitment',
+      'Payroll module with payslips, CPF GIRO emails and employee invitations',
+      'Online payments with Airwallex and an admin portal for the HR team',
     ],
   },
   {
@@ -68,17 +69,19 @@ const projects = [
     stack: 'lovable.dev · React · TypeScript · Supabase · Tailwind CSS',
     link: 'client.gatewayofasia.com',
     bullets: [
-      'Asia-focused web platform bridging regional business and recruitment opportunities',
-      'Full-stack web app with Supabase Auth, dynamic content management, deployed to production',
+      'Operations platform and client portal for a corporate services firm in Singapore and Malaysia',
+      'Tasks, CRM, invoices, resolutions, tax letters, KYC uploads and automated compliance reminders',
+      'Client portal with OTP sign-in, 2FA and row level security so each client sees only its own company',
     ],
   },
 ]
 
 const skills = [
-  { label: 'Frontend', items: 'React, TypeScript, Next.js, Tailwind CSS, Framer Motion, HTML/CSS' },
-  { label: 'Backend', items: 'Node.js, Hono, REST API, Zod, JWT, Drizzle ORM' },
+  { label: 'Frontend', items: 'React, TypeScript, TanStack, Next.js, Tailwind CSS, Framer Motion' },
+  { label: 'Backend', items: 'Supabase Edge Functions (Deno), Node.js, Hono, REST API, Zod, Drizzle ORM' },
   { label: 'Database', items: 'PostgreSQL, Supabase, Row Level Security (RLS), Redis' },
-  { label: 'Tools', items: 'lovable.dev, Docker, GitHub Actions, Vercel, Railway, Vite' },
+  { label: 'AI', items: 'Claude API, Claude Code, AI agents' },
+  { label: 'Tools', items: 'Lovable, Cloudflare Workers, Vercel, GitHub Actions, Docker, Vite' },
 ]
 
 export default function ResumePage() {
@@ -150,10 +153,10 @@ export default function ResumePage() {
                 Hoang Cao Viet Anh
               </h1>
               <p style={{ margin: '4px 0 2px', fontSize: '14px', color: '#555', fontWeight: 500 }}>
-                Chief Technology Officer (CTO) · NullifyMatter
+                Full Stack Product Engineer · CTO at NullifyMatter
               </p>
               <p style={{ margin: '0 0 10px', fontSize: '12.5px', color: '#888' }}>
-                Mentored by Dũng —{' '}
+                Mentored by Dũng:{' '}
                 <a href="mailto:dungcaond@gmail.com" style={{ color: '#555', textDecoration: 'none' }}>
                   dungcaond@gmail.com
                 </a>
@@ -199,12 +202,13 @@ export default function ResumePage() {
         {/* ── Summary ── */}
         <Section title="Summary">
           <p style={{ color: '#333', margin: 0 }}>
-            Full Stack Developer and CTO at NullifyMatter, a Singapore-based tech company. I have built and
-            shipped three production web platforms — <strong>nullifymatter.com.sg</strong>,{' '}
-            <strong>gatewayoftalent.com</strong>, and <strong>client.gatewayofasia.com</strong> — using
-            lovable.dev as my primary development tool, backed by Supabase, React, and TypeScript.
-            I own the full product lifecycle: architecture, database design, API, UI, and deployment.
-            Actively seeking the next opportunity to drive meaningful impact.
+            Full stack product engineer and CTO at NullifyMatter, a Singapore-based tech company. I build
+            RegTech and corporate services products with React, TypeScript and Supabase:{' '}
+            <strong>client.gatewayofasia.com</strong> (corporate secretarial and tax portal),{' '}
+            <strong>gatewayoftalent.com</strong> (work pass and payroll with CPF) and{' '}
+            <strong>nullifymatter.com.sg</strong>. I own the full product lifecycle: architecture, database
+            design and security, backend functions, UI and deployment. I work with AI tools every day and I
+            am studying algorithms, system design and security for the next step.
           </p>
         </Section>
 
@@ -284,7 +288,7 @@ export default function ResumePage() {
             <a href="mailto:dungcaond@gmail.com" style={{ color: '#444', textDecoration: 'none' }}>
               dungcaond@gmail.com
             </a>
-            ) — whose guidance has been essential to my growth as a developer and technical leader.
+            ), whose guidance has been essential to my growth as a developer and technical leader.
           </p>
         </Section>
       </div>

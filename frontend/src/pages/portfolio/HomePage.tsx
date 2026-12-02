@@ -46,10 +46,12 @@ function Section({
 
 // ── Marquee band ──────────────────────────
 const marqueeItems = [
-  'Full Stack Developer',
+  'Full Stack Product Engineer',
   'CTO at NullifyMatter',
   'React · TypeScript',
-  'Supabase · Node.js',
+  'Supabase · PostgreSQL',
+  'RegTech & Corporate Services',
+  'AI-Assisted Engineering',
   'Available for Hire',
   'Ha Noi City',
 ]
@@ -75,7 +77,7 @@ const projects = [
   {
     num: '01',
     title: 'NullifyMatter',
-    role: 'Company Website & Platform',
+    role: 'Company Website & Client Platform',
     tags: ['React', 'TypeScript', 'Supabase'],
     link: 'https://nullifymatter.com.sg',
     year: '2025',
@@ -83,33 +85,42 @@ const projects = [
   {
     num: '02',
     title: 'Gateway of Talent',
-    role: 'Talent Discovery Platform',
-    tags: ['React', 'TypeScript', 'Supabase'],
+    role: 'Work Pass, Recruitment & Payroll Platform with CPF',
+    tags: ['React', 'Supabase', 'Edge Functions'],
     link: 'https://gatewayoftalent.com',
     year: '2025',
   },
   {
     num: '03',
     title: 'Gateway of Asia',
-    role: 'Asia Business Platform',
-    tags: ['React', 'TypeScript', 'Supabase'],
+    role: 'Corporate Secretarial & Tax Client Portal',
+    tags: ['React', 'TypeScript', 'Supabase RLS'],
     link: 'https://client.gatewayofasia.com',
     year: '2025',
+  },
+  {
+    num: '04',
+    title: 'Road to Big Tech',
+    role: 'Study App with Python in the Browser',
+    tags: ['React', 'Pyodide', 'Cloudflare Workers'],
+    link: '/roadmap',
+    year: '2026',
   },
 ]
 
 const stats = [
-  { value: '3+', label: 'Products Shipped' },
+  { value: '4+', label: 'Products Shipped' },
   { value: '1+', label: 'Year as CTO' },
   { value: '2', label: 'Countries' },
   { value: '20+', label: 'Technologies' },
 ]
 
 const stack = [
-  { cat: 'Frontend', items: 'React · TypeScript · Next.js · Tailwind CSS · Framer Motion' },
-  { cat: 'Backend', items: 'Node.js · Hono · REST API · Zod · JWT' },
-  { cat: 'Database', items: 'PostgreSQL · Supabase · Drizzle ORM · Redis' },
-  { cat: 'Tools', items: 'lovable.dev · Docker · GitHub Actions · Vercel · Railway' },
+  { cat: 'Frontend', items: 'React · TypeScript · TanStack · Next.js · Tailwind CSS · Framer Motion' },
+  { cat: 'Backend', items: 'Supabase Edge Functions · Node.js · Hono · REST API · Zod' },
+  { cat: 'Database', items: 'PostgreSQL · Supabase · Row Level Security · Drizzle ORM · Redis' },
+  { cat: 'AI', items: 'Claude API · Claude Code · AI agents' },
+  { cat: 'Tools', items: 'Lovable · Cloudflare Workers · Vercel · GitHub Actions · Docker' },
 ]
 
 // ── Section header ────────────────────────
@@ -198,7 +209,7 @@ export default function HomePage() {
           className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 pb-14"
         >
           <p className="text-sm md:text-base font-medium text-muted-foreground max-w-xs leading-relaxed">
-            Full Stack Developer · CTO at{' '}
+            Full Stack Product Engineer · CTO at{' '}
             <a
               href="https://nullifymatter.com.sg"
               target="_blank"
@@ -261,8 +272,8 @@ export default function HomePage() {
             <motion.a
               key={project.title}
               href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={project.link.startsWith('/') ? undefined : '_blank'}
+              rel={project.link.startsWith('/') ? undefined : 'noopener noreferrer'}
               variants={fadeUp}
               whileHover={{ x: 6 }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
@@ -313,7 +324,7 @@ export default function HomePage() {
             {/* Bio */}
             <motion.div variants={fadeUp} className="md:col-span-2 space-y-5">
               <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                I'm a Full Stack Developer and CTO at{' '}
+                I'm a Full Stack Product Engineer and CTO at{' '}
                 <a
                   href="https://nullifymatter.com.sg"
                   target="_blank"
@@ -322,14 +333,20 @@ export default function HomePage() {
                 >
                   NullifyMatter
                 </a>
-                , a Singapore-based tech company. I lead product development from architecture to
-                production — covering database design, API layer, and polished UI.
+                , a Singapore-based tech company. I build complete products for corporate services
+                firms in Singapore and Malaysia: corporate secretarial and tax portals, work pass and
+                payroll systems with CPF and automated compliance reminders.
               </p>
               <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                My primary tool is{' '}
-                <span className="text-foreground font-medium">lovable.dev</span>, which lets me
-                move fast without sacrificing quality. I've shipped three live production platforms,
-                all available today.
+                I own the whole path from the Postgres schema and row level security to edge functions
+                and a polished React UI. I build with{' '}
+                <span className="text-foreground font-medium">Lovable</span> and{' '}
+                <span className="text-foreground font-medium">Claude Code</span> every day. I also study
+                algorithms, system design and security in public on my{' '}
+                <Link to="/roadmap" className="text-foreground font-medium hover:opacity-60 transition-opacity">
+                  Road to Big Tech
+                </Link>
+                .
               </p>
               <p className="text-sm text-muted-foreground">
                 Guided by my mentor{' '}
@@ -400,7 +417,7 @@ export default function HomePage() {
             <p className="text-[10px] font-mono text-muted-foreground mb-6 tracking-widest">04</p>
             <h2
               className="font-display font-extrabold uppercase leading-[0.88] tracking-tight mb-14"
-              style={{ fontSize: 'clamp(2.8rem, 9vw, 11rem)' }}
+              style={{ fontSize: 'clamp(2.2rem, 9vw, 11rem)' }}
             >
               Let's Work<br />
               <span className="text-muted-foreground">Together</span>

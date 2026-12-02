@@ -111,6 +111,11 @@ Mỗi bài mới phải có đủ:
 - **Weak spots** (`lib/weakSpots.ts`, Courses → khóa → Weak spots): ý sai lấy từ flashcard (level < 2) và lần làm gần nhất của bài test; luyện ở đây
   không đẩy sớm thẻ chưa tới hạn (`practiceCard`). **Module test** của khóa riêng (`lib/moduleTests.ts`, id `module-<khóa>-<module>`): 15 câu trộn, ở Day cuối
   module, không khóa gì. Id câu hỏi chỉ duy nhất trong một bài: test trộn nhiều bài phải truyền `keyOf={getMixedKey}` cho `ChoiceTest`.
+- **Học chọn lọc Big Tech** (Courses → Big Tech → Study only; lưu ở roadmap_code key `focus:bigtech`): `getFocusDays` chỉ giữ Day có task
+  thuộc chủ đề chọn (cộng review, bỏ week test), Day giữ số cũ nên **số Day có lỗ hổng**: tìm Day theo `number` (`getStudyDay`), đừng
+  dùng `days[n - 1]`. `RoadmapPage` gọi `setMainDays` lúc render nên `getTrackDays/getTrackModules/getTrackPercent` của Big Tech theo focus;
+  `getWeekDays` (trang Progress) và `STUDY_DAYS` luôn là toàn bộ lộ trình.
+- Đăng nhập Google bị Supabase trả về Home (Site URL): `App.tsx` thấy `#access_token`/`?code=` thì chuyển sang `/roadmap`, giữ hash.
 - Chuyển màn hình không có hiệu ứng vào/ra, và cuộn do `hooks/useScrollMemory.ts` lo: back từ bài học về đúng chỗ cũ. CSS bật
   `scroll-behavior: smooth`, nên nhảy trang phải dùng `jumpTo` (instant); đừng gọi `window.scrollTo` cạnh `navigate` (màn hình cũ bị giật).
 

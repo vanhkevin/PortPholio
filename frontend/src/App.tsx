@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Navigate, Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
@@ -23,8 +23,14 @@ export default function App() {
 
   if (isResume) return <ResumePage />
 
+  // Google sign-in that Supabase sent back to its Site URL (the home page) instead of /roadmap:
+  // the roadmap page reads the session from the URL, so it goes there with the hash and query kept.
+  const isRoadmap = location.pathname === '/roadmap' || location.pathname.startsWith('/roadmap/')
+  const isSignInReturn = /[#&](access_token|error_description)=/.test(location.hash) || new URLSearchParams(location.search).has('code')
+  if (isSignInReturn && !isRoadmap) return <Navigate to={`/roadmap${location.search}${location.hash}`} replace />
+
   // App-style page: no portfolio chrome, and kept outside the transformed motion wrapper so its fixed bars stay fixed.
-  if (location.pathname === '/roadmap' || location.pathname.startsWith('/roadmap/')) {
+  if (isRoadmap) {
     return (
       <Suspense fallback={<div className="min-h-screen bg-background" />}>
         <RoadmapPage />

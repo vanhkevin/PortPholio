@@ -34,6 +34,8 @@ interface TodayViewProps {
   onOpenSearch: () => void
   onOpenModuleTest: (day: number) => void
   onSelectTrack: (id: string) => void
+  // Big Tech studied by topic: their names, shown with the day.
+  focusLabel: string | null
   // Calendar date, for reviews and flashcards that fall due.
   today: string
   doneIds: Set<string>
@@ -76,6 +78,7 @@ export function TodayView({
   onOpenSearch,
   onOpenModuleTest,
   onSelectTrack,
+  focusLabel,
   today,
   doneIds,
   isOwner,
@@ -174,6 +177,7 @@ export function TodayView({
                 {week.label} · {formatStudyTime(day.minutes)}
                 {isCurrent ? ' · Today' : ''}
               </p>
+              {focusLabel && <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Only {focusLabel}</p>}
               <h2 className="font-display font-bold text-2xl leading-tight">Day {day.number}</h2>
             </div>
             {!isCurrent && (

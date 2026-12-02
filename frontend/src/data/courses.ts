@@ -17,12 +17,13 @@ const ICONS: Record<string, LucideIcon> = { [MAIN_TRACK]: Code2, security: Shiel
 
 const rank = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length)
 
-export function getCourses(tracks: PrivateTrack[]): Course[] {
+// `mainDays`: Big Tech as studied now (focused on some topics, or all of it).
+export function getCourses(tracks: PrivateTrack[], mainDays: StudyDay[] = STUDY_DAYS): Course[] {
   const main: Course = {
     id: MAIN_TRACK,
     title: 'Big Tech',
     about: 'Python, algorithms, computer science, system design and AI, up to the interviews.',
-    days: STUDY_DAYS,
+    days: mainDays,
     icon: Code2,
   }
   const others = tracks.map((t): Course => ({ id: t.id, title: t.title, about: `${t.about} Checked against its sources on ${t.checkedOn}.`, days: t.days, icon: ICONS[t.id] ?? GraduationCap }))

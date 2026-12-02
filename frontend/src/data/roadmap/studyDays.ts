@@ -1,6 +1,6 @@
 import { LESSON_BY_ID, LESSON_TESTS } from '../lessons'
 import { WEEKS } from './plan'
-import type { RoadmapTask, RoadmapWeek } from './types'
+import type { RoadmapTask, RoadmapWeek, TaskKind } from './types'
 
 // The plan as numbered study days (Day 1, Day 2, …) instead of calendar dates. The learner goes at
 // their own pace: "Today" is the first day with something left to do.
@@ -112,6 +112,39 @@ const TRACK_DAYS = new Map<string, StudyDay[]>([[MAIN_TRACK, STUDY_DAYS]])
 
 export const getTrackDays = (track: string): StudyDay[] => TRACK_DAYS.get(track) ?? STUDY_DAYS
 
+// Big Tech studied by topic: only the days with tasks of the chosen kinds, and on them only those
+// tasks plus the day's reviews. Days keep their numbers (so links, notes and answers still match);
+// week tests mix every topic and are left out. An empty choice is the whole plan.
+export const FOCUS_KINDS = ['python', 'dsa', 'cs', 'sd', 'ai', 'career'] as const satisfies readonly TaskKind[]
+export type FocusKind = (typeof FOCUS_KINDS)[number]
+export const FOCUS_LABELS: Record<FocusKind, string> = { python: 'Python', dsa: 'DSA', cs: 'CS', sd: 'System design', ai: 'AI', career: 'Career' }
+export const FOCUS_KEY = 'focus:bigtech'
+
+export function parseFocus(saved: string | undefined): FocusKind[] {
+  try {
+    const value: unknown = JSON.parse(saved ?? '[]')
+    return Array.isArray(value) ? FOCUS_KINDS.filter((k) => value.includes(k)) : []
+  } catch {
+    return []
+  }
+}
+
+export function getFocusDays(kinds: FocusKind[]): StudyDay[] {
+  if (kinds.length === 0) return STUDY_DAYS
+  const wanted = new Set<TaskKind>(kinds)
+  return STUDY_DAYS.flatMap((day) => {
+    if (!day.tasks.some((t) => wanted.has(t.kind) && isRequiredTask(t))) return []
+    const tasks = day.tasks.filter((t) => wanted.has(t.kind) || (t.kind === 'review' && !t.isWeekTest))
+    const topics = getTopics(tasks)
+    return [{ ...day, tasks, topics, title: topics.join(' · '), minutes: tasks.reduce((sum, t) => sum + estimateMinutes(t), 0) }]
+  })
+}
+
+// The main plan as the app shows it now (all of it, or the focused days).
+export function setMainDays(days: StudyDay[]) {
+  TRACK_DAYS.set(MAIN_TRACK, days)
+}
+
 export const STUDY_DAY_COUNT = STUDY_DAYS.length
 const BY_DATE = new Map(STUDY_DAYS.flatMap((d) => d.dates.map((date) => [date, d] as const)))
 const BY_TASK = new Map(STUDY_DAYS.flatMap((d) => d.tasks.map((t) => [t.id, d] as const)))
@@ -122,7 +155,8 @@ export function registerTrackDays(track: string, days: StudyDay[]) {
   for (const day of days) for (const task of day.tasks) BY_TASK.set(task.id, day)
 }
 
-export const getStudyDay = (number: number, days: StudyDay[] = STUDY_DAYS): StudyDay | undefined => days[number - 1]
+// Focused Big Tech skips day numbers, so a day is found by its number, not its place.
+export const getStudyDay = (number: number, days: StudyDay[] = STUDY_DAYS): StudyDay | undefined => days.find((d) => d.number === number)
 
 // The study day a calendar date of the plan was packed into (old links, notes, search results). A
 // date before or after the plan maps to the first or last day; a date with no tasks, to the next day.
@@ -134,8 +168,9 @@ export function getStudyDayByDate(date: string): StudyDay {
 
 export const getStudyDayOfTask = (taskId: string): StudyDay | undefined => BY_TASK.get(taskId)
 
+// The full plan, focused or not (the Progress page lists every week).
 export const getWeekDays = (week: RoadmapWeek): StudyDay[] =>
-  [...TRACK_DAYS.values()].flatMap((days) => days.filter((d) => d.week.id === week.id))
+  [...TRACK_DAYS].flatMap(([track, days]) => (track === MAIN_TRACK ? STUDY_DAYS : days).filter((d) => d.week.id === week.id))
 
 export interface TrackModule {
   week: RoadmapWeek

@@ -22,8 +22,10 @@ export function CourseMapSheet({ day, currentDay, doneIds, onSelect, passed, onO
   const modules = getTrackModules(day.track)
   const module = modules.find((m) => m.week.id === day.week.id)
   const percent = getTrackPercent(day.track, doneIds)
-  const previous = trackDays[day.number - 2]
-  const next = trackDays[day.number]
+  // Focused Big Tech skips day numbers (and may show a day outside the focus).
+  const previous = trackDays.filter((d) => d.number < day.number).at(-1)
+  const next = trackDays.find((d) => d.number > day.number)
+  const isFocused = trackDays.length > 0 && trackDays[trackDays.length - 1].number !== trackDays.length
   const isMain = day.track === MAIN_TRACK
   const place = isMain ? day.week.label : `Module ${module?.number ?? 1} of ${modules.length}`
   const phase = isMain ? PHASES.find((p) => p.id === day.week.phaseId) : undefined
@@ -65,7 +67,7 @@ export function CourseMapSheet({ day, currentDay, doneIds, onSelect, passed, onO
         >
           <span className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
             <span className="truncate">{place}</span>
-            <span className="shrink-0 tabular-nums">{`Day ${day.number} of ${trackDays.length} · ${percent}%`}</span>
+            <span className="shrink-0 tabular-nums">{isFocused ? `Day ${day.number} · ${percent}% of focus` : `Day ${day.number} of ${trackDays.length} · ${percent}%`}</span>
           </span>
           <span className="mt-0.5 flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate text-sm font-semibold">{phase ? phase.title : getModuleTitle(day.week.label)}</span>

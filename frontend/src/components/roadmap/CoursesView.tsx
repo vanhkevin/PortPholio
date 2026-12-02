@@ -7,7 +7,7 @@ import { ProgressBar } from '@/components/roadmap/ProgressBar'
 import { WeakSpots } from '@/components/roadmap/WeakSpots'
 import { countIdeas, getWeakGroups } from '@/lib/weakSpots'
 import type { Course } from '@/data/courses'
-import { MAIN_TRACK, getCurrentDay, getDayState, getTrackModules, getTrackPercent } from '@/data/roadmap/studyDays'
+import { FOCUS_KINDS, FOCUS_LABELS, MAIN_TRACK, getCurrentDay, getDayState, getTrackModules, getTrackPercent, type FocusKind } from '@/data/roadmap/studyDays'
 import type { CourseMode } from '@/hooks/useSavedView'
 
 const MODES: Array<{ id: CourseMode; label: string }> = [
@@ -39,12 +39,46 @@ interface CoursesViewProps {
   // The saved answers have loaded.
   isAnswersReady: boolean
   onOpenLesson: (lessonId: string, anchor?: string) => void
+  // Big Tech topics being studied (empty = all of them).
+  focus: FocusKind[]
+  onChangeFocus: (kinds: FocusKind[]) => void
   // Big Tech's other two pages.
   topics: ReactNode
   schedule: ReactNode
 }
 
-export function CoursesView({ courses, isLoading, openId, activeId, selectedDay, mode, doneIds, onOpen, onChangeMode, onOpenWeak, onStudy, passed, onOpenTest, savedCode, isAnswersReady, onOpenLesson, topics, schedule }: CoursesViewProps) {
+const chip = (isOn: boolean) =>
+  cn(
+    'rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors',
+    isOn ? 'border-foreground bg-foreground text-background' : 'border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground'
+  )
+
+// Study only some topics of Big Tech; the days, the map and the percentage follow the choice.
+function FocusPicker({ focus, onChange }: { focus: FocusKind[]; onChange: (kinds: FocusKind[]) => void }) {
+  const toggle = (kind: FocusKind) => onChange(focus.includes(kind) ? focus.filter((k) => k !== kind) : FOCUS_KINDS.filter((k) => k === kind || focus.includes(k)))
+  return (
+    <section className="mt-5">
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Study only</p>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <button type="button" aria-pressed={focus.length === 0} onClick={() => onChange([])} className={chip(focus.length === 0)}>
+          Everything
+        </button>
+        {FOCUS_KINDS.map((kind) => (
+          <button key={kind} type="button" aria-pressed={focus.includes(kind)} onClick={() => toggle(kind)} className={chip(focus.includes(kind))}>
+            {FOCUS_LABELS[kind]}
+          </button>
+        ))}
+      </div>
+      {focus.length > 0 && (
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          Only days with these topics, and on them only these tasks and the reviews. Week tests are hidden. Your progress is kept.
+        </p>
+      )}
+    </section>
+  )
+}
+
+export function CoursesView({ courses, isLoading, openId, activeId, selectedDay, mode, doneIds, onOpen, onChangeMode, onOpenWeak, onStudy, passed, onOpenTest, savedCode, isAnswersReady, onOpenLesson, focus, onChangeFocus, topics, schedule }: CoursesViewProps) {
   const reviewDeck = useReviewDeck()
   const deck = reviewDeck?.deck
   const isWeakReady = isAnswersReady && Boolean(reviewDeck?.isReady)
@@ -57,7 +91,7 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
 
   if (open) {
     const current = getCurrentDay(doneIds, open.days)
-    const shown = open.id === activeId ? (open.days[selectedDay - 1] ?? current) : current
+    const shown = open.id === activeId ? (open.days.find((d) => d.number === selectedDay) ?? current) : current
     const percent = getTrackPercent(open.id, doneIds)
     const isMain = open.id === MAIN_TRACK
     const page = isMain || mode === 'weak' ? mode : 'map'
@@ -96,6 +130,7 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
           </span>
           <ArrowRight className="h-5 w-5 shrink-0" />
         </button>
+        {isMain && <FocusPicker focus={focus} onChange={onChangeFocus} />}
           <div role="tablist" aria-label="Course pages" className={cn('mt-6 grid gap-1 rounded-2xl bg-foreground/[0.05] p-1', isMain ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2')}>
             {modes.map((m) => (
               <button
