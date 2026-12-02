@@ -11,6 +11,7 @@ const LOADERS: Record<string, () => Promise<Readings>> = {
   Stack: async () => (await import('./stack')).STACK,
   'Binary Search': async () => (await import('./binarySearch')).BINARY_SEARCH,
   'Linked List': async () => (await import('./linkedList')).LINKED_LIST,
+  Trees: async () => (await import('./trees')).TREES,
 }
 
 let grammarsLoaded: Promise<void> | null = null
