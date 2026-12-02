@@ -15,6 +15,7 @@ const LOADERS: Record<string, () => Promise<Readings>> = {
   Tries: async () => (await import('./tries')).TRIES,
   Heap: async () => (await import('./heap')).HEAP,
   Backtracking: async () => (await import('./backtracking')).BACKTRACKING,
+  Graphs: async () => (await import('./graphs')).GRAPHS,
 }
 
 let grammarsLoaded: Promise<void> | null = null

@@ -118,7 +118,7 @@ Mỗi bài mới phải có đủ:
   (`/roadmap/today`) mở khóa của việc kế tiếp trong lộ trình; link cũ `/roadmap/day/<n>` là số Day gốc. Chọn Day phải kèm `track`.
 - **Read the code** (bài NeetCode): đề viết lại bằng lời mình (không chép đề LeetCode) + ví dụ + ý tưởng + Big O + lời giải cơ bản
   nhất bằng Python / JavaScript / PHP / Java (cùng cách giải, cùng tên biến) + ghi chú khác biệt giữa các ngôn ngữ. Dữ liệu ở
-  `data/codeReading/<nhóm>.ts`, đăng ký nhóm trong `LOADERS` (`data/codeReading/index.ts`), tải lười khi mở. Đã có: Arrays & Hashing, Two Pointers, Sliding Window, Stack, Binary Search, Linked List, Trees, Tries, Heap, Backtracking.
+  `data/codeReading/<nhóm>.ts`, đăng ký nhóm trong `LOADERS` (`data/codeReading/index.ts`), tải lười khi mở. Đã có: Arrays & Hashing, Two Pointers, Sliding Window, Stack, Binary Search, Linked List, Trees, Tries, Heap, Backtracking, Graphs.
   Mỗi lời giải phải chạy thật bằng cả 4 ngôn ngữ với vài test trước khi push. Không đưa lời giải vào chỉ mục tìm kiếm.
 - Đăng nhập Google bị Supabase trả về Home (Site URL): `App.tsx` thấy `#access_token`/`?code=` thì chuyển sang `/roadmap`, giữ hash.
 - Chuyển màn hình không có hiệu ứng vào/ra, và cuộn do `hooks/useScrollMemory.ts` lo: back từ bài học về đúng chỗ cũ. CSS bật
