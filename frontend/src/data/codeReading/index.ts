@@ -13,6 +13,7 @@ const LOADERS: Record<string, () => Promise<Readings>> = {
   'Linked List': async () => (await import('./linkedList')).LINKED_LIST,
   Trees: async () => (await import('./trees')).TREES,
   Tries: async () => (await import('./tries')).TRIES,
+  Heap: async () => (await import('./heap')).HEAP,
 }
 
 let grammarsLoaded: Promise<void> | null = null
