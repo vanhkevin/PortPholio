@@ -21,7 +21,7 @@ import { CourseMapSheet } from '@/components/roadmap/CourseMapSheet'
 import type { RoadmapNote } from '@/hooks/useRoadmapNotes'
 import type { NoteTopic } from '@/data/roadmap/topics'
 import type { RoadmapResource } from '@/hooks/useRoadmapResources'
-import { MAIN_TRACK, formatStudyTime, type StudyDay } from '@/data/roadmap/studyDays'
+import { formatStudyTime, isPlanTrack, type StudyDay } from '@/data/roadmap/studyDays'
 import { cn } from '@/lib/utils'
 import { appear, listContainer, section, slide } from '@/lib/motion'
 
@@ -34,8 +34,6 @@ interface TodayViewProps {
   onOpenSearch: () => void
   onOpenModuleTest: (day: number) => void
   onSelectTrack: (id: string) => void
-  // Big Tech studied by topic: their names, shown with the day.
-  focusLabel: string | null
   // Calendar date, for reviews and flashcards that fall due.
   today: string
   doneIds: Set<string>
@@ -78,7 +76,6 @@ export function TodayView({
   onOpenSearch,
   onOpenModuleTest,
   onSelectTrack,
-  focusLabel,
   today,
   doneIds,
   isOwner,
@@ -108,7 +105,7 @@ export function TodayView({
   const tasks = day.tasks
   const isCurrent = day.number === currentDay.number
   // Notes and files are saved under a calendar date of the main plan; private tracks have none.
-  const hasNotes = day.track === MAIN_TRACK
+  const hasNotes = isPlanTrack(day.track)
   const done = tasks.filter((t) => doneIds.has(t.id)).length
   // Notes and files written on any calendar date packed into this day.
   const dayNotes = notes.filter((n) => day.dates.includes(n.day))
@@ -177,7 +174,6 @@ export function TodayView({
                 {week.label} · {formatStudyTime(day.minutes)}
                 {isCurrent ? ' · Today' : ''}
               </p>
-              {focusLabel && <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Only {focusLabel}</p>}
               <h2 className="font-display font-bold text-2xl leading-tight">Day {day.number}</h2>
             </div>
             {!isCurrent && (

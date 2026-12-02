@@ -8,7 +8,7 @@ interface DayCardProps {
   doneIds: Set<string>
   isToday: boolean
   onToggle: (taskId: string, isDone: boolean) => void
-  onOpen: (day: number) => void
+  onOpen: (day: StudyDay) => void
 }
 
 export function DayCard({ day, doneIds, isToday, onToggle, onOpen }: DayCardProps) {
@@ -25,12 +25,12 @@ export function DayCard({ day, doneIds, isToday, onToggle, onOpen }: DayCardProp
     >
       <button
         type="button"
-        onClick={() => onOpen(day.number)}
+        onClick={() => onOpen(day)}
         className="group -mx-2 -mt-1 w-[calc(100%+1rem)] flex items-start justify-between gap-3 rounded-lg px-2 pt-1 pb-2 border-b border-border/60 text-left hover:bg-foreground/[0.06] transition-colors"
       >
         <span className="min-w-0">
           <span className="block text-xs font-semibold uppercase tracking-widest">
-            Day {day.number} · {formatStudyTime(day.minutes)}
+            Plan day {day.number} · {formatStudyTime(day.minutes)}
             {isToday && <span className="ml-2 text-emerald-500">Today</span>}
           </span>
           <span className="mt-0.5 block text-sm font-semibold leading-snug">{day.title}</span>

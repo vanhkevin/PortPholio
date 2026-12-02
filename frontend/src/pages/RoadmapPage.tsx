@@ -39,7 +39,7 @@ import { getCourses } from '@/data/courses'
 import { useRoadmapNotes } from '@/hooks/useRoadmapNotes'
 import { useRoadmapProgress, useToggleTask } from '@/hooks/useRoadmapProgress'
 import { useRoadmapResources } from '@/hooks/useRoadmapResources'
-import { FOCUS_KEY, FOCUS_LABELS, MAIN_TRACK, STUDY_DAYS, getCurrentDay, getFocusDays, getStudyDay, getStudyDayByDate, getStudyDayOfTask, getTrackPercent, parseFocus, setMainDays, type FocusKind } from '@/data/roadmap/studyDays'
+import { MAIN_TRACK, STUDY_DAYS, getCurrentDay, getPlanDay, getPlanDayOfTask, getStudyDay, getStudyDayByDate, getStudyDayOfTask, getTrackDays, getTrackPercent, isPlanTrack, type StudyDay } from '@/data/roadmap/studyDays'
 import { usePrivateTracks } from '@/lib/privateTracks'
 import {
   TASK_BY_ID,
@@ -145,31 +145,20 @@ export default function RoadmapPage() {
     for (const s of sessions) map.set(s.day, (map.get(s.day) ?? 0) + s.minutes)
     return map
   }, [sessions])
-  // Big Tech studied by topic. Saved with the account; set at once here, before the save returns.
-  const [focusChoice, setFocusChoice] = useState<FocusKind[] | null>(null)
-  const savedFocus = savedCode.get(FOCUS_KEY)
-  const focusKinds = useMemo(() => focusChoice ?? parseFocus(savedFocus), [focusChoice, savedFocus])
-  const mainDays = useMemo(() => getFocusDays(focusKinds), [focusKinds])
-  // Before the views below render: the course map, percentages and module lookups read it.
-  setMainDays(mainDays)
-  const focusLabel = focusKinds.length > 0 ? focusKinds.map((k) => FOCUS_LABELS[k]).join(' · ') : null
-  function changeFocus(kinds: FocusKind[]) {
-    setFocusChoice(kinds)
-    if (canSaveAnswers) handleSaveCode(FOCUS_KEY, JSON.stringify(kinds))
-  }
   // Self-paced: the current day is the first one with work left, whatever the calendar says.
-  const activeTrack = privateTracks.data?.find((t) => t.id === routeTrack)
-  // A private track in the URL while the session or the track is still loading.
-  const isTrackLoading = routeTrack !== MAIN_TRACK && !activeTrack && (!isSessionReady || (isOwner && privateTracks.isLoading))
-  const trackDays = activeTrack?.days ?? mainDays
   const mainCurrentDay = useMemo(() => getCurrentDay(doneIds), [doneIds])
+  // /roadmap/today (no course in the URL) opens the course of the next thing in the plan; an old link
+  // to a day of the whole plan (/roadmap/day/<n>, /roadmap/today/<date>) opens the course day it became.
+  const legacyDay = routeTrack === MAIN_TRACK && routeDay !== null ? getPlanDay(STUDY_DAYS[Math.min(routeDay, STUDY_DAYS.length) - 1]) : null
+  const track = routeTrack === MAIN_TRACK ? (legacyDay ?? getPlanDay(mainCurrentDay)).track : routeTrack
+  const activeTrack = privateTracks.data?.find((t) => t.id === track)
+  // A private track in the URL while the session or the track is still loading.
+  const isTrackLoading = !isPlanTrack(track) && !activeTrack && (!isSessionReady || (isOwner && privateTracks.isLoading))
+  const trackDays = activeTrack?.days ?? getTrackDays(isPlanTrack(track) ? track : 'dsa')
   const currentDay = useMemo(() => getCurrentDay(doneIds, trackDays), [doneIds, trackDays])
-  // A Big Tech day outside the focus (a note, a search result, the Topics page) still opens.
-  const routeDayNumber = routeDay !== null ? Math.min(routeDay, (activeTrack?.days ?? STUDY_DAYS).length) : null
-  const selectedDay =
-    (routeDayNumber !== null ? (getStudyDay(routeDayNumber, trackDays) ?? (activeTrack ? undefined : getStudyDay(routeDayNumber))) : undefined) ?? currentDay
+  const selectedDay = legacyDay ?? (routeDay !== null ? getStudyDay(Math.min(routeDay, trackDays.length), trackDays) : undefined) ?? currentDay
   // Private courses only for the signed-in owner (the query keeps its data after signing out).
-  const courses = useMemo(() => getCourses(isOwner ? (privateTracks.data ?? []) : [], mainDays), [isOwner, privateTracks.data, mainDays])
+  const courses = useMemo(() => getCourses(isOwner ? (privateTracks.data ?? []) : []), [isOwner, privateTracks.data])
   const coursePercent = getTrackPercent(selectedDay.track, doneIds)
   const courseTitle = courses.find((c) => c.id === selectedDay.track)?.title ?? 'Course'
   // A lesson of a private track opened before the track has loaded.
@@ -189,7 +178,7 @@ export default function RoadmapPage() {
 
   // A private track that this account cannot read (signed out, another account, removed): main plan.
   useEffect(() => {
-    if (routeTrack === MAIN_TRACK || !isSessionReady || activeTrack) return
+    if (routeTrack === MAIN_TRACK || isPlanTrack(routeTrack) || !isSessionReady || activeTrack) return
     if (!isOwner || privateTracks.isSuccess || privateTracks.isError) goTo({ track: MAIN_TRACK, day: null }, { replace: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeTrack, isSessionReady, isOwner, activeTrack, privateTracks.isSuccess, privateTracks.isError])
@@ -210,7 +199,7 @@ export default function RoadmapPage() {
 
   // Opens the study day of a task at its test section (/roadmap/day/<n>#test).
   function goToTest(taskId: string) {
-    const day = getStudyDayOfTask(taskId)
+    const day = getPlanDayOfTask(taskId) ?? getStudyDayOfTask(taskId)
     if (day) goTo({ tab: 'today', track: day.track, day: day.number }, { hash: 'test' })
   }
 
@@ -387,7 +376,7 @@ export default function RoadmapPage() {
 
   // A day of a course on Study; null = its current day.
   function studyCourse(track: string, day: number | null) {
-    const days = courses.find((c) => c.id === track)?.days ?? mainDays
+    const days = courses.find((c) => c.id === track)?.days ?? getTrackDays(track)
     scrollToTopNext()
     if (selectedDay.track === track && tab === 'today' && !lesson && (day ?? currentDay.number) === selectedDay.number) window.scrollTo({ top: 0 })
     goTo({ tab: 'today', track, day: day === getCurrentDay(doneIds, days).number ? null : day })
@@ -396,11 +385,14 @@ export default function RoadmapPage() {
   // The quiz over a whole module, on the module's last day.
   const openModuleTest = (track: string, day: number) => goTo({ tab: 'today', track, day }, { hash: 'module-test' })
 
-  // A day of the main plan (its course pages, notes).
-  const openMainDay = (day: number) => studyCourse(MAIN_TRACK, day)
+  // A day of the whole plan (Topics, Progress, notes) opens as the course day it became.
+  const openPlanDay = (day: StudyDay) => {
+    const target = isPlanTrack(day.track) ? day : getPlanDay(day)
+    studyCourse(target.track, target.number)
+  }
 
   // Something saved under a calendar date of the plan (a note, a search result).
-  const openDayOfDate = (date: string) => openMainDay(getStudyDayByDate(date).number)
+  const openDayOfDate = (date: string) => openPlanDay(getStudyDayByDate(date))
 
   const avatarUrl = session?.user.user_metadata.avatar_url as string | undefined
   const showSidePanel = isDesktop && (tab === 'today' || Boolean(lesson))
@@ -486,7 +478,7 @@ export default function RoadmapPage() {
           <span>
             <RollingValue value={`${coursePercent}%`} /> {courseTitle}
           </span>
-          {selectedDay.track === MAIN_TRACK && (
+          {selectedDay.track === 'dsa' && (
             <span>
               <RollingValue value={`${solved}/${NEETCODE_150_TOTAL}`} /> NeetCode
             </span>
@@ -566,14 +558,13 @@ export default function RoadmapPage() {
             onOpenSearch={() => setIsSearchOpen(true)}
             onOpenModuleTest={(day) => openModuleTest(selectedDay.track, day)}
             onSelectTrack={(id: string) => studyCourse(id, null)}
-            focusLabel={selectedDay.track === MAIN_TRACK ? focusLabel : null}
             today={today}
             doneIds={doneIds}
             isOwner={isOwner}
             notes={notesQuery.data ?? []}
             isNotesReady={notesQuery.isSuccess}
             resources={resourcesQuery.data ?? []}
-            onSelectDay={(n) => goTo({ day: n === currentDay.number ? null : n })}
+            onSelectDay={(n) => goTo({ track: selectedDay.track, day: n === currentDay.number ? null : n })}
             onToggle={handleToggle}
             onRequestSignIn={() => setIsAccountOpen(true)}
             reviews={reviewsQuery.data ?? []}
@@ -617,14 +608,12 @@ export default function RoadmapPage() {
             onOpenLesson={(id, anchor) => openLessonById(id, anchor)}
             onChangeMode={(mode) => goTo({ courseMode: mode })}
             onStudy={studyCourse}
-            focus={focusKinds}
-            onChangeFocus={changeFocus}
             topics={
               <PlanView
                 doneIds={doneIds}
                 today={today}
                 onToggle={handleToggle}
-                onOpenDay={openMainDay}
+                onOpenDay={openPlanDay}
                 currentDay={mainCurrentDay}
                 sessions={sessions}
                 passed={passedItems}
@@ -638,7 +627,7 @@ export default function RoadmapPage() {
                 doneIds={doneIds}
                 today={today}
                 onToggle={handleToggle}
-                onOpenDay={openMainDay}
+                onOpenDay={openPlanDay}
                 currentDay={mainCurrentDay}
                 sessions={sessions}
                 passed={passedItems}
@@ -668,7 +657,7 @@ export default function RoadmapPage() {
             {lesson && <LessonOutlinePanel lesson={lesson} passed={passedItems} isTestPassed={isLessonTestPassed(lesson.id, passedItems)} />}
             <SidePanel
               day={selectedDay}
-              hasNotes={selectedDay.track === MAIN_TRACK}
+              hasNotes={isPlanTrack(selectedDay.track)}
               isOwner={isOwner}
               notes={notesQuery.data ?? []}
               isNotesReady={notesQuery.isSuccess}

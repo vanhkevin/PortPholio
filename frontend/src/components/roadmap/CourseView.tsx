@@ -5,7 +5,8 @@ import { LESSON_TESTS, isLessonTestPassed } from '@/data/lessons'
 import { ProgressBar } from '@/components/roadmap/ProgressBar'
 import { getDayMockTest, isMockPassed } from '@/lib/testGate'
 import { cn } from '@/lib/utils'
-import { getStudyDayByDate, type StudyDay } from '@/data/roadmap/studyDays'
+import { formatPlanDay, getPlanDay, getStudyDayByDate, type StudyDay } from '@/data/roadmap/studyDays'
+import type { RoadmapTask } from '@/data/roadmap/types'
 
 interface CourseViewProps {
   currentDay: StudyDay
@@ -13,13 +14,17 @@ interface CourseViewProps {
   passed: Set<string>
   savedCode: Map<string, string>
   onOpenLesson: (lessonId: string) => void
-  onOpenDay: (day: number) => void
+  onOpenDay: (day: StudyDay) => void
 }
 
 type Status = 'done' | 'started' | 'new' | 'planned'
 
-// Course items and mock tests carry the calendar date of the plan; show the study day it became.
+// Course items and mock tests carry the calendar date of the plan; show the course day it became.
 const dayOf = (date: string) => getStudyDayByDate(date).number
+const isLessonOf = (lessonId: string) => (task: RoadmapTask) => task.lessonId === lessonId
+const isTest = (task: RoadmapTask) => Boolean(task.isWeekTest)
+const labelOf = (date: string, pick?: (task: RoadmapTask) => boolean) => formatPlanDay(getStudyDayByDate(date), pick)
+const courseDayOf = (date: string, pick?: (task: RoadmapTask) => boolean) => getPlanDay(getStudyDayByDate(date), pick)
 
 function hasKeyFor(prefix: string, passed: Set<string>, savedCode: Map<string, string>): boolean {
   for (const key of passed) if (key.startsWith(prefix)) return true
@@ -68,7 +73,7 @@ export function CourseView({ currentDay, passed, savedCode, onOpenLesson, onOpen
             <span className="min-w-0 flex-1">
               <span className="block text-[11px] font-semibold uppercase tracking-widest opacity-70">
                 {lessonStatus(next.lesson.id) === 'started' ? 'Continue' : 'Next lesson'}
-                {next.date && ` · Day ${dayOf(next.date)}`}
+                {next.date && ` · ${labelOf(next.date, isLessonOf(next.lesson.id))}`}
               </span>
               <span className="mt-0.5 block font-semibold leading-snug">{next.lesson.title}</span>
             </span>
@@ -78,7 +83,7 @@ export function CourseView({ currentDay, passed, savedCode, onOpenLesson, onOpen
         {behind.length > 0 && (
           <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] px-3.5 py-3">
             <p className="flex items-center gap-1.5 text-sm font-semibold">
-              <History className="h-4 w-4 text-amber-500" /> Catch up · {behind.length} lesson{behind.length > 1 ? 's' : ''} before Day {currentDay.number} not passed yet
+              <History className="h-4 w-4 text-amber-500" /> Catch up · {behind.length} lesson{behind.length > 1 ? 's' : ''} behind the plan, not passed yet
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">No penalty — do them when you can.</p>
             <ul className="mt-2 flex flex-wrap gap-2">
@@ -146,14 +151,14 @@ export function CourseView({ currentDay, passed, savedCode, onOpenLesson, onOpen
               <li key={m.date}>
                 <button
                   type="button"
-                  onClick={() => onOpenDay(dayOf(m.date))}
+                  onClick={() => onOpenDay(courseDayOf(m.date, isTest))}
                   className="group flex w-full items-center gap-3 py-3 text-left hover:bg-foreground/[0.03] transition-colors"
                 >
                   {isDone ? <CircleCheck className="h-5 w-5 shrink-0 text-emerald-500" /> : <ClipboardCheck className={cn('h-5 w-5 shrink-0', m.kind === 'month' ? 'text-violet-500' : 'text-muted-foreground/70')} />}
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-semibold leading-snug">{m.title}</span>
                     <span className="block text-xs text-muted-foreground">
-                      Day {dayOf(m.date)} · {m.minutes} min{m.kind === 'month' ? ' · month test' : ''}
+                      {labelOf(m.date, isTest)} · {m.minutes} min{m.kind === 'month' ? ' · month test' : ''}
                     </span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
@@ -171,14 +176,14 @@ interface CourseRowProps {
   item: CourseItem
   status: Status
   onOpenLesson: (lessonId: string) => void
-  onOpenDay: (day: number) => void
+  onOpenDay: (day: StudyDay) => void
 }
 
 function CourseRow({ item, status, onOpenLesson, onOpenDay }: CourseRowProps) {
   const lesson = item.lesson
   const detail = lesson
-    ? [item.date && `Day ${dayOf(item.date)}`, `${lesson.minutes} min`, status === 'done' ? 'test passed' : status === 'started' ? 'in progress' : null]
-    : [item.date ? `Coming · Day ${dayOf(item.date)}` : 'Coming later', item.category && 'problems in the plan']
+    ? [item.date && labelOf(item.date, isLessonOf(lesson.id)), `${lesson.minutes} min`, status === 'done' ? 'test passed' : status === 'started' ? 'in progress' : null]
+    : [item.date ? `Coming · ${labelOf(item.date)}` : 'Coming later', item.category && 'problems in the plan']
   const content = (
     <>
       <span className="shrink-0">{STATUS_ICON[status]}</span>
@@ -206,7 +211,7 @@ function CourseRow({ item, status, onOpenLesson, onOpenDay }: CourseRowProps) {
     const date = item.date
     return (
       <li>
-        <button type="button" onClick={() => onOpenDay(dayOf(date))} className={rowClass} aria-label={`${item.title}: open Day ${dayOf(date)}`}>
+        <button type="button" onClick={() => onOpenDay(courseDayOf(date))} className={rowClass} aria-label={`${item.title}: open ${labelOf(date)}`}>
           {content}
         </button>
       </li>

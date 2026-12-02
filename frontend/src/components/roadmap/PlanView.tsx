@@ -22,7 +22,7 @@ interface PlanViewProps {
   doneIds: Set<string>
   today: string
   onToggle: (taskId: string, isDone: boolean) => void
-  onOpenDay: (day: number) => void
+  onOpenDay: (day: StudyDay) => void
   currentDay: StudyDay
   sessions: StudySession[]
   passed: Set<string>

@@ -16,7 +16,7 @@ import type { Lesson, LessonTest } from '@/data/lessons/types'
 import { PYTHON_REFERENCE, type ReferenceItem } from '@/data/reference/python'
 import { CATEGORY_REFERENCES, CS_REFERENCES, PYTHON_REFERENCES, SD_REFERENCES } from '@/data/roadmap/references'
 import { AI_REFERENCES, CAREER_REFERENCES } from '@/data/roadmap/practicalReferences'
-import { MAIN_TRACK, getStudyDayByDate, getTrackDays } from '@/data/roadmap/studyDays'
+import { MAIN_TRACK, formatPlanDay, getStudyDayByDate, getTrackDays, isPlanTrack, type PlanTrack } from '@/data/roadmap/studyDays'
 import type { TaskReference } from '@/data/roadmap/types'
 import { getQueryTokens, normalize } from '@/lib/normalize'
 
@@ -170,6 +170,13 @@ function lessonEntries(lesson: Lesson, course: string, day: number | null): Sear
   return entries.map(toEntry)
 }
 
+const PLAN_LESSON_IDS = new Set(getTrackDays(MAIN_TRACK).flatMap((d) => d.tasks.flatMap((t) => (t.lessonId && t.title.startsWith('Lesson:') ? [t.lessonId] : []))))
+const EXTRA_REFERENCES: Record<PlanTrack, Array<Record<string, TaskReference>>> = {
+  python: [PYTHON_REFERENCES],
+  dsa: [CATEGORY_REFERENCES, CAREER_REFERENCES],
+  systems: [CS_REFERENCES, SD_REFERENCES, AI_REFERENCES],
+}
+
 function courseEntries(course: string): SearchEntry[] {
   const entries: SearchEntry[] = []
   const lessonIds = new Set<string>()
@@ -205,12 +212,13 @@ function courseEntries(course: string): SearchEntry[] {
       }
     }
   }
-  if (course !== MAIN_TRACK) return entries
-  for (const lesson of LESSONS) if (!lessonIds.has(lesson.id)) entries.push(...lessonEntries(lesson, course, null))
-  for (const references of [PYTHON_REFERENCES, CATEGORY_REFERENCES, CS_REFERENCES, SD_REFERENCES, AI_REFERENCES, CAREER_REFERENCES]) {
+  if (!isPlanTrack(course)) return entries
+  // Lessons in no day of the plan, theory cards and the Python reference: each with its own course.
+  if (course === 'dsa') for (const lesson of LESSONS) if (!PLAN_LESSON_IDS.has(lesson.id)) entries.push(...lessonEntries(lesson, course, null))
+  for (const references of EXTRA_REFERENCES[course]) {
     for (const reference of Object.values(references)) if (isNew(`theory:${reference.title}`)) entries.push(theoryEntry(reference, course, null))
   }
-  for (const item of PYTHON_REFERENCE) {
+  if (course === 'python') for (const item of PYTHON_REFERENCE) {
     const text = [item.what, item.signature, item.gotcha ?? '', item.other ?? '', item.example].join('\n').replace(/`/g, '')
     entries.push(toEntry({ id: `ref:${item.id}`, kind: 'ref', course, day: null, title: item.name, subtitle: item.module, action: null, card: { kind: 'ref', item }, text, aliases: item.aliases }))
   }
@@ -273,7 +281,7 @@ export function getNoteEntries(notes: SearchNote[]): SearchEntry[] {
       course: null,
       day: null,
       title: n.title?.trim() || 'Untitled note',
-      subtitle: `Note · Day ${getStudyDayByDate(n.day).number}`,
+      subtitle: `Note · ${formatPlanDay(getStudyDayByDate(n.day))}`,
       action: { type: 'date', date: n.day },
       text: n.content.slice(0, 2000),
     })

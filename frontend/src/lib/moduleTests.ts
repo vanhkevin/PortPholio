@@ -1,6 +1,6 @@
 import { CHOICE_LESSON, LESSON_BY_ID, LESSON_TESTS } from '@/data/lessons'
 import type { ChoiceQuestion } from '@/data/lessons/types'
-import { MAIN_TRACK, getTrackModules } from '@/data/roadmap/studyDays'
+import { getTrackModules, isPlanTrack } from '@/data/roadmap/studyDays'
 
 // A mixed quiz at the end of each module of a private course (Big Tech has its week and month tests).
 // It never locks anything: it shows what stayed from several lessons together.
@@ -19,7 +19,7 @@ export interface ModuleTest {
 export const isModuleTestId = (id: string) => id.startsWith('module-')
 
 export function getModuleTest(track: string, weekId: string): ModuleTest | null {
-  if (track === MAIN_TRACK) return null
+  if (isPlanTrack(track)) return null
   const days = getTrackModules(track).find((m) => m.week.id === weekId)?.days ?? []
   const lessonIds = [...new Set(days.flatMap((d) => d.tasks.flatMap((t) => (t.lessonId && LESSON_TESTS[t.lessonId] && LESSON_BY_ID.has(t.lessonId) ? [t.lessonId] : []))))]
   if (lessonIds.length < 2) return null

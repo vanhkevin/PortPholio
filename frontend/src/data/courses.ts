@@ -1,8 +1,8 @@
-import { Code2, GraduationCap, Building2, ShieldCheck, SquareTerminal, type LucideIcon } from 'lucide-react'
-import { MAIN_TRACK, STUDY_DAYS, type StudyDay } from '@/data/roadmap/studyDays'
+import { Binary, Code2, GraduationCap, Building2, Network, ShieldCheck, SquareTerminal, type LucideIcon } from 'lucide-react'
+import { getTrackDays, type StudyDay } from '@/data/roadmap/studyDays'
 import type { PrivateTrack } from '@/lib/privateTrackRegistry'
 
-// The main courses. Big Tech ships with the app; the others are private tracks of the owner.
+// The courses. The three Big Tech courses ship with the app; the others are private tracks of the owner.
 
 export interface Course {
   id: string
@@ -12,20 +12,23 @@ export interface Course {
   icon: LucideIcon
 }
 
-const ORDER = [MAIN_TRACK, 'security', 'goa', 'claude-code']
-const ICONS: Record<string, LucideIcon> = { [MAIN_TRACK]: Code2, security: ShieldCheck, goa: Building2, 'claude-code': SquareTerminal }
+const ORDER = ['python', 'dsa', 'systems', 'security', 'goa', 'claude-code']
+const ICONS: Record<string, LucideIcon> = { security: ShieldCheck, goa: Building2, 'claude-code': SquareTerminal }
 
 const rank = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length)
 
-// `mainDays`: Big Tech as studied now (focused on some topics, or all of it).
-export function getCourses(tracks: PrivateTrack[], mainDays: StudyDay[] = STUDY_DAYS): Course[] {
-  const main: Course = {
-    id: MAIN_TRACK,
-    title: 'Big Tech',
-    about: 'Python, algorithms, computer science, system design and AI, up to the interviews.',
-    days: mainDays,
-    icon: Code2,
-  }
+export function getCourses(tracks: PrivateTrack[]): Course[] {
+  const plan: Course[] = [
+    { id: 'python', title: 'Python', about: 'Python syntax, data structures and the built-ins used in coding interviews.', days: getTrackDays('python'), icon: Code2 },
+    {
+      id: 'dsa',
+      title: 'DSA & Interviews',
+      about: 'Algorithms with NeetCode 150, from arrays to dynamic programming, plus week tests, mock interviews and applications.',
+      days: getTrackDays('dsa'),
+      icon: Binary,
+    },
+    { id: 'systems', title: 'System Design', about: 'Networks and operating systems, system design and AI engineering.', days: getTrackDays('systems'), icon: Network },
+  ]
   const others = tracks.map((t): Course => ({ id: t.id, title: t.title, about: `${t.about} Checked against its sources on ${t.checkedOn}.`, days: t.days, icon: ICONS[t.id] ?? GraduationCap }))
-  return [main, ...others].sort((a, b) => rank(a.id) - rank(b.id))
+  return [...plan, ...others].sort((a, b) => rank(a.id) - rank(b.id))
 }

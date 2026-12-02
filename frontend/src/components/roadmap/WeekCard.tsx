@@ -14,7 +14,7 @@ interface WeekCardProps {
   doneIds: Set<string>
   currentDay: StudyDay
   onToggle: (taskId: string, isDone: boolean) => void
-  onOpenDay: (day: number) => void
+  onOpenDay: (day: StudyDay) => void
 }
 
 export function WeekCard({ week, doneIds, currentDay, onToggle, onOpenDay }: WeekCardProps) {

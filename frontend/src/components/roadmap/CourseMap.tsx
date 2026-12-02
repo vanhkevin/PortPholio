@@ -6,7 +6,7 @@ import { EASE_OUT } from '@/lib/motion'
 import { ProgressBar } from '@/components/roadmap/ProgressBar'
 import { getModuleTest, isModuleTestPassed } from '@/lib/moduleTests'
 import { PHASES } from '@/data/roadmap/plan'
-import { MAIN_TRACK, formatDayRange, getDayState, getModuleTitle, getTrackModules, type DayState, type StudyDay } from '@/data/roadmap/studyDays'
+import { formatDayRange, isPlanTrack, getDayState, getModuleTitle, getTrackModules, type DayState, type StudyDay } from '@/data/roadmap/studyDays'
 
 function StateDot({ state, className }: { state: DayState; className?: string }) {
   return (
@@ -37,7 +37,7 @@ interface CourseMapProps {
 export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, onSelect, passed, onOpenTest }: CourseMapProps) {
   const track = selectedDay.track
   const modules = getTrackModules(track)
-  const isMain = track === MAIN_TRACK
+  const isMain = isPlanTrack(track)
   const [openIds, setOpenIds] = useState(() => new Set([selectedDay.week.id]))
   const [lastWeekId, setLastWeekId] = useState(selectedDay.week.id)
   if (selectedDay.week.id !== lastWeekId) {
