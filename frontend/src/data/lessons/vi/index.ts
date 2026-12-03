@@ -29,6 +29,7 @@ import { OS_PROCESSES_THREADS_TEST_VI } from './tests/osProcessesThreads'
 import { DSA_ARRAYS_HASHING_TEST_VI } from './tests/dsaArraysHashing'
 import { DSA_TWO_POINTERS_TEST_VI } from './tests/dsaTwoPointers'
 import { DSA_SLIDING_WINDOW_TEST_VI } from './tests/dsaSlidingWindow'
+import { DSA_BINARY_SEARCH_TEST_VI } from './tests/dsaBinarySearch'
 import { DSA_STACK_TEST_VI } from './tests/dsaStack'
 import { SD_BASICS_TEST_VI } from './tests/sdBasics'
 
@@ -59,6 +60,7 @@ const TESTS_VI: Record<string, TestVi> = {
   'dsa-two-pointers': DSA_TWO_POINTERS_TEST_VI,
   'dsa-sliding-window': DSA_SLIDING_WINDOW_TEST_VI,
   'dsa-stack': DSA_STACK_TEST_VI,
+  'dsa-binary-search': DSA_BINARY_SEARCH_TEST_VI,
 }
 
 function mergeBlock(block: LessonBlock, vi: BlockVi): LessonBlock | null {
