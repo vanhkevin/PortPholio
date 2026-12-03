@@ -32,6 +32,7 @@ import { DSA_SLIDING_WINDOW_TEST_VI } from './tests/dsaSlidingWindow'
 import { DSA_BINARY_SEARCH_TEST_VI } from './tests/dsaBinarySearch'
 import { DSA_LINKED_LIST_TEST_VI } from './tests/dsaLinkedList'
 import { DSA_STACK_TEST_VI } from './tests/dsaStack'
+import { DSA_TREES_TEST_VI } from './tests/dsaTrees'
 import { SD_BASICS_TEST_VI } from './tests/sdBasics'
 
 // Vietnamese lessons by lesson id. A lesson without an entry stays in English.
@@ -63,6 +64,7 @@ const TESTS_VI: Record<string, TestVi> = {
   'dsa-stack': DSA_STACK_TEST_VI,
   'dsa-binary-search': DSA_BINARY_SEARCH_TEST_VI,
   'dsa-linked-list': DSA_LINKED_LIST_TEST_VI,
+  'dsa-trees': DSA_TREES_TEST_VI,
 }
 
 function mergeBlock(block: LessonBlock, vi: BlockVi): LessonBlock | null {
