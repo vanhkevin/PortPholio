@@ -18,6 +18,7 @@ import type { Primer } from '../src/data/lessons/types'
 import { GLOSSARY } from '../src/data/lessons/glossary'
 import { PYTHON_REFERENCE } from '../src/data/reference/python'
 import { MOCK_TESTS } from '../src/data/lessons/mockTests'
+import { applyVietnameseLessons } from '../src/data/lessons/vi'
 
 const dir = mkdtempSync(join(tmpdir(), 'lesson-check-'))
 const file = join(dir, 'snippet.py')
@@ -154,6 +155,23 @@ for (const ref of PYTHON_REFERENCE) {
   }
 }
 console.log(`checked python reference: ${PYTHON_REFERENCE.length} entries`)
+
+// Vietnamese lessons (data/lessons/vi): last, because applying them changes the lesson objects.
+const englishLessons = new Map(LESSONS.map((l) => [l.id, JSON.stringify(l)]))
+for (const id of applyVietnameseLessons()) fail(`vi/${id}: blocks no longer match the English lesson`)
+let viCount = 0
+for (const lesson of LESSONS) {
+  if (JSON.stringify(lesson) === englishLessons.get(lesson.id)) continue
+  viCount++
+  for (const b of lesson.blocks) {
+    if (b.type === 'text' || b.type === 'callout') checkTerms(`vi/${lesson.id}`, b.md)
+    if (b.type === 'exercise') checkTerms(`vi/${lesson.id}/${b.id}`, b.prompt)
+  }
+  for (const p of Object.values(TEST_PRIMERS[lesson.id] ?? {}) as Primer[]) {
+    if (p.section && !getPrimerLink({ ...p, lessonId: p.lessonId ?? lesson.id })) fail(`vi/${lesson.id}: primer section "${p.section}" not found`)
+  }
+}
+console.log(`checked Vietnamese lessons: ${viCount}`)
 
 rmSync(dir, { recursive: true, force: true })
 if (problems.length) {
