@@ -1,6 +1,10 @@
 import { LESSON_BY_ID, LESSON_TESTS, rememberEnglishOutline } from '..'
 import { GLOSSARY } from '../glossary'
 import { GLOSSARY_VI } from './glossary'
+import { SD_REFERENCES } from '@/data/roadmap/references'
+import { SD_REFERENCES_VI } from '@/data/roadmap/vi/sdReferences'
+import type { TaskReference } from '@/data/roadmap/types'
+import type { ReferenceVi } from '@/data/roadmap/vi/sdReferences'
 import { PRINT } from '../tests/helpers'
 import type { LessonBlock, LessonTest } from '../types'
 import type { BlockVi, LessonVi, TestVi } from './types'
@@ -92,6 +96,26 @@ function applyVietnameseTest(test: LessonTest, vi: TestVi) {
   for (const q of test.explain) Object.assign(q, vi.explain[q.id], withRead(q, q.id))
 }
 
+// A theory card whose lists changed length since it was translated stays in English.
+function applyVietnameseReference(ref: TaskReference, vi: ReferenceVi): boolean {
+  const same = (a: unknown[] | undefined, b: unknown[] | undefined) => (a?.length ?? 0) === (b?.length ?? 0)
+  if (!same(ref.recognize, vi.recognize) || !same(ref.inWork, vi.inWork) || !same(ref.points, vi.points) || !same(ref.complexity, vi.complexity) || !same(ref.pitfalls, vi.pitfalls) || !same(ref.quiz, vi.quiz)) return false
+  Object.assign(ref, {
+    title: vi.title,
+    summary: vi.summary,
+    recognizeTitle: vi.recognizeTitle ?? ref.recognizeTitle,
+    recognize: vi.recognize ?? ref.recognize,
+    inWork: vi.inWork ?? ref.inWork,
+    points: vi.points,
+    tableTitle: vi.tableTitle ?? ref.tableTitle,
+    complexity: ref.complexity?.map((row, i) => ({ ...row, cost: vi.complexity?.[i][0] ?? row.cost, note: vi.complexity?.[i][1] ?? undefined })),
+    pitfalls: vi.pitfalls?.map(([title, fix]) => ({ title, fix })) ?? ref.pitfalls,
+    interview: ref.interview && vi.when ? { ...ref.interview, when: vi.when } : ref.interview,
+    quiz: vi.quiz?.map(([question, answer]) => ({ question, answer })) ?? ref.quiz,
+  })
+  return true
+}
+
 export function applyVietnameseLessons(): string[] {
   const skipped: string[] = []
   for (const [id, vi] of Object.entries(LESSONS_VI)) {
@@ -108,6 +132,10 @@ export function applyVietnameseLessons(): string[] {
   for (const [key, [en, example]] of Object.entries(GLOSSARY_VI)) {
     if (GLOSSARY[key]) Object.assign(GLOSSARY[key], { en, example })
     else skipped.push(`glossary: ${key}`)
+  }
+  for (const [slug, vi] of Object.entries(SD_REFERENCES_VI)) {
+    const ref = SD_REFERENCES[slug]
+    if (!ref || !applyVietnameseReference(ref, vi)) skipped.push(`theory: ${slug}`)
   }
   for (const [id, vi] of Object.entries(TESTS_VI)) {
     const test = LESSON_TESTS[id]
