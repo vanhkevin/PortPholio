@@ -123,14 +123,23 @@ function getDueMoment(times: number[], localMinutes: number, now: Date): Date | 
 // Glossary text as plain words: [[key|shown]] → shown, [[key]] → key, no code backticks.
 const toPlainText = (text: string) => text.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2').replace(/\[\[([^\]]+)\]\]/g, '$1').replaceAll('`', '')
 
-// A random entry from the chosen areas, so an entry comes back now and then.
+const LABELS = { en: ['Means', 'Example'], vi: ['Nghĩa', 'Ví dụ'] } as const
+
+// A random entry from the chosen areas, so an entry comes back now and then. The word and its area on top,
+// then what it means and a real example, each on its own line; a tap opens the lesson part that teaches it.
 function pickEntry(areas: string[], lang: 'en' | 'vi') {
   const keys = Object.keys(GLOSSARY).filter((key) => areas.includes(GLOSSARY[key].area))
   if (keys.length === 0) return null
   const key = keys[Math.floor(Math.random() * keys.length)]
   const { area, en, example } = GLOSSARY[key]
-  const [text, vietnameseExample] = (lang === 'vi' && GLOSSARY_VI[key]) || [en, example]
-  return { title: `${area}: ${key}`, body: `${toPlainText(text)}\n${toPlainText(vietnameseExample)}` }
+  const vi = lang === 'vi' ? GLOSSARY_VI[key] : undefined
+  const [means, forExample] = vi ? LABELS.vi : LABELS.en
+  const [text, exampleText] = vi ?? [en, example]
+  return {
+    title: `${key} · ${area}`,
+    body: `${means}: ${toPlainText(text)}\n${forExample}: ${toPlainText(exampleText)}`,
+    url: `/roadmap/term/${encodeURIComponent(key)}`,
+  }
 }
 
 async function sendKnowledge(env: Env): Promise<void> {
@@ -154,7 +163,7 @@ async function sendKnowledge(env: Env): Promise<void> {
   // Marked first, so a slow run and the next one never send the same time twice.
   await fetchRows(env, 'notification_settings', { id: 'eq.1' }, 'PATCH', { knowledge_sent_at: now.toISOString() })
   const subscriptions = await fetchRows<PushSubscriptionRow>(env, 'push_subscriptions', { select: 'endpoint,p256dh,auth' })
-  const sent = await pushToAll(env, subscriptions, JSON.stringify({ ...entry, url: '/roadmap', tag: 'knowledge' }))
+  const sent = await pushToAll(env, subscriptions, JSON.stringify({ ...entry, tag: 'knowledge' }))
   console.log(`Knowledge: sent ${sent} (${entry.title})`)
 }
 

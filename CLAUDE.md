@@ -27,6 +27,8 @@ mọi lưu ý cần giữ lâu dài phải nằm ở đây.
   Khóa VAPID: bản Cloudflare (build + secret Worker) dùng cặp `BAeOErzN…` như `frontend/.env`; bản Vercel dùng cặp khác (`BNj-9BXj…`).
   Thiết bị đăng ký ở domain nào chỉ nhận được push ký bằng cặp của domain đó (sai cặp: FCM 403, Apple 400 VapidPkHashMismatch).
   Bật thông báo từ `portpholio.vanhkevin.workers.dev`. Ngôn ngữ thông báo lấy theo EN/VI lúc lưu cài đặt gần nhất.
+  Bấm thông báo kiến thức mở `/roadmap/term/<từ>` (`useSavedView.ts`): bài có `[[từ]]` (`getTermPlace`), không có thì bài đầu tiên nhắc
+  tới từ đó (`getTermMention`), không có nữa thì mở ô tìm kiếm với từ đó (`state.searchFor` → `SearchDialog initialQuery`).
 
 ## App `/roadmap` — "Road to Big Tech"
 App học tập cá nhân (PWA), người dùng học hằng ngày trên iPhone 15 (PWA) và máy tính. Mọi thay đổi lên

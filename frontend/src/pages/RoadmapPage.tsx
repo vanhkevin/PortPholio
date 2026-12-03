@@ -104,6 +104,13 @@ export default function RoadmapPage() {
   const [dayFind, setDayFind] = useState<{ id: number; query: string } | null>(null)
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const location = useLocation()
+  // A knowledge notification for a word no lesson teaches yet opens the search on it, once per visit.
+  const searchFor = (location.state as { searchFor?: string } | null)?.searchFor ?? ''
+  const [searchedKey, setSearchedKey] = useState<string | null>(null)
+  if (searchFor && searchedKey !== location.key) {
+    setSearchedKey(location.key)
+    setIsSearchOpen(true)
+  }
   const navigate = useNavigate()
   // Lesson progress and answers are saved per account; tasks, notes and files stay owner-only.
   const userId = session?.user.id
@@ -691,7 +698,19 @@ export default function RoadmapPage() {
       </AnimatePresence>
 
       {!isDesktop && <BottomTabBar active={tab} onChange={changeTab} />}
-      <SearchDialog isOpen={isSearchOpen} courses={courses} activeCourse={selectedDay.track} notes={notesQuery.data ?? []} onClose={() => setIsSearchOpen(false)} onSelect={handleSearchSelect} />
+      <SearchDialog
+        isOpen={isSearchOpen}
+        courses={courses}
+        activeCourse={selectedDay.track}
+        notes={notesQuery.data ?? []}
+        initialQuery={searchFor}
+        onClose={() => {
+          setIsSearchOpen(false)
+          // The word was looked up; the next search starts empty.
+          if (searchFor) navigate(location.pathname + location.hash, { replace: true, state: null })
+        }}
+        onSelect={handleSearchSelect}
+      />
       <FocusSheet
         isOpen={isFocusOpen}
         isRunning={focus.timer !== null}

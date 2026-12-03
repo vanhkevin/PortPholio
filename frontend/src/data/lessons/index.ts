@@ -165,6 +165,20 @@ export function getTermPlace(term: string): TermPlace | null {
   return termPlaces.get(term) ?? null
 }
 
+// Where a lesson first says a word in plain text, for a glossary word no lesson marks yet (a knowledge
+// notification still opens a place that talks about it); null when no lesson says it.
+export function getTermMention(term: string): TermPlace | null {
+  const wordRe = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')
+  for (const lesson of LESSON_BY_ID.values()) {
+    const index = lesson.blocks.findIndex((b) => b.type === 'text' && wordRe.test(b.md))
+    const block = lesson.blocks[index]
+    if (block?.type !== 'text') continue
+    const part = splitTextSections(block.md).findIndex((p) => wordRe.test(p))
+    return { lessonId: lesson.id, lessonTitle: lesson.title, anchor: sectionAnchor(index, Math.max(part, 0)) }
+  }
+  return null
+}
+
 // Titles of the animated diagrams (shown in the lesson menu and search without loading them).
 export const VISUAL_TITLES: Record<VisualId, string> = {
   aliasing: 'Names and objects',

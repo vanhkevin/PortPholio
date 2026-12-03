@@ -73,11 +73,13 @@ interface SearchDialogProps {
   onClose: () => void
   // `query` is what was typed, so the page can jump to the first place it appears.
   onSelect: (entry: SearchEntry, query: string) => void
+  // Typed in when the dialog opens (a knowledge notification for a word no lesson teaches yet).
+  initialQuery?: string
 }
 
 // Search every study day of every course. Words, Python functions and theory cards answer right here;
 // everything else is listed under its day and opens at the matching part.
-export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, onSelect }: SearchDialogProps) {
+export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, onSelect, initialQuery = '' }: SearchDialogProps) {
   const [query, setQuery] = useState('')
   const [course, setCourse] = useState<string | null>(null)
   const [cursor, setCursor] = useState(0)
@@ -93,7 +95,7 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
 
   useEffect(() => {
     if (!isOpen) return
-    setQuery('')
+    setQuery(initialQuery)
     setCourse(null)
     setCursor(0)
     const previous = document.body.style.overflow
@@ -103,6 +105,8 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
       clearTimeout(timer)
       document.body.style.overflow = previous
     }
+    // Only when the dialog opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen])
 
   useEffect(() => {

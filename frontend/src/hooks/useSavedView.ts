@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { RoadmapTab } from '@/components/roadmap/BottomTabBar'
+import { getTermMention, getTermPlace } from '@/data/lessons'
 import { MAIN_TRACK, getStudyDayByDate, isPlanTrack } from '@/data/roadmap/studyDays'
 
 const STORAGE_KEY = 'roadmap:view'
@@ -80,6 +81,22 @@ function parseView(pathname: string, last: RoadmapView): RoadmapView {
 
 export const isLessonPath = (pathname: string) => pathname.startsWith('/roadmap/learn/')
 
+// `/roadmap/term/<word>` (a knowledge notification) opens the lesson part that teaches the word, or one that
+// mentions it; a word no lesson has yet opens the search on it (state.searchFor, read by RoadmapPage).
+function getTermTarget(pathname: string, fallback: string): { path: string; searchFor?: string } | null {
+  const match = /^\/roadmap\/term\/([^/]+)/.exec(pathname)
+  if (!match) return null
+  let term: string
+  try {
+    term = decodeURIComponent(match[1])
+  } catch {
+    return { path: fallback }
+  }
+  const place = getTermPlace(term) ?? getTermMention(term)
+  if (!place) return { path: fallback, searchFor: term }
+  return { path: `/roadmap/learn/${place.lessonId}${place.anchor ? `#${encodeURIComponent(place.anchor)}` : ''}` }
+}
+
 /*
   The URL holds the open view: /roadmap/today (the current study day), /roadmap/day/12,
   /roadmap/track/<id>[/day/<n>] (a private track),
@@ -97,6 +114,11 @@ export function useRoadmapRoute() {
 
   useEffect(() => {
     if (isLesson) return
+    const termTarget = getTermTarget(location.pathname, path)
+    if (termTarget) {
+      navigate(termTarget.path, { replace: true, state: termTarget.searchFor ? { searchFor: termTarget.searchFor } : null })
+      return
+    }
     lastRef.current = view
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...view, day: null, course: null }))

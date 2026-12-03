@@ -51,8 +51,14 @@ self.addEventListener('notificationclick', (event) => {
   const url = (event.notification.data && event.notification.data.url) || '/roadmap'
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      // An open app goes to the notification's page (a knowledge reminder's lesson), not just to the front.
       const existing = clients.find((c) => new URL(c.url).pathname.startsWith('/roadmap'))
-      if (existing) return existing.focus()
+      if (existing) {
+        return existing
+          .focus()
+          .then((client) => (url === '/roadmap' ? client : client.navigate(url)))
+          .catch(() => self.clients.openWindow(url))
+      }
       return self.clients.openWindow(url)
     }),
   )
