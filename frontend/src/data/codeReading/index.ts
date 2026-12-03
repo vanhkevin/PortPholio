@@ -25,6 +25,9 @@ const LOADERS: Record<string, () => Promise<Readings>> = {
 // Vietnamese text for a category, by problem slug. A category without an entry stays in English.
 const VI_LOADERS: Record<string, () => Promise<Record<string, CodeReadingVi>>> = {
   'Arrays & Hashing': async () => (await import('./vi/arraysHashing')).ARRAYS_HASHING_VI,
+  'Two Pointers': async () => (await import('./vi/twoPointers')).TWO_POINTERS_VI,
+  'Sliding Window': async () => (await import('./vi/slidingWindow')).SLIDING_WINDOW_VI,
+  Stack: async () => (await import('./vi/stack')).STACK_VI,
 }
 
 // The code, the example and the complexity stay as they are; a reading whose notes changed in
