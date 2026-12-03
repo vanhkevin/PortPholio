@@ -24,6 +24,9 @@ mọi lưu ý cần giữ lâu dài phải nằm ở đây.
 - Thông báo đẩy do Cloudflare Worker gửi (`frontend/worker/index.ts`, cron trong `wrangler.jsonc`): 20:00 nhắc học, mỗi phút
   "Knowledge reminders" (1 mục glossary theo area và giờ đã chọn). Cài đặt ở bảng 1 dòng `notification_settings` (migration 013);
   hai loại dùng chung push subscription của thiết bị, chỉ hủy khi cả hai tắt (`ReminderToggle.tsx`). `api/remind.ts` + Vercel cron còn chạy song song.
+  Khóa VAPID: bản Cloudflare (build + secret Worker) dùng cặp `BAeOErzN…` như `frontend/.env`; bản Vercel dùng cặp khác (`BNj-9BXj…`).
+  Thiết bị đăng ký ở domain nào chỉ nhận được push ký bằng cặp của domain đó (sai cặp: FCM 403, Apple 400 VapidPkHashMismatch).
+  Bật thông báo từ `portpholio.vanhkevin.workers.dev`. Ngôn ngữ thông báo lấy theo EN/VI lúc lưu cài đặt gần nhất.
 
 ## App `/roadmap` — "Road to Big Tech"
 App học tập cá nhân (PWA), người dùng học hằng ngày trên iPhone 15 (PWA) và máy tính. Mọi thay đổi lên
