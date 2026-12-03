@@ -1,11 +1,17 @@
-import { LESSON_BY_ID, rememberEnglishOutline } from '..'
-import type { LessonBlock } from '../types'
-import type { BlockVi, LessonVi } from './types'
+import { LESSON_BY_ID, LESSON_TESTS, rememberEnglishOutline } from '..'
+import { PRINT } from '../tests/helpers'
+import type { LessonBlock, LessonTest } from '../types'
+import type { BlockVi, LessonVi, TestVi } from './types'
 import { NET_HTTP_DNS_VI } from './netHttpDns'
 import { NET_LATENCY_TCP_VI } from './netLatencyTcp'
 import { NET_UDP_TLS_VI } from './netUdpTls'
 import { OS_PROCESSES_THREADS_VI } from './osProcessesThreads'
 import { SD_BASICS_VI } from './sdBasics'
+import { NET_HTTP_DNS_TEST_VI } from './tests/netHttpDns'
+import { NET_LATENCY_TCP_TEST_VI } from './tests/netLatencyTcp'
+import { NET_UDP_TLS_TEST_VI } from './tests/netUdpTls'
+import { OS_PROCESSES_THREADS_TEST_VI } from './tests/osProcessesThreads'
+import { SD_BASICS_TEST_VI } from './tests/sdBasics'
 
 // Vietnamese lessons by lesson id. A lesson without an entry stays in English.
 const LESSONS_VI: Record<string, LessonVi> = {
@@ -14,6 +20,15 @@ const LESSONS_VI: Record<string, LessonVi> = {
   'net-http-dns': NET_HTTP_DNS_VI,
   'os-processes-threads': OS_PROCESSES_THREADS_VI,
   'sd-basics': SD_BASICS_VI,
+}
+
+// Vietnamese lesson tests by lesson id. A test without an entry stays in English.
+const TESTS_VI: Record<string, TestVi> = {
+  'net-latency-tcp': NET_LATENCY_TCP_TEST_VI,
+  'net-udp-tls': NET_UDP_TLS_TEST_VI,
+  'net-http-dns': NET_HTTP_DNS_TEST_VI,
+  'os-processes-threads': OS_PROCESSES_THREADS_TEST_VI,
+  'sd-basics': SD_BASICS_TEST_VI,
 }
 
 function mergeBlock(block: LessonBlock, vi: BlockVi): LessonBlock | null {
@@ -40,6 +55,41 @@ function mergeBlock(block: LessonBlock, vi: BlockVi): LessonBlock | null {
 // Puts the Vietnamese text into the lesson objects themselves, so every screen, the outline and the
 // search index read it. Runs once at start-up, before the app is loaded (main.tsx). A lesson whose
 // blocks no longer match its English version (the lesson changed) stays in English.
+function testMatches(test: LessonTest, vi: TestVi): boolean {
+  const primerKeys = [
+    ...test.choice.flatMap((q) => (q.primer ? [q.concept ?? q.id] : [])),
+    ...[...test.code, ...test.explain].flatMap((q) => (q.primer ? [q.id] : [])),
+  ]
+  return (
+    test.choice.length === Object.keys(vi.choice).length &&
+    test.choice.every((q) => {
+      const v = vi.choice[q.id]
+      if (!v || v.options.length !== q.options.length) return false
+      // A printed output is the same in every language.
+      return q.question === PRINT ? v.options.every((o, i) => o === q.options[i]) : v.question !== undefined
+    }) &&
+    test.code.length === Object.keys(vi.code).length &&
+    test.code.every((q) => vi.code[q.id]) &&
+    test.explain.length === Object.keys(vi.explain).length &&
+    test.explain.every((q) => vi.explain[q.id]) &&
+    new Set(primerKeys).size === Object.keys(vi.primers).length &&
+    primerKeys.every((key) => vi.primers[key] !== undefined)
+  )
+}
+
+// Puts the Vietnamese text into the test's question objects. A test whose questions no longer
+// match the Vietnamese entries (questions were added, removed or changed) stays in English.
+function applyVietnameseTest(test: LessonTest, vi: TestVi) {
+  const withRead = <T extends { primer?: { read: string } }>(q: T, key: string) =>
+    q.primer ? { primer: { ...q.primer, read: vi.primers[key] } } : {}
+  for (const q of test.choice) {
+    const v = vi.choice[q.id]
+    Object.assign(q, { question: v.question ?? q.question, options: v.options, explain: v.explain }, withRead(q, q.concept ?? q.id))
+  }
+  for (const q of test.code) Object.assign(q, vi.code[q.id], { hint: vi.code[q.id].hint ?? q.hint }, withRead(q, q.id))
+  for (const q of test.explain) Object.assign(q, vi.explain[q.id], withRead(q, q.id))
+}
+
 export function applyVietnameseLessons(): string[] {
   const skipped: string[] = []
   for (const [id, vi] of Object.entries(LESSONS_VI)) {
@@ -53,6 +103,15 @@ export function applyVietnameseLessons(): string[] {
     rememberEnglishOutline(lesson)
     Object.assign(lesson, { title: vi.title, summary: vi.summary, blocks })
   }
-  if (skipped.length > 0 && import.meta.env?.DEV) console.warn('Vietnamese lessons that no longer match their English version (shown in English):', skipped)
+  for (const [id, vi] of Object.entries(TESTS_VI)) {
+    const test = LESSON_TESTS[id]
+    if (!test) continue
+    if (!testMatches(test, vi)) {
+      skipped.push(`${id} (test)`)
+      continue
+    }
+    applyVietnameseTest(test, vi)
+  }
+  if (skipped.length > 0 && import.meta.env?.DEV) console.warn('Vietnamese lessons and tests that no longer match their English version (shown in English):', skipped)
   return skipped
 }

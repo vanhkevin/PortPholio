@@ -5,6 +5,7 @@
 // latency, bandwidth, cache, load balancer, replication, index, transaction, thread, process, deadlock,
 // rate limiter, consistent hashing, key-value store, RAG, eval, agent, flashcard, quiz, test case…
 export const VI: Record<string, string> = {
+  'What does this print?': 'Đoạn code này in ra gì?',
   // App shell
   'Road to Big Tech': 'Road to Big Tech',
   'Road to Big Tech · Study plan': 'Road to Big Tech · Lộ trình học',

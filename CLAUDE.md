@@ -35,6 +35,10 @@ App học tập cá nhân (PWA), người dùng học hằng ngày trên iPhone 
   - Bài học tiếng Việt: `data/lessons/vi/<bài>.ts` (`LessonVi`: cùng số block, cùng thứ tự, chỉ chữ; code/test/id lấy từ bản
     tiếng Anh), đăng ký trong `data/lessons/vi/index.ts`. Block lệch với bản tiếng Anh thì bài đó tự hiện tiếng Anh, nên sửa bài
     tiếng Anh phải sửa luôn bản tiếng Việt. Chỉ dịch khóa System Design và DSA; khóa khác giữ tiếng Anh.
+  - Bài test tiếng Việt: `data/lessons/vi/tests/<bài>.ts` (`TestVi`, key = id câu hỏi kể cả câu `-b` trong variants.ts,
+    primer key = concept/id). Đáp án giữ thứ tự tiếng Anh (đáp án đúng đứng đầu); câu “What does this print?” bỏ `question`
+    và giữ nguyên các option. Thêm/bớt/đổi câu hỏi tiếng Anh mà không sửa bản tiếng Việt thì cả bài test hiện tiếng Anh
+    và `check:lessons` báo lỗi. Bài thi mock chưa dịch.
   - **Giữ nguyên tiếng Anh các thuật ngữ quan trọng**: System Design, Big O, Hash Map, Two Pointers, Sliding Window, Stack,
     Binary Search, Linked List, Tree, Heap, Graph, DP, TCP/UDP/TLS/HTTP/DNS, latency, bandwidth, round trip, cache,
     load balancer, replication, index, transaction, thread, process, deadlock, test case, flashcard, quiz… và tên bài NeetCode.

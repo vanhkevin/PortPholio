@@ -158,7 +158,7 @@ console.log(`checked python reference: ${PYTHON_REFERENCE.length} entries`)
 
 // Vietnamese lessons (data/lessons/vi): last, because applying them changes the lesson objects.
 const englishLessons = new Map(LESSONS.map((l) => [l.id, JSON.stringify(l)]))
-for (const id of applyVietnameseLessons()) fail(`vi/${id}: blocks no longer match the English lesson`)
+for (const id of applyVietnameseLessons()) fail(`vi/${id}: no longer matches the English version`)
 let viCount = 0
 for (const lesson of LESSONS) {
   if (JSON.stringify(lesson) === englishLessons.get(lesson.id)) continue
@@ -166,6 +166,12 @@ for (const lesson of LESSONS) {
   for (const b of lesson.blocks) {
     if (b.type === 'text' || b.type === 'callout') checkTerms(`vi/${lesson.id}`, b.md)
     if (b.type === 'exercise') checkTerms(`vi/${lesson.id}/${b.id}`, b.prompt)
+  }
+  const test = LESSON_TESTS[lesson.id]
+  if (test) {
+    for (const q of test.choice) checkTerms(`vi/${lesson.id}/${q.id}`, [q.question, q.explain, ...q.options, q.primer?.read ?? ''].join('\n'))
+    for (const q of test.code) checkTerms(`vi/${lesson.id}/${q.id}`, [q.prompt, q.primer?.read ?? ''].join('\n'))
+    for (const q of test.explain) checkTerms(`vi/${lesson.id}/${q.id}`, [q.question, q.answer, ...q.points, q.primer?.read ?? ''].join('\n'))
   }
   for (const p of Object.values(TEST_PRIMERS[lesson.id] ?? {}) as Primer[]) {
     if (p.section && !getPrimerLink({ ...p, lessonId: p.lessonId ?? lesson.id })) fail(`vi/${lesson.id}: primer section "${p.section}" not found`)

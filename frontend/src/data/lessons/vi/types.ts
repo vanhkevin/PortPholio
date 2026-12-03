@@ -16,3 +16,13 @@ export interface LessonVi {
   summary: string
   blocks: BlockVi[]
 }
+
+// A lesson test in Vietnamese, keyed by question id (choice, code, explain) and by primer key
+// (a choice concept or a code/explain id). Options keep the English order: the first is correct.
+// `question` may be left out only for “What does this print?” questions.
+export interface TestVi {
+  choice: Record<string, { question?: string; options: string[]; explain: string }>
+  code: Record<string, { title: string; prompt: string; hint?: string }>
+  explain: Record<string, { question: string; points: string[]; answer: string }>
+  primers: Record<string, string>
+}

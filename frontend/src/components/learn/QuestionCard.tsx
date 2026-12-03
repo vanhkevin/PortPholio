@@ -26,7 +26,7 @@ export function QuestionCard({ question, order, chosen, onChoose, hasLessonLink 
 
   return (
     <div>
-      <MarkdownPreview content={question.question} withGlossary />
+      <MarkdownPreview content={question.question === PRINT ? tr(PRINT) : question.question} withGlossary />
       {question.code && (
         <div className="mt-2">
           <MarkdownPreview content={`\`\`\`python\n${question.code}\n\`\`\``} />
