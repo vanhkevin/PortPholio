@@ -1,4 +1,6 @@
 import { LESSON_BY_ID, LESSON_TESTS, rememberEnglishOutline } from '..'
+import { GLOSSARY } from '../glossary'
+import { GLOSSARY_VI } from './glossary'
 import { PRINT } from '../tests/helpers'
 import type { LessonBlock, LessonTest } from '../types'
 import type { BlockVi, LessonVi, TestVi } from './types'
@@ -102,6 +104,10 @@ export function applyVietnameseLessons(): string[] {
     }
     rememberEnglishOutline(lesson)
     Object.assign(lesson, { title: vi.title, summary: vi.summary, blocks })
+  }
+  for (const [key, [en, example]] of Object.entries(GLOSSARY_VI)) {
+    if (GLOSSARY[key]) Object.assign(GLOSSARY[key], { en, example })
+    else skipped.push(`glossary: ${key}`)
   }
   for (const [id, vi] of Object.entries(TESTS_VI)) {
     const test = LESSON_TESTS[id]
