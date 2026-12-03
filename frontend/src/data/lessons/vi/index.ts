@@ -1,7 +1,8 @@
 import { LESSON_BY_ID, LESSON_TESTS, rememberEnglishOutline } from '..'
 import { GLOSSARY } from '../glossary'
 import { GLOSSARY_VI } from './glossary'
-import { CS_REFERENCES, SD_REFERENCES } from '@/data/roadmap/references'
+import { CATEGORY_REFERENCES, CS_REFERENCES, SD_REFERENCES } from '@/data/roadmap/references'
+import { DSA_REFERENCES_VI } from '@/data/roadmap/vi/dsaReferences'
 import { CS_REFERENCES_VI } from '@/data/roadmap/vi/csReferences'
 import { SD_REFERENCES_VI } from '@/data/roadmap/vi/sdReferences'
 import type { TaskReference } from '@/data/roadmap/types'
@@ -134,7 +135,7 @@ export function applyVietnameseLessons(): string[] {
     if (GLOSSARY[key]) Object.assign(GLOSSARY[key], { en, example })
     else skipped.push(`glossary: ${key}`)
   }
-  for (const [refs, refsVi] of [[SD_REFERENCES, SD_REFERENCES_VI], [CS_REFERENCES, CS_REFERENCES_VI]] as const) {
+  for (const [refs, refsVi] of [[SD_REFERENCES, SD_REFERENCES_VI], [CS_REFERENCES, CS_REFERENCES_VI], [CATEGORY_REFERENCES, DSA_REFERENCES_VI]] as const) {
     for (const [slug, vi] of Object.entries(refsVi)) {
       const ref = refs[slug]
       if (!ref || !applyVietnameseReference(ref, vi)) skipped.push(`theory: ${slug}`)
