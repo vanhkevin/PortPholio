@@ -49,8 +49,7 @@ App học tập cá nhân (PWA), người dùng học hằng ngày trên iPhone 
     và `check:lessons` báo lỗi. Bài thi mock chưa dịch.
   - "Read the code" tiếng Việt: `data/codeReading/vi/<file>.ts` (`CodeReadingVi`: problem, why, idea, notes theo đúng thứ tự),
     cùng tên file với bản tiếng Anh, đăng ký ở `VI_LOADERS` trong `data/codeReading/index.ts`. Code, input/output, complexity
-    lấy từ bản tiếng Anh. Số notes lệch thì bài đó hiện tiếng Anh và `check:lessons` báo lỗi. Đã dịch 7 nhóm có bài học DSA
-    (Arrays & Hashing → Trees); Tries, Heap, Backtracking, Graphs, Advanced Graphs, 1-D/2-D DP còn tiếng Anh.
+    lấy từ bản tiếng Anh. Số notes lệch thì bài đó hiện tiếng Anh và `check:lessons` báo lỗi. Đã dịch cả 14 nhóm.
   - **Giữ nguyên tiếng Anh các thuật ngữ quan trọng**: System Design, Big O, Hash Map, Two Pointers, Sliding Window, Stack,
     Binary Search, Linked List, Tree, Heap, Graph, DP, TCP/UDP/TLS/HTTP/DNS, latency, bandwidth, round trip, cache,
     load balancer, replication, index, transaction, thread, process, deadlock, test case, flashcard, quiz… và tên bài NeetCode.

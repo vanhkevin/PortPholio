@@ -31,6 +31,13 @@ const VI_LOADERS: Record<string, () => Promise<Record<string, CodeReadingVi>>> =
   'Binary Search': async () => (await import('./vi/binarySearch')).BINARY_SEARCH_VI,
   'Linked List': async () => (await import('./vi/linkedList')).LINKED_LIST_VI,
   Trees: async () => (await import('./vi/trees')).TREES_VI,
+  Tries: async () => (await import('./vi/tries')).TRIES_VI,
+  Heap: async () => (await import('./vi/heap')).HEAP_VI,
+  Backtracking: async () => (await import('./vi/backtracking')).BACKTRACKING_VI,
+  Graphs: async () => (await import('./vi/graphs')).GRAPHS_VI,
+  'Advanced Graphs': async () => (await import('./vi/advancedGraphs')).ADVANCED_GRAPHS_VI,
+  '1-D DP': async () => (await import('./vi/dp1d')).DP_1D_VI,
+  '2-D DP': async () => (await import('./vi/dp2d')).DP_2D_VI,
 }
 
 // The code, the example and the complexity stay as they are; a reading whose notes changed in
