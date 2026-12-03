@@ -19,6 +19,7 @@ import { DSA_BINARY_SEARCH_VI } from './dsaBinarySearch'
 import { DSA_LINKED_LIST_VI } from './dsaLinkedList'
 import { DSA_SLIDING_WINDOW_VI } from './dsaSlidingWindow'
 import { DSA_STACK_VI } from './dsaStack'
+import { DSA_TREES_VI } from './dsaTrees'
 import { DSA_TWO_POINTERS_VI } from './dsaTwoPointers'
 import { SD_BASICS_VI } from './sdBasics'
 import { NET_HTTP_DNS_TEST_VI } from './tests/netHttpDns'
@@ -40,6 +41,7 @@ const LESSONS_VI: Record<string, LessonVi> = {
   'dsa-stack': DSA_STACK_VI,
   'dsa-binary-search': DSA_BINARY_SEARCH_VI,
   'dsa-linked-list': DSA_LINKED_LIST_VI,
+  'dsa-trees': DSA_TREES_VI,
 }
 
 // Vietnamese lesson tests by lesson id. A test without an entry stays in English.
