@@ -54,10 +54,10 @@ self.addEventListener('notificationclick', (event) => {
       // An open app goes to the notification's page (a knowledge reminder's lesson), not just to the front.
       const existing = clients.find((c) => new URL(c.url).pathname.startsWith('/roadmap'))
       if (existing) {
-        return existing
-          .focus()
-          .then((client) => (url === '/roadmap' ? client : client.navigate(url)))
-          .catch(() => self.clients.openWindow(url))
+        // The page goes to the URL itself (src/main.tsx): WindowClient.navigate does nothing on iPhone, which
+        // left the app on the page it was showing.
+        if (url !== '/roadmap') existing.postMessage({ type: 'open-url', url })
+        return existing.focus().catch(() => undefined)
       }
       return self.clients.openWindow(url)
     }),

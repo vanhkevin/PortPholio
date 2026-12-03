@@ -5,6 +5,7 @@
 // Plain fetch instead of supabase-js, to stay inside the free plan's 10 ms of CPU per run.
 import { GLOSSARY } from '../src/data/lessons/glossary'
 import { GLOSSARY_VI } from '../src/data/lessons/vi/glossary'
+import { getNoticeBody } from './notice'
 import { sendPush, type PushSubscriptionRow } from './webPush'
 
 interface Env {
@@ -120,24 +121,18 @@ function getDueMoment(times: number[], localMinutes: number, now: Date): Date | 
   return new Date(minuteStart - minutesAgo * MINUTE_MS)
 }
 
-// Glossary text as plain words: [[key|shown]] → shown, [[key]] → key, no code backticks.
-const toPlainText = (text: string) => text.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2').replace(/\[\[([^\]]+)\]\]/g, '$1').replaceAll('`', '')
-
-const LABELS = { en: ['Means', 'Example'], vi: ['Nghĩa', 'Ví dụ'] } as const
-
 // A random entry from the chosen areas, so an entry comes back now and then. The word and its area on top,
-// then what it means and a real example, each on its own line; a tap opens the lesson part that teaches it.
+// then its main idea and, when it fits, a short example (worker/notice.ts); a tap opens the lesson part that teaches it.
 function pickEntry(areas: string[], lang: 'en' | 'vi') {
   const keys = Object.keys(GLOSSARY).filter((key) => areas.includes(GLOSSARY[key].area))
   if (keys.length === 0) return null
   const key = keys[Math.floor(Math.random() * keys.length)]
   const { area, en, example } = GLOSSARY[key]
   const vi = lang === 'vi' ? GLOSSARY_VI[key] : undefined
-  const [means, forExample] = vi ? LABELS.vi : LABELS.en
   const [text, exampleText] = vi ?? [en, example]
   return {
     title: `${key} · ${area}`,
-    body: `${means}: ${toPlainText(text)}\n${forExample}: ${toPlainText(exampleText)}`,
+    body: getNoticeBody(text, exampleText, vi ? 'Ví dụ' : 'e.g.'),
     url: `/roadmap/term/${encodeURIComponent(key)}`,
   }
 }

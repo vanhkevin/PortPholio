@@ -23,6 +23,14 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register('/sw.js')
   })
+  // A tapped notification while the app is open: the service worker asks the page to go to its URL
+  // (a knowledge reminder's /roadmap/term/<word>, which the router turns into the lesson).
+  navigator.serviceWorker.addEventListener('message', (event: MessageEvent) => {
+    const data = event.data as { type?: unknown; url?: unknown } | null
+    if (data?.type !== 'open-url' || typeof data.url !== 'string') return
+    const target = new URL(data.url, window.location.origin)
+    if (target.origin === window.location.origin) window.location.assign(target.href)
+  })
 }
 
 createRoot(document.getElementById('root')!).render(
