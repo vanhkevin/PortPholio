@@ -28,6 +28,8 @@ const VI_LOADERS: Record<string, () => Promise<Record<string, CodeReadingVi>>> =
   'Two Pointers': async () => (await import('./vi/twoPointers')).TWO_POINTERS_VI,
   'Sliding Window': async () => (await import('./vi/slidingWindow')).SLIDING_WINDOW_VI,
   Stack: async () => (await import('./vi/stack')).STACK_VI,
+  'Binary Search': async () => (await import('./vi/binarySearch')).BINARY_SEARCH_VI,
+  'Linked List': async () => (await import('./vi/linkedList')).LINKED_LIST_VI,
 }
 
 // The code, the example and the complexity stay as they are; a reading whose notes changed in
