@@ -15,6 +15,8 @@ import { NET_LATENCY_TCP_VI } from './netLatencyTcp'
 import { NET_UDP_TLS_VI } from './netUdpTls'
 import { OS_PROCESSES_THREADS_VI } from './osProcessesThreads'
 import { DSA_ARRAYS_HASHING_VI } from './dsaArraysHashing'
+import { DSA_SLIDING_WINDOW_VI } from './dsaSlidingWindow'
+import { DSA_STACK_VI } from './dsaStack'
 import { DSA_TWO_POINTERS_VI } from './dsaTwoPointers'
 import { SD_BASICS_VI } from './sdBasics'
 import { NET_HTTP_DNS_TEST_VI } from './tests/netHttpDns'
@@ -32,6 +34,8 @@ const LESSONS_VI: Record<string, LessonVi> = {
   'sd-basics': SD_BASICS_VI,
   'dsa-arrays-hashing': DSA_ARRAYS_HASHING_VI,
   'dsa-two-pointers': DSA_TWO_POINTERS_VI,
+  'dsa-sliding-window': DSA_SLIDING_WINDOW_VI,
+  'dsa-stack': DSA_STACK_VI,
 }
 
 // Vietnamese lesson tests by lesson id. A test without an entry stays in English.
