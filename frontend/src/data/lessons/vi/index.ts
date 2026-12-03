@@ -27,6 +27,7 @@ import { NET_LATENCY_TCP_TEST_VI } from './tests/netLatencyTcp'
 import { NET_UDP_TLS_TEST_VI } from './tests/netUdpTls'
 import { OS_PROCESSES_THREADS_TEST_VI } from './tests/osProcessesThreads'
 import { DSA_ARRAYS_HASHING_TEST_VI } from './tests/dsaArraysHashing'
+import { DSA_TWO_POINTERS_TEST_VI } from './tests/dsaTwoPointers'
 import { SD_BASICS_TEST_VI } from './tests/sdBasics'
 
 // Vietnamese lessons by lesson id. A lesson without an entry stays in English.
@@ -53,6 +54,7 @@ const TESTS_VI: Record<string, TestVi> = {
   'os-processes-threads': OS_PROCESSES_THREADS_TEST_VI,
   'sd-basics': SD_BASICS_TEST_VI,
   'dsa-arrays-hashing': DSA_ARRAYS_HASHING_TEST_VI,
+  'dsa-two-pointers': DSA_TWO_POINTERS_TEST_VI,
 }
 
 function mergeBlock(block: LessonBlock, vi: BlockVi): LessonBlock | null {
