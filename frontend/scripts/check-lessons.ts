@@ -8,7 +8,7 @@
 // - Every [[glossary]] mark exists in the glossary, and every question has a source link.
 // - Every "Learn first" primer: its lesson part exists, its examples print what their comments say,
 //   and it belongs to a real question.
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -178,6 +178,19 @@ for (const lesson of LESSONS) {
   }
 }
 console.log(`checked Vietnamese lessons: ${viCount}`)
+
+// Vietnamese "Read the code" text (data/codeReading/vi/<file>.ts) must match the English file of the same name.
+const viReadingFiles = readdirSync(new URL('../src/data/codeReading/vi', import.meta.url)).filter((f) => f.endsWith('.ts'))
+for (const f of viReadingFiles) {
+  const name = f.replace(/\.ts$/, '')
+  const [en] = Object.values(await import(`../src/data/codeReading/${name}`)) as Record<string, { notes: string[] }>[]
+  const [vi] = Object.values(await import(`../src/data/codeReading/vi/${name}`)) as Record<string, { notes: string[] }>[]
+  for (const [slug, v] of Object.entries(vi)) {
+    if (!en[slug]) fail(`codeReading/vi/${name}: unknown problem ${slug}`)
+    else if (en[slug].notes.length !== v.notes.length) fail(`codeReading/vi/${name}/${slug}: notes no longer match the English version`)
+  }
+}
+console.log(`checked Vietnamese code readings: ${viReadingFiles.length} file(s)`)
 
 rmSync(dir, { recursive: true, force: true })
 if (problems.length) {

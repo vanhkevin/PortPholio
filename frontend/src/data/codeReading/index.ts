@@ -1,5 +1,6 @@
 import { registerLanguages } from '@/lib/rehypeHighlightLite'
-import type { CodeReading } from './types'
+import { getLang } from '@/lib/lang'
+import type { CodeReading, CodeReadingVi } from './types'
 
 type Readings = Record<string, CodeReading>
 
@@ -21,6 +22,18 @@ const LOADERS: Record<string, () => Promise<Readings>> = {
   '2-D DP': async () => (await import('./dp2d')).DP_2D,
 }
 
+// Vietnamese text for a category, by problem slug. A category without an entry stays in English.
+const VI_LOADERS: Record<string, () => Promise<Record<string, CodeReadingVi>>> = {
+  'Arrays & Hashing': async () => (await import('./vi/arraysHashing')).ARRAYS_HASHING_VI,
+}
+
+// The code, the example and the complexity stay as they are; a reading whose notes changed in
+// number since it was translated stays in English.
+function withVietnamese(reading: CodeReading, vi: CodeReadingVi | undefined): CodeReading {
+  if (!vi || vi.notes.length !== reading.notes.length) return reading
+  return { ...reading, problem: vi.problem, idea: vi.idea, notes: vi.notes, example: { ...reading.example, why: vi.why ?? reading.example.why } }
+}
+
 let grammarsLoaded: Promise<void> | null = null
 
 function loadGrammars(): Promise<void> {
@@ -38,6 +51,8 @@ export function hasCodeReading(category: string | undefined): boolean {
 export async function loadCodeReading(category: string, slug: string): Promise<CodeReading | null> {
   const load = LOADERS[category]
   if (!load) return null
-  const [readings] = await Promise.all([load(), loadGrammars()])
-  return readings[slug] ?? null
+  const loadVi = getLang() === 'vi' ? VI_LOADERS[category] : undefined
+  const [readings, vi] = await Promise.all([load(), loadVi?.(), loadGrammars()])
+  const reading = readings[slug]
+  return reading ? withVietnamese(reading, vi?.[slug]) : null
 }

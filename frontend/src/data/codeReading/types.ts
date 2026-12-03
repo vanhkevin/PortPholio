@@ -14,3 +14,11 @@ export interface CodeReading {
   // What reads differently from one language to the next in this solution.
   notes: string[]
 }
+
+// Vietnamese text of a reading (vi/*.ts): `notes` in the same order as the English ones.
+export interface CodeReadingVi {
+  problem: string
+  why?: string
+  idea: string
+  notes: string[]
+}
