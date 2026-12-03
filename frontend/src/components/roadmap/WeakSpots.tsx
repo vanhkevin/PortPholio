@@ -7,6 +7,7 @@ import { useReviewDeck } from '@/components/learn/ReviewDeckContext'
 import type { ChoiceQuestion } from '@/data/lessons/types'
 import { getTodayIso } from '@/lib/roadmapStats'
 import { countIdeas, type WeakGroup, type WeakIdea } from '@/lib/weakSpots'
+import { tr } from '@/lib/i18n'
 
 const ROUND_SIZE = 10
 const IDEAS_SHOWN = 3
@@ -67,10 +68,10 @@ export function WeakSpots({ groups, onOpenLesson }: WeakSpotsProps) {
       <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.04] p-4">
         <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span className="font-semibold uppercase tracking-widest">
-            Practice · {index + 1}/{round.length}
+            {tr('Practice ·')}{' '}{index + 1}/{round.length}
           </span>
           <button type="button" onClick={() => setRound(null)} className="rounded-full px-2 py-1 font-semibold hover:bg-foreground/[0.06] hover:text-foreground">
-            Stop
+            {tr('Stop')}
           </button>
         </div>
         <QuestionCard
@@ -96,7 +97,7 @@ export function WeakSpots({ groups, onOpenLesson }: WeakSpotsProps) {
               }}
               className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background hover:bg-foreground/85 transition-colors"
             >
-              {index + 1 < round.length ? 'Next' : 'Finish'} <ArrowRight className="h-4 w-4" />
+              {index + 1 < round.length ? tr('Next') : tr('Finish')} <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         )}
@@ -108,19 +109,19 @@ export function WeakSpots({ groups, onOpenLesson }: WeakSpotsProps) {
     <div>
       {round && (
         <p className="mb-4 flex items-center gap-2 rounded-2xl bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-          <CircleCheck className="h-4 w-4 shrink-0" /> {correct}/{round.length} correct. What you missed comes back in your flashcards tomorrow.
+          <CircleCheck className="h-4 w-4 shrink-0" /> {tr('{0}/{1} correct. What you missed comes back in your flashcards tomorrow.', correct, round.length)}
         </p>
       )}
       {groups.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border px-4 py-8 text-center">
           <CircleCheck className="mx-auto h-6 w-6 text-emerald-500" />
-          <p className="mt-2 text-sm font-semibold">No weak spots right now</p>
-          <p className="mt-1 text-sm text-muted-foreground">Ideas you get wrong in a test or a flashcard are listed here until you remember them.</p>
+          <p className="mt-2 text-sm font-semibold">{tr('No weak spots right now')}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{tr('Ideas you get wrong in a test or a flashcard are listed here until you remember them.')}</p>
         </div>
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
-            {countIdeas(groups)} {countIdeas(groups) === 1 ? 'idea' : 'ideas'} you got wrong. Read the part again, then practise. An idea leaves this list after two good reviews in a row.
+            {tr(countIdeas(groups) === 1 ? '{0} idea you got wrong. Read the part again, then practise. An idea leaves this list after two good reviews in a row.' : '{0} ideas you got wrong. Read the part again, then practise. An idea leaves this list after two good reviews in a row.', countIdeas(groups))}
           </p>
           {quizIdeas > 0 && (
             <button
@@ -128,7 +129,7 @@ export function WeakSpots({ groups, onOpenLesson }: WeakSpotsProps) {
               onClick={start}
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-4 py-3 text-sm font-semibold text-background hover:bg-foreground/85 transition-colors"
             >
-              <Target className="h-4 w-4" /> Practice {Math.min(quizIdeas, ROUND_SIZE)} {quizIdeas === 1 ? 'idea' : 'ideas'}
+              <Target className="h-4 w-4" /> {tr('Practice')}{' '}{Math.min(quizIdeas, ROUND_SIZE)} {quizIdeas === 1 ? 'idea' : 'ideas'}
             </button>
           )}
           <ul className="mt-4 space-y-3">
@@ -137,9 +138,9 @@ export function WeakSpots({ groups, onOpenLesson }: WeakSpotsProps) {
                 <button type="button" onClick={() => onOpenLesson(group.lessonId, group.anchor)} className="-m-2 flex w-[calc(100%+1rem)] items-start gap-3 rounded-xl p-2 text-left hover:bg-foreground/[0.04] transition-colors">
                   <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold leading-snug">{group.label}</span>
+                    <span className="block text-sm font-semibold leading-snug">{tr(group.label)}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {group.day !== null && `Day ${group.day} · `}
+                      {group.day !== null && `${tr('Day {0}', group.day)} · `}
                       {group.lessonTitle}
                     </span>
                   </span>
@@ -150,15 +151,15 @@ export function WeakSpots({ groups, onOpenLesson }: WeakSpotsProps) {
                     const { icon: Icon, label } = KIND[idea.kind]
                     return (
                       <li key={idea.key} className="flex items-start gap-2 text-sm">
-                        <Icon className={cn('mt-1 h-3.5 w-3.5 shrink-0', idea.weight >= 3 ? 'text-red-500' : 'text-amber-500')} aria-label={label} />
+                        <Icon className={cn('mt-1 h-3.5 w-3.5 shrink-0', idea.weight >= 3 ? 'text-red-500' : 'text-amber-500')} aria-label={tr(label)} />
                         <span className="min-w-0 flex-1">
                           <span className="line-clamp-2 leading-snug">{idea.label}</span>
-                          <span className="text-xs text-muted-foreground">{!idea.due ? 'Wrong in your last test' : idea.due <= getTodayIso() ? 'Flashcard due now' : `Flashcard on ${format(parseISO(idea.due), 'd MMM')}`}</span>
+                          <span className="text-xs text-muted-foreground">{!idea.due ? tr('Wrong in your last test') : idea.due <= getTodayIso() ? tr('Flashcard due now') : tr('Flashcard on {0}', format(parseISO(idea.due), 'd MMM'))}</span>
                         </span>
                       </li>
                     )
                   })}
-                  {group.ideas.length > IDEAS_SHOWN && <li className="text-xs text-muted-foreground">and {group.ideas.length - IDEAS_SHOWN} more</li>}
+                  {group.ideas.length > IDEAS_SHOWN && <li className="text-xs text-muted-foreground">{tr('and {0} more', group.ideas.length - IDEAS_SHOWN)}</li>}
                 </ul>
               </li>
             ))}

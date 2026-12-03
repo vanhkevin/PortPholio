@@ -13,6 +13,7 @@ import { EASE_OUT } from '@/lib/motion'
 import { GLOSSARY } from '@/data/lessons/glossary'
 import { LESSON_BY_ID } from '@/data/lessons'
 import { DAILY_CARD_LIMIT, getDueCards, isMastered, type ResolvedCard } from '@/lib/reviewDeck'
+import { tr } from '@/lib/i18n'
 
 function shuffledOrder(count: number): number[] {
   const out = Array.from({ length: count }, (_, i) => i)
@@ -76,9 +77,9 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
 
   const header = (
     <p className="flex items-center gap-2 font-semibold">
-      <Layers className="h-5 w-5 text-sky-500" /> Flashcards
+      <Layers className="h-5 w-5 text-sky-500" /> {tr('Flashcards')}
       <span className="text-xs font-normal text-muted-foreground">
-        {cards.length} card{cards.length === 1 ? '' : 's'} · {mastered} mastered
+        {cards.length === 1 ? tr('{0} card · {1} mastered', 1, mastered) : tr('{0} cards · {1} mastered', cards.length, mastered)}
       </span>
     </p>
   )
@@ -95,13 +96,13 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
             animate={{ opacity: 1, y: 0 }}
             className="mt-3 flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
           >
-            <PartyPopper className="h-4 w-4" /> Session done: {correctCount}/{queue.length} remembered.
+            <PartyPopper className="h-4 w-4" /> {tr('Session done: {0}/{1} remembered.', correctCount, queue.length)}
           </motion.p>
         )}
         <p className="mt-2 text-sm text-muted-foreground">
           {due.length > 0
-            ? `${due.length} card${due.length === 1 ? '' : 's'} due today. Wrong answers, words you tap, hard coding tasks and missed interview points come back after 1, 3, 7 and 30 days.`
-            : 'Nothing due today. Cards come back after 1, 3, 7 and 30 days.'}
+            ? tr(due.length === 1 ? '{0} card due today. Wrong answers, words you tap, hard coding tasks and missed interview points come back after 1, 3, 7 and 30 days.' : '{0} cards due today. Wrong answers, words you tap, hard coding tasks and missed interview points come back after 1, 3, 7 and 30 days.', due.length)
+            : tr('Nothing due today. Cards come back after 1, 3, 7 and 30 days.')}
         </p>
         {due.length > 0 && (
           <button
@@ -109,7 +110,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
             onClick={start}
             className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-600/85 transition-colors"
           >
-            {isFinished ? 'Review more' : 'Start review'} ({Math.min(due.length, DAILY_CARD_LIMIT)}) <ArrowRight className="h-4 w-4" />
+            {isFinished ? tr('Review more') : tr('Start review')} ({Math.min(due.length, DAILY_CARD_LIMIT)}) <ArrowRight className="h-4 w-4" />
           </button>
         )}
       </div>
@@ -119,7 +120,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
   const card = queue[index]
   const isAnswered = card.kind === 'choice' ? chosen !== null : false
   const source =
-    card.kind === 'choice' ? LESSON_BY_ID.get(card.lessonId)?.title : card.kind === 'term' ? 'Word' : `${card.source} · ${card.kind === 'code' ? 'coding' : 'interview'}`
+    card.kind === 'choice' ? LESSON_BY_ID.get(card.lessonId)?.title : card.kind === 'term' ? tr('Word') : `${card.source} · ${card.kind === 'code' ? tr('coding') : tr('interview')}`
 
   return (
     <div className="rounded-2xl border border-sky-500/30 bg-sky-500/[0.04] p-4">
@@ -165,7 +166,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
               )}
               <div className="mt-3">
                 <CodeCell
-                  label="Solve it again"
+                  label={tr('Solve it again')}
                   initialCode={card.question.starter}
                   tests={card.question.tests}
                   isPassed={isSolved}
@@ -180,11 +181,11 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {card.question.hint && (
-                  <Reveal label="Hint">
+                  <Reveal label={tr('Hint')}>
                     <MarkdownPreview content={card.question.hint} />
                   </Reveal>
                 )}
-                <Reveal label="Solution">
+                <Reveal label={tr('Solution')}>
                   <MarkdownPreview content={`\`\`\`python\n${card.question.solution}\n\`\`\``} />
                 </Reveal>
               </div>
@@ -199,7 +200,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
               )}
               {isRevealed ? (
                 <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 text-sm">
-                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Key points</p>
+                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Key points')}</p>
                   <ul className="list-disc space-y-1 pl-5">
                     {card.question.points.map((point) => (
                       <li key={point} className="leading-relaxed">
@@ -208,12 +209,12 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
                     ))}
                   </ul>
                   <div className="mt-3 rounded-xl bg-violet-500/[0.06] px-3 py-2.5">
-                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300">A strong answer</p>
+                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300">{tr('A strong answer')}</p>
                     <MarkdownPreview content={card.question.answer} withGlossary />
                   </div>
                 </motion.div>
               ) : (
-                <p className="mt-2 text-sm text-muted-foreground">Answer out loud in English, as in an interview, then check the key points.</p>
+                <p className="mt-2 text-sm text-muted-foreground">{tr('Answer out loud in English, as in an interview, then check the key points.')}</p>
               )}
             </div>
           ) : (
@@ -225,12 +226,12 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
                     <InlineText text={GLOSSARY[card.term].en} />
                   </p>
                   <p className="mt-2 text-muted-foreground">
-                    <span className="font-semibold">For example: </span>
+                    <span className="font-semibold">{tr('For example:')}{' '}</span>
                     <InlineText text={GLOSSARY[card.term].example} />
                   </p>
                 </motion.div>
               ) : (
-                <p className="mt-2 text-sm text-muted-foreground">Say what it means in English, then check.</p>
+                <p className="mt-2 text-sm text-muted-foreground">{tr('Say what it means in English, then check.')}</p>
               )}
             </div>
           )}
@@ -244,7 +245,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
             onClick={() => setIsRevealed(true)}
             className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background hover:bg-foreground/85 transition-colors"
           >
-            <Eye className="h-4 w-4" /> Show key points
+            <Eye className="h-4 w-4" /> {tr('Show key points')}
           </button>
         )}
         {card.kind === 'explain' && isRevealed && (
@@ -257,7 +258,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
               }}
               className="inline-flex items-center gap-1.5 rounded-full border border-red-500/40 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-500/10 dark:text-red-300 transition-colors"
             >
-              <X className="h-4 w-4" /> Missed some
+              <X className="h-4 w-4" /> {tr('Missed some')}
             </button>
             <button
               type="button"
@@ -267,7 +268,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
               }}
               className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 transition-colors"
             >
-              <Check className="h-4 w-4" /> I covered them
+              <Check className="h-4 w-4" /> {tr('I covered them')}
             </button>
           </>
         )}
@@ -280,7 +281,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
             }}
             className="inline-flex items-center gap-1.5 rounded-full border border-red-500/40 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-500/10 dark:text-red-300 transition-colors"
           >
-            <X className="h-4 w-4" /> Not yet — skip
+            <X className="h-4 w-4" /> {tr('Not yet — skip')}
           </button>
         )}
         {card.kind === 'code' && isSolved && (
@@ -289,7 +290,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
             onClick={advance}
             className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background hover:bg-foreground/85 transition-colors"
           >
-            {index === queue.length - 1 ? 'Finish' : 'Next'} <ArrowRight className="h-4 w-4" />
+            {index === queue.length - 1 ? tr('Finish') : tr('Next')} <ArrowRight className="h-4 w-4" />
           </button>
         )}
         {card.kind === 'term' && !isRevealed && (
@@ -298,7 +299,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
             onClick={() => setIsRevealed(true)}
             className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background hover:bg-foreground/85 transition-colors"
           >
-            <Eye className="h-4 w-4" /> Show meaning
+            <Eye className="h-4 w-4" /> {tr('Show meaning')}
           </button>
         )}
         {card.kind === 'term' && isRevealed && (
@@ -311,7 +312,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
               }}
               className="inline-flex items-center gap-1.5 rounded-full border border-red-500/40 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-500/10 dark:text-red-300 transition-colors"
             >
-              <X className="h-4 w-4" /> Forgot
+              <X className="h-4 w-4" /> {tr('Forgot')}
             </button>
             <button
               type="button"
@@ -321,7 +322,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
               }}
               className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 transition-colors"
             >
-              <Check className="h-4 w-4" /> I knew it
+              <Check className="h-4 w-4" /> {tr('I knew it')}
             </button>
           </>
         )}
@@ -335,7 +336,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
               'disabled:opacity-30 disabled:hover:bg-foreground'
             )}
           >
-            {index === queue.length - 1 ? 'Finish' : 'Next'} <ArrowRight className="h-4 w-4" />
+            {index === queue.length - 1 ? tr('Finish') : tr('Next')} <ArrowRight className="h-4 w-4" />
           </button>
         )}
       </div>

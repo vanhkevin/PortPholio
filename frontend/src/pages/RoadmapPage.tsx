@@ -25,6 +25,7 @@ import { useCompleteReview, useRoadmapReviews, useScheduleReviews, useUnschedule
 import { useAddSession, useStudySessions } from '@/hooks/useStudySessions'
 import type { RoadmapTask } from '@/data/roadmap/types'
 import { AccountSheet } from '@/components/roadmap/AccountSheet'
+import { LangToggle } from '@/components/roadmap/LangToggle'
 import { BottomTabBar, type RoadmapTab } from '@/components/roadmap/BottomTabBar'
 import { CoursesView } from '@/components/roadmap/CoursesView'
 import { NotesView } from '@/components/roadmap/NotesView'
@@ -49,6 +50,7 @@ import {
   getTodayIso,
 } from '@/lib/roadmapStats'
 import { EASE_OUT, SPRING } from '@/lib/motion'
+import { tr } from '@/lib/i18n'
 
 // Re-mounts on change so a new value rolls in instead of snapping.
 function RollingValue({ value }: { value: string }) {
@@ -73,7 +75,7 @@ function RollingValue({ value }: { value: string }) {
 const PAGE_LOADED_AT = Date.now()
 
 export default function RoadmapPage() {
-  useDocumentTitle('Road to Big Tech · Study plan')
+  useDocumentTitle(tr('Road to Big Tech · Study plan'))
   const today = getTodayIso()
   const { tab, track: routeTrack, day: routeDay, course: routeCourse, courseMode, viewPath, goTo } = useRoadmapRoute()
   const [isAccountOpen, setIsAccountOpen] = useState(false)
@@ -160,7 +162,7 @@ export default function RoadmapPage() {
   // Private courses only for the signed-in owner (the query keeps its data after signing out).
   const courses = useMemo(() => getCourses(isOwner ? (privateTracks.data ?? []) : []), [isOwner, privateTracks.data])
   const coursePercent = getTrackPercent(selectedDay.track, doneIds)
-  const courseTitle = courses.find((c) => c.id === selectedDay.track)?.title ?? 'Course'
+  const courseTitle = courses.find((c) => c.id === selectedDay.track)?.title ?? tr('Course')
   // A lesson of a private track opened before the track has loaded.
   const isLessonLoading = Boolean(lessonId) && !lesson && (!isSessionReady || (isOwner && privateTracks.isLoading))
   const scrollToTopNext = useScrollMemory({ lessonId: lesson?.id, viewPath, tab, hasHash: location.hash !== '' })
@@ -173,7 +175,7 @@ export default function RoadmapPage() {
   }, [toast])
 
   useEffect(() => {
-    if (isError) setToast('Could not load progress.')
+    if (isError) setToast(tr('Could not load progress.'))
   }, [isError])
 
   // A private track that this account cannot read (signed out, another account, removed): main plan.
@@ -190,11 +192,11 @@ export default function RoadmapPage() {
     }
     const task = TASK_BY_ID.get(taskId)
     if (isDone && task && isTaskLocked(task, passedItems)) {
-      setToast(task.isWeekTest ? 'Pass the week test first' : 'Pass the day test first')
+      setToast(task.isWeekTest ? tr('Pass the week test first') : tr('Pass the day test first'))
       goToTest(taskId)
       return
     }
-    toggle.mutate({ taskId, isDone }, { onError: (err) => setToast(`Save failed: ${err.message}`) })
+    toggle.mutate({ taskId, isDone }, { onError: (err) => setToast(tr('Save failed: {0}', err.message)) })
   }
 
   // Opens the study day of a task at its test section (/roadmap/day/<n>#test).
@@ -207,37 +209,37 @@ export default function RoadmapPage() {
     markPassed.mutate(
       { lessonId, itemId },
       {
-        onError: (err) => setToast(`Could not save: ${err.message}`),
+        onError: (err) => setToast(tr('Could not save: {0}', err.message)),
         onSuccess: () => {
           if (lessonId === WEEK_TEST_LESSON) {
-            setToast('Week test passed — you can tick it now')
+            setToast(tr('Week test passed — you can tick it now'))
             return
           }
           if (isModuleTestId(lessonId)) {
-            setToast('Module test passed')
+            setToast(tr('Module test passed'))
             return
           }
           const next = new Set(passedItems).add(`${lessonId}:${itemId}`)
           const mock = lessonId.startsWith('mock-') ? getDayMockTest(lessonId.slice(5)) : null
           if (mock) {
-            setToast(isMockPassed(mock, next) ? 'Test passed — you can tick it now' : 'Part passed')
+            setToast(isMockPassed(mock, next) ? tr('Test passed — you can tick it now') : tr('Part passed'))
             return
           }
-          setToast(isLessonTestPassed(lessonId, next) ? 'Test passed — you can tick the lesson now' : 'Part passed')
+          setToast(isLessonTestPassed(lessonId, next) ? tr('Test passed — you can tick the lesson now') : tr('Part passed'))
         },
       }
     )
   }
 
   function handleToggleReview(task: RoadmapTask, isScheduled: boolean) {
-    const onError = (err: Error) => setToast(`Could not update reviews: ${err.message}`)
+    const onError = (err: Error) => setToast(tr('Could not update reviews: {0}', err.message))
     if (isScheduled) {
       unscheduleReviews.mutate(task.id, { onError })
       return
     }
     scheduleReviews.mutate(
       { taskId: task.id, taskTitle: task.title, fromDay: today },
-      { onError, onSuccess: () => setToast('Review booked in 3, 7 and 30 days') }
+      { onError, onSuccess: () => setToast(tr('Review booked in 3, 7 and 30 days')) }
     )
   }
 
@@ -245,8 +247,8 @@ export default function RoadmapPage() {
     completeReview.mutate(
       { review, isStillHard, today },
       {
-        onError: (err) => setToast(`Could not save: ${err.message}`),
-        onSuccess: () => setToast(isStillHard ? 'Booked again in 3 days' : 'Nice — review done'),
+        onError: (err) => setToast(tr('Could not save: {0}', err.message)),
+        onSuccess: () => setToast(isStillHard ? tr('Booked again in 3 days') : tr('Nice — review done')),
       }
     )
   }
@@ -263,7 +265,7 @@ export default function RoadmapPage() {
   function handleFocusStop() {
     const finished = focus.stop()
     if (!finished) {
-      setToast('Under a minute — not saved')
+      setToast(tr('Under a minute — not saved'))
       return
     }
     addSession.mutate(
@@ -273,7 +275,7 @@ export default function RoadmapPage() {
           setToast(`Saved ${finished.minutes} min of focus`)
           setIsFocusOpen(false)
         },
-        onError: (err) => setToast(`Could not save session: ${err.message}`),
+        onError: (err) => setToast(tr('Could not save session: {0}', err.message)),
       }
     )
   }
@@ -366,7 +368,7 @@ export default function RoadmapPage() {
   }
 
   function handleSaveCode(key: string, code: string) {
-    saveCode.mutate({ key, code }, { onError: (err) => setToast(`Could not save code: ${err.message}`) })
+    saveCode.mutate({ key, code }, { onError: (err) => setToast(tr('Could not save code: {0}', err.message)) })
   }
 
   // A study day of the track on Today by number; null = its current day.
@@ -417,23 +419,24 @@ export default function RoadmapPage() {
           <Link
             to="/"
             className="flex items-center gap-2.5 min-w-0 -ml-2 rounded-full py-1 pl-1 pr-3 hover:bg-foreground/[0.06] transition-colors"
-            aria-label="Back to portfolio"
+            aria-label={tr('Back to portfolio')}
           >
             <span className="h-8 w-8 shrink-0 rounded-full bg-foreground text-background text-[10px] font-bold flex items-center justify-center">
               HV
             </span>
-            <span className="font-display text-sm font-bold uppercase tracking-tight truncate sm:text-base">Road to Big Tech</span>
+            <span className="font-display text-sm font-bold uppercase tracking-tight truncate sm:text-base">{tr('Road to Big Tech')}</span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">
+          <LangToggle />
           <button
             type="button"
             onClick={() => setIsSearchOpen(true)}
-            aria-label="Search"
-            title="Search (Ctrl+K)"
+            aria-label={tr('Search')}
+            title={tr('Search (Ctrl+K)')}
             className="flex h-9 items-center gap-2 rounded-full border border-border px-2.5 text-sm text-muted-foreground hover:border-foreground/50 hover:bg-foreground/[0.06] hover:text-foreground transition-colors lg:w-56 lg:px-3"
           >
             <Search className="h-4 w-4 shrink-0" />
-            <span className="hidden flex-1 text-left lg:inline">Search…</span>
+            <span className="hidden flex-1 text-left lg:inline">{tr('Search…')}</span>
             <kbd className="hidden rounded border border-border px-1.5 font-sans text-[10px] lg:inline">Ctrl K</kbd>
           </button>
           <motion.button
@@ -441,7 +444,7 @@ export default function RoadmapPage() {
             layout
             whileTap={{ scale: 0.94 }}
             onClick={() => setIsFocusOpen(true)}
-            aria-label="Focus timer"
+            aria-label={tr('Focus timer')}
             className={cn(
               'flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors',
               focus.timer
@@ -463,7 +466,7 @@ export default function RoadmapPage() {
           <button
             type="button"
             onClick={() => setIsAccountOpen(true)}
-            aria-label={session ? 'Account' : 'Sign in'}
+            aria-label={session ? tr('Account') : tr('Sign in')}
             className="shrink-0 h-9 w-9 rounded-full overflow-hidden border border-border flex items-center justify-center hover:border-foreground/50 hover:bg-foreground/[0.06] transition-colors"
           >
             {avatarUrl ? (
@@ -476,18 +479,18 @@ export default function RoadmapPage() {
         </div>
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 pb-2.5 lg:max-w-[1440px] lg:px-8 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
           <span>
-            <RollingValue value={`${coursePercent}%`} /> {courseTitle}
+            <RollingValue value={`${coursePercent}%`} /> {tr(courseTitle)}
           </span>
           {selectedDay.track === 'dsa' && (
             <span>
-              <RollingValue value={`${solved}/${NEETCODE_150_TOTAL}`} /> NeetCode
+              <RollingValue value={`${solved}/${NEETCODE_150_TOTAL}`} /> {tr('NeetCode')}
             </span>
           )}
           <span className="flex items-center gap-1">
             <motion.span key={streak} initial={{ scale: 0.6, rotate: -15 }} animate={{ scale: 1, rotate: 0 }} transition={SPRING}>
               <Flame className="h-3.5 w-3.5 text-orange-500" />
             </motion.span>
-            <RollingValue value={`${streak}`} /> streak
+            <RollingValue value={`${streak}`} /> {tr('streak')}
           </span>
         </div>
       </motion.header>
@@ -543,7 +546,7 @@ export default function RoadmapPage() {
                   onOpenLesson={(id) => openLessonById(id)}
                   onPassed={(itemId) => {
                     markPassed.mutate({ lessonId: lesson.id, itemId })
-                    setToast('Exercise passed')
+                    setToast(tr('Exercise passed'))
                   }}
                 />
               </motion.div>
@@ -703,7 +706,7 @@ export default function RoadmapPage() {
         onStop={handleFocusStop}
         onDiscard={() => {
           focus.cancel()
-          setToast('Session discarded')
+          setToast(tr('Session discarded'))
         }}
         onClose={() => setIsFocusOpen(false)}
       />

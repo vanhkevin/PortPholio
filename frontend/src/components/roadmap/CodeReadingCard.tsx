@@ -6,6 +6,7 @@ import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import { loadCodeReading } from '@/data/codeReading'
 import { READING_LANGS, type ReadingLang } from '@/data/codeReading/types'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/i18n'
 
 const LANG_LABEL: Record<ReadingLang, string> = { python: 'Python', javascript: 'JavaScript', php: 'PHP', java: 'Java' }
 const LANG_KEY = 'roadmap:reading-lang'
@@ -53,23 +54,23 @@ export function CodeReadingCard({ category, slug }: CodeReadingCardProps) {
     }
   }
 
-  if (isPending) return <p className="rounded-2xl border border-violet-500/25 bg-violet-500/[0.04] px-4 py-3.5 text-sm text-muted-foreground">Loading…</p>
-  if (isError || !reading) return <p className="rounded-2xl border border-violet-500/25 bg-violet-500/[0.04] px-4 py-3.5 text-sm text-muted-foreground">Could not load this solution. Check your connection and try again.</p>
+  if (isPending) return <p className="rounded-2xl border border-violet-500/25 bg-violet-500/[0.04] px-4 py-3.5 text-sm text-muted-foreground">{tr('Loading…')}</p>
+  if (isError || !reading) return <p className="rounded-2xl border border-violet-500/25 bg-violet-500/[0.04] px-4 py-3.5 text-sm text-muted-foreground">{tr('Could not load this solution. Check your connection and try again.')}</p>
 
   return (
     <div className="min-w-0 rounded-2xl border border-violet-500/25 bg-violet-500/[0.04] px-3 py-4 sm:px-4">
-      <Section icon={FileText} title="Problem">
+      <Section icon={FileText} title={tr('Problem')}>
         <p className="text-sm leading-relaxed">
           <InlineText text={reading.problem} />
         </p>
         <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-xl bg-background/60 px-3.5 py-3 text-sm">
-          <dt className="text-xs font-semibold text-muted-foreground">Input</dt>
+          <dt className="text-xs font-semibold text-muted-foreground">{tr('Input')}</dt>
           <dd className="min-w-0 break-words font-mono text-[13px]">{reading.example.input}</dd>
-          <dt className="text-xs font-semibold text-muted-foreground">Output</dt>
+          <dt className="text-xs font-semibold text-muted-foreground">{tr('Output')}</dt>
           <dd className="min-w-0 break-words font-mono text-[13px]">{reading.example.output}</dd>
           {reading.example.why && (
             <>
-              <dt className="text-xs font-semibold text-muted-foreground">Why</dt>
+              <dt className="text-xs font-semibold text-muted-foreground">{tr('Why')}</dt>
               <dd className="min-w-0 text-[13px] leading-relaxed">
                 <InlineText text={reading.example.why} />
               </dd>
@@ -78,25 +79,25 @@ export function CodeReadingCard({ category, slug }: CodeReadingCardProps) {
         </dl>
       </Section>
 
-      <Section icon={Lightbulb} title="Idea">
+      <Section icon={Lightbulb} title={tr('Idea')}>
         <p className="text-sm leading-relaxed">
           <InlineText text={reading.idea} />
         </p>
       </Section>
 
-      <Section icon={Gauge} title="Cost">
+      <Section icon={Gauge} title={tr('Cost')}>
         <div className="flex flex-wrap gap-2 text-xs">
           <span className="rounded-lg bg-violet-500/10 px-2.5 py-1.5">
-            Time <span className="font-mono font-semibold">{reading.complexity.time}</span>
+            {tr('Time')}{' '}<span className="font-mono font-semibold">{reading.complexity.time}</span>
           </span>
           <span className="rounded-lg bg-violet-500/10 px-2.5 py-1.5">
-            Space <span className="font-mono font-semibold">{reading.complexity.space}</span>
+            {tr('Space')}{' '}<span className="font-mono font-semibold">{reading.complexity.space}</span>
           </span>
         </div>
       </Section>
 
-      <Section icon={Code2} title="Solution">
-        <div role="tablist" aria-label="Language" className="mb-2 flex flex-wrap gap-1">
+      <Section icon={Code2} title={tr('Solution')}>
+        <div role="tablist" aria-label={tr('Language')} className="mb-2 flex flex-wrap gap-1">
           {READING_LANGS.map((l) => (
             <button
               key={l}
@@ -118,7 +119,7 @@ export function CodeReadingCard({ category, slug }: CodeReadingCardProps) {
         </div>
       </Section>
 
-      <Section icon={Languages} title="Reading across languages">
+      <Section icon={Languages} title={tr('Reading across languages')}>
         <ul className="space-y-2 text-sm leading-relaxed">
           {reading.notes.map((note) => (
             <li key={note} className="flex gap-2.5">

@@ -7,8 +7,13 @@ import { HireModalProvider } from '@/components/HireModal'
 import HomePage from '@/pages/portfolio/HomePage'
 import ResumePage from '@/pages/ResumePage'
 import NotFoundPage from '@/pages/NotFoundPage'
+import { getLang } from '@/lib/lang'
 
-const RoadmapPage = lazy(() => import('@/pages/RoadmapPage'))
+// In Vietnamese, the translated lessons go into the lesson data before any roadmap module reads it.
+const RoadmapPage = lazy(async () => {
+  if (getLang() === 'vi') (await import('@/data/lessons/vi')).applyVietnameseLessons()
+  return import('@/pages/RoadmapPage')
+})
 const JourneyPage = lazy(() => import('@/pages/JourneyPage'))
 
 const pageVariants = {

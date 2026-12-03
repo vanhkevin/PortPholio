@@ -14,6 +14,7 @@ import { getConceptCount, getPassMark, getTestItemIds, missionItemId } from '@/d
 import type { LessonTest } from '@/data/lessons/types'
 import { TestTimer } from '@/components/learn/TestTimer'
 import { useReviewDeck } from '@/components/learn/ReviewDeckContext'
+import { tr } from '@/lib/i18n'
 
 type PartId = 'choice' | 'code' | 'explain' | 'boss'
 
@@ -67,35 +68,35 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
   const allParts: PartInfo[] = [
     {
       id: 'choice',
-      label: 'Quiz',
+      label: tr('Quiz'),
       icon: ListChecks,
       done: has('test:choice') ? 1 : 0,
       total: 1,
-      note: `${questionCount} questions, one at a time. You see why right after each answer — read it even when you are right. You need ${getPassMark(questionCount)} correct. Wrong answers go to your flashcards.`,
+      note: tr('{0} questions, one at a time. You see why right after each answer — read it even when you are right. You need {1} correct. Wrong answers go to your flashcards.', questionCount, getPassMark(questionCount)),
     },
     {
       id: 'code',
-      label: 'Coding',
+      label: tr('Coding'),
       icon: Code2,
       done: test.code.filter((q) => has(`test:code:${q.id}`)).length,
       total: test.code.length,
-      note: 'Like a coding round: think first, say the complexity, then write it. Run checks your code against the test cases; Submit saves the task once every case passes. A failed Submit or a look at the solution adds the task to your flashcards. The ⤢ button opens a full-screen editor.',
+      note: tr('Like a coding round: think first, say the complexity, then write it. Run checks your code against the test cases; Submit saves the task once every case passes. A failed Submit or a look at the solution adds the task to your flashcards. The ⤢ button opens a full-screen editor.'),
     },
     {
       id: 'explain',
-      label: 'Interview',
+      label: tr('Interview'),
       icon: MessagesSquare,
       done: test.explain.filter((q) => has(`test:explain:${q.id}`)).length,
       total: test.explain.length,
-      note: 'Answer in your own words, as if the interviewer asked you. Then compare with the key points; questions where you missed a point go to your flashcards. Saying it out loud in English is great practice.',
+      note: tr('Answer in your own words, as if the interviewer asked you. Then compare with the key points; questions where you missed a point go to your flashcards. Saying it out loud in English is great practice.'),
     },
     {
       id: 'boss',
-      label: 'Boss',
+      label: tr('Boss'),
       icon: Skull,
       done: missions.filter((m) => has(missionItemId(m.id))).length,
       total: missions.length,
-      note: 'One new target, no new theory: everything you need was in the lesson. Capture the flag. Hints and leaving the scope cost points.',
+      note: tr('One new target, no new theory: everything you need was in the lesson. Capture the flag. Hints and leaving the scope cost points.'),
     },
   ]
   const parts = allParts.filter((p) => (p.id === 'choice' ? test.choice.length > 0 : p.total > 0))
@@ -136,11 +137,11 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
               const help = (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {q.hint && (
-                    <Reveal label="Hint">
+                    <Reveal label={tr('Hint')}>
                       <MarkdownPreview content={q.hint} />
                     </Reveal>
                   )}
-                  <Reveal label="Solution" onOpen={() => deck?.addTestItem('code', id, q.id)}>
+                  <Reveal label={tr('Solution')} onOpen={() => deck?.addTestItem('code', id, q.id)}>
                     <MarkdownPreview content={`\`\`\`python\n${q.solution}\n\`\`\``} />
                   </Reveal>
                 </div>
@@ -148,7 +149,7 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
               return (
                 <div key={q.id} className="rounded-xl border border-border/70 bg-background/40 p-3.5">
                   <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                    Task {i + 1} of {test.code.length}
+                    {tr('Task {0} of {1}', i + 1, test.code.length)}
                   </p>
                   <h5 className="flex items-center gap-1.5 font-semibold">
                     {has(itemId) && <CircleCheck className="h-4 w-4 text-emerald-500" />}
@@ -161,7 +162,7 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-0.5 text-xs text-muted-foreground underline decoration-foreground/20 underline-offset-2 hover:text-foreground transition-colors"
                     >
-                      Based on {q.ref.label} <ArrowUpRight className="h-3 w-3" />
+                      {tr('Based on')}{' '}{q.ref.label} <ArrowUpRight className="h-3 w-3" />
                     </a>
                   )}
                   <div className="mt-1 mb-3">
@@ -173,7 +174,7 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
                     </div>
                   )}
                   <CodeCell
-                    label="Your solution"
+                    label={tr('Your solution')}
                     initialCode={q.starter}
                     savedCode={getSaved(key, `code:test:${q.id}`)}
                     tests={q.tests}
@@ -271,15 +272,15 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
           <span className="block text-[15px] font-semibold leading-snug">{title}</span>
           <span className="block text-xs text-muted-foreground">
             {[
-              test.choice.length > 0 && `${questionCount} questions`,
-              test.code.length > 0 && `${test.code.length} coding`,
-              test.explain.length > 0 && `${test.explain.length} interview`,
-              missions.length > 0 && `${missions.length} boss`,
-              minutes && `${minutes} min`,
+              test.choice.length > 0 && tr('{0} questions', questionCount),
+              test.code.length > 0 && tr('{0} coding', test.code.length),
+              test.explain.length > 0 && tr('{0} interview', test.explain.length),
+              missions.length > 0 && tr('{0} boss', missions.length),
+              minutes && tr('{0} min', minutes),
             ]
               .filter(Boolean)
               .join(' · ')}
-            {canSave && ` · ${isAllDone ? 'passed' : `${parts.filter(isPartDone).length}/${parts.length} parts done`}`}
+            {canSave && ` · ${isAllDone ? tr('passed') : tr('{0}/{1} parts done', parts.filter(isPartDone).length, parts.length)}`}
           </span>
         </span>
         <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
@@ -308,7 +309,7 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
               )}
               <div
                 role="tablist"
-                aria-label="Test parts"
+                aria-label={tr('Test parts')}
                 className={cn('grid gap-1 rounded-2xl bg-foreground/[0.05] p-1', parts.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : parts.length === 3 ? 'grid-cols-3' : parts.length === 2 ? 'grid-cols-2' : 'grid-cols-1')}
               >
                 {parts.map((part, i) => {
@@ -342,10 +343,10 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
                         >
                           {isDone ? <CircleCheck className="h-3.5 w-3.5" /> : i + 1}
                         </span>
-                        <span className={cn('truncate text-xs font-semibold sm:text-sm', !isActive && 'text-muted-foreground')}>{part.label}</span>
+                        <span className={cn('truncate text-xs font-semibold sm:text-sm', !isActive && 'text-muted-foreground')}>{tr(part.label)}</span>
                       </span>
                       <span className="relative mt-0.5 block truncate pl-[26px] text-[11px] text-muted-foreground">
-                        {part.id === 'choice' ? (isDone ? 'passed' : `${questionCount} Qs`) : `${part.done}/${part.total} done`}
+                        {part.id === 'choice' ? (isDone ? tr('passed') : tr('{0} Qs', questionCount)) : tr('{0}/{1} done', part.done, part.total)}
                       </span>
                     </button>
                   )
@@ -370,7 +371,7 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
                     >
                       <h4 className="flex items-center gap-2 font-display text-lg font-bold">
                         <part.icon className="h-5 w-5 text-violet-500" />
-                        Part {i + 1} · {part.label}
+                        {tr('Part')}{' '}{i + 1} · {part.label}
                       </h4>
                       <p className="mt-1 mb-4 text-xs leading-relaxed text-muted-foreground">{part.note}</p>
                       {renderPart(part.id)}
@@ -387,7 +388,7 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
                                 : 'border border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground'
                             )}
                           >
-                            Part {i + 2}: {following.label} <ArrowRight className="h-4 w-4" />
+                            {tr('Part')}{' '}{i + 2}: {following.label} <ArrowRight className="h-4 w-4" />
                           </button>
                         </div>
                       )}
@@ -398,12 +399,11 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
 
               <div className="mt-6 rounded-xl bg-foreground/[0.04] px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
                 <p className="mb-1 flex items-center gap-1.5 font-semibold text-foreground">
-                  <Info className="h-3.5 w-3.5" /> Where this test comes from
+                  <Info className="h-3.5 w-3.5" /> {tr('Where this test comes from')}
                 </p>
                 <p>
-                  The questions, explanations and model answers were written for this app by Claude (Anthropic’s AI), using the
-                  references below — they are not copied from a question bank.
-                  {missions.length === 0 && ' Every “What does this print?” answer and every coding test was checked by running real Python.'} Each explanation links the exact page behind it.
+                  {tr('The questions, explanations and model answers were written for this app by Claude (Anthropic’s AI), using the references below — they are not copied from a question bank.')}
+                  {missions.length === 0 && tr(' Every “What does this print?” answer and every coding test was checked by running real Python.')} {tr('Each explanation links the exact page behind it.')}
                 </p>
                 {test.sources && test.sources.length > 0 && (
                   <ul className="mt-2 space-y-1">

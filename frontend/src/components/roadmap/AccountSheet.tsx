@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { Session } from '@supabase/supabase-js'
 import { ReminderToggle } from '@/components/roadmap/ReminderToggle'
+import { tr } from '@/lib/i18n'
 
 interface AccountSheetProps {
   isOpen: boolean
@@ -30,7 +31,7 @@ export function AccountSheet({ isOpen, session, isOwner, onClose, onSignIn, onSi
     try {
       await onSignIn()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not start Google sign-in.')
+      setError(err instanceof Error ? err.message : tr('Could not start Google sign-in.'))
     }
   }
 
@@ -48,7 +49,7 @@ export function AccountSheet({ isOpen, session, isOwner, onClose, onSignIn, onSi
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Account"
+            aria-label={tr('Account')}
             className="fixed inset-x-0 bottom-0 z-[61] mx-auto max-w-lg rounded-t-3xl border-t border-border bg-background px-6 pt-3 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
@@ -58,28 +59,28 @@ export function AccountSheet({ isOpen, session, isOwner, onClose, onSignIn, onSi
             <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-foreground/20" />
             {session ? (
               <>
-                <p className="text-sm text-muted-foreground">Signed in as</p>
+                <p className="text-sm text-muted-foreground">{tr('Signed in as')}</p>
                 <p className="font-semibold">{session.user.email}</p>
-                {!isOwner && <p className="mt-2 text-sm text-muted-foreground">Your lesson progress and test answers are saved to this account. Only the owner can edit the study plan, notes and files.</p>}
+                {!isOwner && <p className="mt-2 text-sm text-muted-foreground">{tr('Your lesson progress and test answers are saved to this account. Only the owner can edit the study plan, notes and files.')}</p>}
                 {isOwner && <ReminderToggle />}
                 <button
                   type="button"
                   onClick={() => void onSignOut().then(onClose)}
                   className="mt-6 w-full rounded-2xl border border-border py-3.5 text-sm font-semibold hover:border-foreground/40 hover:bg-foreground/[0.06] transition-colors"
                 >
-                  Sign out
+                  {tr('Sign out')}
                 </button>
               </>
             ) : (
               <>
-                <h2 className="font-display font-bold text-xl">Sign in</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Tick tasks, write notes and attach files.</p>
+                <h2 className="font-display font-bold text-xl">{tr('Sign in')}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{tr('Tick tasks, write notes and attach files.')}</p>
                 <button
                   type="button"
                   onClick={() => void handleSignIn()}
                   className="mt-6 w-full flex items-center justify-center gap-3 rounded-2xl bg-foreground text-background py-3.5 text-sm font-semibold hover:bg-foreground/85 transition-colors"
                 >
-                  <GoogleIcon /> Continue with Google
+                  <GoogleIcon /> {tr('Continue with Google')}
                 </button>
                 {error && <p className="mt-3 text-xs text-hard">{error}</p>}
               </>

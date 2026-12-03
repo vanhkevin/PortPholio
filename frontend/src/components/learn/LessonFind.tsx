@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react'
 import { EASE_OUT } from '@/lib/motion'
 import { findBestRanges, findRanges, getHighlightApi, isAtOrAfter, scrollToRange } from '@/lib/textHighlight'
+import { tr } from '@/lib/i18n'
 
 const HIGHLIGHT = 'lesson-find'
 const CURRENT = 'lesson-find-current'
@@ -151,7 +152,7 @@ export function LessonFind({ rootRef, isOpen, onClose, request, onMiss }: Lesson
     }
   }
 
-  const status = query.trim().length < 2 ? '' : ranges.length === 0 ? 'No results' : `${current + 1} of ${ranges.length}`
+  const status = query.trim().length < 2 ? '' : ranges.length === 0 ? tr('No results') : tr('{0} of {1}', current + 1, ranges.length)
 
   return (
     <div data-find-skip style={{ top: top + 8 }} className="sticky z-[45]">
@@ -174,8 +175,8 @@ export function LessonFind({ rootRef, isOpen, onClose, request, onMiss }: Lesson
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Find in this lesson"
-                aria-label="Find in this lesson"
+                placeholder={tr('Find in this lesson')}
+                aria-label={tr('Find in this lesson')}
                 enterKeyHint="search"
                 className="min-w-0 flex-1 bg-transparent px-1.5 py-1.5 text-base outline-none placeholder:text-muted-foreground sm:text-sm"
               />
@@ -188,7 +189,7 @@ export function LessonFind({ rootRef, isOpen, onClose, request, onMiss }: Lesson
                 onMouseDown={keepFocus}
                 onClick={(e) => e.detail === 0 && step(-1)}
                 disabled={ranges.length === 0}
-                aria-label="Previous match"
+                aria-label={tr('Previous match')}
                 className="rounded-lg p-2.5 text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground disabled:opacity-30 transition-colors"
               >
                 <ChevronUp className="h-4 w-4" />
@@ -199,7 +200,7 @@ export function LessonFind({ rootRef, isOpen, onClose, request, onMiss }: Lesson
                 onMouseDown={keepFocus}
                 onClick={(e) => e.detail === 0 && step(1)}
                 disabled={ranges.length === 0}
-                aria-label="Next match"
+                aria-label={tr('Next match')}
                 className="rounded-lg p-2.5 text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground disabled:opacity-30 transition-colors"
               >
                 <ChevronDown className="h-4 w-4" />
@@ -207,7 +208,7 @@ export function LessonFind({ rootRef, isOpen, onClose, request, onMiss }: Lesson
               <button
                 type="button"
                 onClick={close}
-                aria-label="Close search"
+                aria-label={tr('Close search')}
                 className="rounded-lg p-2.5 text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
               >
                 <X className="h-4 w-4" />

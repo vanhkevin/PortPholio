@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Trash2 } from 'lucide-react'
+import { tr } from '@/lib/i18n'
 
 interface ConfirmDialogProps {
   isOpen: boolean
@@ -57,7 +58,7 @@ export function ConfirmDialog({ isOpen, title, description, confirmLabel, isPend
                 onClick={onCancel}
                 className="flex-1 rounded-2xl border border-border py-3 text-sm font-semibold hover:border-foreground/40 hover:bg-foreground/[0.06] transition-colors"
               >
-                Cancel
+                {tr('Cancel')}
               </button>
               <button
                 type="button"
@@ -66,7 +67,7 @@ export function ConfirmDialog({ isOpen, title, description, confirmLabel, isPend
                 autoFocus
                 className="flex-1 rounded-2xl bg-hard py-3 text-sm font-semibold text-white hover:bg-hard/85 transition-colors disabled:opacity-60"
               >
-                {isPending ? 'Deleting…' : confirmLabel}
+                {isPending ? tr('Deleting…') : confirmLabel}
               </button>
             </div>
           </motion.div>

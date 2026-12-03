@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { EASE_OUT } from '@/lib/motion'
 import { getLessonOutline, type OutlineItem, type OutlineKind } from '@/data/lessons'
 import type { Lesson } from '@/data/lessons/types'
+import { tr } from '@/lib/i18n'
 
 const KIND_ICON: Record<OutlineKind, LucideIcon> = {
   section: FileText,
@@ -104,7 +105,7 @@ function OutlineList({ items, active, isDone, onSelect }: OutlineListProps) {
               )}
             >
               <Icon className={cn('h-3.5 w-3.5 shrink-0', isActive ? 'text-violet-500' : 'opacity-60')} />
-              <span className="min-w-0 flex-1">{item.label}</span>
+              <span className="min-w-0 flex-1">{tr(item.label)}</span>
               {isDone(item) && <CircleCheck className="h-3.5 w-3.5 shrink-0 text-emerald-500" />}
             </button>
           </li>
@@ -129,10 +130,10 @@ export function LessonOutlinePanel({ lesson, passed, isTestPassed }: LessonOutli
     (item.kind === 'exercise' && Boolean(item.exerciseId) && passed.has(`${lesson.id}:${item.exerciseId}`)) || (item.kind === 'finish' && isTestPassed)
 
   return (
-    <nav aria-label="On this page" className="mb-6 rounded-2xl border border-border bg-card/40 p-4">
+    <nav aria-label={tr('On this page')} className="mb-6 rounded-2xl border border-border bg-card/40 p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-          <ListTree className="h-3.5 w-3.5" /> On this page
+          <ListTree className="h-3.5 w-3.5" /> {tr('On this page')}
         </p>
         <span className="text-[11px] tabular-nums text-muted-foreground">{Math.round(progress * 100)}%</span>
       </div>
@@ -174,10 +175,10 @@ export function LessonOutlineSheet({ lesson, passed, isTestPassed }: LessonOutli
         animate={{ opacity: 1, y: 0 }}
         whileTap={{ scale: 0.95 }}
         className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] right-4 z-40 flex max-w-[70vw] items-center gap-2 rounded-full border border-border bg-background/90 px-3.5 py-2.5 text-xs font-semibold shadow-lg shadow-black/20 backdrop-blur-md"
-        aria-label="Lesson contents"
+        aria-label={tr('Lesson contents')}
       >
         <ListTree className="h-4 w-4 shrink-0 text-violet-500" />
-        <span className="truncate">{activeLabel ?? 'Contents'}</span>
+        <span className="truncate">{activeLabel ?? tr('Contents')}</span>
         <span className="shrink-0 tabular-nums text-muted-foreground">{Math.round(progress * 100)}%</span>
       </motion.button>
 
@@ -193,7 +194,7 @@ export function LessonOutlineSheet({ lesson, passed, isTestPassed }: LessonOutli
             />
             <motion.div
               role="dialog"
-              aria-label="Lesson contents"
+              aria-label={tr('Lesson contents')}
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
@@ -203,7 +204,7 @@ export function LessonOutlineSheet({ lesson, passed, isTestPassed }: LessonOutli
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-foreground/20" />
               <div className="mb-3 flex items-center justify-between">
                 <p className="font-display text-lg font-bold">{lesson.title}</p>
-                <button type="button" onClick={() => setIsOpen(false)} aria-label="Close" className="rounded-full p-1.5 text-muted-foreground hover:bg-foreground/[0.06]">
+                <button type="button" onClick={() => setIsOpen(false)} aria-label={tr('Close')} className="rounded-full p-1.5 text-muted-foreground hover:bg-foreground/[0.06]">
                   <X className="h-5 w-5" />
                 </button>
               </div>

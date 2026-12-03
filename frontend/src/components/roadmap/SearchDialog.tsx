@@ -9,6 +9,7 @@ import { getNoteEntries, getSearchEntries, search, type SearchCourse, type Searc
 import { InlineText } from '@/components/learn/InlineText'
 import { ReferenceCard } from '@/components/roadmap/ReferenceCard'
 import { TheoryCard } from '@/components/roadmap/TheoryCard'
+import { tr } from '@/lib/i18n'
 
 const KIND_ICON: Record<SearchKind, LucideIcon> = {
   day: CalendarDays,
@@ -168,7 +169,7 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
     const open = entry.action && (
       <button type="button" onClick={() => choose(entry)} className="mt-1.5 inline-flex max-w-full items-center gap-1 text-left text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300">
         <span className="truncate">
-          {entry.course ? `${courseTitle(entry.course)}${entry.day !== null ? ` · Day ${entry.day}` : ''}` : 'Open'}
+          {entry.course ? `${courseTitle(entry.course)}${entry.day !== null ? tr(' · Day {0}', entry.day) : ''}` : tr('Open')}
           {entry.kind === 'word' && ` · ${entry.subtitle}`}
         </span>
         <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -184,7 +185,7 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
             <InlineText text={card.en} />
           </p>
           <p className="mt-0.5 text-[13px] text-muted-foreground/80">
-            <span className="font-medium">e.g.</span> <InlineText text={card.example} />
+            <span className="font-medium">{tr('e.g.')}</span> <InlineText text={card.example} />
           </p>
           {open}
         </div>
@@ -215,7 +216,7 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
         >
           <motion.div
             role="dialog"
-            aria-label="Search"
+            aria-label={tr('Search')}
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -229,21 +230,21 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
                 ref={inputRef}
                 value={query}
                 onChange={(e) => update(e.target.value)}
-                placeholder="Search every day of every course…"
-                aria-label="Search"
+                placeholder={tr('Search every day of every course…')}
+                aria-label={tr('Search')}
                 autoCapitalize="off"
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="search"
                 className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
               />
-              <button type="button" onClick={onClose} aria-label="Close search" className="rounded-lg p-1.5 text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors">
+              <button type="button" onClick={onClose} aria-label={tr('Close search')} className="rounded-lg p-1.5 text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors">
                 <X className="h-5 w-5" />
               </button>
             </div>
             {courses.length > 1 && (
               <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-border px-4 py-2 [scrollbar-width:none]">
-                {[{ id: null, title: 'All' }, ...courses].map((c) => (
+                {[{ id: null, title: tr('All') }, ...courses].map((c) => (
                   <button
                     key={c.id ?? 'all'}
                     type="button"
@@ -262,7 +263,7 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
                       course === c.id ? 'bg-foreground text-background' : 'bg-foreground/[0.06] text-muted-foreground hover:bg-foreground/[0.12]'
                     )}
                   >
-                    {c.title}
+                    {tr(c.title)}
                   </button>
                 ))}
               </div>
@@ -273,7 +274,7 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
                 <div className="space-y-4 p-2">
                   {recent.length > 0 && (
                     <div>
-                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Recent</p>
+                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Recent')}</p>
                       <div className="flex flex-wrap gap-1.5">
                         {recent.map((q) => (
                           <button key={q} type="button" onClick={() => update(q)} className="inline-flex items-center gap-1 rounded-full bg-foreground/[0.06] px-2.5 py-1 text-xs hover:bg-foreground/[0.12] transition-colors">
@@ -284,7 +285,7 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
                     </div>
                   )}
                   <div>
-                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Try</p>
+                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Try')}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {SUGGESTIONS.map((q) => (
                         <button key={q} type="button" onClick={() => update(q)} className="rounded-full border border-border px-2.5 py-1 text-xs hover:border-foreground/40 hover:bg-foreground/[0.04] transition-colors">
@@ -293,35 +294,35 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
                       ))}
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground">Results show the day that teaches it. Opening one jumps to the place your words appear.</p>
+                  <p className="text-xs text-muted-foreground">{tr('Results show the day that teaches it. Opening one jumps to the place your words appear.')}</p>
                 </div>
               ) : isEmpty ? (
-                <p className="p-6 text-center text-sm text-muted-foreground">No results for “{query}”.</p>
+                <p className="p-6 text-center text-sm text-muted-foreground">{tr('No results for “{0}”.', query)}</p>
               ) : (
                 <>
                   {results.cards.length > 0 && <div className="space-y-2 px-1 pb-1 pt-1">{results.cards.map(renderCard)}</div>}
                   {results.courses.map(({ course: c, days, dayCount }) => (
                     <section key={c.id}>
-                      <p className={label}>{c.title}</p>
+                      <p className={label}>{tr(c.title)}</p>
                       {days.map((d) => (
                         <div key={d.day ?? 'none'} className="mb-1">
                           <p className="px-3 pt-1.5 text-xs leading-snug">
-                            {d.day !== null && <span className="mr-1.5 font-semibold text-emerald-700 dark:text-emerald-400">Day {d.day}</span>}
-                            <span className="text-muted-foreground">{d.title}</span>
+                            {d.day !== null && <span className="mr-1.5 font-semibold text-emerald-700 dark:text-emerald-400">{tr('Day')}{' '}{d.day}</span>}
+                            <span className="text-muted-foreground">{tr(d.title)}</span>
                           </p>
                           {d.hits.map(renderHit)}
                         </div>
                       ))}
                       {dayCount > days.length && (
                         <button type="button" onClick={() => setCourse(c.id)} className="mx-3 mb-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:underline">
-                          {dayCount - days.length} more {dayCount - days.length === 1 ? 'day' : 'days'} in {c.title}
+                          {dayCount - days.length === 1 ? tr('{0} more day in {1}', 1, tr(c.title)) : tr('{0} more days in {1}', dayCount - days.length, tr(c.title))}
                         </button>
                       )}
                     </section>
                   ))}
                   {results.notes.length > 0 && (
                     <section>
-                      <p className={label}>Notes</p>
+                      <p className={label}>{tr('Notes')}</p>
                       {results.notes.map(renderHit)}
                     </section>
                   )}
@@ -330,9 +331,9 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
             </div>
 
             <div className="hidden items-center gap-3 border-t border-border px-4 py-2 text-[11px] text-muted-foreground sm:flex">
-              <span>↑↓ to choose</span>
-              <span>Enter to open</span>
-              <span>Esc to close</span>
+              <span>{tr('↑↓ to choose')}</span>
+              <span>{tr('Enter to open')}</span>
+              <span>{tr('Esc to close')}</span>
             </div>
           </motion.div>
         </motion.div>

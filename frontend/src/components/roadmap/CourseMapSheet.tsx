@@ -5,6 +5,7 @@ import { CourseMap } from '@/components/roadmap/CourseMap'
 import { ProgressBar } from '@/components/roadmap/ProgressBar'
 import { PHASES } from '@/data/roadmap/plan'
 import { getModuleTitle, isPlanTrack, getTrackDays, getTrackModules, getTrackPercent, type StudyDay } from '@/data/roadmap/studyDays'
+import { tr } from '@/lib/i18n'
 
 interface CourseMapSheetProps {
   day: StudyDay
@@ -25,7 +26,7 @@ export function CourseMapSheet({ day, currentDay, doneIds, onSelect, passed, onO
   const previous = trackDays[day.number - 2]
   const next = trackDays[day.number]
   const isMain = isPlanTrack(day.track)
-  const place = isMain ? day.week.label : `Module ${module?.number ?? 1} of ${modules.length}`
+  const place = isMain ? tr(day.week.label) : tr('Module {0} of {1}', module?.number ?? 1, modules.length)
   const phase = isMain ? PHASES.find((p) => p.id === day.week.phaseId) : undefined
 
   useEffect(() => {
@@ -52,7 +53,7 @@ export function CourseMapSheet({ day, currentDay, doneIds, onSelect, passed, onO
           type="button"
           onClick={() => previous && onSelect(previous.number)}
           disabled={!previous}
-          aria-label="Previous day"
+          aria-label={tr('Previous day')}
           className="p-2 -ml-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-foreground/[0.08] disabled:opacity-30 transition-colors"
         >
           <ChevronLeft className="h-5 w-5" />
@@ -65,12 +66,12 @@ export function CourseMapSheet({ day, currentDay, doneIds, onSelect, passed, onO
         >
           <span className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
             <span className="truncate">{place}</span>
-            <span className="shrink-0 tabular-nums">{`Day ${day.number} of ${trackDays.length} · ${percent}%`}</span>
+            <span className="shrink-0 tabular-nums">{tr('Day {0} of {1} · {2}%', day.number, trackDays.length, percent)}</span>
           </span>
           <span className="mt-0.5 flex items-center gap-2">
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold">{phase ? phase.title : getModuleTitle(day.week.label)}</span>
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold">{tr(phase ? phase.title : getModuleTitle(day.week.label))}</span>
             <span className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-muted-foreground">
-              All days <ChevronDown className="h-4 w-4" />
+              {tr('All days')}{' '}<ChevronDown className="h-4 w-4" />
             </span>
           </span>
           <ProgressBar percent={percent} className="mt-2" />
@@ -79,7 +80,7 @@ export function CourseMapSheet({ day, currentDay, doneIds, onSelect, passed, onO
           type="button"
           onClick={() => next && onSelect(next.number)}
           disabled={!next}
-          aria-label="Next day"
+          aria-label={tr('Next day')}
           className="p-2 -mr-2 rounded-full text-muted-foreground hover:text-foreground hover:bg-foreground/[0.08] disabled:opacity-30 transition-colors"
         >
           <ChevronRight className="h-5 w-5" />
@@ -93,7 +94,7 @@ export function CourseMapSheet({ day, currentDay, doneIds, onSelect, passed, onO
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label="Course map"
+              aria-label={tr('Course map')}
               className="fixed inset-x-0 bottom-0 z-[61] mx-auto flex max-h-[85dvh] max-w-lg flex-col rounded-t-3xl border-t border-border bg-background pt-3"
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
@@ -103,15 +104,15 @@ export function CourseMapSheet({ day, currentDay, doneIds, onSelect, passed, onO
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-foreground/20" />
               <div className="flex items-start justify-between gap-3 px-6 pb-3">
                 <div className="min-w-0">
-                  <h2 className="font-display text-xl font-bold">Course map</h2>
+                  <h2 className="font-display text-xl font-bold">{tr('Course map')}</h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {`${modules.length} ${isMain ? 'weeks' : 'modules'} · ${trackDays.length} days · ${percent}% done`}
+                    {tr(isMain ? '{0} weeks · {1} days · {2}% done' : '{0} modules · {1} days · {2}% done', modules.length, trackDays.length, percent)}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  aria-label="Close"
+                  aria-label={tr('Close')}
                   className="-mr-2 rounded-full p-2 text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground transition-colors"
                 >
                   <X className="h-5 w-5" />

@@ -6,6 +6,7 @@ import { getTrackPercent, type StudyDay } from '@/data/roadmap/studyDays'
 import { CourseMap } from '@/components/roadmap/CourseMap'
 import type { Course } from '@/data/courses'
 import type { RoadmapTab } from '@/components/roadmap/BottomTabBar'
+import { tr } from '@/lib/i18n'
 
 const NAV: Array<{ id: RoadmapTab; label: string; icon: LucideIcon }> = [
   { id: 'today', label: 'Study', icon: BookOpen },
@@ -28,7 +29,7 @@ interface DesktopSidebarProps {
 
 export function DesktopSidebar({ tab, courses, selectedDay, currentDay, doneIds, onChangeTab, onOpenDay, onSelectCourse, passed, onOpenTest }: DesktopSidebarProps) {
   return (
-    <nav className="flex max-h-[calc(100dvh-9rem)] flex-col gap-6" aria-label="Roadmap">
+    <nav className="flex max-h-[calc(100dvh-9rem)] flex-col gap-6" aria-label={tr('Roadmap')}>
       <ul className="flex flex-col gap-1">
         {NAV.map(({ id, label, icon: Icon }) => (
           <li key={id}>
@@ -43,7 +44,7 @@ export function DesktopSidebar({ tab, courses, selectedDay, currentDay, doneIds,
             >
               {tab === id && <motion.span layoutId="sidebar-nav" transition={SPRING} className="absolute inset-0 rounded-xl bg-foreground" />}
               <Icon className="relative h-4 w-4" />
-              <span className="relative">{label}</span>
+              <span className="relative">{tr(label)}</span>
             </button>
           </li>
         ))}
@@ -51,7 +52,7 @@ export function DesktopSidebar({ tab, courses, selectedDay, currentDay, doneIds,
 
       {courses.length > 1 && (
         <section>
-          <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Courses</p>
+          <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Courses')}</p>
           <ul className="flex flex-col gap-0.5">
             {courses.map((course) => {
               const isActive = course.id === selectedDay.track
@@ -67,7 +68,7 @@ export function DesktopSidebar({ tab, courses, selectedDay, currentDay, doneIds,
                     )}
                   >
                     <course.icon className={cn('h-4 w-4 shrink-0', isActive && 'text-emerald-600 dark:text-emerald-400')} />
-                    <span className="min-w-0 flex-1 truncate">{course.title}</span>
+                    <span className="min-w-0 flex-1 truncate">{tr(course.title)}</span>
                     <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">{`${getTrackPercent(course.id, doneIds)}%`}</span>
                   </button>
                 </li>
@@ -78,7 +79,7 @@ export function DesktopSidebar({ tab, courses, selectedDay, currentDay, doneIds,
       )}
 
       <section className="min-h-0 flex flex-col">
-        <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Course map</p>
+        <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Course map')}</p>
         <div data-course-map-scroll className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 [scrollbar-width:thin]">
           <CourseMap key={selectedDay.track} selectedDay={selectedDay} currentDay={currentDay} doneIds={doneIds} isSelectionShown={tab === 'today'} onSelect={onOpenDay} passed={passed} onOpenTest={onOpenTest} />
         </div>

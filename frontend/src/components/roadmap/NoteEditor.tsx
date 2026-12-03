@@ -32,6 +32,7 @@ import { TOPICS, TOPIC_ORDER, type NoteTopic } from '@/data/roadmap/topics'
 import type { NoteDraft, RoadmapNote } from '@/hooks/useRoadmapNotes'
 import { continueList, countWords, insertBlock, toggleLinePrefix, wrapSelection, type TextEdit } from '@/lib/markdownEditing'
 import { parseNote, serializeNote, type NoteForm as NoteFormValue } from '@/lib/noteSections'
+import { tr } from '@/lib/i18n'
 
 type EditStyle = 'form' | 'markdown'
 type SaveStatus = 'saved' | 'dirty' | 'saving' | 'error'
@@ -61,7 +62,7 @@ function isSameDraft(a: NoteDraft, b: NoteDraft) {
 function toForm(content: string): NoteFormValue {
   const form = parseNote(content)
   if (form.intro === '' && form.sections.length === 0) {
-    return { intro: '', sections: [{ id: crypto.randomUUID(), heading: 'Notes', body: '' }] }
+    return { intro: '', sections: [{ id: crypto.randomUUID(), heading: tr('Notes'), body: '' }] }
   }
   return form
 }
@@ -162,25 +163,25 @@ export function NoteEditor({ note, onSave, onDelete, onClose }: NoteEditorProps)
 
   const isForm = editStyle === 'form'
   const tools: Array<{ icon: LucideIcon; label: string; run: () => void } | 'divider'> = [
-    ...(isForm ? [] : [{ icon: Heading2, label: 'Heading', run: () => prefix('## ') }]),
-    { icon: Heading3, label: 'Subheading', run: () => prefix('### ') },
+    ...(isForm ? [] : [{ icon: Heading2, label: tr('Heading'), run: () => prefix('## ') }]),
+    { icon: Heading3, label: tr('Subheading'), run: () => prefix('### ') },
     'divider',
-    { icon: Bold, label: `Bold (${MOD}+B)`, run: () => wrap('**', '**', 'bold') },
-    { icon: Italic, label: `Italic (${MOD}+I)`, run: () => wrap('_', '_', 'italic') },
-    { icon: Code, label: `Inline code (${MOD}+E)`, run: () => wrap('`', '`', 'code') },
-    { icon: Link, label: `Link (${MOD}+K)`, run: () => wrap('[', '](https://)', 'text') },
+    { icon: Bold, label: tr('Bold ({0}+B)', MOD), run: () => wrap('**', '**', 'bold') },
+    { icon: Italic, label: tr('Italic ({0}+I)', MOD), run: () => wrap('_', '_', 'italic') },
+    { icon: Code, label: tr('Inline code ({0}+E)', MOD), run: () => wrap('`', '`', 'code') },
+    { icon: Link, label: tr('Link ({0}+K)', MOD), run: () => wrap('[', '](https://)', 'text') },
     'divider',
-    { icon: List, label: 'Bullet list', run: () => prefix('- ') },
-    { icon: ListOrdered, label: 'Numbered list', run: () => prefix('1. ') },
-    { icon: ListChecks, label: 'Checklist', run: () => prefix('- [ ] ') },
-    { icon: Quote, label: 'Quote', run: () => prefix('> ') },
+    { icon: List, label: tr('Bullet list'), run: () => prefix('- ') },
+    { icon: ListOrdered, label: tr('Numbered list'), run: () => prefix('1. ') },
+    { icon: ListChecks, label: tr('Checklist'), run: () => prefix('- [ ] ') },
+    { icon: Quote, label: tr('Quote'), run: () => prefix('> ') },
     'divider',
-    ...(isForm ? [] : [{ icon: SquareCode, label: 'Code block', run: () => block('```python\n\n```\n', 10) }]),
-    { icon: Table, label: 'Table', run: () => block('| Column | Column |\n| --- | --- |\n|  |  |\n', 2) },
-    { icon: Minus, label: 'Divider', run: () => block('---\n') },
+    ...(isForm ? [] : [{ icon: SquareCode, label: tr('Code block'), run: () => block('```python\n\n```\n', 10) }]),
+    { icon: Table, label: tr('Table'), run: () => block('| Column | Column |\n| --- | --- |\n|  |  |\n', 2) },
+    { icon: Minus, label: tr('Divider'), run: () => block('---\n') },
     ...(isForm
       ? []
-      : [{ icon: LayoutTemplate, label: `Insert ${TOPICS[draft.topic].label} template`, run: () => block(TOPICS[draft.topic].template) }]),
+      : [{ icon: LayoutTemplate, label: tr('Insert {0} template', tr(TOPICS[draft.topic].label)), run: () => block(TOPICS[draft.topic].template) }]),
   ]
 
   function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -213,7 +214,7 @@ export function NoteEditor({ note, onSave, onDelete, onClose }: NoteEditorProps)
   }
 
   function handleExport() {
-    const body = `# ${draft.title || 'Untitled'}\n\n_${TOPICS[draft.topic].label} · ${note.day}_\n\n${draft.content}`
+    const body = `# ${draft.title || tr('Untitled')}\n\n_${TOPICS[draft.topic].label} · ${note.day}_\n\n${draft.content}`
     const url = URL.createObjectURL(new Blob([body], { type: 'text/markdown;charset=utf-8' }))
     const a = document.createElement('a')
     a.href = url
@@ -223,10 +224,10 @@ export function NoteEditor({ note, onSave, onDelete, onClose }: NoteEditorProps)
   }
 
   const statusText = {
-    saved: `Saved ${format(parseISO(savedAt), 'HH:mm')}`,
-    dirty: 'Unsaved',
-    saving: 'Saving…',
-    error: 'Save failed — retry',
+    saved: tr('Saved {0}', format(parseISO(savedAt), 'HH:mm')),
+    dirty: tr('Unsaved'),
+    saving: tr('Saving…'),
+    error: tr('Save failed — retry'),
   }[status]
 
   const iconButton = 'p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/[0.08] transition-colors'
@@ -242,7 +243,7 @@ export function NoteEditor({ note, onSave, onDelete, onClose }: NoteEditorProps)
       <div className="px-4 pt-4 flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <label className={cn('rounded-full pl-2.5 pr-1 py-0.5 text-[11px] font-semibold uppercase tracking-widest', TOPICS[draft.topic].chipClass)}>
-            <span className="sr-only">Topic</span>
+            <span className="sr-only">{tr('Topic')}</span>
             <select
               value={draft.topic}
               onChange={(e) => setDraft((d) => ({ ...d, topic: e.target.value as NoteTopic }))}
@@ -250,17 +251,17 @@ export function NoteEditor({ note, onSave, onDelete, onClose }: NoteEditorProps)
             >
               {TOPIC_ORDER.map((t) => (
                 <option key={t} value={t} className="bg-background text-foreground normal-case">
-                  {TOPICS[t].label}
+                  {tr(TOPICS[t].label)}
                 </option>
               ))}
             </select>
           </label>
-          <div className="flex rounded-lg bg-foreground/[0.06] p-0.5" role="group" aria-label="Editing style">
-            <button type="button" onClick={() => switchStyle('form')} className={segment(isForm)} title="Fill in sections, no syntax needed">
-              <TextCursorInput className="h-3.5 w-3.5" /> Form
+          <div className="flex rounded-lg bg-foreground/[0.06] p-0.5" role="group" aria-label={tr('Editing style')}>
+            <button type="button" onClick={() => switchStyle('form')} className={segment(isForm)} title={tr('Fill in sections, no syntax needed')}>
+              <TextCursorInput className="h-3.5 w-3.5" /> {tr('Form')}
             </button>
-            <button type="button" onClick={() => switchStyle('markdown')} className={segment(!isForm)} title="Edit the raw markdown">
-              <FileCode2 className="h-3.5 w-3.5" /> Markdown
+            <button type="button" onClick={() => switchStyle('markdown')} className={segment(!isForm)} title={tr('Edit the raw markdown')}>
+              <FileCode2 className="h-3.5 w-3.5" /> {tr('Markdown')}
             </button>
           </div>
         </div>
@@ -268,8 +269,8 @@ export function NoteEditor({ note, onSave, onDelete, onClose }: NoteEditorProps)
           value={draft.title}
           onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
           onBlur={() => void save()}
-          placeholder="Title"
-          aria-label="Note title"
+          placeholder={tr('Title')}
+          aria-label={tr('Note title')}
           className="w-full bg-transparent font-display text-xl font-bold outline-none placeholder:text-muted-foreground/50"
         />
       </div>
@@ -284,7 +285,7 @@ export function NoteEditor({ note, onSave, onDelete, onClose }: NoteEditorProps)
               <button
                 key={tool.label}
                 type="button"
-                title={tool.label}
+                title={tr(tool.label)}
                 aria-label={tool.label}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={tool.run}
@@ -305,7 +306,7 @@ export function NoteEditor({ note, onSave, onDelete, onClose }: NoteEditorProps)
           )}
         >
           {isMobilePreview ? <PencilLine className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-          {isMobilePreview ? 'Edit' : 'Preview'}
+          {isMobilePreview ? tr('Edit') : tr('Preview')}
         </button>
       </div>
 
@@ -329,18 +330,18 @@ export function NoteEditor({ note, onSave, onDelete, onClose }: NoteEditorProps)
               onFocus={handleFieldFocus}
               onBlur={() => void save()}
               onKeyDown={handleKeyDown}
-              placeholder="Write in markdown. Use the toolbar or the shortcuts."
+              placeholder={tr('Write in markdown. Use the toolbar or the shortcuts.')}
               spellCheck={false}
               className="block w-full resize-none bg-transparent px-4 py-3 font-mono text-[15px] md:text-sm leading-relaxed outline-none placeholder:text-muted-foreground/60"
             />
           )}
         </div>
         <div className={cn('px-4 py-4 min-h-[200px]', !isMobilePreview && 'hidden lg:block')}>
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">Preview</p>
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">{tr('Preview')}</p>
           {draft.content.trim() ? (
             <MarkdownPreview content={draft.content} />
           ) : (
-            <p className="text-sm text-muted-foreground">Nothing to preview yet.</p>
+            <p className="text-sm text-muted-foreground">{tr('Nothing to preview yet.')}</p>
           )}
         </div>
       </div>
@@ -356,21 +357,21 @@ export function NoteEditor({ note, onSave, onDelete, onClose }: NoteEditorProps)
             {statusText}
           </button>
           <span className="mx-1.5">·</span>
-          {countWords(draft.content)} words
+          {countWords(draft.content)} {tr('words')}
           <span className="hidden md:inline">
             <span className="mx-1.5">·</span>
-            {MOD}+S to save
+            {MOD}{tr('+S to save')}
           </span>
         </p>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={handleExport} title="Download .md" aria-label="Download as markdown" className={iconButton}>
+          <button type="button" onClick={handleExport} title={tr('Download .md')} aria-label={tr('Download as markdown')} className={iconButton}>
             <Download className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={onDelete}
-            title="Delete note"
-            aria-label="Delete note"
+            title={tr('Delete note')}
+            aria-label={tr('Delete note')}
             className="p-2 rounded-lg text-muted-foreground hover:text-hard hover:bg-hard/10 transition-colors"
           >
             <Trash2 className="h-4 w-4" />
@@ -383,7 +384,7 @@ export function NoteEditor({ note, onSave, onDelete, onClose }: NoteEditorProps)
             }}
             className="ml-1 flex items-center gap-1.5 rounded-lg bg-foreground px-3 py-1.5 text-xs font-semibold text-background hover:bg-foreground/85 transition-colors"
           >
-            <Check className="h-3.5 w-3.5" /> Done
+            <Check className="h-3.5 w-3.5" /> {tr('Done')}
           </button>
         </div>
       </div>

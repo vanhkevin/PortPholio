@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { VisualCard, VisualInput, parseNumbers, useStepper } from './Player'
+import { tr, trNodes } from '@/lib/i18n'
 
 type CellTone = 'normal' | 'current' | 'match' | 'done' | 'dim'
 const CELL_TONE: Record<CellTone, string> = {
@@ -55,15 +56,15 @@ export function TwoSumVisual({ caption }: { caption?: string }) {
 
   if (!f) {
     return (
-      <VisualCard title="Two Sum with a hash map" caption={caption} inputs={<VisualInput label="nums" value={numsText} onChange={setNumsText} />}>
-        <p className="text-sm text-muted-foreground">Type some numbers.</p>
+      <VisualCard title={tr('Two Sum with a hash map')} caption={caption} inputs={<VisualInput label="nums" value={numsText} onChange={setNumsText} />}>
+        <p className="text-sm text-muted-foreground">{tr('Type some numbers.')}</p>
       </VisualCard>
     )
   }
 
   return (
     <VisualCard
-      title="Two Sum with a hash map"
+      title={tr('Two Sum with a hash map')}
       caption={caption}
       stepper={stepper}
       inputs={
@@ -78,12 +79,12 @@ export function TwoSumVisual({ caption }: { caption?: string }) {
             <b>
               {target} − {nums[f.i]} = {f.need}
             </b>{' '}
-            is already in the map at index {f.found}. Answer: <b>[{f.found}, {f.i}]</b> — found in one pass, O(n).
+            {trNodes('is already in the map at index {0}. Answer: {1} — found in one pass, O(n).', f.found, <b>[{f.found}, {f.i}]</b>)}
           </>
         ) : (
           <>
-            At index {f.i}: we need <b>{target} − {nums[f.i]} = {f.need}</b>. It is not in the map, so we store <b>{nums[f.i]} → {f.i}</b> and move on.
-            {stepper.index === frames.length - 1 && ' No pair adds up to the target.'}
+            {trNodes('At index {0}: we need {1}. It is not in the map, so we store {2} and move on.', f.i, <b>{target} − {nums[f.i]} = {f.need}</b>, <b>{nums[f.i]} → {f.i}</b>)}
+            {stepper.index === frames.length - 1 && tr(' No pair adds up to the target.')}
           </>
         )
       }
@@ -96,7 +97,7 @@ export function TwoSumVisual({ caption }: { caption?: string }) {
           tone={(i) => (f.found !== null && (i === f.i || i === f.found) ? 'match' : i === f.i ? 'current' : i < f.i ? 'done' : 'dim')}
         />
         <div className="flex items-start gap-2">
-          <span className="w-14 shrink-0 pt-2 text-right font-mono text-[11px] text-muted-foreground">seen</span>
+          <span className="w-14 shrink-0 pt-2 text-right font-mono text-[11px] text-muted-foreground">{tr('seen')}</span>
           <div className="flex min-h-10 flex-1 flex-wrap gap-1.5 rounded-xl border border-dashed border-border p-1.5">
             <AnimatePresence initial={false}>
               {f.seen.map(([value, index]) => (
@@ -114,7 +115,7 @@ export function TwoSumVisual({ caption }: { caption?: string }) {
                 </motion.span>
               ))}
             </AnimatePresence>
-            {f.seen.length === 0 && <span className="px-1 py-1 text-xs text-muted-foreground">empty dict</span>}
+            {f.seen.length === 0 && <span className="px-1 py-1 text-xs text-muted-foreground">{tr('empty dict')}</span>}
           </div>
         </div>
       </div>
@@ -134,13 +135,13 @@ export function PrefixSuffixVisual({ caption }: { caption?: string }) {
   let left = 1
   for (let i = 0; i < n; i++) {
     out[i] = left
-    frames.push({ out: [...out], i, phase: 'left', running: left, note: `Left pass, i = ${i}: out[${i}] = product of everything left of it = ${left}. Then left *= ${nums[i]}.` })
+    frames.push({ out: [...out], i, phase: 'left', running: left, note: tr('Left pass, i = {0}: out[{1}] = product of everything left of it = {2}. Then left *= {3}.', i, i, left, nums[i]) })
     left *= nums[i]
   }
   let right = 1
   for (let i = n - 1; i >= 0; i--) {
     out[i] *= right
-    frames.push({ out: [...out], i, phase: 'right', running: right, note: `Right pass, i = ${i}: out[${i}] *= product of everything right of it (${right}) → ${out[i]}. Then right *= ${nums[i]}.` })
+    frames.push({ out: [...out], i, phase: 'right', running: right, note: tr('Right pass, i = {0}: out[{1}] *= product of everything right of it ({2}) → {3}. Then right *= {4}.', i, i, right, out[i], nums[i]) })
     right *= nums[i]
   }
   const stepper = useStepper(Math.max(frames.length, 1))
@@ -148,11 +149,11 @@ export function PrefixSuffixVisual({ caption }: { caption?: string }) {
 
   return (
     <VisualCard
-      title="Product except self"
+      title={tr('Product except self')}
       caption={caption}
       stepper={f ? stepper : undefined}
       inputs={<VisualInput label="nums" value={numsText} onChange={setNumsText} />}
-      note={f ? <>{f.note}{stepper.index === frames.length - 1 && <b> Done: O(n) time, no division.</b>}</> : 'Type some numbers.'}
+      note={f ? <>{f.note}{stepper.index === frames.length - 1 && <b> {tr('Done: O(n) time, no division.')}</b>}</> : tr('Type some numbers.')}
     >
       {f && (
         <div className="space-y-3">
@@ -183,7 +184,7 @@ export function BucketSortVisual({ caption }: { caption?: string }) {
   const entries = [...counts]
 
   type Frame = { placed: number; picked: number[]; scan: number | null; note: string }
-  const frames: Frame[] = [{ placed: 0, picked: [], scan: null, note: `Count each value: ${entries.map(([v, c]) => `${v}×${c}`).join(', ')}. A count can be at most n = ${nums.length}.` }]
+  const frames: Frame[] = [{ placed: 0, picked: [], scan: null, note: tr('Count each value: {0}. A count can be at most n = {1}.', entries.map(([v, c]) => `${v}×${c}`).join(', '), nums.length) }]
   entries.forEach(([v, c], i) => frames.push({ placed: i + 1, picked: [], scan: null, note: `Value ${v} appears ${c} time${c === 1 ? '' : 's'}, so it goes into bucket ${c}.` }))
   const picked: number[] = []
   for (let b = nums.length; b >= 1 && picked.length < k; b--) {
@@ -192,7 +193,7 @@ export function BucketSortVisual({ caption }: { caption?: string }) {
     for (const v of inBucket) {
       if (picked.length < k) picked.push(v)
     }
-    frames.push({ placed: entries.length, picked: [...picked], scan: b, note: `Walk the buckets from the top. Bucket ${b} gives ${inBucket.join(', ')}. Picked so far: [${picked.join(', ')}].` })
+    frames.push({ placed: entries.length, picked: [...picked], scan: b, note: tr('Walk the buckets from the top. Bucket {0} gives {1}. Picked so far: [{2}].', b, inBucket.join(', '), picked.join(', ')) })
   }
   const stepper = useStepper(frames.length)
   const f = frames[stepper.index]
@@ -200,7 +201,7 @@ export function BucketSortVisual({ caption }: { caption?: string }) {
 
   return (
     <VisualCard
-      title="Top k with bucket sort"
+      title={tr('Top k with bucket sort')}
       caption={caption}
       stepper={stepper}
       inputs={
@@ -209,7 +210,7 @@ export function BucketSortVisual({ caption }: { caption?: string }) {
           <VisualInput label="k" value={kText} onChange={setKText} width="w-12" type="number" />
         </>
       }
-      note={<>{f.note}{stepper.index === frames.length - 1 && f.picked.length > 0 && <b> Answer: [{f.picked.join(', ')}] in O(n).</b>}</>}
+      note={<>{f.note}{stepper.index === frames.length - 1 && f.picked.length > 0 && <b> {tr('Answer: [{0}] in O(n).', f.picked.join(', '))}</b>}</>}
     >
       <div className="flex items-end gap-1 overflow-x-auto pb-1">
         {Array.from({ length: nums.length + 1 }, (_, b) => {
@@ -244,7 +245,7 @@ export function BucketSortVisual({ caption }: { caption?: string }) {
           )
         })}
       </div>
-      <p className="mt-1 text-center text-[11px] text-muted-foreground">bucket index = how many times a value appears</p>
+      <p className="mt-1 text-center text-[11px] text-muted-foreground">{tr('bucket index = how many times a value appears')}</p>
     </VisualCard>
   )
 }

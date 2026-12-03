@@ -7,6 +7,7 @@ import { getDayMockTest, isMockPassed } from '@/lib/testGate'
 import { cn } from '@/lib/utils'
 import { formatPlanDay, getPlanDay, getStudyDayByDate, type StudyDay } from '@/data/roadmap/studyDays'
 import type { RoadmapTask } from '@/data/roadmap/types'
+import { tr } from '@/lib/i18n'
 
 interface CourseViewProps {
   currentDay: StudyDay
@@ -59,10 +60,9 @@ export function CourseView({ currentDay, passed, savedCode, onOpenLesson, onOpen
   return (
     <div>
       <section className="rounded-2xl border border-border p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Your course</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Your course')}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {doneCount} of {SCHEDULED_LESSONS.length} written lessons passed. Learn in any order, go ahead of the plan, or open a
-          finished lesson again — its test is at the end of every lesson and can be retaken any time.
+          {tr('{0} of {1} written lessons passed. Learn in any order, go ahead of the plan, or open a finished lesson again — its test is at the end of every lesson and can be retaken any time.', doneCount, SCHEDULED_LESSONS.length)}
         </p>
         {next && (
           <button
@@ -72,10 +72,10 @@ export function CourseView({ currentDay, passed, savedCode, onOpenLesson, onOpen
           >
             <span className="min-w-0 flex-1">
               <span className="block text-[11px] font-semibold uppercase tracking-widest opacity-70">
-                {lessonStatus(next.lesson.id) === 'started' ? 'Continue' : 'Next lesson'}
+                {lessonStatus(next.lesson.id) === 'started' ? tr('Continue') : tr('Next lesson')}
                 {next.date && ` · ${labelOf(next.date, isLessonOf(next.lesson.id))}`}
               </span>
-              <span className="mt-0.5 block font-semibold leading-snug">{next.lesson.title}</span>
+              <span className="mt-0.5 block font-semibold leading-snug">{tr(next.lesson.title)}</span>
             </span>
             <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5" />
           </button>
@@ -83,9 +83,9 @@ export function CourseView({ currentDay, passed, savedCode, onOpenLesson, onOpen
         {behind.length > 0 && (
           <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] px-3.5 py-3">
             <p className="flex items-center gap-1.5 text-sm font-semibold">
-              <History className="h-4 w-4 text-amber-500" /> Catch up · {behind.length} lesson{behind.length > 1 ? 's' : ''} behind the plan, not passed yet
+              <History className="h-4 w-4 text-amber-500" /> {behind.length > 1 ? tr('Catch up · {0} lessons behind the plan, not passed yet', behind.length) : tr('Catch up · {0} lesson behind the plan, not passed yet', 1)}
             </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">No penalty — do them when you can.</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{tr('No penalty — do them when you can.')}</p>
             <ul className="mt-2 flex flex-wrap gap-2">
               {behind.slice(0, 6).map((s) => (
                 <li key={s.lesson.id}>
@@ -94,11 +94,11 @@ export function CourseView({ currentDay, passed, savedCode, onOpenLesson, onOpen
                     onClick={() => onOpenLesson(s.lesson.id)}
                     className="rounded-full border border-border bg-background px-3 py-1 text-xs font-medium hover:border-foreground/40 transition-colors"
                   >
-                    {s.lesson.title}
+                    {tr(s.lesson.title)}
                   </button>
                 </li>
               ))}
-              {behind.length > 6 && <li className="self-center text-xs text-muted-foreground">+{behind.length - 6} more below</li>}
+              {behind.length > 6 && <li className="self-center text-xs text-muted-foreground">{tr('+{0} more below', behind.length - 6)}</li>}
             </ul>
           </div>
         )}
@@ -111,8 +111,8 @@ export function CourseView({ currentDay, passed, savedCode, onOpenLesson, onOpen
         return (
           <section key={track.id} id={`course-${track.id}`} className="mt-10 scroll-mt-24">
             <div className="border-b border-border pb-3">
-              <h2 className="font-display text-2xl font-bold uppercase leading-none tracking-tight md:text-3xl">{track.title}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">{track.about}</p>
+              <h2 className="font-display text-2xl font-bold uppercase leading-none tracking-tight md:text-3xl">{tr(track.title)}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{tr(track.about)}</p>
               {lessons.length > 0 && (
                 <div className="mt-3 flex items-center gap-3">
                   <ProgressBar percent={percent} />
@@ -123,8 +123,8 @@ export function CourseView({ currentDay, passed, savedCode, onOpenLesson, onOpen
               )}
             </div>
             {track.modules.map((module) => (
-              <div key={module.title} className="mt-4">
-                <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{module.title}</h3>
+              <div key={tr(module.title)} className="mt-4">
+                <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr(module.title)}</h3>
                 <ul className="divide-y divide-border/50">
                   {module.items.map((item) => (
                     <CourseRow key={item.key} item={item} status={getStatus(item, passed, savedCode)} onOpenLesson={onOpenLesson} onOpenDay={onOpenDay} />
@@ -138,9 +138,9 @@ export function CourseView({ currentDay, passed, savedCode, onOpenLesson, onOpen
 
       <section className="mt-10">
         <div className="border-b border-border pb-3">
-          <h2 className="font-display text-2xl font-bold uppercase leading-none tracking-tight md:text-3xl">Mock interviews</h2>
+          <h2 className="font-display text-2xl font-bold uppercase leading-none tracking-tight md:text-3xl">{tr('Mock interviews')}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            A short one every week, a longer timed one at the end of each month. Open its day to take it — early or late is fine.
+            {tr('A short one every week, a longer timed one at the end of each month. Open its day to take it — early or late is fine.')}
           </p>
         </div>
         <ul className="divide-y divide-border/50">
@@ -156,9 +156,9 @@ export function CourseView({ currentDay, passed, savedCode, onOpenLesson, onOpen
                 >
                   {isDone ? <CircleCheck className="h-5 w-5 shrink-0 text-emerald-500" /> : <ClipboardCheck className={cn('h-5 w-5 shrink-0', m.kind === 'month' ? 'text-violet-500' : 'text-muted-foreground/70')} />}
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-semibold leading-snug">{m.title}</span>
+                    <span className="block text-[15px] font-semibold leading-snug">{tr(m.title)}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {labelOf(m.date, isTest)} · {m.minutes} min{m.kind === 'month' ? ' · month test' : ''}
+                      {labelOf(m.date, isTest)} · {tr('{0} min', m.minutes)}{m.kind === 'month' ? tr(' · month test') : ''}
                     </span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
@@ -182,13 +182,13 @@ interface CourseRowProps {
 function CourseRow({ item, status, onOpenLesson, onOpenDay }: CourseRowProps) {
   const lesson = item.lesson
   const detail = lesson
-    ? [item.date && labelOf(item.date, isLessonOf(lesson.id)), `${lesson.minutes} min`, status === 'done' ? 'test passed' : status === 'started' ? 'in progress' : null]
-    : [item.date ? `Coming · ${labelOf(item.date)}` : 'Coming later', item.category && 'problems in the plan']
+    ? [item.date && labelOf(item.date, isLessonOf(lesson.id)), tr('{0} min', lesson.minutes), status === 'done' ? tr('test passed') : status === 'started' ? tr('in progress') : null]
+    : [item.date ? tr('Coming · {0}', labelOf(item.date)) : tr('Coming later'), item.category && tr('problems in the plan')]
   const content = (
     <>
       <span className="shrink-0">{STATUS_ICON[status]}</span>
       <span className="min-w-0 flex-1">
-        <span className={cn('block text-[15px] leading-snug', lesson ? 'font-semibold' : 'text-muted-foreground')}>{item.title}</span>
+        <span className={cn('block text-[15px] leading-snug', lesson ? 'font-semibold' : 'text-muted-foreground')}>{tr(item.title)}</span>
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
           {lesson && <Clock className="h-3 w-3" />}
           {detail.filter(Boolean).join(' · ')}
@@ -211,7 +211,7 @@ function CourseRow({ item, status, onOpenLesson, onOpenDay }: CourseRowProps) {
     const date = item.date
     return (
       <li>
-        <button type="button" onClick={() => onOpenDay(courseDayOf(date))} className={rowClass} aria-label={`${item.title}: open ${labelOf(date)}`}>
+        <button type="button" onClick={() => onOpenDay(courseDayOf(date))} className={rowClass} aria-label={`${tr(item.title)}: open ${labelOf(date)}`}>
           {content}
         </button>
       </li>

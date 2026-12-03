@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { InlineText } from '@/components/learn/InlineText'
 import { VisualCard, VisualInput, useStepper } from './Player'
+import { tr } from '@/lib/i18n'
 
 // ── Names point at objects: append vs b = b + [...] vs b += [...] ─────────────
 
@@ -58,7 +59,7 @@ export function AliasingVisual({ caption }: { caption?: string }) {
 
   return (
     <VisualCard
-      title="Names and objects"
+      title={tr('Names and objects')}
       caption={caption}
       stepper={stepper}
       inputs={
@@ -89,14 +90,14 @@ export function AliasingVisual({ caption }: { caption?: string }) {
           ))}
           {f.output && <div className="mt-1 px-1.5 text-emerald-400">→ {f.output}</div>}
         </pre>
-        <svg viewBox="0 0 300 170" className="w-full" role="img" aria-label="Names pointing at objects">
+        <svg viewBox="0 0 300 170" className="w-full" role="img" aria-label={tr('Names pointing at objects')}>
           <defs>
             <marker id="alias-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
               <path d="M 0 0 L 10 5 L 0 10 z" className="fill-sky-500" />
             </marker>
           </defs>
-          <text x={40} y={16} textAnchor="middle" className="fill-muted-foreground text-[10px] font-semibold">NAMES</text>
-          <text x={220} y={16} textAnchor="middle" className="fill-muted-foreground text-[10px] font-semibold">OBJECTS</text>
+          <text x={40} y={16} textAnchor="middle" className="fill-muted-foreground text-[10px] font-semibold">{tr('NAMES')}</text>
+          <text x={220} y={16} textAnchor="middle" className="fill-muted-foreground text-[10px] font-semibold">{tr('OBJECTS')}</text>
           {Object.entries(f.names).map(([name, objectId]) => {
             const index = f.objects.findIndex((o) => o.id === objectId)
             return (
@@ -171,7 +172,7 @@ export function SlicingVisual({ caption }: { caption?: string }) {
 
   return (
     <VisualCard
-      title="Slicing playground"
+      title={tr('Slicing playground')}
       caption={caption}
       inputs={
         <>
@@ -184,10 +185,10 @@ export function SlicingVisual({ caption }: { caption?: string }) {
       note={
         isValidStep ? (
           <>
-            <span className="font-mono">{expression}</span> → <b className="font-mono">"{result}"</b>. Leave a box empty to use the default; the stop index is never included.
+            <span className="font-mono">{expression}</span> → <b className="font-mono">"{result}"</b>{tr('. Leave a box empty to use the default; the stop index is never included.')}
           </>
         ) : (
-          'step cannot be 0 (Python raises ValueError).'
+          tr('step cannot be 0 (Python raises ValueError).')
         )
       }
     >
@@ -212,7 +213,7 @@ export function SlicingVisual({ caption }: { caption?: string }) {
           )
         })}
       </div>
-      <p className="mt-2 text-center text-[11px] text-muted-foreground">top: index · bottom: negative index · badge: order taken</p>
+      <p className="mt-2 text-center text-[11px] text-muted-foreground">{tr('top: index · bottom: negative index · badge: order taken')}</p>
     </VisualCard>
   )
 }

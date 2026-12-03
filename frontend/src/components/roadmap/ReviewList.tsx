@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { EASE_OUT } from '@/lib/motion'
 import { ALL_TASKS } from '@/lib/roadmapStats'
 import type { RoadmapReview } from '@/hooks/useRoadmapReviews'
+import { tr } from '@/lib/i18n'
 
 interface ReviewListProps {
   reviews: RoadmapReview[]
@@ -32,8 +33,8 @@ export function ReviewList({ reviews, today, isBusy, onComplete }: ReviewListPro
               className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.05] p-3.5"
             >
               <div className="flex flex-wrap items-center gap-x-2 text-[10px] font-semibold uppercase tracking-widest">
-                <span className="text-amber-600 dark:text-amber-400">{review.step_days}-day review</span>
-                {lateDays > 0 && <span className="text-hard">{lateDays} day{lateDays > 1 ? 's' : ''} late</span>}
+                <span className="text-amber-600 dark:text-amber-400">{tr('{0}-day review', review.step_days)}</span>
+                {lateDays > 0 && <span className="text-hard">{lateDays > 1 ? tr('{0} days late', lateDays) : tr('{0} day late', 1)}</span>}
               </div>
               <p className="mt-1 text-[15px] leading-snug">{review.task_title}</p>
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -58,7 +59,7 @@ export function ReviewList({ reviews, today, isBusy, onComplete }: ReviewListPro
                     'hover:text-foreground hover:border-foreground/40 hover:bg-foreground/[0.06] transition-colors disabled:opacity-50'
                   )}
                 >
-                  <RotateCcw className="h-3.5 w-3.5" /> Still hard
+                  <RotateCcw className="h-3.5 w-3.5" /> {tr('Still hard')}
                 </button>
                 <button
                   type="button"
@@ -66,7 +67,7 @@ export function ReviewList({ reviews, today, isBusy, onComplete }: ReviewListPro
                   onClick={() => onComplete(review, false)}
                   className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors disabled:opacity-50"
                 >
-                  <Check className="h-3.5 w-3.5" /> Solved
+                  <Check className="h-3.5 w-3.5" /> {tr('Solved')}
                 </button>
               </div>
             </motion.li>

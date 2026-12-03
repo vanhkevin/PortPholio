@@ -8,6 +8,7 @@ import { getProgress, toPercent } from '@/lib/roadmapStats'
 import { appear } from '@/lib/motion'
 import type { RoadmapWeek } from '@/data/roadmap/types'
 import { formatDayRange, getWeekDays, type StudyDay } from '@/data/roadmap/studyDays'
+import { tr } from '@/lib/i18n'
 
 interface WeekCardProps {
   week: RoadmapWeek
@@ -35,8 +36,8 @@ export function WeekCard({ week, doneIds, currentDay, onToggle, onOpenDay }: Wee
       >
         <div>
           <p className="font-display font-bold uppercase tracking-tight text-lg md:text-xl">
-            {week.label}
-            {isCurrent && <span className="ml-2 align-middle text-[10px] tracking-widest text-emerald-500">Now</span>}
+            {tr(week.label)}
+            {isCurrent && <span className="ml-2 align-middle text-[10px] tracking-widest text-emerald-500">{tr('Now')}</span>}
           </p>
           <p className="text-[11px] font-mono text-muted-foreground">{range}</p>
         </div>
@@ -44,7 +45,7 @@ export function WeekCard({ week, doneIds, currentDay, onToggle, onOpenDay }: Wee
           className={cn('h-4 w-4 text-muted-foreground group-hover:text-foreground transition-all md:order-last', isOpen && 'rotate-180')}
         />
         <p className="col-span-2 md:col-span-1 text-sm text-muted-foreground group-hover:text-foreground transition-colors">
-          {week.goal}
+          {tr(week.goal)}
         </p>
         <div className="col-span-2 md:col-span-1 flex items-center gap-3">
           <ProgressBar percent={percent} />

@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 import { STUDY_DAYS, type StudyDay } from '@/data/roadmap/studyDays'
+import { tr } from '@/lib/i18n'
 
 interface ActivityHeatmapProps {
   doneIds: Set<string>
@@ -22,7 +23,7 @@ export function ActivityHeatmap({ doneIds, currentDay }: ActivityHeatmapProps) {
         {STUDY_DAYS.map((day) => {
           const done = day.tasks.filter((t) => doneIds.has(t.id)).length
           const ratio = done / day.tasks.length
-          const label = `Day ${day.number} · ${day.title}: ${done}/${day.tasks.length} tasks`
+          const label = tr('Day {0} · {1}: {2}/{3} tasks', day.number, tr(day.title), done, day.tasks.length)
           return (
             <span
               key={day.number}
@@ -38,11 +39,11 @@ export function ActivityHeatmap({ doneIds, currentDay }: ActivityHeatmapProps) {
         })}
       </div>
       <div className="flex items-center gap-1.5 mt-3 text-[10px] uppercase tracking-widest text-muted-foreground">
-        <span>Less</span>
+        <span>{tr('Less')}</span>
         {[0, 0.2, 0.5, 0.8, 1].map((r) => (
           <span key={r} className={cn('h-[11px] w-[11px] rounded-[2px]', getLevelClass(r, false))} />
         ))}
-        <span>More</span>
+        <span>{tr('More')}</span>
       </div>
     </div>
   )

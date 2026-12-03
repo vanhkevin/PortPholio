@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { FileText, Link2, Paperclip, Plus, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '@/components/roadmap/ConfirmDialog'
 import { useAddLink, useDeleteResource, useUploadFile, type RoadmapResource } from '@/hooks/useRoadmapResources'
+import { tr } from '@/lib/i18n'
 
 interface ResourceListProps {
   day: string
@@ -105,21 +106,21 @@ export function ResourceList({ day, resources }: ResourceListProps) {
           onSubmit={(e) => void handleAddLink(e)}
           className="flex flex-col gap-2"
         >
-          <input type="text" inputMode="url" required autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Paste a link" className={inputClass} />
-          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title (optional)" className={inputClass} />
+          <input type="text" inputMode="url" required autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder={tr('Paste a link')} className={inputClass} />
+          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr('Title (optional)')} className={inputClass} />
           <div className="flex gap-2">
             <button type="submit" disabled={addLink.isPending} className="flex-1 rounded-xl bg-foreground text-background py-2.5 text-sm font-semibold hover:bg-foreground/85 transition-colors disabled:opacity-50">
-              {addLink.isPending ? 'Adding…' : 'Add link'}
+              {addLink.isPending ? tr('Adding…') : tr('Add link')}
             </button>
             <button type="button" onClick={() => setIsLinkFormOpen(false)} className="rounded-xl border border-border px-4 text-sm hover:border-foreground/40 hover:bg-foreground/[0.06] transition-colors">
-              Cancel
+              {tr('Cancel')}
             </button>
           </div>
         </motion.form>
       ) : (
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => setIsLinkFormOpen(true)} className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border py-2.5 text-sm text-muted-foreground hover:text-foreground hover:border-foreground/40 hover:bg-foreground/[0.04] transition-colors">
-            <Plus className="h-4 w-4" /> Link
+            <Plus className="h-4 w-4" /> {tr('Link')}
           </button>
           <button
             type="button"
@@ -127,7 +128,7 @@ export function ResourceList({ day, resources }: ResourceListProps) {
             disabled={uploadFile.isPending}
             className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border py-2.5 text-sm text-muted-foreground hover:text-foreground hover:border-foreground/40 hover:bg-foreground/[0.04] transition-colors disabled:opacity-50"
           >
-            <Paperclip className="h-4 w-4" /> {uploadFile.isPending ? 'Uploading…' : 'File'}
+            <Paperclip className="h-4 w-4" /> {uploadFile.isPending ? tr('Uploading…') : tr('File')}
           </button>
           <input ref={fileInput} type="file" multiple hidden onChange={(e) => void handleFiles(e.target.files)} />
         </div>
@@ -136,16 +137,16 @@ export function ResourceList({ day, resources }: ResourceListProps) {
 
       <ConfirmDialog
         isOpen={isConfirmOpen}
-        title={pendingDelete?.kind === 'file' ? 'Delete this file?' : 'Remove this link?'}
+        title={pendingDelete?.kind === 'file' ? tr('Delete this file?') : tr('Remove this link?')}
         description={
           <>
             <span className="font-medium text-foreground break-all">{pendingDelete?.title}</span>
             {pendingDelete?.kind === 'file'
-              ? ' will be permanently deleted from storage. This cannot be undone.'
+              ? tr(' will be permanently deleted from storage. This cannot be undone.')
               : ' will be removed from this day.'}
           </>
         }
-        confirmLabel={pendingDelete?.kind === 'file' ? 'Delete file' : 'Remove link'}
+        confirmLabel={pendingDelete?.kind === 'file' ? tr('Delete file') : tr('Remove link')}
         isPending={deleteResource.isPending}
         onConfirm={handleConfirmDelete}
         onCancel={() => setIsConfirmOpen(false)}

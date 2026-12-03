@@ -9,6 +9,7 @@ import { countIdeas, getWeakGroups } from '@/lib/weakSpots'
 import type { Course } from '@/data/courses'
 import { getCurrentDay, getDayState, getTrackModules, getTrackPercent, isPlanTrack } from '@/data/roadmap/studyDays'
 import type { CourseMode } from '@/hooks/useSavedView'
+import { tr } from '@/lib/i18n'
 
 const MODES: Array<{ id: CourseMode; label: string }> = [
   { id: 'map', label: 'Days' },
@@ -70,19 +71,19 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
           onClick={() => onOpen(null)}
           className="-ml-2 flex items-center gap-1.5 rounded-full px-2 py-1 text-sm text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
         >
-          <ArrowLeft className="h-4 w-4" /> All courses
+          <ArrowLeft className="h-4 w-4" /> {tr('All courses')}
         </button>
         <div className="mt-3 flex items-start gap-3">
           <open.icon className="mt-1 h-7 w-7 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <div className="min-w-0 flex-1">
-            <h1 className="font-display text-2xl font-bold leading-tight">{open.title}</h1>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{open.about}</p>
+            <h1 className="font-display text-2xl font-bold leading-tight">{tr(open.title)}</h1>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{tr(open.about)}</p>
           </div>
         </div>
         <div className="mt-4 flex items-center gap-3">
           <ProgressBar percent={percent} />
           <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-            {percent}% · {open.days.length} days
+            {percent}% · {tr('{0} days', open.days.length)}
           </span>
         </div>
         <button
@@ -91,12 +92,12 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
           className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-foreground px-4 py-3 text-left text-background hover:bg-foreground/85 transition-colors"
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold">Continue: Day {current.number}</span>
-            <span className="block truncate text-xs opacity-70">{current.title}</span>
+            <span className="block text-sm font-semibold">{tr('Continue: Day {0}', current.number)}</span>
+            <span className="block truncate text-xs opacity-70">{tr(current.title)}</span>
           </span>
           <ArrowRight className="h-5 w-5 shrink-0" />
         </button>
-          <div role="tablist" aria-label="Course pages" className={cn('mt-6 grid gap-1 rounded-2xl bg-foreground/[0.05] p-1', isMain ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2')}>
+          <div role="tablist" aria-label={tr('Course pages')} className={cn('mt-6 grid gap-1 rounded-2xl bg-foreground/[0.05] p-1', isMain ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2')}>
             {modes.map((m) => (
               <button
                 key={m.id}
@@ -106,7 +107,7 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
                 onClick={() => onChangeMode(m.id)}
                 className={cn('rounded-xl px-3 py-2 text-sm font-semibold transition-colors', page === m.id ? 'bg-background shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:bg-foreground/[0.05]')}
               >
-                {m.label}
+                {tr(m.label)}
                 {m.id === 'weak' && weak.length > 0 && <span className="ml-1.5 font-mono text-xs text-amber-600 dark:text-amber-400">{countIdeas(weak)}</span>}
               </button>
             ))}
@@ -134,8 +135,8 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold">Courses</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Pick a course and continue where you stopped.</p>
+      <h1 className="font-display text-2xl font-bold">{tr('Courses')}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{tr('Pick a course and continue where you stopped.')}</p>
       <ul className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-2">
         {courses.map((course) => {
           const current = getCurrentDay(doneIds, course.days)
@@ -150,15 +151,15 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
                 <span className="flex items-center gap-3">
                   <course.icon className="h-6 w-6 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-display text-lg font-bold leading-tight">{course.title}</span>
+                    <span className="block font-display text-lg font-bold leading-tight">{tr(course.title)}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {modules} {isPlanTrack(course.id) ? (modules === 1 ? 'week' : 'weeks') : modules === 1 ? 'module' : 'modules'} · {doneDays}/{course.days.length} days
+                      {tr(isPlanTrack(course.id) ? (modules === 1 ? '{0} week' : '{0} weeks') : modules === 1 ? '{0} module' : '{0} modules', modules)} · {tr('{0}/{1} days', doneDays, course.days.length)}
                     </span>
                   </span>
                   <span className="shrink-0 font-mono text-sm font-semibold tabular-nums">{percent}%</span>
                 </span>
                 <ProgressBar percent={percent} className="mt-3" />
-                <span className="mt-3 line-clamp-2 text-sm leading-snug text-muted-foreground">{course.about}</span>
+                <span className="mt-3 line-clamp-2 text-sm leading-snug text-muted-foreground">{tr(course.about)}</span>
               </button>
               <button
                 type="button"
@@ -167,8 +168,8 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
               >
                 {isComplete ? <Check className="h-4 w-4 shrink-0 text-emerald-500" /> : <ArrowRight className="h-4 w-4 shrink-0" />}
                 <span className="min-w-0 flex-1 truncate">
-                  <span className="font-semibold">{isComplete ? 'Done' : `Day ${current.number}`}</span>
-                  <span className="text-muted-foreground"> · {current.title}</span>
+                  <span className="font-semibold">{isComplete ? tr('Done') : `Day ${current.number}`}</span>
+                  <span className="text-muted-foreground"> · {tr(current.title)}</span>
                 </span>
               </button>
               {weakCount > 0 && (
@@ -177,7 +178,7 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
                   onClick={() => onOpenWeak(course.id)}
                   className="mt-2 flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-amber-700 hover:bg-amber-500/10 dark:text-amber-300 transition-colors"
                 >
-                  <Target className="h-4 w-4 shrink-0" /> {weakCount} weak {weakCount === 1 ? 'spot' : 'spots'}
+                  <Target className="h-4 w-4 shrink-0" /> {weakCount === 1 ? tr('{0} weak spot', 1) : tr('{0} weak spots', weakCount)}
                 </button>
               )}
             </li>

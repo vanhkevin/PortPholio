@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { ArrayRow } from './arrays'
 import { VisualCard, VisualInput, parseNumbers, useStepper } from './Player'
+import { tr } from '@/lib/i18n'
 
 // ── Two pointers: Two Sum II on a sorted array ───────────────────────────────
 
@@ -30,14 +31,14 @@ export function TwoPointersVisual({ caption }: { caption?: string }) {
     }
   }
   if (frames.length === 0 || (!frames[frames.length - 1].found && l >= r)) {
-    frames.push({ l, r: Math.max(l, r), sum: NaN, found: false, note: 'The pointers met: no pair adds up to the target. Each step threw away one number, so it took at most n steps — O(n), O(1) memory.' })
+    frames.push({ l, r: Math.max(l, r), sum: NaN, found: false, note: tr('The pointers met: no pair adds up to the target. Each step threw away one number, so it took at most n steps — O(n), O(1) memory.') })
   }
   const stepper = useStepper(frames.length)
   const f = frames[stepper.index]
 
   return (
     <VisualCard
-      title="Two pointers on a sorted array"
+      title={tr('Two pointers on a sorted array')}
       caption={caption}
       stepper={stepper}
       inputs={
@@ -58,13 +59,13 @@ export function TwoPointersVisual({ caption }: { caption?: string }) {
         <div className="flex gap-1 pl-16">
           {nums.map((_, i) => (
             <span key={i} className="w-9 min-w-9 text-center font-mono text-[11px] font-bold text-sky-600 dark:text-sky-400">
-              {i === f.l && i === f.r ? 'L R' : i === f.l ? 'L' : i === f.r ? 'R' : ''}
+              {i === f.l && i === f.r ? tr('L R') : i === f.l ? tr('L') : i === f.r ? tr('R') : ''}
             </span>
           ))}
         </div>
         {!Number.isNaN(f.sum) && (
           <p className="pl-16 font-mono text-xs text-muted-foreground">
-            sum = <span className="font-semibold text-foreground">{f.sum}</span> {f.found ? '=' : f.sum < target ? '<' : '>'} target {target}
+            {tr('sum =')}{' '}<span className="font-semibold text-foreground">{f.sum}</span> {f.found ? '=' : f.sum < target ? '<' : '>'} {tr('target')}{' '}{target}
           </p>
         )}
       </div>
@@ -85,7 +86,7 @@ export function SlidingWindowVisual({ caption }: { caption?: string }) {
   for (let r = 0; r < s.length; r++) {
     const ch = s[r]
     while (seen.has(ch)) {
-      frames.push({ l, r, inWindow: [...seen], best, note: `"${ch}" is already in the window. Shrink from the left: remove "${s[l]}" and move l to ${l + 1}.` })
+      frames.push({ l, r, inWindow: [...seen], best, note: tr('"{0}" is already in the window. Shrink from the left: remove "{1}" and move l to {2}.', ch, s[l], l + 1) })
       seen.delete(s[l])
       l++
     }
@@ -96,17 +97,17 @@ export function SlidingWindowVisual({ caption }: { caption?: string }) {
       r,
       inWindow: [...seen],
       best,
-      note: `Add "${ch}". The window s[${l}..${r}] = "${s.slice(l, r + 1)}" has no repeats (length ${r - l + 1}). Best so far: ${best[1] - best[0] + 1}.`,
+      note: tr('Add "{0}". The window s[{1}..{2}] = "{3}" has no repeats (length {4}). Best so far: {5}.', ch, l, r, s.slice(l, r + 1), r - l + 1, best[1] - best[0] + 1),
     })
   }
-  if (frames.length === 0) frames.push({ l: 0, r: -1, inWindow: [], best, note: 'Type a string.' })
+  if (frames.length === 0) frames.push({ l: 0, r: -1, inWindow: [], best, note: tr('Type a string.') })
   const stepper = useStepper(frames.length)
   const f = frames[stepper.index]
   const isLast = stepper.index === frames.length - 1
 
   return (
     <VisualCard
-      title="Sliding window"
+      title={tr('Sliding window')}
       caption={caption}
       stepper={stepper}
       inputs={<VisualInput label="s" value={text} onChange={setText} width="w-32" />}
@@ -116,7 +117,7 @@ export function SlidingWindowVisual({ caption }: { caption?: string }) {
           {isLast && s.length > 0 && (
             <b>
               {' '}
-              Answer: {f.best[1] - f.best[0] + 1}. Each character entered and left the window at most once — O(n).
+              {tr('Answer: {0}. Each character entered and left the window at most once — O(n).', f.best[1] - f.best[0] + 1)}
             </b>
           )}
         </>
@@ -144,7 +145,7 @@ export function SlidingWindowVisual({ caption }: { caption?: string }) {
         })}
       </div>
       <div className="mt-3 flex items-center gap-2">
-        <span className="w-16 shrink-0 text-right font-mono text-[11px] text-muted-foreground">in window</span>
+        <span className="w-16 shrink-0 text-right font-mono text-[11px] text-muted-foreground">{tr('in window')}</span>
         <div className="flex min-h-9 flex-1 flex-wrap items-center gap-1 rounded-xl border border-dashed border-border p-1">
           <AnimatePresence initial={false}>
             {f.inWindow.map((ch) => (
@@ -155,7 +156,7 @@ export function SlidingWindowVisual({ caption }: { caption?: string }) {
           </AnimatePresence>
         </div>
       </div>
-      <p className="mt-1 text-center text-[11px] text-muted-foreground">blue = window · green bar = best window so far</p>
+      <p className="mt-1 text-center text-[11px] text-muted-foreground">{tr('blue = window · green bar = best window so far')}</p>
     </VisualCard>
   )
 }

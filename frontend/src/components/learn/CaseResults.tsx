@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CircleCheck, CircleX, Loader2, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { RunResult } from '@/lib/pythonRunner'
+import { tr, trNodes } from '@/lib/i18n'
 
 export type RunMode = 'run' | 'submit'
 
@@ -37,14 +38,14 @@ export function CaseResults({ result, mode, isRunning, isPythonReady, isExercise
     return (
       <p className="flex items-center gap-2 px-4 py-4 text-sm text-white/60">
         <Loader2 className="h-4 w-4 animate-spin" />
-        {isPythonReady ? 'Running…' : 'Loading Python (the first run downloads about 10 MB)…'}
+        {isPythonReady ? tr('Running…') : tr('Loading Python (the first run downloads about 10 MB)…')}
       </p>
     )
   }
   if (!result) {
     return (
       <p className="px-4 py-4 text-sm text-white/45">
-        {isExercise ? 'Press Run to check your code against the test cases. Submit when they all pass.' : 'Press Run to see the output.'}
+        {isExercise ? tr('Press Run to check your code against the test cases. Submit when they all pass.') : tr('Press Run to see the output.')}
       </p>
     )
   }
@@ -59,23 +60,23 @@ export function CaseResults({ result, mode, isRunning, isPythonReady, isExercise
       {result.error ? (
         <div>
           <p className="mb-2 flex items-center gap-1.5 text-base font-semibold text-red-400">
-            <TriangleAlert className="h-4 w-4" /> Error
+            <TriangleAlert className="h-4 w-4" /> {tr('Error')}
           </p>
           <pre className="whitespace-pre-wrap break-words rounded-lg bg-red-500/10 px-3 py-2 font-mono text-[12.5px] leading-relaxed text-red-300">{result.error}</pre>
         </div>
       ) : cases.length > 0 ? (
         <p className={cn('flex items-center gap-1.5 text-base font-semibold', isAllPassed ? 'text-emerald-400' : 'text-red-400')}>
           {isAllPassed ? <CircleCheck className="h-4 w-4" /> : <CircleX className="h-4 w-4" />}
-          {isAllPassed ? (mode === 'submit' ? 'Accepted' : 'All cases passed') : 'Wrong Answer'}
+          {isAllPassed ? (mode === 'submit' ? tr('Accepted') : tr('All cases passed')) : tr('Wrong Answer')}
           <span className="text-xs font-normal text-white/50">
-            {passedCount}/{cases.length} cases passed{isAllPassed && mode === 'run' ? ' — press Submit to save' : ''}
+            {passedCount}/{cases.length} {tr('cases passed')}{isAllPassed && mode === 'run' ? tr(' — press Submit to save') : ''}
           </span>
         </p>
       ) : null}
 
       {cases.length > 0 && current && (
         <>
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Test cases">
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={tr('Test cases')}>
             {cases.map((c, i) => (
               <button
                 key={i}
@@ -89,33 +90,33 @@ export function CaseResults({ result, mode, isRunning, isPythonReady, isExercise
                 )}
               >
                 <span className={cn('h-1.5 w-1.5 rounded-full', c.passed ? 'bg-emerald-400' : 'bg-red-400')} />
-                Case {i + 1}
+                {tr('Case')}{' '}{i + 1}
               </button>
             ))}
           </div>
           <div className="space-y-2.5">
-            <Field label="Input" value={current.input ?? current.label} />
+            <Field label={tr('Input')} value={current.input ?? current.label} />
             {current.error ? (
-              <Field label="Error" value={current.error} tone="bad" />
+              <Field label={tr('Error')} value={current.error} tone="bad" />
             ) : (
               <>
-                {current.got !== null && <Field label="Output" value={current.got} tone={current.passed ? 'good' : 'bad'} />}
-                {current.expected !== null && <Field label="Expected" value={current.expected} />}
+                {current.got !== null && <Field label={tr('Output')} value={current.got} tone={current.passed ? 'good' : 'bad'} />}
+                {current.expected !== null && <Field label={tr('Expected')} value={current.expected} />}
               </>
             )}
-            {current.stdout && <Field label="Stdout" value={current.stdout.replace(/\n$/, '')} />}
+            {current.stdout && <Field label={tr('Stdout')} value={current.stdout.replace(/\n$/, '')} />}
             {current.got === 'None' && !current.passed && (
-              <p className="text-xs text-amber-300">Your function returned None — did you forget <code className="font-mono">return</code>, or is <code className="font-mono">pass</code> still there?</p>
+              <p className="text-xs text-amber-300">{trNodes('Your function returned None — did you forget {0}, or is {1} still there?', <code className="font-mono">return</code>, <code className="font-mono">pass</code>)}</p>
             )}
-            <p className="text-[11px] text-white/35">Check: {current.label}</p>
+            <p className="text-[11px] text-white/35">{tr('Check:')}{' '}{current.label}</p>
           </div>
         </>
       )}
 
       {result.output && (
-        <Field label={cases.length > 0 ? 'Stdout (outside the tests)' : 'Output'} value={result.output.replace(/\n$/, '')} />
+        <Field label={cases.length > 0 ? tr('Stdout (outside the tests)') : tr('Output')} value={result.output.replace(/\n$/, '')} />
       )}
-      {!result.output && !result.error && cases.length === 0 && <p className="text-sm text-white/45">No output.</p>}
+      {!result.output && !result.error && cases.length === 0 && <p className="text-sm text-white/45">{tr('No output.')}</p>}
     </div>
   )
 }

@@ -9,6 +9,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { EASE_OUT } from '@/lib/motion'
 import { getPassMark, groupByConcept } from '@/data/lessons'
 import type { ChoiceQuestion } from '@/data/lessons/types'
+import { tr } from '@/lib/i18n'
 
 interface Attempt {
   questions: ChoiceQuestion[]
@@ -274,7 +275,7 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
   const best = state.results.reduce<AttemptResult | null>((top, r) => (!top || r.score / r.total > top.score / top.total ? r : top), null)
   const record = best && (
     <span className="inline-flex items-center gap-1">
-      <Trophy className="h-3.5 w-3.5" /> Best {best.score}/{best.total} · {state.results.length} attempt{state.results.length === 1 ? '' : 's'}
+      <Trophy className="h-3.5 w-3.5" /> {state.results.length === 1 ? tr('Best {0}/{1} · {2} attempt', best.score, best.total, 1) : tr('Best {0}/{1} · {2} attempts', best.score, best.total, state.results.length)}
     </span>
   )
 
@@ -300,10 +301,10 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
           </p>
           <p className={cn('mt-1 text-sm font-semibold', isPassing ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300')}>
             {score >= passMark
-              ? 'Passed — nice work'
+              ? tr('Passed — nice work')
               : isPassed
-                ? `Practice round: ${passMark} is the pass mark. Your pass is kept.`
-                : `${passMark} needed to pass — read the explanations and try again`}
+                ? tr('Practice round: {0} is the pass mark. Your pass is kept.', passMark)
+                : tr('{0} needed to pass — read the explanations and try again', passMark)}
           </p>
           <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             {duration !== null && (
@@ -313,7 +314,7 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
             )}
             {wrong.length > 0 && (
               <span className="inline-flex items-center gap-1">
-                <Layers className="h-3.5 w-3.5" /> {wrong.length} added to your flashcards
+                <Layers className="h-3.5 w-3.5" /> {wrong.length} {tr('added to your flashcards')}
               </span>
             )}
             {record}
@@ -323,13 +324,13 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
             onClick={retake}
             className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background hover:bg-foreground/85 transition-colors"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Retake with new questions
+            <RotateCcw className="h-3.5 w-3.5" /> {tr('Retake with new questions')}
           </button>
         </div>
 
         {wrong.length > 0 && (
           <div className="mt-5">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Your mistakes · {wrong.length}</p>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Your mistakes ·')}{' '}{wrong.length}</p>
             <div className="space-y-3">
               {wrong.map(({ q, i }) => (
                 <div key={`${i}-${q.id}`} className="rounded-xl border border-border/70 bg-background/40 p-3.5">
@@ -347,11 +348,11 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
     <div ref={containerRef} tabIndex={-1} onKeyDown={handleKeyDown} className="scroll-mt-24 outline-none">
       {isPassed && (
         <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-emerald-500/[0.08] px-3 py-2 text-xs text-emerald-800 dark:text-emerald-200">
-          <span className="font-semibold">Passed. Retake it any time for practice — your pass stays.</span>
+          <span className="font-semibold">{tr('Passed. Retake it any time for practice — your pass stays.')}</span>
           {record}
         </p>
       )}
-      <div className="mb-3 flex gap-1" role="list" aria-label="Questions">
+      <div className="mb-3 flex gap-1" role="list" aria-label={tr('Questions')}>
         {attempt.questions.map((q, i) => {
           const answer = answers[i]
           return (
@@ -359,7 +360,7 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
               key={`${i}-${q.id}`}
               type="button"
               role="listitem"
-              aria-label={`Question ${i + 1}`}
+              aria-label={tr('Question {0}', i + 1)}
               disabled={i > reachable}
               onClick={() => goTo(i)}
               className="group flex-1 py-1.5 disabled:cursor-default"
@@ -379,9 +380,9 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
 
       <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
         <span>
-          Question {current + 1} of {total}
+          {tr('Question {0} of {1}', current + 1, total)}
         </span>
-        <span>Pass with {passMark}</span>
+        <span>{tr('Pass with {0}', passMark)}</span>
       </div>
 
       <div className="overflow-hidden">
@@ -414,31 +415,31 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
           disabled={current === 0}
           className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground disabled:opacity-30 disabled:hover:bg-transparent transition-colors"
         >
-          <ArrowLeft className="h-4 w-4" /> Back
+          <ArrowLeft className="h-4 w-4" /> {tr('Back')}
         </button>
-        <span className="hidden text-xs text-muted-foreground sm:inline">{isTouch ? 'Swipe to move' : 'Keys 1–4 to answer, Enter for next'}</span>
+        <span className="hidden text-xs text-muted-foreground sm:inline">{isTouch ? tr('Swipe to move') : tr('Keys 1–4 to answer, Enter for next')}</span>
         <button
           type="button"
           onClick={next}
           disabled={chosen === null}
           className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background hover:bg-foreground/85 disabled:opacity-30 disabled:hover:bg-foreground transition-colors"
         >
-          {isLast && firstOpen === -1 ? 'See results' : 'Next'} <ArrowRight className="h-4 w-4" />
+          {isLast && firstOpen === -1 ? tr('See results') : tr('Next')} <ArrowRight className="h-4 w-4" />
         </button>
       </div>
 
       {isConfirmingRestart ? (
         <div role="alert" className="mt-4 rounded-xl border border-border bg-foreground/[0.03] p-3 text-sm">
           <p>
-            Start over with new questions? Your {answeredCount} {answeredCount === 1 ? 'answer' : 'answers'} in this attempt will be dropped.
-            {isPassed ? ' Your pass stays.' : ''}
+            {answeredCount === 1 ? tr('Start over with new questions? Your {0} answer in this attempt will be dropped.', 1) : tr('Start over with new questions? Your {0} answers in this attempt will be dropped.', answeredCount)}
+            {isPassed ? tr(' Your pass stays.') : ''}
           </p>
           <div className="mt-3 flex gap-2">
             <button type="button" onClick={restart} className="rounded-full bg-foreground px-4 py-1.5 text-sm font-semibold text-background hover:bg-foreground/85 transition-colors">
-              Start over
+              {tr('Start over')}
             </button>
             <button type="button" onClick={() => setIsConfirmingRestart(false)} className="rounded-full px-4 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors">
-              Keep going
+              {tr('Keep going')}
             </button>
           </div>
         </div>
@@ -449,7 +450,7 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
             onClick={() => (answeredCount === 0 ? restart() : setIsConfirmingRestart(true))}
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> New questions
+            <RotateCcw className="h-3.5 w-3.5" /> {tr('New questions')}
           </button>
         </div>
       )}

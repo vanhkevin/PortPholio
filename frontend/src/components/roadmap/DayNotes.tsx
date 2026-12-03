@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/roadmap/ConfirmDialog'
 import { NoteEditor } from '@/components/roadmap/NoteEditor'
 import { TOPICS, TOPIC_ORDER, type NoteTopic } from '@/data/roadmap/topics'
 import { useCreateNote, useDeleteNote, useUpdateNote, type RoadmapNote } from '@/hooks/useRoadmapNotes'
+import { tr } from '@/lib/i18n'
 
 interface DayNotesProps {
   day: string
@@ -41,7 +42,7 @@ export function DayNotes({ day, notes, suggestedTopics }: DayNotesProps) {
       const note = await createNote.mutateAsync({
         day,
         topic,
-        title: topic === 'general' ? '' : `${TOPICS[topic].label} notes`,
+        title: topic === 'general' ? '' : tr('{0} notes', tr(TOPICS[topic].label)),
         content: TOPICS[topic].template,
       })
       setActiveId(note.id)
@@ -100,11 +101,11 @@ export function DayNotes({ day, notes, suggestedTopics }: DayNotesProps) {
           >
             <div className="flex items-center justify-between gap-3">
               <span className={cn('rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest', TOPICS[note.topic].chipClass)}>
-                {TOPICS[note.topic].label}
+                {tr(TOPICS[note.topic].label)}
               </span>
               <span className="text-[11px] text-muted-foreground">{format(parseISO(note.updated_at), 'HH:mm')}</span>
             </div>
-            <p className="mt-2 font-semibold leading-snug">{note.title || 'Untitled'}</p>
+            <p className="mt-2 font-semibold leading-snug">{note.title || tr('Untitled')}</p>
             {getSnippet(note.content) && <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{getSnippet(note.content)}</p>}
           </button>
         )}
@@ -124,11 +125,11 @@ export function DayNotes({ day, notes, suggestedTopics }: DayNotesProps) {
           className="rounded-2xl border border-dashed border-border p-3"
         >
           <div className="flex items-center justify-between mb-2">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">New note about…</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('New note about…')}</p>
             <button
               type="button"
               onClick={() => setIsPickerOpen(false)}
-              aria-label="Cancel"
+              aria-label={tr('Cancel')}
               className="p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-foreground/[0.08] transition-colors"
             >
               <X className="h-4 w-4" />
@@ -149,11 +150,11 @@ export function DayNotes({ day, notes, suggestedTopics }: DayNotesProps) {
                   suggestedTopics.includes(topic) && 'ring-1 ring-current'
                 )}
               >
-                {TOPICS[topic].label}
+                {tr(TOPICS[topic].label)}
               </motion.button>
             ))}
           </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">Each topic starts with its own template. Highlighted ones match today's tasks.</p>
+          <p className="mt-2 text-[11px] text-muted-foreground">{tr('Each topic starts with its own template. Highlighted ones match today\'s tasks.')}</p>
         </motion.div>
       ) : (
         <motion.button
@@ -167,7 +168,7 @@ export function DayNotes({ day, notes, suggestedTopics }: DayNotesProps) {
           disabled={createNote.isPending}
           className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-3 text-sm text-muted-foreground hover:text-foreground hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors disabled:opacity-50"
         >
-          <Plus className="h-4 w-4" /> {createNote.isPending ? 'Creating…' : 'New note'}
+          <Plus className="h-4 w-4" /> {createNote.isPending ? tr('Creating…') : tr('New note')}
         </motion.button>
       )}
       </AnimatePresence>
@@ -176,13 +177,13 @@ export function DayNotes({ day, notes, suggestedTopics }: DayNotesProps) {
 
       <ConfirmDialog
         isOpen={isConfirmOpen}
-        title="Delete this note?"
+        title={tr('Delete this note?')}
         description={
           <>
-            <span className="font-medium text-foreground">{pendingDelete?.title || 'Untitled'}</span> will be permanently deleted.
+            <span className="font-medium text-foreground">{pendingDelete?.title || tr('Untitled')}</span> {tr('will be permanently deleted.')}
           </>
         }
-        confirmLabel="Delete note"
+        confirmLabel={tr('Delete note')}
         isPending={deleteNote.isPending}
         onConfirm={handleConfirmDelete}
         onCancel={() => setIsConfirmOpen(false)}

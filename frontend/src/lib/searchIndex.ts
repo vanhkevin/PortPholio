@@ -19,6 +19,7 @@ import { AI_REFERENCES, CAREER_REFERENCES } from '@/data/roadmap/practicalRefere
 import { MAIN_TRACK, formatPlanDay, getStudyDayByDate, getTrackDays, isPlanTrack, type PlanTrack } from '@/data/roadmap/studyDays'
 import type { TaskReference } from '@/data/roadmap/types'
 import { getQueryTokens, normalize } from '@/lib/normalize'
+import { tr } from '@/lib/i18n'
 
 // Search over every study day of every course: lessons and their parts, tests (questions only, never
 // answers or flags), tasks and problems. Words, Python functions and theory cards are shown as answers.
@@ -121,7 +122,7 @@ function lessonEntries(lesson: Lesson, course: string, day: number | null): Sear
   const entries: EntryInput[] = []
   const add = (kind: SearchKind, key: string, title: string, subtitle: string, anchor: string | undefined, text: string) =>
     entries.push({ ...place, id: `${kind}:${lesson.id}:${key}`, kind, title, subtitle, action: { type: 'lesson', lessonId: lesson.id, anchor }, text })
-  add('lesson', '', lesson.title, 'Lesson', undefined, lesson.summary)
+  add('lesson', '', lesson.title, tr('Lesson'), undefined, lesson.summary)
   // Callouts, examples and diagrams belong to the section they follow.
   let section: EntryInput | null = null
   const append = (text: string) => {
@@ -152,21 +153,21 @@ function lessonEntries(lesson: Lesson, course: string, day: number | null): Sear
         append(block.items.map((q) => q.question).join('\n'))
         break
       case 'exercise':
-        add('exercise', block.id, block.title, `Exercise · ${lesson.title}`, anchor, toPlainText(block.prompt))
+        add('exercise', block.id, block.title, tr('Exercise · {0}', lesson.title), anchor, toPlainText(block.prompt))
         break
       case 'visual':
-        add('visual', String(i), VISUAL_TITLES[block.visual], `Animated diagram · ${lesson.title}`, anchor, block.caption ?? '')
+        add('visual', String(i), VISUAL_TITLES[block.visual], tr('Animated diagram · {0}', lesson.title), anchor, block.caption ?? '')
         break
       case 'mission':
-        add('mission', block.mission.id, block.mission.title, `Mission · ${lesson.title}`, anchor, toPlainText(`${block.mission.story}\n${block.mission.objective}`))
+        add('mission', block.mission.id, block.mission.title, tr('Mission · {0}', lesson.title), anchor, toPlainText(`${block.mission.story}\n${block.mission.objective}`))
         break
       case 'spot':
-        add('spot', block.challenge.id, block.challenge.title, `Spot the hole · ${lesson.title}`, anchor, toPlainText(block.challenge.prompt))
+        add('spot', block.challenge.id, block.challenge.title, tr('Spot the hole · {0}', lesson.title), anchor, toPlainText(block.challenge.prompt))
         break
     }
   })
   const test = LESSON_TESTS[lesson.id]
-  if (test) add('test', '', `Test: ${lesson.title}`, 'Questions of the test', LESSON_ANCHORS.finish, testText(test))
+  if (test) add('test', '', tr('Test: {0}', lesson.title), tr('Questions of the test'), LESSON_ANCHORS.finish, testText(test))
   return entries.map(toEntry)
 }
 
@@ -203,7 +204,7 @@ function courseEntries(course: string): SearchEntry[] {
           toEntry(
             task.difficulty
               ? { ...place, id: `problem:${task.id}`, kind: 'problem', title: name, subtitle: `${category ?? ''} · ${task.difficulty}`, text: category ?? '' }
-              : { ...place, id: `task:${task.id}`, kind: 'task', title: task.title, subtitle: 'Task', text: '' }
+              : { ...place, id: `task:${task.id}`, kind: 'task', title: task.title, subtitle: tr('Task'), text: '' }
           )
         )
       }
@@ -232,7 +233,7 @@ function theoryEntry(reference: TaskReference, course: string, day: number | nul
     course,
     day,
     title: reference.title,
-    subtitle: 'Theory card',
+    subtitle: tr('Theory card'),
     action: day === null ? null : { type: 'day', track: course, day },
     card: { kind: 'theory', reference },
     text: referenceText(reference),
@@ -253,7 +254,7 @@ function wordEntries(entries: SearchEntry[]): SearchEntry[] {
         course: lesson?.course ?? null,
         day: lesson?.day ?? null,
         title: key,
-        subtitle: place ? place.lessonTitle : 'Word',
+        subtitle: place ? place.lessonTitle : tr('Word'),
         action: place ? { type: 'lesson', lessonId: place.lessonId, anchor: place.anchor } : null,
         card: { kind: 'word', title: key, en: value.en, example: value.example },
         text: `${value.en} ${value.example}`.replace(/`/g, ''),
@@ -280,8 +281,8 @@ export function getNoteEntries(notes: SearchNote[]): SearchEntry[] {
       kind: 'note',
       course: null,
       day: null,
-      title: n.title?.trim() || 'Untitled note',
-      subtitle: `Note · ${formatPlanDay(getStudyDayByDate(n.day))}`,
+      title: n.title?.trim() || tr('Untitled note'),
+      subtitle: tr('Note · {0}', formatPlanDay(getStudyDayByDate(n.day))),
       action: { type: 'date', date: n.day },
       text: n.content.slice(0, 2000),
     })
@@ -399,7 +400,7 @@ export function search(entries: SearchEntry[], query: string, { courses, activeC
         dayCount: days.length,
         days: shown.map(([day, hits]) => ({
           day,
-          title: day === null ? 'Not in a day yet' : (titles.get(day) ?? ''),
+          title: day === null ? tr('Not in a day yet') : tr(titles.get(day) ?? ''),
           // The day itself is the header; list it only when nothing inside it matched.
           hits: (hits.length > 1 ? hits.filter((h) => h.entry.kind !== 'day') : hits).slice(0, HITS_PER_DAY).map(toHit),
         })),

@@ -7,6 +7,7 @@ import { ProgressBar } from '@/components/roadmap/ProgressBar'
 import { getModuleTest, isModuleTestPassed } from '@/lib/moduleTests'
 import { PHASES } from '@/data/roadmap/plan'
 import { formatDayRange, isPlanTrack, getDayState, getModuleTitle, getTrackModules, type DayState, type StudyDay } from '@/data/roadmap/studyDays'
+import { tr } from '@/lib/i18n'
 
 function StateDot({ state, className }: { state: DayState; className?: string }) {
   return (
@@ -77,7 +78,7 @@ export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, 
           <li key={week.id}>
             {phase && (
               <p className={cn('px-3 pb-1 text-[10px] font-mono uppercase tracking-widest text-muted-foreground', index > 0 && 'pt-4')}>
-                {phase.label ?? `Phase ${phase.number}`} · {phase.title}
+                {phase.label ? tr(phase.label) : tr('Phase {0}', phase.number)} · {tr(phase.title)}
               </p>
             )}
             <button
@@ -88,11 +89,11 @@ export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, 
             >
               <div className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  {!isMain && `Module ${module.number} · `}
+                  {!isMain && tr('Module {0} · ', module.number)}
                   {formatDayRange(days[0].number, days[days.length - 1].number)}
-                  {hasCurrent && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-label="You are here" />}
+                  {hasCurrent && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-label={tr('You are here')} />}
                 </span>
-                <span className="mt-0.5 block text-sm font-semibold leading-snug">{getModuleTitle(week.label)}</span>
+                <span className="mt-0.5 block text-sm font-semibold leading-snug">{tr(getModuleTitle(week.label))}</span>
                 <ProgressBar percent={Math.round((doneDays / days.length) * 100)} className="mt-1.5" />
               </div>
               <span className="flex shrink-0 items-center gap-1 pt-3 font-mono text-[11px] text-muted-foreground">
@@ -109,7 +110,7 @@ export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, 
                   transition={{ duration: 0.25, ease: EASE_OUT }}
                   className="overflow-hidden"
                 >
-                  {week.goal && <p className="px-3 pb-1.5 text-xs leading-relaxed text-muted-foreground">{week.goal}</p>}
+                  {week.goal && <p className="px-3 pb-1.5 text-xs leading-relaxed text-muted-foreground">{tr(week.goal)}</p>}
                   <ul className="flex flex-col gap-0.5 pb-2">
                     {days.map((day) => {
                       const isSelected = isSelectionShown && day.number === selectedDay.number
@@ -131,9 +132,9 @@ export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, 
                                 day.number === currentDay.number ? 'text-emerald-500' : 'text-muted-foreground'
                               )}
                             >
-                              Day {day.number}
+                              {tr('Day')}{' '}{day.number}
                             </span>
-                            <span className="min-w-0 flex-1 text-sm leading-snug line-clamp-2">{day.title}</span>
+                            <span className="min-w-0 flex-1 text-sm leading-snug line-clamp-2">{tr(day.title)}</span>
                             <StateDot state={getDayState(day, doneIds)} className="mt-1.5" />
                           </button>
                         </li>
@@ -149,8 +150,8 @@ export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, 
                           <span className="flex w-12 shrink-0">
                             <ClipboardCheck className={cn('h-4 w-4', isTestPassed ? 'text-emerald-500' : 'text-violet-500')} />
                           </span>
-                          <span className="min-w-0 flex-1 font-medium">Module test</span>
-                          {isTestPassed && <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" aria-label="Passed" />}
+                          <span className="min-w-0 flex-1 font-medium">{tr('Module test')}</span>
+                          {isTestPassed && <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" aria-label={tr('Passed')} />}
                         </button>
                       </li>
                     )}

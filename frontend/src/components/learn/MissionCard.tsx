@@ -7,6 +7,7 @@ import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import { MISSION_POINTS, getMissionPoints, normalizeMissionInput, runMission } from '@/lib/missionEngine'
 import { SHELL_HOME } from '@/lib/miniShell'
 import type { Mission } from '@/data/lessons/types'
+import { tr } from '@/lib/i18n'
 
 interface MissionCardProps {
   mission: Mission
@@ -113,7 +114,7 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
       <div className="flex items-center justify-between gap-2">
         <p className={cn('flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest', label)}>
           {isBoss ? <Skull className="h-3.5 w-3.5" /> : <Crosshair className="h-3.5 w-3.5" />}
-          {isBoss ? 'Boss fight' : 'Mission'}
+          {isBoss ? tr('Boss fight') : tr('Mission')}
         </p>
         <span className="flex items-center gap-1 text-xs font-semibold tabular-nums text-muted-foreground">
           {isDone && <CircleCheck className="h-3.5 w-3.5 text-emerald-500" />}
@@ -127,16 +128,16 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
       <p className="mt-3 mb-3 flex items-start gap-2 rounded-xl bg-foreground/[0.05] px-3 py-2 text-sm">
         <Flag className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
         <span>
-          <span className="font-semibold">Goal: </span>
+          <span className="font-semibold">{tr('Goal:')}{' '}</span>
           {mission.objective}
         </span>
       </p>
 
       <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0d1117] font-mono text-[12.5px] leading-relaxed text-slate-200">
         <div className="flex items-center gap-2 border-b border-white/10 px-3 py-1.5 text-[11px] text-slate-400">
-          <span className="min-w-0 flex-1 truncate">{isHttp ? 'Request' : 'nightjar@lab'}</span>
+          <span className="min-w-0 flex-1 truncate">{isHttp ? tr('Request') : 'nightjar@lab'}</span>
           <button type="button" onClick={restart} className="flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-white/10 hover:text-white">
-            <RotateCcw className="h-3 w-3" /> Reset
+            <RotateCcw className="h-3 w-3" /> {tr('Reset')}
           </button>
         </div>
 
@@ -152,14 +153,14 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
                 }
               }}
               rows={Math.max(6, input.split('\n').length)}
-              aria-label="HTTP request"
+              aria-label={tr('HTTP request')}
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
               className={cn(FIELD, 'block w-full resize-none px-3 py-2.5 leading-relaxed')}
             />
             <div className="flex items-center justify-between gap-2 border-y border-white/10 px-3 py-2">
-              <span className="text-[11px] text-slate-500">Edit the request, then send it.</span>
+              <span className="text-[11px] text-slate-500">{tr('Edit the request, then send it.')}</span>
               <button
                 type="button"
                 // pointerdown: iOS drops the first click while the keyboard is open.
@@ -173,10 +174,10 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
                 }}
                 className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
               >
-                <Send className="h-3.5 w-3.5" /> Send
+                <Send className="h-3.5 w-3.5" /> {tr('Send')}
               </button>
             </div>
-            <div className="px-3 pt-1.5 text-[11px] text-slate-400">Response{log.length > 0 && ` · request ${log.length}`}</div>
+            <div className="px-3 pt-1.5 text-[11px] text-slate-400">{tr('Response')}{log.length > 0 && tr(' · request {0}', log.length)}</div>
           </>
         )}
 
@@ -185,7 +186,7 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
             last ? (
               <pre className={cn('whitespace-pre-wrap break-words font-mono', last.isFoul && 'text-red-300')}>{renderOutput(last.text)}</pre>
             ) : (
-              <p className="text-slate-500">Nothing sent yet.</p>
+              <p className="text-slate-500">{tr('Nothing sent yet.')}</p>
             )
           ) : (
             <>
@@ -224,8 +225,8 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
                 e.preventDefault()
                 recall(e.key === 'ArrowUp' ? -1 : 1)
               }}
-              aria-label="Command"
-              placeholder="type a command, or help"
+              aria-label={tr('Command')}
+              placeholder={tr('type a command, or help')}
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
@@ -235,7 +236,7 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
             />
             <button
               type="button"
-              aria-label="Run"
+              aria-label={tr('Run')}
               onPointerDown={(e) => {
                 e.preventDefault()
                 send()
@@ -253,7 +254,7 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
 
       {last?.isFoul && !isDone && (
         <p className="mt-2 flex items-start gap-1.5 text-xs text-red-700 dark:text-red-300">
-          <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Out of scope. In a real job this could end the contract, or worse. Points lost.
+          <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {tr('Out of scope. In a real job this could end the contract, or worse. Points lost.')}
         </p>
       )}
 
@@ -273,7 +274,7 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
               onClick={() => setHints((n) => n + 1)}
               className="rounded-full bg-foreground/[0.06] px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-foreground/[0.12] hover:text-foreground transition-colors"
             >
-              Hint {hints + 1} of {mission.hints.length} (−{points - getMissionPoints(hints + 1, fouls)} pts)
+              {tr('Hint {0} of {1} (−{2} pts)', hints + 1, mission.hints.length, points - getMissionPoints(hints + 1, fouls))}
             </button>
           )}
         </div>
@@ -283,7 +284,7 @@ export function MissionCard({ mission, isBoss = false, isPassed, savedPoints, on
         {isDone && (
           <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3, ease: EASE_OUT }} className="mt-3 rounded-xl bg-emerald-500/[0.08] px-3.5 py-3">
             <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">
-              <Flag className="h-3.5 w-3.5" /> {captured !== null ? `Flag captured · +${captured} pts` : 'Flag captured'} — debrief
+              <Flag className="h-3.5 w-3.5" /> {captured !== null ? tr('Flag captured · +{0} pts', captured) : tr('Flag captured')} {tr('— debrief')}
             </p>
             <MarkdownPreview content={mission.debrief} withGlossary />
           </motion.div>

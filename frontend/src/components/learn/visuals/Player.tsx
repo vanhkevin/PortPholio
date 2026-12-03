@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EASE_OUT } from '@/lib/motion'
+import { tr } from '@/lib/i18n'
 
 const SPEEDS = [0.5, 1, 2] as const
 const BASE_INTERVAL_MS = 1400
@@ -80,28 +81,28 @@ export function StepControls({ stepper }: { stepper: Stepper }) {
   const { index, count, isPlaying, speed } = stepper
   return (
     <div className="flex items-center gap-1">
-      <ControlButton label="Restart" onClick={stepper.reset}>
+      <ControlButton label={tr('Restart')} onClick={stepper.reset}>
         <RotateCcw className="h-4 w-4" />
       </ControlButton>
-      <ControlButton label="Previous step" onClick={stepper.prev} disabled={index === 0}>
+      <ControlButton label={tr('Previous step')} onClick={stepper.prev} disabled={index === 0}>
         <SkipBack className="h-4 w-4" />
       </ControlButton>
-      <ControlButton label={isPlaying ? 'Pause' : 'Play'} onClick={stepper.toggle} isPrimary>
+      <ControlButton label={isPlaying ? tr('Pause') : tr('Play')} onClick={stepper.toggle} isPrimary>
         {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
       </ControlButton>
-      <ControlButton label="Next step" onClick={stepper.next} disabled={index >= count - 1}>
+      <ControlButton label={tr('Next step')} onClick={stepper.next} disabled={index >= count - 1}>
         <SkipForward className="h-4 w-4" />
       </ControlButton>
       <button
         type="button"
         onClick={stepper.cycleSpeed}
-        title="Speed"
+        title={tr('Speed')}
         className="ml-1 rounded-full px-2 py-1 text-xs font-semibold tabular-nums text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground transition-colors"
       >
         {speed}×
       </button>
       <span className="ml-auto text-xs tabular-nums text-muted-foreground">
-        Step {index + 1}/{count}
+        {tr('Step')}{' '}{index + 1}/{count}
       </span>
     </div>
   )

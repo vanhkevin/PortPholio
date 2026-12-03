@@ -2,6 +2,7 @@ import { BookOpen, LayoutGrid, NotebookPen, type LucideIcon } from 'lucide-react
 import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { SPRING } from '@/lib/motion'
+import { tr } from '@/lib/i18n'
 
 export type RoadmapTab = 'today' | 'courses' | 'notes'
 
@@ -38,7 +39,7 @@ export function BottomTabBar({ active, onChange }: BottomTabBarProps) {
             <motion.span animate={{ y: active === id ? -1 : 0 }} transition={SPRING}>
               <Icon className="h-5 w-5" strokeWidth={active === id ? 2.4 : 1.8} />
             </motion.span>
-            {label}
+            {tr(label)}
           </motion.button>
         ))}
       </div>

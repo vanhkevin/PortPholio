@@ -7,6 +7,7 @@ import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import { EASE_OUT } from '@/lib/motion'
 import { PRINT } from '@/data/lessons/tests/helpers'
 import type { ChoiceQuestion } from '@/data/lessons/types'
+import { tr } from '@/lib/i18n'
 
 interface QuestionCardProps {
   question: ChoiceQuestion
@@ -88,13 +89,13 @@ export function QuestionCard({ question, order, chosen, onChoose, hasLessonLink 
               )}
             >
               {isCorrect ? <CircleCheck className="h-3.5 w-3.5" /> : <CircleX className="h-3.5 w-3.5" />}
-              {isCorrect ? 'Correct — here is why' : 'Not quite — here is why'}
+              {isCorrect ? tr('Correct — here is why') : tr('Not quite — here is why')}
             </p>
             <MarkdownPreview content={question.explain} withGlossary />
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-foreground/10 pt-2 text-[11px] text-muted-foreground">
               {question.question === PRINT && (
                 <span className="inline-flex items-center gap-1">
-                  <FlaskConical className="h-3 w-3" /> Output checked by running the code in Python 3
+                  <FlaskConical className="h-3 w-3" /> {tr('Output checked by running the code in Python 3')}
                 </span>
               )}
               {question.ref && (
@@ -104,7 +105,7 @@ export function QuestionCard({ question, order, chosen, onChoose, hasLessonLink 
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-0.5 underline decoration-foreground/20 underline-offset-2 hover:text-foreground hover:decoration-foreground/60 transition-colors"
                 >
-                  Source: {question.ref.label} <ArrowUpRight className="h-3 w-3" />
+                  {tr('Source:')}{' '}{question.ref.label} <ArrowUpRight className="h-3 w-3" />
                 </a>
               )}
             </div>

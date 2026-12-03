@@ -8,6 +8,7 @@ import { CodeEditor } from '@/components/learn/CodeEditor'
 import { MOD_KEY, RunButtons, type CodeRunState } from '@/components/learn/RunButtons'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { EASE_OUT } from '@/lib/motion'
+import { tr } from '@/lib/i18n'
 
 type MobileTab = 'problem' | 'code' | 'result'
 
@@ -76,19 +77,19 @@ export function CodeWorkspace({ title, problem, state, isExercise, isPassed, onC
         {title}
         {isPassed && <CircleCheck className="h-5 w-5 text-emerald-500" />}
       </h2>
-      <div className="mt-3">{problem ?? <p className="text-sm text-muted-foreground">Write and run Python here.</p>}</div>
+      <div className="mt-3">{problem ?? <p className="text-sm text-muted-foreground">{tr('Write and run Python here.')}</p>}</div>
     </div>
   )
 
   const editorPane = (
     <div className="flex h-full flex-col bg-[#21252b]">
       <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5">
-        <span className="text-[11px] font-semibold uppercase tracking-widest text-white/50">Python 3</span>
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-white/50">{tr('Python 3')}</span>
         <button
           type="button"
           onClick={state.reset}
-          title="Reset to the starting code"
-          aria-label="Reset code"
+          title={tr('Reset to the starting code')}
+          aria-label={tr('Reset code')}
           className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white transition-colors"
         >
           <RotateCcw className="h-4 w-4" />
@@ -103,7 +104,7 @@ export function CodeWorkspace({ title, problem, state, isExercise, isPassed, onC
   const resultPane = (
     <div className="h-full overflow-y-auto bg-[#1b1e23]">
       <p className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-white/50">
-        <FlaskConical className="h-3.5 w-3.5" /> {isExercise ? 'Test cases' : 'Output'}
+        <FlaskConical className="h-3.5 w-3.5" /> {isExercise ? tr('Test cases') : tr('Output')}
       </p>
       <CaseResults key={state.runCount} result={state.result} mode={state.mode} isRunning={state.isRunning} isPythonReady={state.isReady} isExercise={isExercise} />
     </div>
@@ -124,14 +125,14 @@ export function CodeWorkspace({ title, problem, state, isExercise, isPassed, onC
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close full screen"
-          title="Close (Esc)"
+          aria-label={tr('Close full screen')}
+          title={tr('Close (Esc)')}
           className="rounded-lg p-2 text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
         >
           <X className="h-5 w-5" />
         </button>
         <p className="min-w-0 flex-1 truncate font-semibold">{title}</p>
-        {isDesktop && <span className="text-xs text-muted-foreground">{MOD_KEY}+Enter to run{isExercise ? ` · ${MOD_KEY}+Shift+Enter to submit` : ''}</span>}
+        {isDesktop && <span className="text-xs text-muted-foreground">{MOD_KEY}{tr('+Enter to run')}{isExercise ? tr(' · {0}+Shift+Enter to submit', MOD_KEY) : ''}</span>}
         <div className="flex items-center gap-1.5 rounded-xl bg-[#21252b] p-1">
           <RunButtons state={state} isExercise={isExercise} onAfterRun={() => setTab('result')} />
         </div>
@@ -166,12 +167,12 @@ export function CodeWorkspace({ title, problem, state, isExercise, isPassed, onC
             {tab === 'code' && editorPane}
             {tab === 'result' && resultPane}
           </div>
-          <nav className="grid grid-cols-3 border-t border-border" aria-label="Workspace">
+          <nav className="grid grid-cols-3 border-t border-border" aria-label={tr('Workspace')}>
             {(
               [
-                ['problem', 'Problem', FileText],
-                ['code', 'Code', Code2],
-                ['result', isExercise ? 'Test cases' : 'Output', FlaskConical],
+                ['problem', tr('Problem'), FileText],
+                ['code', tr('Code'), Code2],
+                ['result', isExercise ? tr('Test cases') : tr('Output'), FlaskConical],
               ] as const
             ).map(([id, label, Icon]) => (
               <button

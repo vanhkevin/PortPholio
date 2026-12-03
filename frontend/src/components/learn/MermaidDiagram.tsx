@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { useTheme } from 'next-themes'
+import { tr } from '@/lib/i18n'
 
 interface MermaidDiagramProps {
   source: string
@@ -27,7 +28,7 @@ export function MermaidDiagram({ source, caption }: MermaidDiagramProps) {
         const { svg: out } = await mermaid.render(id, source)
         if (!isCancelled) setSvg(out)
       } catch (err) {
-        if (!isCancelled) setError(err instanceof Error ? err.message : 'Could not draw the diagram.')
+        if (!isCancelled) setError(err instanceof Error ? err.message : tr('Could not draw the diagram.'))
       }
     }
     void render()

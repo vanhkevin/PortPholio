@@ -5,6 +5,7 @@ import { SECTION_HINTS } from '@/data/roadmap/topics'
 import { EASE_OUT } from '@/lib/motion'
 import type { NoteForm as NoteFormValue, NoteSection } from '@/lib/noteSections'
 import type { FocusEvent, KeyboardEvent } from 'react'
+import { tr } from '@/lib/i18n'
 
 interface NoteFormProps {
   form: NoteFormValue
@@ -28,7 +29,7 @@ export function NoteForm({ form, onChange, onFieldKeyDown, onFieldFocus, onField
         <AutoTextarea
           value={form.intro}
           onChange={(e) => onChange({ ...form, intro: e.target.value })}
-          placeholder="Notes"
+          placeholder={tr('Notes')}
           className="w-full resize-none rounded-xl bg-foreground/[0.03] px-3 py-2.5 text-[15px] leading-relaxed outline-none focus:bg-foreground/[0.05]"
           {...fieldProps}
         />
@@ -50,13 +51,13 @@ export function NoteForm({ form, onChange, onFieldKeyDown, onFieldFocus, onField
                 value={section.heading}
                 onChange={(e) => updateSection(i, { heading: e.target.value })}
                 onBlur={onFieldBlur}
-                aria-label="Section title"
+                aria-label={tr('Section title')}
                 className="min-w-0 flex-1 bg-transparent text-[11px] font-semibold uppercase tracking-widest text-muted-foreground outline-none focus:text-foreground"
               />
               <button
                 type="button"
                 onClick={() => removeSection(i)}
-                aria-label={`Remove section ${section.heading}`}
+                aria-label={tr('Remove section {0}', section.heading)}
                 className="rounded-full p-1 text-muted-foreground/60 opacity-100 md:opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-hard hover:bg-hard/10 transition-all"
               >
                 <X className="h-3.5 w-3.5" />
@@ -66,7 +67,7 @@ export function NoteForm({ form, onChange, onFieldKeyDown, onFieldFocus, onField
               <AutoTextarea
                 value={section.body}
                 onChange={(e) => updateSection(i, { body: e.target.value })}
-                placeholder={SECTION_HINTS[section.heading] ?? 'Code'}
+                placeholder={SECTION_HINTS[section.heading] ?? tr('Code')}
                 minHeight={88}
                 className="w-full resize-none rounded-xl bg-[#0d1117] px-3.5 py-3 font-mono text-[13px] leading-relaxed text-[#e6edf3] outline-none ring-1 ring-transparent focus:ring-foreground/20 placeholder:text-white/30"
                 {...fieldProps}
@@ -75,7 +76,7 @@ export function NoteForm({ form, onChange, onFieldKeyDown, onFieldFocus, onField
               <AutoTextarea
                 value={section.body}
                 onChange={(e) => updateSection(i, { body: e.target.value })}
-                placeholder={SECTION_HINTS[section.heading] ?? `Write about ${section.heading.toLowerCase()}…`}
+                placeholder={SECTION_HINTS[section.heading] ?? tr('Write about {0}…', section.heading.toLowerCase())}
                 className="w-full resize-none rounded-xl bg-foreground/[0.03] px-3 py-2.5 text-[15px] leading-relaxed outline-none ring-1 ring-transparent focus:bg-foreground/[0.05] focus:ring-foreground/15 placeholder:text-muted-foreground/50 transition-colors"
                 {...fieldProps}
               />
@@ -87,17 +88,17 @@ export function NoteForm({ form, onChange, onFieldKeyDown, onFieldFocus, onField
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => addSection({ id: crypto.randomUUID(), heading: 'New section', body: '' })}
+          onClick={() => addSection({ id: crypto.randomUUID(), heading: tr('New section'), body: '' })}
           className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/40 hover:bg-foreground/[0.04] transition-colors"
         >
-          <Plus className="h-3.5 w-3.5" /> Section
+          <Plus className="h-3.5 w-3.5" /> {tr('Section')}
         </button>
         <button
           type="button"
-          onClick={() => addSection({ id: crypto.randomUUID(), heading: 'Code', body: '', codeLang: 'python' })}
+          onClick={() => addSection({ id: crypto.randomUUID(), heading: tr('Code'), body: '', codeLang: 'python' })}
           className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/40 hover:bg-foreground/[0.04] transition-colors"
         >
-          <Code className="h-3.5 w-3.5" /> Code block
+          <Code className="h-3.5 w-3.5" /> {tr('Code block')}
         </button>
       </div>
     </div>

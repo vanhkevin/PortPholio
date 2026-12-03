@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { SPRING } from '@/lib/motion'
 import { formatClock } from '@/hooks/useFocusTimer'
 import type { RoadmapTask } from '@/data/roadmap/types'
+import { tr } from '@/lib/i18n'
 
 const PRESETS: Array<{ label: string; minutes: number | null }> = [
   { label: '25 min', minutes: 25 },
@@ -59,7 +60,7 @@ export function FocusSheet({
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Focus timer"
+            aria-label={tr('Focus timer')}
             className="fixed inset-x-0 bottom-0 z-[61] mx-auto max-w-lg rounded-t-3xl border-t border-border bg-background px-6 pt-3 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
@@ -68,8 +69,8 @@ export function FocusSheet({
           >
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-foreground/20" />
             <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-xl font-bold">Focus</h2>
-              <span className="text-xs text-muted-foreground">Today: {todayMinutes} min</span>
+              <h2 className="font-display text-xl font-bold">{tr('Focus')}</h2>
+              <span className="text-xs text-muted-foreground">{tr('Today: {0} min', todayMinutes)}</span>
             </div>
 
             {/* Clock */}
@@ -96,7 +97,7 @@ export function FocusSheet({
                   {isRunning ? formatClock(shownSeconds) : formatClock((preset ?? 0) * 60)}
                 </span>
                 <span className="mt-1 text-[11px] uppercase tracking-widest text-muted-foreground">
-                  {!isRunning ? 'Ready' : isTargetReached ? 'Done — take a break' : targetSeconds ? 'Remaining' : 'Elapsed'}
+                  {!isRunning ? tr('Ready') : isTargetReached ? tr('Done — take a break') : targetSeconds ? tr('Remaining') : tr('Elapsed')}
                 </span>
               </div>
             </div>
@@ -109,7 +110,7 @@ export function FocusSheet({
                     type="button"
                     onClick={onDiscard}
                     className="flex items-center justify-center gap-2 rounded-2xl border border-border px-4 py-3.5 text-sm font-semibold text-muted-foreground hover:text-hard hover:border-hard/40 hover:bg-hard/10 transition-colors"
-                    aria-label="Discard session"
+                    aria-label={tr('Discard session')}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -120,7 +121,7 @@ export function FocusSheet({
                     disabled={isSaving}
                     className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-foreground py-3.5 text-sm font-semibold text-background hover:bg-foreground/85 transition-colors disabled:opacity-60"
                   >
-                    <Pause className="h-4 w-4" /> {isSaving ? 'Saving…' : `Stop & save ${Math.max(1, Math.round(elapsedSeconds / 60))} min`}
+                    <Pause className="h-4 w-4" /> {isSaving ? tr('Saving…') : tr('Stop & save {0} min', Math.max(1, Math.round(elapsedSeconds / 60)))}
                   </motion.button>
                 </div>
               </>
@@ -138,7 +139,7 @@ export function FocusSheet({
                       )}
                     >
                       {preset === p.minutes && <motion.span layoutId="focus-preset" transition={SPRING} className="absolute inset-0 rounded-xl bg-foreground" />}
-                      <span className="relative">{p.label}</span>
+                      <span className="relative">{tr(p.label)}</span>
                     </button>
                   ))}
                 </div>
@@ -146,13 +147,13 @@ export function FocusSheet({
                   <select
                     value={taskId}
                     onChange={(e) => setTaskId(e.target.value)}
-                    aria-label="Task for this session"
+                    aria-label={tr('Task for this session')}
                     className="mt-3 w-full rounded-xl border border-border bg-transparent px-3 py-3 text-base outline-none hover:border-foreground/30 focus:border-foreground/50 transition-colors"
                   >
-                    <option value="" className="bg-background">No specific task</option>
+                    <option value="" className="bg-background">{tr('No specific task')}</option>
                     {tasks.map((t) => (
                       <option key={t.id} value={t.id} className="bg-background">
-                        {t.title}
+                        {tr(t.title)}
                       </option>
                     ))}
                   </select>
@@ -163,7 +164,7 @@ export function FocusSheet({
                   onClick={() => onStart(preset, taskId || null)}
                   className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-700 py-3.5 text-sm font-semibold text-white hover:bg-emerald-800 transition-colors"
                 >
-                  <Play className="h-4 w-4" /> Start focus
+                  <Play className="h-4 w-4" /> {tr('Start focus')}
                 </motion.button>
               </>
             )}

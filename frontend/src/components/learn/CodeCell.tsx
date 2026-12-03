@@ -8,6 +8,7 @@ import { CodeWorkspace } from '@/components/learn/CodeWorkspace'
 import { RunButtons, type CodeRunState } from '@/components/learn/RunButtons'
 import { EASE_OUT } from '@/lib/motion'
 import { isPythonReady, onPythonReady, runPython, type RunResult } from '@/lib/pythonRunner'
+import { tr } from '@/lib/i18n'
 
 const SAVE_DELAY_MS = 1000
 
@@ -26,7 +27,7 @@ interface CodeCellProps {
   problem?: ReactNode
 }
 
-export function CodeCell({ initialCode, savedCode, tests, label = 'Python', isPassed = false, onSave, onPassed, onSubmitFailed, title, problem }: CodeCellProps) {
+export function CodeCell({ initialCode, savedCode, tests, label = tr('Python'), isPassed = false, onSave, onPassed, onSubmitFailed, title, problem }: CodeCellProps) {
   const [code, setCode] = useState(savedCode ?? initialCode)
   const [result, setResult] = useState<RunResult | null>(null)
   const [mode, setMode] = useState<RunMode>('run')
@@ -99,7 +100,7 @@ export function CodeCell({ initialCode, savedCode, tests, label = 'Python', isPa
             <span>{label}</span>
             {isPassed && (
               <span className="flex shrink-0 items-center gap-1 text-emerald-400">
-                <CircleCheck className="h-3.5 w-3.5" /> Solved
+                <CircleCheck className="h-3.5 w-3.5" /> {tr('Solved')}
               </span>
             )}
           </span>
@@ -107,8 +108,8 @@ export function CodeCell({ initialCode, savedCode, tests, label = 'Python', isPa
             <button
               type="button"
               onClick={state.reset}
-              title="Reset to the starting code"
-              aria-label="Reset code"
+              title={tr('Reset to the starting code')}
+              aria-label={tr('Reset code')}
               className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white transition-colors"
             >
               <RotateCcw className="h-4 w-4" />
@@ -116,8 +117,8 @@ export function CodeCell({ initialCode, savedCode, tests, label = 'Python', isPa
             <button
               type="button"
               onClick={() => setIsFullscreen(true)}
-              title="Open in full screen (problem + editor + test cases)"
-              aria-label="Open in full screen"
+              title={tr('Open in full screen (problem + editor + test cases)')}
+              aria-label={tr('Open in full screen')}
               className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white transition-colors"
             >
               <Maximize2 className="h-4 w-4" />

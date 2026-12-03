@@ -1,6 +1,7 @@
 import { LESSON_BY_ID, LESSON_TESTS } from '../lessons'
 import { WEEKS } from './plan'
 import type { RoadmapTask, RoadmapWeek } from './types'
+import { tr } from '@/lib/i18n'
 
 // The plan as numbered study days (Day 1, Day 2, …) instead of calendar dates. The learner goes at
 // their own pace: "Today" is the first day with something left to do.
@@ -98,7 +99,7 @@ function buildStudyDays(): StudyDay[] {
         last.tasks.push(...chunk.tasks)
         continue
       }
-      days.push({ track: MAIN_TRACK, number: days.length + 1, key: chunk.dates[0], dates: chunk.dates, title: chunk.topics.join(' · '), topics: chunk.topics, minutes: chunk.minutes, tasks: chunk.tasks, week })
+      days.push({ track: MAIN_TRACK, number: days.length + 1, key: chunk.dates[0], dates: chunk.dates, title: chunk.topics.map((topic) => tr(topic)).join(' · '), topics: chunk.topics, minutes: chunk.minutes, tasks: chunk.tasks, week })
     }
   }
   return days
@@ -181,7 +182,7 @@ function buildPlanDays(track: PlanTrack): StudyDay[] {
       continue
     }
     const topics = getTopics(tasks)
-    days.push({ ...day, track, number: days.length + 1, tasks, topics, title: topics.join(' · '), minutes: tasks.reduce((sum, t) => sum + estimateMinutes(t), 0) })
+    days.push({ ...day, track, number: days.length + 1, tasks, topics, title: topics.map((topic) => tr(topic)).join(' · '), minutes: tasks.reduce((sum, t) => sum + estimateMinutes(t), 0) })
   }
   return days
 }
@@ -205,7 +206,7 @@ export function getPlanDay(planDay: StudyDay, pick?: (task: RoadmapTask) => bool
 // "DSA Day 5".
 export function formatPlanDay(planDay: StudyDay, pick?: (task: RoadmapTask) => boolean): string {
   const day = getPlanDay(planDay, pick)
-  return isPlanTrack(day.track) ? `${PLAN_TRACK_NAMES[day.track]} Day ${day.number}` : `Day ${day.number}`
+  return isPlanTrack(day.track) ? tr('{0} Day {1}', PLAN_TRACK_NAMES[day.track], day.number) : tr('Day {0}', day.number)
 }
 
 export interface TrackModule {
@@ -236,13 +237,13 @@ export function getCurrentDay(doneIds: Set<string>, days: StudyDay[] = STUDY_DAY
 
 // "Day 12" or "Days 12–15".
 export function formatDayRange(from: number, to: number): string {
-  return from === to ? `Day ${from}` : `Days ${from}–${to}`
+  return from === to ? tr('Day {0}', from) : tr('Days {0}–{1}', from, to)
 }
 
 export function formatStudyTime(minutes: number): string {
-  if (minutes < 60) return `~${Math.max(minutes, 15)} min`
+  if (minutes < 60) return tr('~{0} min', Math.max(minutes, 15))
   const hours = Math.round((minutes / 60) * 2) / 2
-  return `~${hours % 1 === 0 ? hours : hours.toFixed(1)} h`
+  return tr('~{0} h', hours % 1 === 0 ? hours : hours.toFixed(1))
 }
 
 export type DayState = 'none' | 'partial' | 'done'

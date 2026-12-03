@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { EASE_OUT } from '@/lib/motion'
 import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import type { SpotChallenge } from '@/data/lessons/types'
+import { tr } from '@/lib/i18n'
 
 interface SpotBugProps {
   challenge: SpotChallenge
@@ -32,7 +33,7 @@ export function SpotBug({ challenge, isPassed, onPassed }: SpotBugProps) {
   return (
     <div className="rounded-2xl border border-rose-500/30 bg-rose-500/[0.04] p-4">
       <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-rose-700 dark:text-rose-300">
-        <Bug className="h-3.5 w-3.5" /> Spot the hole
+        <Bug className="h-3.5 w-3.5" /> {tr('Spot the hole')}
       </p>
       <h3 className="mt-1 flex items-center gap-1.5 font-display text-lg font-bold">
         {isFound && <CircleCheck className="h-4 w-4 text-emerald-500" />}
@@ -71,13 +72,13 @@ export function SpotBug({ challenge, isPassed, onPassed }: SpotBugProps) {
       </div>
       {!isFound && (
         <p className="mt-2 text-xs text-muted-foreground" role="status">
-          {wrong.length === 0 ? 'Tap the line you would report.' : wrong.length >= 2 ? challenge.hint : 'That line is fine. Think like an attacker: which value do you control?'}
+          {wrong.length === 0 ? tr('Tap the line you would report.') : wrong.length >= 2 ? challenge.hint : tr('That line is fine. Think like an attacker: which value do you control?')}
         </p>
       )}
       <AnimatePresence initial={false}>
         {isFound && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: EASE_OUT }} className="mt-3 rounded-xl bg-emerald-500/[0.08] px-3.5 py-3">
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">Found it — why, and the fix</p>
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">{tr('Found it — why, and the fix')}</p>
             <MarkdownPreview content={challenge.explain} withGlossary />
           </motion.div>
         )}

@@ -27,8 +27,18 @@ App học tập cá nhân (PWA), người dùng học hằng ngày trên iPhone 
 `main` đến tay người dùng ngay, nên luôn kiểm tra trước khi push.
 
 ### Ngôn ngữ và nội dung
-- Toàn bộ chữ trên giao diện bằng **tiếng Anh**, trình độ A2–B1, kèm thuật ngữ chuyên ngành.
-  Không có tiếng Việt trên giao diện; chỉ công cụ bôi đen để dịch (`SelectionTranslator`) mới hiện tiếng Việt.
+- Nguồn là **tiếng Anh**, trình độ A2–B1, kèm thuật ngữ chuyên ngành. Có nút **EN / VI** trên header (12/2026):
+  lựa chọn lưu ở `localStorage` (`roadmap-lang`, `lib/lang.ts`), đổi ngôn ngữ thì tải lại trang (URL giữ màn hình).
+  - Chữ giao diện: bọc bằng `tr('English text')` / `trNodes(...)` (`lib/i18n.ts`, `{0}` là tham số); bản tiếng Việt ở
+    `data/i18n/vi.ts`, key = câu tiếng Anh. Thiếu key thì hiện tiếng Anh. Chữ mới trên giao diện phải bọc `tr` và thêm key.
+    Không ghép câu từ nhiều mảnh `tr` (tiếng Việt khác trật tự từ): một câu = một key, số nhiều tách 2 key.
+  - Bài học tiếng Việt: `data/lessons/vi/<bài>.ts` (`LessonVi`: cùng số block, cùng thứ tự, chỉ chữ; code/test/id lấy từ bản
+    tiếng Anh), đăng ký trong `data/lessons/vi/index.ts`. Block lệch với bản tiếng Anh thì bài đó tự hiện tiếng Anh, nên sửa bài
+    tiếng Anh phải sửa luôn bản tiếng Việt. Chỉ dịch khóa System Design và DSA; khóa khác giữ tiếng Anh.
+  - **Giữ nguyên tiếng Anh các thuật ngữ quan trọng**: System Design, Big O, Hash Map, Two Pointers, Sliding Window, Stack,
+    Binary Search, Linked List, Tree, Heap, Graph, DP, TCP/UDP/TLS/HTTP/DNS, latency, bandwidth, round trip, cache,
+    load balancer, replication, index, transaction, thread, process, deadlock, test case, flashcard, quiz… và tên bài NeetCode.
+    Khóa glossary `[[key|chữ hiển thị]]` giữ key tiếng Anh, chỉ dịch chữ hiển thị.
 - Thuật ngữ khó trong bài: đánh dấu `[[key]]` hoặc `[[key|chữ hiển thị]]`, và thêm vào
   `frontend/src/data/lessons/glossary.ts` dạng `{ area, en, example }`: giải thích tiếng Anh dễ hiểu +
   **một ví dụ thực tế**. `area` là nhóm của từ.

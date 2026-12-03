@@ -18,6 +18,7 @@ import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import { EASE_OUT } from '@/lib/motion'
 import { getProblemInfo } from '@/data/roadmap/neetcode'
 import type { TaskReference } from '@/data/roadmap/types'
+import { tr } from '@/lib/i18n'
 
 const DIFFICULTY_DOT = { easy: 'bg-easy', medium: 'bg-medium', hard: 'bg-hard' } as const
 
@@ -63,7 +64,7 @@ export function QuizItem({ question, answer }: { question: string; answer: strin
           <InlineCode text={question} />
         </span>
         <span className="shrink-0 rounded-full bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-700 dark:text-sky-300">
-          {isOpen ? 'Hide' : 'Answer'}
+          {isOpen ? tr('Hide') : tr('Answer')}
         </span>
       </button>
       <AnimatePresence initial={false}>
@@ -132,7 +133,7 @@ export function TheoryCard({ reference, isOpenByDefault = true, headerExtra, onO
           >
             <div data-card-body className="border-t border-sky-500/15 px-4 pb-4 pt-4">
               {reference.recognize && (
-                <Section icon={ScanSearch} title={reference.recognizeTitle ?? 'Spot it when you see'}>
+                <Section icon={ScanSearch} title={reference.recognizeTitle ?? tr('Spot it when you see')}>
                   <div className="flex flex-wrap gap-2">
                     {reference.recognize.map((signal) => (
                       <span key={signal} className="rounded-lg bg-sky-500/10 px-2.5 py-1.5 text-xs leading-snug text-sky-800 dark:text-sky-200">
@@ -143,7 +144,7 @@ export function TheoryCard({ reference, isOpenByDefault = true, headerExtra, onO
                 </Section>
               )}
 
-              <Section icon={Layers} title="How it works">
+              <Section icon={Layers} title={tr('How it works')}>
                 <ul className="space-y-2 text-sm leading-relaxed">
                   {reference.points.map((point) => (
                     <li key={point} className="flex gap-2.5">
@@ -157,7 +158,7 @@ export function TheoryCard({ reference, isOpenByDefault = true, headerExtra, onO
               </Section>
 
               {reference.complexity && (
-                <Section icon={Gauge} title={reference.tableTitle ?? 'Cost'}>
+                <Section icon={Gauge} title={reference.tableTitle ?? tr('Cost')}>
                   <div className="overflow-hidden rounded-xl border border-border">
                     <table className="w-full text-sm">
                       <tbody className="divide-y divide-border/60">
@@ -179,13 +180,13 @@ export function TheoryCard({ reference, isOpenByDefault = true, headerExtra, onO
               )}
 
               {reference.example && (
-                <Section icon={BookOpen} title="Example">
+                <Section icon={BookOpen} title={tr('Example')}>
                   <MarkdownPreview content={`\`\`\`${reference.exampleLang ?? 'python'}\n${reference.example}\n\`\`\``} />
                 </Section>
               )}
 
               {reference.pitfalls && (
-                <Section icon={TriangleAlert} title="Common mistakes" tone="text-amber-600 dark:text-amber-400">
+                <Section icon={TriangleAlert} title={tr('Common mistakes')} tone="text-amber-600 dark:text-amber-400">
                   <ul className="space-y-2">
                     {reference.pitfalls.map((p) => (
                       <li key={p.title} className="rounded-xl border border-amber-500/20 bg-amber-500/[0.05] px-3.5 py-2.5 text-sm">
@@ -202,7 +203,7 @@ export function TheoryCard({ reference, isOpenByDefault = true, headerExtra, onO
               )}
 
               {reference.interview && (
-                <Section icon={Target} title="In interviews">
+                <Section icon={Target} title={tr('In interviews')}>
                   <p className="text-sm leading-relaxed">
                     <InlineCode text={reference.interview.when} />
                   </p>
@@ -229,7 +230,7 @@ export function TheoryCard({ reference, isOpenByDefault = true, headerExtra, onO
               )}
 
               {reference.inWork && (
-                <Section icon={Briefcase} title="In real work">
+                <Section icon={Briefcase} title={tr('In real work')}>
                   <ul className="space-y-1.5 text-sm leading-relaxed">
                     {reference.inWork.map((use) => (
                       <li key={use} className="flex gap-2.5">
@@ -244,7 +245,7 @@ export function TheoryCard({ reference, isOpenByDefault = true, headerExtra, onO
               )}
 
               {reference.quiz && (
-                <Section icon={CircleHelp} title="Check yourself">
+                <Section icon={CircleHelp} title={tr('Check yourself')}>
                   <ul className="space-y-2">
                     {reference.quiz.map((q) => (
                       <QuizItem key={q.question} question={q.question} answer={q.answer} />
@@ -267,7 +268,7 @@ export function TheoryCard({ reference, isOpenByDefault = true, headerExtra, onO
                         : 'bg-foreground/[0.06] text-muted-foreground hover:text-foreground hover:bg-foreground/[0.12]'
                     )}
                   >
-                    {i === 0 ? 'Read' : 'Go deeper'}: {s.label}
+                    {i === 0 ? tr('Read') : tr('Go deeper')}: {s.label}
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 ))}

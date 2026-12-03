@@ -8,6 +8,7 @@ import type { StudyDay } from '@/data/roadmap/studyDays'
 import type { NoteTopic } from '@/data/roadmap/topics'
 import type { RoadmapNote } from '@/hooks/useRoadmapNotes'
 import type { RoadmapResource } from '@/hooks/useRoadmapResources'
+import { tr } from '@/lib/i18n'
 
 const SCRATCH_KEY = 'scratchpad'
 const SCRATCH_STARTER = `# Scratchpad: try anything here
@@ -45,7 +46,7 @@ export function SidePanel({ day, hasNotes, isOwner, notes, isNotesReady, resourc
         onClick={onRequestSignIn}
         className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-6 text-sm text-muted-foreground hover:text-foreground hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
       >
-        <Lock className="h-4 w-4" /> Sign in for notes and the scratchpad
+        <Lock className="h-4 w-4" /> {tr('Sign in for notes and the scratchpad')}
       </motion.button>
     )
   }
@@ -55,7 +56,7 @@ export function SidePanel({ day, hasNotes, isOwner, notes, isNotesReady, resourc
       {hasNotes && (
         <>
       <motion.section {...appear(0)}>
-        <Title>Notes</Title>
+        <Title>{tr('Notes')}</Title>
         {isNotesReady ? (
           <DayNotes key={day.key} day={day.key} notes={notes.filter((n) => day.dates.includes(n.day))} suggestedTopics={suggestedTopics} />
         ) : (
@@ -63,16 +64,16 @@ export function SidePanel({ day, hasNotes, isOwner, notes, isNotesReady, resourc
         )}
       </motion.section>
       <motion.section {...appear(1)}>
-        <Title>Resources</Title>
+        <Title>{tr('Resources')}</Title>
         <ResourceList day={day.key} resources={resources.filter((r) => day.dates.includes(r.day))} />
       </motion.section>
         </>
       )}
       <motion.section {...appear(2)}>
-        <Title>Scratchpad</Title>
+        <Title>{tr('Scratchpad')}</Title>
         {isCodeReady ? (
           <CodeCell
-            label="Python scratchpad"
+            label={tr('Python scratchpad')}
             initialCode={SCRATCH_STARTER}
             savedCode={savedCode.get(SCRATCH_KEY)}
             onSave={(code) => onSaveCode(SCRATCH_KEY, code)}

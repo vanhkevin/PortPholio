@@ -18,6 +18,7 @@ import { LessonOutlineSheet } from '@/components/learn/LessonOutline'
 import { LessonFind, type LessonFindRequest } from '@/components/learn/LessonFind'
 import { GLOSSARY } from '@/data/lessons/glossary'
 import type { CalloutTone, Lesson, LessonBlock } from '@/data/lessons/types'
+import { tr, trNodes } from '@/lib/i18n'
 
 const LessonVisual = lazy(() => import('@/components/learn/visuals'))
 
@@ -103,7 +104,7 @@ export function LessonView({
         return (
           <div className={cn('rounded-2xl border px-4 py-3', style.className)}>
             <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest">
-              <style.icon className="h-3.5 w-3.5" /> {style.label}
+              <style.icon className="h-3.5 w-3.5" /> {tr(style.label)}
             </p>
             <div className="text-foreground">
               <MarkdownPreview content={block.md} withGlossary />
@@ -118,7 +119,7 @@ export function LessonView({
               initialCode={block.code}
               savedCode={savedCode.get(codeKey(block.id))}
               onSave={canSave ? (code) => onSaveCode(codeKey(block.id), code) : undefined}
-              title={`Example · ${lesson.title}`}
+              title={tr('Example · {0}', lesson.title)}
               problem={block.caption ? <p className="text-sm text-muted-foreground">{block.caption}</p> : undefined}
             />
             {block.caption && <p className="mt-2 text-xs text-muted-foreground">{block.caption}</p>}
@@ -137,24 +138,24 @@ export function LessonView({
         const help = (
           <div className="mt-3 flex flex-wrap gap-2">
             {block.hint && (
-              <Reveal label="Hint">
+              <Reveal label={tr('Hint')}>
                 <p className="text-sm text-muted-foreground">{block.hint}</p>
               </Reveal>
             )}
-            <Reveal label="Solution">
+            <Reveal label={tr('Solution')}>
               <MarkdownPreview content={`\`\`\`python\n${block.solution}\n\`\`\``} />
             </Reveal>
           </div>
         )
         return (
           <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.04] p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Exercise</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">{tr('Exercise')}</p>
             <h3 className="mt-1 font-display text-lg font-bold">{block.title}</h3>
             <div className="mt-1 mb-3">
               <MarkdownPreview content={block.prompt} withGlossary />
             </div>
             <CodeCell
-              label="Your solution"
+              label={tr('Your solution')}
               initialCode={block.starter}
               savedCode={savedCode.get(codeKey(block.id))}
               tests={block.tests}
@@ -208,7 +209,7 @@ export function LessonView({
         return (
           <div>
             <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-              <Info className="h-3.5 w-3.5" /> Check yourself
+              <Info className="h-3.5 w-3.5" /> {tr('Check yourself')}
             </p>
             <ul className="space-y-2">
               {block.items.map((q) => (
@@ -230,7 +231,7 @@ export function LessonView({
             onClick={onBack}
             className="-ml-2 flex items-center gap-1.5 rounded-full px-2 py-1 text-sm text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
           >
-            <ArrowLeft className="h-4 w-4" /> Back
+            <ArrowLeft className="h-4 w-4" /> {tr('Back')}
           </button>
           <button
             type="button"
@@ -238,21 +239,21 @@ export function LessonView({
             onClick={() => setIsFindOpen(true)}
             className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
           >
-            <Search className="h-4 w-4" /> Find in lesson
+            <Search className="h-4 w-4" /> {tr('Find in lesson')}
           </button>
         </div>
         <p className="mt-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-          Lesson <span>·</span> <Clock className="h-3.5 w-3.5" /> {lesson.minutes} min
+          {tr('Lesson')} <span>·</span> <Clock className="h-3.5 w-3.5" /> {tr('{0} min', lesson.minutes)}
           {exerciseIds.length > 0 && (
             <>
-              <span>·</span> {passedCount}/{exerciseIds.length} {hasMissions ? 'challenges' : 'exercises'}
+              <span>·</span> {tr(hasMissions ? '{0}/{1} challenges' : '{0}/{1} exercises', passedCount, exerciseIds.length)}
             </>
           )}
         </p>
         <h1 className="mt-1 font-display text-3xl font-bold leading-tight">{lesson.title}</h1>
         <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{lesson.summary}</p>
         <p className="mt-3 text-xs text-muted-foreground">
-          Words with a <span className="underline decoration-sky-500/70 decoration-dotted decoration-2 underline-offset-4">dotted line</span> are technical terms — hover over one (or tap it on a phone) to see what it means. Tapping also adds it to your flashcards.
+          {trNodes('Words with a {0} are technical terms — hover over one (or tap it on a phone) to see what it means. Tapping also adds it to your flashcards.', <span className="underline decoration-sky-500/70 decoration-dotted decoration-2 underline-offset-4">{tr('dotted line')}</span>)}
         </p>
         {hasMissions && <AgentBadge passed={passed} savedCode={savedCode} />}
       </motion.div>
@@ -260,7 +261,7 @@ export function LessonView({
       {lesson.videos && lesson.videos.length > 0 && (
         <motion.div variants={listItem} className="mt-6">
           <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <PlayCircle className="h-3.5 w-3.5" /> Best videos
+            <PlayCircle className="h-3.5 w-3.5" /> {tr('Best videos')}
           </p>
           <div className="flex flex-wrap gap-2">
             {lesson.videos.map((v) => (
@@ -287,9 +288,9 @@ export function LessonView({
       {terms.length > 0 && (
         <motion.section id={LESSON_ANCHORS.words} variants={listItem} className="mt-10 scroll-mt-32 border-t border-border pt-6">
           <p className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <Languages className="h-3.5 w-3.5" /> Words in this lesson
+            <Languages className="h-3.5 w-3.5" /> {tr('Words in this lesson')}
           </p>
-          <p className="mb-3 text-xs text-muted-foreground">Plain-English explanations with a real-life example, written by Claude (AI).</p>
+          <p className="mb-3 text-xs text-muted-foreground">{tr('Plain-English explanations with a real-life example, written by Claude (AI).')}</p>
           <dl className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
             {terms.map((key) => (
               <div key={key} className="text-sm">
@@ -298,7 +299,7 @@ export function LessonView({
                   <InlineText text={GLOSSARY[key].en} />
                 </dd>
                 <dd className="mt-0.5 text-[13px] text-muted-foreground/80">
-                  <span className="font-medium">e.g.</span> <InlineText text={GLOSSARY[key].example} />
+                  <span className="font-medium">{tr('e.g.')}</span> <InlineText text={GLOSSARY[key].example} />
                 </dd>
               </div>
             ))}
@@ -307,7 +308,7 @@ export function LessonView({
       )}
 
       <motion.footer id={LESSON_ANCHORS.reading} variants={listItem} className="mt-10 scroll-mt-32 border-t border-border pt-6">
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Further reading</p>
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Further reading')}</p>
         <div className="flex flex-wrap gap-2">
           {lesson.furtherReading.map((l) => (
             <a
@@ -323,12 +324,11 @@ export function LessonView({
         </div>
 
         <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-          <span className="font-semibold text-foreground">How this lesson was made.</span> Written for this app by Claude
-          (Anthropic’s AI), based on the official docs and books in “Further reading” above.{' '}
+          <span className="font-semibold text-foreground">{tr('How this lesson was made.')}</span> {tr('Written for this app by Claude (Anthropic’s AI), based on the official docs and books in “Further reading” above.')}{' '}
           {hasMissions
-            ? 'Missions run inside this page: the companies and servers are invented, and no request leaves your device. Each mission was solved step by step to check it, and every Python example was run.'
-            : 'Every code example was run in Python 3 and its printed output matches the comments; every exercise’s solution passes its tests.'}{' '}
-          Videos are made by their creators and only linked here.
+            ? tr('Missions run inside this page: the companies and servers are invented, and no request leaves your device. Each mission was solved step by step to check it, and every Python example was run.')
+            : tr('Every code example was run in Python 3 and its printed output matches the comments; every exercise’s solution passes its tests.')}{' '}
+          {tr('Videos are made by their creators and only linked here.')}
         </p>
 
         <div id={LESSON_ANCHORS.finish} className="scroll-mt-32" />
@@ -336,7 +336,7 @@ export function LessonView({
           <div className="mt-8">
             <LessonTestCard
               id={lesson.id}
-              title={`Test: ${lesson.title}`}
+              title={tr('Test: {0}', lesson.title)}
               test={LESSON_TESTS[lesson.id]}
               canSave={canSave}
               passed={passed}
@@ -349,7 +349,7 @@ export function LessonView({
         )}
         {isTaskDone === false && isTestPending ? (
           <p className="mt-4 flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-3.5 text-sm text-muted-foreground">
-            <ClipboardCheck className="h-4 w-4" /> Pass the test above to finish this lesson
+            <ClipboardCheck className="h-4 w-4" /> {tr('Pass the test above to finish this lesson')}
           </p>
         ) : isTaskDone !== null && (
           <motion.button
@@ -363,12 +363,12 @@ export function LessonView({
                 : 'bg-foreground text-background hover:bg-foreground/85'
             )}
           >
-            <Check className="h-4 w-4" /> {isTaskDone ? 'Lesson done' : 'Mark lesson as done'}
+            <Check className="h-4 w-4" /> {isTaskDone ? tr('Lesson done') : tr('Mark lesson as done')}
           </motion.button>
         )}
 
         {(previous || next) && (
-          <nav aria-label="Other lessons" className="mt-8 grid grid-cols-2 gap-3">
+          <nav aria-label={tr('Other lessons')} className="mt-8 grid grid-cols-2 gap-3">
             {previous ? (
               <button
                 type="button"
@@ -376,7 +376,7 @@ export function LessonView({
                 className="group rounded-2xl border border-border p-3 text-left hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
               >
                 <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  <ChevronLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" /> Previous
+                  <ChevronLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" /> {tr('Previous')}
                 </span>
                 <span className="mt-1 block text-sm font-semibold leading-snug">{previous.title}</span>
               </button>
@@ -390,7 +390,7 @@ export function LessonView({
                 className="group rounded-2xl border border-border p-3 text-right hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
               >
                 <span className="flex items-center justify-end gap-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  Next <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  {tr('Next')}{' '}<ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
                 <span className="mt-1 block text-sm font-semibold leading-snug">{next.title}</span>
               </button>

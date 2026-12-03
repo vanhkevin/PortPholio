@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { EASE_OUT, SPRING, listItem } from '@/lib/motion'
 import { TOPICS } from '@/data/roadmap/topics'
 import type { RoadmapTask } from '@/data/roadmap/types'
+import { tr } from '@/lib/i18n'
 
 const DIFFICULTY_CLASS = {
   easy: 'text-easy',
@@ -40,7 +41,7 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
         type="button"
         role="checkbox"
         aria-checked={isDone}
-        aria-label={`Mark "${task.title}" as ${isDone ? 'not done' : 'done'}`}
+        aria-label={isDone ? tr('Mark "{0}" as not done', tr(task.title)) : tr('Mark "{0}" as done', tr(task.title))}
         onClick={() => onToggle(task.id, !isDone)}
         whileTap={{ scale: 0.82 }}
         className="-m-2 p-2 shrink-0"
@@ -73,7 +74,7 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2">
           <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            {TOPICS[task.kind].label}
+            {tr(TOPICS[task.kind].label)}
           </span>
           {task.difficulty && (
             <span className={cn('text-[10px] font-semibold uppercase tracking-widest', DIFFICULTY_CLASS[task.difficulty])}>
@@ -82,9 +83,9 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
           )}
         </div>
         <p className={cn('text-[15px] leading-snug mt-0.5 transition-colors duration-300', isDone && 'text-muted-foreground line-through decoration-foreground/30')}>
-          {task.title}
+          {tr(task.title)}
         </p>
-        {showLock && <p className="mt-0.5 text-xs text-muted-foreground">{task.isWeekTest ? 'Pass the week test below to tick this.' : 'Pass the day test below to tick this.'}</p>}
+        {showLock && <p className="mt-0.5 text-xs text-muted-foreground">{task.isWeekTest ? tr('Pass the week test below to tick this.') : tr('Pass the day test below to tick this.')}</p>}
         {(task.links.length > 0 || (task.lessonId && onOpenLesson)) && (
           <div className="flex flex-wrap gap-2 mt-2">
             {task.lessonId && onOpenLesson && (
@@ -94,7 +95,7 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
                 className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-xs font-semibold text-background hover:bg-foreground/85 transition-colors"
               >
                 <GraduationCap className="h-3.5 w-3.5" />
-                Open lesson
+                {tr('Open lesson')}
               </button>
             )}
             {task.links.map((l) => (
@@ -113,7 +114,7 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
               <button
                 type="button"
                 onClick={onToggleReview}
-                title={isReviewScheduled ? 'Cancel the scheduled reviews' : 'Schedule reviews in 3, 7 and 30 days'}
+                title={isReviewScheduled ? tr('Cancel the scheduled reviews') : tr('Schedule reviews in 3, 7 and 30 days')}
                 className={cn(
                   'inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
                   isReviewScheduled
@@ -122,7 +123,7 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
                 )}
               >
                 {isReviewScheduled ? <CalendarClock className="h-3.5 w-3.5" /> : <RotateCcw className="h-3.5 w-3.5" />}
-                {isReviewScheduled ? 'Review set' : 'Missed it'}
+                {isReviewScheduled ? tr('Review set') : tr('Missed it')}
               </button>
             )}
             {readingSlug && (
@@ -138,7 +139,7 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
                 )}
               >
                 <Code2 className="h-3.5 w-3.5" />
-                Read the code
+                {tr('Read the code')}
               </button>
             )}
             {showTheoryToggle && task.reference && (
@@ -152,7 +153,7 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
                 )}
               >
                 <BookOpen className="h-3.5 w-3.5" />
-                Theory
+                {tr('Theory')}
               </button>
             )}
           </div>

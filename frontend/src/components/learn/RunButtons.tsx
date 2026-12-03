@@ -3,6 +3,7 @@ import { CloudUpload, Loader2, Play } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { RunMode } from '@/components/learn/CaseResults'
 import type { RunResult } from '@/lib/pythonRunner'
+import { tr } from '@/lib/i18n'
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 export const MOD_KEY = IS_MAC ? '⌘' : 'Ctrl'
@@ -39,14 +40,14 @@ export function RunButtons({ state, isExercise, onAfterRun }: RunButtonsProps) {
         whileTap={{ scale: 0.95 }}
         onClick={() => void handle(state.run)}
         disabled={state.isRunning}
-        title={`Run (${MOD_KEY}+Enter)`}
+        title={tr('Run ({0}+Enter)', MOD_KEY)}
         className={cn(
           'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60',
           isExercise ? 'bg-white/10 text-white hover:bg-white/[0.16]' : 'bg-emerald-700 text-white hover:bg-emerald-800'
         )}
       >
         {state.isRunning && state.mode === 'run' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
-        Run
+        {tr('Run')}
       </motion.button>
       {isExercise && (
         <motion.button
@@ -54,11 +55,11 @@ export function RunButtons({ state, isExercise, onAfterRun }: RunButtonsProps) {
           whileTap={{ scale: 0.95 }}
           onClick={() => void handle(state.submit)}
           disabled={state.isRunning}
-          title={`Submit (${MOD_KEY}+Shift+Enter)`}
+          title={tr('Submit ({0}+Shift+Enter)', MOD_KEY)}
           className="flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors disabled:opacity-60"
         >
           {state.isRunning && state.mode === 'submit' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CloudUpload className="h-3.5 w-3.5" />}
-          Submit
+          {tr('Submit')}
         </motion.button>
       )}
     </>

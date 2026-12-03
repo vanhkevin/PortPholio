@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { TaskItem } from '@/components/roadmap/TaskItem'
 import { formatStudyTime, type StudyDay } from '@/data/roadmap/studyDays'
+import { tr } from '@/lib/i18n'
 
 interface DayCardProps {
   day: StudyDay
@@ -30,10 +31,10 @@ export function DayCard({ day, doneIds, isToday, onToggle, onOpen }: DayCardProp
       >
         <span className="min-w-0">
           <span className="block text-xs font-semibold uppercase tracking-widest">
-            Plan day {day.number} · {formatStudyTime(day.minutes)}
-            {isToday && <span className="ml-2 text-emerald-500">Today</span>}
+            {tr('Plan day')}{' '}{day.number} · {formatStudyTime(day.minutes)}
+            {isToday && <span className="ml-2 text-emerald-500">{tr('Today')}</span>}
           </span>
-          <span className="mt-0.5 block text-sm font-semibold leading-snug">{day.title}</span>
+          <span className="mt-0.5 block text-sm font-semibold leading-snug">{tr(day.title)}</span>
         </span>
         <span className="flex shrink-0 items-center gap-2 text-[11px] font-mono text-muted-foreground group-hover:text-foreground">
           {`${done}/${day.tasks.length}`}
@@ -41,7 +42,7 @@ export function DayCard({ day, doneIds, isToday, onToggle, onOpen }: DayCardProp
         </span>
       </button>
       {day.tasks.length === 0 ? (
-        <p className="pt-3 text-sm text-muted-foreground">Rest day.</p>
+        <p className="pt-3 text-sm text-muted-foreground">{tr('Rest day.')}</p>
       ) : (
         <ul className="divide-y divide-border/40">
           {day.tasks.map((task) => (

@@ -3,6 +3,7 @@ import { Bell, BellOff } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SPRING } from '@/lib/motion'
 import { usePushReminders } from '@/hooks/usePushReminders'
+import { tr } from '@/lib/i18n'
 
 const HINTS = {
   'needs-install': 'Open this page in Safari, tap Share → Add to Home Screen, then turn reminders on from the installed app.',
@@ -20,14 +21,14 @@ export function ReminderToggle() {
       <div className="flex items-center gap-3">
         {isOn ? <Bell className="h-5 w-5 text-emerald-500" /> : <BellOff className="h-5 w-5 text-muted-foreground" />}
         <div className="flex-1">
-          <p className="text-sm font-semibold">Daily reminder</p>
-          <p className="text-xs text-muted-foreground">20:00 if today's tasks or reviews are not done</p>
+          <p className="text-sm font-semibold">{tr('Daily reminder')}</p>
+          <p className="text-xs text-muted-foreground">{tr('20:00 if today\'s tasks or reviews are not done')}</p>
         </div>
         <button
           type="button"
           role="switch"
           aria-checked={isOn}
-          aria-label="Daily reminder"
+          aria-label={tr('Daily reminder')}
           disabled={!isAvailable || isBusy}
           onClick={() => void (isOn ? disable() : enable())}
           className={cn(
@@ -42,7 +43,7 @@ export function ReminderToggle() {
           />
         </button>
       </div>
-      {status in HINTS && <p className="mt-3 text-xs text-muted-foreground">{HINTS[status as keyof typeof HINTS]}</p>}
+      {status in HINTS && <p className="mt-3 text-xs text-muted-foreground">{tr(HINTS[status as keyof typeof HINTS])}</p>}
       {error && <p className="mt-3 text-xs text-hard">{error}</p>}
     </div>
   )

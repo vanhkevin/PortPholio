@@ -10,6 +10,7 @@ import { PHASES, TARGETS, WEEKS } from '@/data/roadmap/plan'
 import { getPhaseTasks, getProgress, toPercent } from '@/lib/roadmapStats'
 import { STUDY_DAYS, STUDY_DAY_COUNT, formatDayRange, getWeekDays, type StudyDay } from '@/data/roadmap/studyDays'
 import { EASE_OUT } from '@/lib/motion'
+import { tr } from '@/lib/i18n'
 
 const reveal = {
   initial: { opacity: 0, y: 24 },
@@ -46,9 +47,9 @@ export function PlanView({ doneIds, today, onToggle, onOpenDay, currentDay, sess
   const totalMinutes = sessions.reduce((sum, s) => sum + s.minutes, 0)
   const weekMinutes = sessions.filter((s) => s.day >= weekStart && s.day <= today).reduce((sum, s) => sum + s.minutes, 0)
   const studyStats = [
-    { label: 'Total focus', value: formatMinutes(totalMinutes) },
-    { label: 'This week', value: formatMinutes(weekMinutes) },
-    { label: 'Sessions', value: String(sessions.length) },
+    { label: tr('Total focus'), value: formatMinutes(totalMinutes) },
+    { label: tr('This week'), value: formatMinutes(weekMinutes) },
+    { label: tr('Sessions'), value: String(sessions.length) },
   ]
 
   return (
@@ -61,18 +62,18 @@ export function PlanView({ doneIds, today, onToggle, onOpenDay, currentDay, sess
             {studyStats.map((stat) => (
               <div key={stat.label} className="px-3 py-4 text-center">
                 <p className="font-display text-xl font-bold md:text-2xl">{stat.value}</p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{stat.label}</p>
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{tr(stat.label)}</p>
               </div>
             ))}
           </motion.section>
 
           <motion.section {...reveal}>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">Days completed</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">{tr('Days completed')}</p>
             <ActivityHeatmap doneIds={doneIds} currentDay={currentDay} />
           </motion.section>
 
           <motion.section {...reveal} className="mt-12">
-            <SectionLabel eyebrow={`GOAL · ${STUDY_DAY_COUNT} DAYS`} title="Targets" />
+            <SectionLabel eyebrow={tr('GOAL · {0} DAYS', STUDY_DAY_COUNT)} title={tr('Targets')} />
             <ul className="divide-y divide-border/50">
               {TARGETS.map((t) => (
                 <TaskItem key={t.id} task={t} isDone={doneIds.has(t.id)} onToggle={onToggle} />
@@ -87,10 +88,10 @@ export function PlanView({ doneIds, today, onToggle, onOpenDay, currentDay, sess
             return (
               <motion.section key={phase.id} {...reveal} className="mt-14">
                 <SectionLabel
-                  eyebrow={`${phase.label ?? `PHASE ${phase.number}`} · ${range.toUpperCase()}`}
-                  title={phase.title}
+                  eyebrow={`${phase.label ? tr(phase.label) : tr('PHASE {0}', phase.number)} · ${range.toUpperCase()}`}
+                  title={tr(phase.title)}
                 />
-                <p className="text-sm text-muted-foreground">{phase.goal}</p>
+                <p className="text-sm text-muted-foreground">{tr(phase.goal)}</p>
                 <div className="flex items-center gap-3 mt-3 mb-2">
                   <ProgressBar percent={percent} />
                   <span className="text-[11px] font-mono text-muted-foreground w-10 text-right">{percent}%</span>
@@ -102,7 +103,7 @@ export function PlanView({ doneIds, today, onToggle, onOpenDay, currentDay, sess
                   ))}
                 </div>
 
-                <p className="text-[11px] uppercase tracking-widest text-muted-foreground mt-6 mb-1">Self-check: I can…</p>
+                <p className="text-[11px] uppercase tracking-widest text-muted-foreground mt-6 mb-1">{tr('Self-check: I can…')}</p>
                 <ul className="divide-y divide-border/40">
                   {phase.selfCheck.map((t) => (
                     <TaskItem key={t.id} task={t} isDone={doneIds.has(t.id)} onToggle={onToggle} />

@@ -9,6 +9,7 @@ import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import { scrollToAnchor } from '@/components/learn/LessonOutline'
 import { getPrimerLink } from '@/data/lessons'
 import type { Primer } from '@/data/lessons/types'
+import { tr } from '@/lib/i18n'
 
 interface LearnFirstProps {
   primer: Primer
@@ -56,7 +57,7 @@ export function LearnFirst({ primer, hasLessonLink = true }: LearnFirstProps) {
         )}
       >
         <BookOpen className="h-3.5 w-3.5" />
-        Learn first
+        {tr('Learn first')}
         <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', isOpen && 'rotate-180')} />
       </button>
       <AnimatePresence initial={false}>
@@ -78,7 +79,7 @@ export function LearnFirst({ primer, hasLessonLink = true }: LearnFirstProps) {
                 >
                   <BookOpen className="mt-px h-3.5 w-3.5 shrink-0" />
                   <span className="min-w-0">
-                    Read it in the lesson: {link.label}
+                    {tr('Read it in the lesson:')}{' '}{link.label}
                     {!location.pathname.endsWith(`/${link.lessonId}`) && ` · ${link.lessonTitle}`}
                   </span>
                 </button>
@@ -99,7 +100,7 @@ export function LearnFirst({ primer, hasLessonLink = true }: LearnFirstProps) {
               className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-background shadow-lg hover:bg-foreground/85 transition-colors"
             >
               <ArrowDown className="h-4 w-4" />
-              Back to the question
+              {tr('Back to the question')}
             </motion.button>
           </div>,
           document.body

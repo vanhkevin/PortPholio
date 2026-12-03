@@ -7,6 +7,7 @@ import { appear, listContainer, listItem } from '@/lib/motion'
 import { TOPICS, TOPIC_ORDER, type NoteTopic } from '@/data/roadmap/topics'
 import type { RoadmapNote } from '@/hooks/useRoadmapNotes'
 import type { RoadmapResource } from '@/hooks/useRoadmapResources'
+import { tr } from '@/lib/i18n'
 
 interface NotesViewProps {
   isOwner: boolean
@@ -29,7 +30,7 @@ export function NotesView({ isOwner, isLoading, notes, resources, onOpenDay, onR
         onClick={onRequestSignIn}
         className="w-full flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-10 text-sm text-muted-foreground hover:text-foreground hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
       >
-        <Lock className="h-4 w-4" /> Notes are private. Sign in to see them.
+        <Lock className="h-4 w-4" /> {tr('Notes are private. Sign in to see them.')}
       </motion.button>
     )
   }
@@ -57,7 +58,7 @@ export function NotesView({ isOwner, isLoading, notes, resources, onOpenDay, onR
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search notes and resources"
+          placeholder={tr('Search notes and resources')}
           className="flex-1 bg-transparent text-base outline-none"
         />
       </motion.label>
@@ -65,11 +66,11 @@ export function NotesView({ isOwner, isLoading, notes, resources, onOpenDay, onR
       {usedTopics.length > 0 && (
         <motion.div {...appear(1)} className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
           <button type="button" onClick={() => setTopic('all')} className={chip(topic === 'all')}>
-            All · {notes.length}
+            {tr('All ·')}{' '}{notes.length}
           </button>
           {usedTopics.map((t) => (
             <button key={t} type="button" onClick={() => setTopic(t)} className={chip(topic === t)}>
-              {TOPICS[t].label} · {notes.filter((n) => n.topic === t).length}
+              {tr(TOPICS[t].label)} · {notes.filter((n) => n.topic === t).length}
             </button>
           ))}
         </motion.div>
@@ -78,7 +79,7 @@ export function NotesView({ isOwner, isLoading, notes, resources, onOpenDay, onR
       {isLoading && <div className="mt-4 h-32 rounded-2xl bg-foreground/[0.04] animate-pulse" />}
       {!isLoading && days.length === 0 && (
         <p className="mt-8 text-center text-sm text-muted-foreground">
-          {q || topic !== 'all' ? 'Nothing matches.' : 'No notes yet. Write one from the Today tab.'}
+          {q || topic !== 'all' ? tr('Nothing matches.') : tr('No notes yet. Write one from the Today tab.')}
         </p>
       )}
 
@@ -106,9 +107,9 @@ export function NotesView({ isOwner, isLoading, notes, resources, onOpenDay, onR
                 >
                   <span className="flex items-center gap-2">
                     <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest', TOPICS[n.topic].chipClass)}>
-                      {TOPICS[n.topic].label}
+                      {tr(TOPICS[n.topic].label)}
                     </span>
-                    <span className="font-semibold text-sm truncate">{n.title || 'Untitled'}</span>
+                    <span className="font-semibold text-sm truncate">{n.title || tr('Untitled')}</span>
                   </span>
                   <span className="mt-1 block text-sm text-muted-foreground line-clamp-2 whitespace-pre-line">{n.content}</span>
                 </button>

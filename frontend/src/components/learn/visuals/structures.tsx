@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { ArrayRow } from './arrays'
 import { VisualCard, VisualInput, parseNumbers, useStepper } from './Player'
+import { tr } from '@/lib/i18n'
 
 // ── Min-heap: push sifts up, pop sifts down ──────────────────────────────────
 
@@ -27,7 +28,7 @@ function simulateHeap(values: number[], pops: number): HeapFrame[] {
   values.forEach((value, id) => {
     heap.push({ id, value })
     let i = heap.length - 1
-    snap([i], `heappush(${value}): add it at the end of the list (index ${i}).`)
+    snap([i], tr('heappush({0}): add it at the end of the list (index {1}).', value, i))
     while (i > 0) {
       const parent = (i - 1) >> 1
       if (heap[parent].value <= heap[i].value) {
@@ -46,11 +47,11 @@ function simulateHeap(values: number[], pops: number): HeapFrame[] {
     popped.push(top)
     const last = heap.pop()
     if (heap.length === 0 || !last) {
-      snap([], `heappop() → ${top}. The heap is empty now.`)
+      snap([], tr('heappop() → {0}. The heap is empty now.', top))
       break
     }
     heap[0] = last
-    snap([0], `heappop() → ${top} (always h[0]). Move the last item ${last.value} to the top.`)
+    snap([0], tr('heappop() → {0} (always h[0]). Move the last item {1} to the top.', top, last.value))
     let i = 0
     for (;;) {
       const l = 2 * i + 1
@@ -89,7 +90,7 @@ export function HeapVisual({ caption }: { caption?: string }) {
 
   return (
     <VisualCard
-      title="Min-heap"
+      title={tr('Min-heap')}
       caption={caption}
       stepper={f ? stepper : undefined}
       inputs={
@@ -98,11 +99,11 @@ export function HeapVisual({ caption }: { caption?: string }) {
           <VisualInput label="pops" value={popsText} onChange={setPopsText} width="w-12" type="number" />
         </>
       }
-      note={f?.note ?? 'Type some numbers to push.'}
+      note={f?.note ?? tr('Type some numbers to push.')}
     >
       {f && (
         <>
-          <svg viewBox={`0 0 ${HEAP_WIDTH} ${levels * 56 + 10}`} className="mx-auto w-full max-w-md" role="img" aria-label="Heap as a tree">
+          <svg viewBox={`0 0 ${HEAP_WIDTH} ${levels * 56 + 10}`} className="mx-auto w-full max-w-md" role="img" aria-label={tr('Heap as a tree')}>
             {f.items.map((_, i) =>
               i === 0 ? null : (
                 <line
@@ -131,7 +132,7 @@ export function HeapVisual({ caption }: { caption?: string }) {
           </svg>
           <div className="mt-3 space-y-2">
             <ArrayRow label="h" values={f.items.map((x) => x.value)} showIndex tone={(i) => (f.marked.includes(i) ? 'current' : i === 0 ? 'match' : 'normal')} />
-            {f.popped.length > 0 && <p className="pl-16 font-mono text-xs text-muted-foreground">popped: [{f.popped.join(', ')}] — always in sorted order</p>}
+            {f.popped.length > 0 && <p className="pl-16 font-mono text-xs text-muted-foreground">{tr('popped: [{0}] — always in sorted order', f.popped.join(', '))}</p>}
           </div>
         </>
       )}
@@ -156,7 +157,7 @@ export function CallStackVisual({ caption }: { caption?: string }) {
     frames.push({
       stack: stack.map((s) => ({ ...s })),
       returned: null,
-      note: k === 1 ? `factorial(1) is the base case: it returns 1 right away. ${n} calls are waiting on the stack now.` : `factorial(${k}) needs factorial(${k - 1}) first, so it waits and a new call goes on top of the stack.`,
+      note: k === 1 ? tr('factorial(1) is the base case: it returns 1 right away. {0} calls are waiting on the stack now.', n) : tr('factorial({0}) needs factorial({1}) first, so it waits and a new call goes on top of the stack.', k, k - 1),
     })
   }
   let value = 1
@@ -165,14 +166,14 @@ export function CallStackVisual({ caption }: { caption?: string }) {
     stack.pop()
     value *= k
     stack[stack.length - 1].result = value
-    frames.push({ stack: stack.map((s) => ({ ...s })), returned: value / k, note: `factorial(${k - 1}) returned ${value / k} and left the stack. factorial(${k}) = ${k} × ${value / k} = ${value}.` })
+    frames.push({ stack: stack.map((s) => ({ ...s })), returned: value / k, note: tr('factorial({0}) returned {1} and left the stack. factorial({2}) = {3} × {4} = {5}.', k - 1, value / k, k, k, value / k, value) })
   }
-  frames.push({ stack: [], returned: value, note: `The last call returns ${value}. The stack was ${n} calls deep: recursion uses O(n) memory here.` })
+  frames.push({ stack: [], returned: value, note: tr('The last call returns {0}. The stack was {1} calls deep: recursion uses O(n) memory here.', value, n) })
   const stepper = useStepper(frames.length)
   const f = frames[stepper.index]
 
   return (
-    <VisualCard title="The call stack" caption={caption} stepper={stepper} inputs={<VisualInput label="factorial n" value={nText} onChange={setNText} width="w-12" type="number" />} note={f.note}>
+    <VisualCard title={tr('The call stack')} caption={caption} stepper={stepper} inputs={<VisualInput label="factorial n" value={nText} onChange={setNText} width="w-12" type="number" />} note={f.note}>
       <div className="mx-auto flex min-h-56 max-w-xs flex-col-reverse justify-start gap-1.5 rounded-xl border-2 border-t-0 border-dashed border-border px-2 pb-2 pt-4">
         <AnimatePresence initial={false}>
           {f.stack.map((entry, i) => {
@@ -189,15 +190,15 @@ export function CallStackVisual({ caption }: { caption?: string }) {
                   isTop ? 'bg-sky-500 text-white' : 'bg-foreground/[0.07]'
                 )}
               >
-                <span>factorial({entry.n})</span>
-                <span className="text-xs opacity-80">{entry.result !== undefined && isTop ? `= ${entry.result}` : entry.n === 1 ? '' : `waits for factorial(${entry.n - 1})`}</span>
+                <span>{tr('factorial(')}{entry.n})</span>
+                <span className="text-xs opacity-80">{entry.result !== undefined && isTop ? `= ${entry.result}` : entry.n === 1 ? '' : tr('waits for factorial({0})', entry.n - 1)}</span>
               </motion.div>
             )
           })}
         </AnimatePresence>
-        {f.stack.length === 0 && <p className="py-4 text-center font-mono text-sm font-semibold text-emerald-600 dark:text-emerald-400">result = {f.returned}</p>}
+        {f.stack.length === 0 && <p className="py-4 text-center font-mono text-sm font-semibold text-emerald-600 dark:text-emerald-400">{tr('result =')}{' '}{f.returned}</p>}
       </div>
-      <p className="mt-1 text-center text-[11px] text-muted-foreground">top of the stack = the call that is running</p>
+      <p className="mt-1 text-center text-[11px] text-muted-foreground">{tr('top of the stack = the call that is running')}</p>
     </VisualCard>
   )
 }
@@ -227,8 +228,8 @@ export function DynamicArrayVisual({ caption }: { caption?: string }) {
       copies,
       note:
         resizedFrom !== null
-          ? `append(${size}): no free slot! Get a bigger block (${capacity} slots) and copy the ${size - 1} old item${size - 1 === 1 ? '' : 's'} — O(n) this time.`
-          : `append(${size}): there is a free slot, so just write it — O(1).`,
+          ? tr('append({0}): no free slot! Get a bigger block ({1} slots) and copy the {2} old item{3} — O(n) this time.', size, capacity, size - 1, size - 1 === 1 ? '' : 's')
+          : tr('append({0}): there is a free slot, so just write it — O(1).', size),
     })
   }
   const stepper = useStepper(frames.length)
@@ -236,7 +237,7 @@ export function DynamicArrayVisual({ caption }: { caption?: string }) {
   const average = (f.size + f.copies) / f.size
 
   return (
-    <VisualCard title="list.append and resizing" caption={caption} stepper={stepper} inputs={<VisualInput label="appends" value={countText} onChange={setCountText} width="w-14" type="number" />} note={f.note}>
+    <VisualCard title={tr('list.append and resizing')} caption={caption} stepper={stepper} inputs={<VisualInput label="appends" value={countText} onChange={setCountText} width="w-14" type="number" />} note={f.note}>
       <div className="flex flex-wrap gap-1">
         {Array.from({ length: f.capacity }, (_, i) => (
           <motion.div
@@ -266,7 +267,7 @@ export function DynamicArrayVisual({ caption }: { caption?: string }) {
         ))}
       </div>
       <p className="mt-2 text-center text-xs text-muted-foreground">
-        Work per append on average: <b className="text-foreground">{average.toFixed(2)}</b> steps — it stays small, so append is O(1) amortized.
+        {tr('Work per append on average: {0} steps — it stays small, so append is O(1) amortized.', average.toFixed(2))}
       </p>
     </VisualCard>
   )
@@ -301,8 +302,8 @@ export function HashTableVisual({ caption }: { caption?: string }) {
       placed: slot,
       note:
         probes.length === 1
-          ? `hash("${key}") = ${codes} = ${h}; ${h} % ${SLOTS} = ${probes[0]}. Slot ${probes[0]} is free → stored there in one step.`
-          : `hash("${key}") % ${SLOTS} = ${probes[0]}, but that slot is taken — a collision! Try the next slots (${probes.join(' → ')}) until one is free.`,
+          ? tr('hash("{0}") = {1} = {2}; {3} % {4} = {5}. Slot {6} is free → stored there in one step.', key, codes, h, h, SLOTS, probes[0], probes[0])
+          : tr('hash("{0}") % {1} = {2}, but that slot is taken — a collision! Try the next slots ({3}) until one is free.', key, SLOTS, probes[0], probes.join(' → ')),
     })
   }
   const stepper = useStepper(Math.max(frames.length, 1))
@@ -310,11 +311,11 @@ export function HashTableVisual({ caption }: { caption?: string }) {
 
   return (
     <VisualCard
-      title="Inside a hash table"
-      caption={caption ?? 'A toy hash (sum of character codes) with 8 slots. Python’s real hash and probing are smarter, but the idea is the same.'}
+      title={tr('Inside a hash table')}
+      caption={caption ?? tr('A toy hash (sum of character codes) with 8 slots. Python’s real hash and probing are smarter, but the idea is the same.')}
       stepper={f ? stepper : undefined}
       inputs={<VisualInput label="keys" value={keysText} onChange={setKeysText} width="w-48" />}
-      note={f?.note ?? 'Type some keys.'}
+      note={f?.note ?? tr('Type some keys.')}
     >
       {f && (
         <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">

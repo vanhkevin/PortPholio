@@ -6,6 +6,7 @@ import { InlineText } from '@/components/learn/InlineText'
 import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import { EASE_OUT } from '@/lib/motion'
 import { referenceDocUrl, type ReferenceItem } from '@/data/reference/python'
+import { tr } from '@/lib/i18n'
 
 interface ReferenceCardProps {
   item: ReferenceItem
@@ -56,7 +57,7 @@ export function ReferenceCard({ item, isOpenByDefault = false, onOpenChange, hea
                 <p className="flex gap-2">
                   <Gauge className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                   <span>
-                    <span className="font-semibold">Cost: </span>
+                    <span className="font-semibold">{tr('Cost:')}{' '}</span>
                     <InlineText text={item.cost} />
                   </span>
                 </p>
@@ -73,7 +74,7 @@ export function ReferenceCard({ item, isOpenByDefault = false, onOpenChange, hea
                 <p className="flex gap-2 text-muted-foreground">
                   <Languages className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
-                    <span className="font-semibold text-foreground">In other languages: </span>
+                    <span className="font-semibold text-foreground">{tr('In other languages:')}{' '}</span>
                     <InlineText text={item.other} />
                   </span>
                 </p>
@@ -84,7 +85,7 @@ export function ReferenceCard({ item, isOpenByDefault = false, onOpenChange, hea
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-full bg-foreground/[0.06] px-3 py-1.5 text-xs font-semibold hover:bg-foreground/[0.12] transition-colors"
               >
-                Python docs <ArrowUpRight className="h-3.5 w-3.5" />
+                {tr('Python docs')}{' '}<ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
           </motion.div>

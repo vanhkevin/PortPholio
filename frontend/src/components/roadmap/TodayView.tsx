@@ -24,6 +24,7 @@ import type { RoadmapResource } from '@/hooks/useRoadmapResources'
 import { formatStudyTime, isPlanTrack, type StudyDay } from '@/data/roadmap/studyDays'
 import { cn } from '@/lib/utils'
 import { appear, listContainer, section, slide } from '@/lib/motion'
+import { tr } from '@/lib/i18n'
 
 interface TodayViewProps {
   day: StudyDay
@@ -142,10 +143,10 @@ export function TodayView({
         className="mb-4 flex w-full items-center gap-2.5 rounded-2xl border border-border px-4 py-3 text-left text-sm text-muted-foreground hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
       >
         <Search className="h-4 w-4 shrink-0" />
-        <span className="min-w-0 flex-1 truncate">{courses.length > 1 ? `Search all ${courses.length} courses…` : 'Search every day…'}</span>
+        <span className="min-w-0 flex-1 truncate">{courses.length > 1 ? tr('Search all {0} courses…', courses.length) : tr('Search every day…')}</span>
       </button>
       {!isDesktop && courses.length > 1 && (
-        <div role="tablist" aria-label="Course" className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-foreground/[0.05] p-1 sm:grid-cols-4">
+        <div role="tablist" aria-label={tr('Course')} className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-foreground/[0.05] p-1 sm:grid-cols-4">
           {courses.map((t) => (
             <button
               key={t.id}
@@ -159,7 +160,7 @@ export function TodayView({
               )}
             >
               <t.icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{t.title}</span>
+              <span className="truncate">{tr(t.title)}</span>
             </button>
           ))}
         </div>
@@ -171,10 +172,10 @@ export function TodayView({
           <motion.div variants={section} className={cn('flex items-end justify-between gap-3', !isDesktop && 'mt-5')}>
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                {week.label} · {formatStudyTime(day.minutes)}
-                {isCurrent ? ' · Today' : ''}
+                {tr(week.label)} · {formatStudyTime(day.minutes)}
+                {isCurrent ? ` · ${tr('Today')}` : ''}
               </p>
-              <h2 className="font-display font-bold text-2xl leading-tight">Day {day.number}</h2>
+              <h2 className="font-display font-bold text-2xl leading-tight">{tr('Day')}{' '}{day.number}</h2>
             </div>
             {!isCurrent && (
               <button
@@ -182,40 +183,40 @@ export function TodayView({
                 onClick={() => onSelectDay(currentDay.number)}
                 className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs font-semibold hover:border-foreground/40 hover:bg-foreground/[0.06] transition-colors"
               >
-                Today
+                {tr('Today')}
               </button>
             )}
           </motion.div>
           <motion.p variants={section} className="mt-1 text-base font-semibold leading-snug">
-            {day.title}
+            {tr(day.title)}
           </motion.p>
           <motion.p variants={section} className="mt-1 text-sm text-muted-foreground">
-            {week.goal}
+            {tr(week.goal)}
           </motion.p>
           {focusMinutes > 0 && (
             <motion.p variants={section} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <Timer className="h-3.5 w-3.5" /> Focused {formatMinutes(focusMinutes)}
+              <Timer className="h-3.5 w-3.5" /> {tr('Focused')}{' '}{formatMinutes(focusMinutes)}
             </motion.p>
           )}
 
           {isCurrent && hasFlashcards && (
             <motion.section variants={section} layout="position">
-              <SectionTitle>Daily review</SectionTitle>
+              <SectionTitle>{tr('Daily review')}</SectionTitle>
               <FlashcardSession today={today} />
             </motion.section>
           )}
 
           {isOwner && dueReviews.length > 0 && (
             <motion.section variants={section} layout="position">
-              <SectionTitle>{`Review · ${dueReviews.length}`}</SectionTitle>
+              <SectionTitle>{tr('Review · {0}', dueReviews.length)}</SectionTitle>
               <ReviewList reviews={dueReviews} today={today} isBusy={isReviewBusy} onComplete={onCompleteReview} />
             </motion.section>
           )}
 
           <motion.section variants={section} layout="position">
-            <SectionTitle>{tasks.length === 0 ? 'Tasks' : `Tasks · ${done}/${tasks.length}`}</SectionTitle>
+            <SectionTitle>{tasks.length === 0 ? tr('Tasks') : tr('Tasks · {0}/{1}', done, tasks.length)}</SectionTitle>
             {tasks.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Rest day. Recharge.</p>
+              <p className="text-sm text-muted-foreground">{tr('Rest day. Recharge.')}</p>
             ) : (
               <motion.ul variants={listContainer} className="rounded-2xl border border-border bg-card/40 px-4 divide-y divide-border/50">
                 {tasks.map((task) => (
@@ -237,9 +238,9 @@ export function TodayView({
 
           {testedLessonIds.length > 0 && (
             <motion.section variants={section} layout="position" id="day-test" className="scroll-mt-20">
-              <SectionTitle>{`Day test · ${canSaveAnswers ? `${passedTests}/${testedLessonIds.length} passed` : `${testedLessonIds.length}`}`}</SectionTitle>
+              <SectionTitle>{tr('Day test · {0}', canSaveAnswers ? tr('{0}/{1} passed', passedTests, testedLessonIds.length) : `${testedLessonIds.length}`)}</SectionTitle>
               <p className="mb-3 text-sm text-muted-foreground">
-                Study the lessons first, then test yourself here. A lesson can be ticked only after its test is passed.
+                {tr('Study the lessons first, then test yourself here. A lesson can be ticked only after its test is passed.')}
               </p>
               {!canSaveAnswers && (
                 <button
@@ -247,18 +248,18 @@ export function TodayView({
                   onClick={onRequestSignIn}
                   className="mb-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-3 text-sm text-muted-foreground hover:text-foreground hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
                 >
-                  <Lock className="h-4 w-4" /> Sign in with Google to save your answers
+                  <Lock className="h-4 w-4" /> {tr('Sign in with Google to save your answers')}
                 </button>
               )}
               {!isAnswersReady && isAnswersFailed ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/[0.06] px-4 py-3 text-sm">
-                  <span>Could not load your saved answers. Check your connection, then try again.</span>
+                  <span>{tr('Could not load your saved answers. Check your connection, then try again.')}</span>
                   <button
                     type="button"
                     onClick={onRetryAnswers}
                     className="rounded-full bg-foreground px-3.5 py-1.5 text-xs font-semibold text-background hover:bg-foreground/85 transition-colors"
                   >
-                    Try again
+                    {tr('Try again')}
                   </button>
                 </div>
               ) : !isAnswersReady ? (
@@ -272,7 +273,7 @@ export function TodayView({
                     <LessonTestCard
                       key={id}
                       id={id}
-                      title={`Test: ${lesson.title}`}
+                      title={tr('Test: {0}', lesson.title)}
                       test={LESSON_TESTS[id]}
                       canSave={canSaveAnswers}
                       passed={passed}
@@ -290,15 +291,15 @@ export function TodayView({
 
           {dayMock && isAnswersReady && (
             <motion.section variants={section} layout="position" id="day-test" className="scroll-mt-20">
-              <SectionTitle>{dayMock.mock.kind === 'month' ? 'Month test' : 'Week test'}</SectionTitle>
+              <SectionTitle>{dayMock.mock.kind === 'month' ? tr('Month test') : tr('Week test')}</SectionTitle>
               <p className="mb-3 text-sm text-muted-foreground">
                 {dayMock.mock.kind === 'month'
-                  ? 'A mock interview over the whole month: quiz, two coding tasks and four spoken answers. Start the timer and try it without opening the lessons.'
-                  : 'A short mock interview: a quiz on this week’s lessons, one new coding task and two questions to answer out loud. Easier than the month test.'}
+                  ? tr('A mock interview over the whole month: quiz, two coding tasks and four spoken answers. Start the timer and try it without opening the lessons.')
+                  : tr('A short mock interview: a quiz on this week’s lessons, one new coding task and two questions to answer out loud. Easier than the month test.')}
               </p>
               <LessonTestCard
                 id={dayMock.id}
-                title={dayMock.mock.title}
+                title={tr(dayMock.mock.title)}
                 test={dayMock.test}
                 quizSize={dayMock.mock.quizSize}
                 minutes={dayMock.mock.minutes}
@@ -314,7 +315,7 @@ export function TodayView({
 
           {testDay && weekTestQuestions.length > 0 && isAnswersReady && (
             <motion.section variants={section} layout="position" id="day-test" className="scroll-mt-20">
-              <SectionTitle>Week test</SectionTitle>
+              <SectionTitle>{tr('Week test')}</SectionTitle>
               <div className="rounded-2xl border border-violet-500/30 bg-violet-500/[0.04] p-4">
                 <p className="flex items-center gap-2 font-semibold">
                   {isWeekTestPassed(testDay, passed) ? (
@@ -322,10 +323,10 @@ export function TodayView({
                   ) : (
                     <CalendarCheck className="h-5 w-5 text-violet-500" />
                   )}
-                  {Math.min(WEEK_TEST_SIZE, getConceptCount(weekTestQuestions))} mixed questions from {week.label} so far
+                  {tr('{0} mixed questions from {1} so far', Math.min(WEEK_TEST_SIZE, getConceptCount(weekTestQuestions)), tr(week.label))}
                 </p>
                 <p className="mt-1 mb-4 text-sm text-muted-foreground">
-                  New questions are drawn at random on every attempt. Try it without opening the lessons — that is how memory gets stronger.
+                  {tr('New questions are drawn at random on every attempt. Try it without opening the lessons — that is how memory gets stronger.')}
                 </p>
                 <ChoiceTest
                   questions={weekTestQuestions}
@@ -343,14 +344,14 @@ export function TodayView({
 
           {moduleTest && isModuleTestHere && isAnswersReady && (
             <motion.section variants={section} layout="position" id="module-test" className="scroll-mt-32">
-              <SectionTitle>Module test</SectionTitle>
+              <SectionTitle>{tr('Module test')}</SectionTitle>
               <div className="rounded-2xl border border-violet-500/30 bg-violet-500/[0.04] p-4">
                 <p className="flex items-center gap-2 font-semibold">
                   {isModuleTestPassed(moduleTest, passed) ? <CircleCheck className="h-5 w-5 shrink-0 text-emerald-500" /> : <CalendarCheck className="h-5 w-5 shrink-0 text-violet-500" />}
-                  {Math.min(MODULE_TEST_SIZE, getConceptCount(moduleTest.questions))} mixed questions from {moduleTest.lessonCount} lessons
+                  {tr('{0} mixed questions from {1} lessons', Math.min(MODULE_TEST_SIZE, getConceptCount(moduleTest.questions)), moduleTest.lessonCount)}
                 </p>
                 <p className="mt-1 mb-4 text-sm text-muted-foreground">
-                  Try it without opening the lessons. New questions are drawn on every attempt. It does not lock anything; mistakes go to your flashcards and weak spots.
+                  {tr('Try it without opening the lessons. New questions are drawn on every attempt. It does not lock anything; mistakes go to your flashcards and weak spots.')}
                 </p>
                 <ChoiceTest
                   key={moduleTest.id}
@@ -370,7 +371,7 @@ export function TodayView({
 
           {references.length > 0 && (
             <motion.section variants={section} layout="position">
-              <SectionTitle>Theory</SectionTitle>
+              <SectionTitle>{tr('Theory')}</SectionTitle>
               <div className="flex flex-col gap-3">
                 {references.map((ref, i) => (
                   <TheoryCard key={ref.title} reference={ref} isOpenByDefault={i === 0} />
@@ -382,7 +383,7 @@ export function TodayView({
           {isDesktop || !hasNotes ? null : isOwner ? (
             <>
               <motion.section variants={section} layout="position">
-                <SectionTitle>Notes</SectionTitle>
+                <SectionTitle>{tr('Notes')}</SectionTitle>
                 <AnimatePresence mode="wait" initial={false}>
                   {isNotesReady ? (
                     <motion.div key="notes" {...appear()}>
@@ -394,7 +395,7 @@ export function TodayView({
                 </AnimatePresence>
               </motion.section>
               <motion.section variants={section} layout="position">
-                <SectionTitle>Resources</SectionTitle>
+                <SectionTitle>{tr('Resources')}</SectionTitle>
                 <ResourceList day={day.key} resources={dayResources} />
               </motion.section>
             </>
@@ -405,7 +406,7 @@ export function TodayView({
               onClick={onRequestSignIn}
               className="mt-8 w-full flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-4 text-sm text-muted-foreground hover:text-foreground hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
             >
-              <Lock className="h-4 w-4" /> Sign in to tick tasks, write notes and attach files
+              <Lock className="h-4 w-4" /> {tr('Sign in to tick tasks, write notes and attach files')}
             </motion.button>
           )}
         </motion.div>

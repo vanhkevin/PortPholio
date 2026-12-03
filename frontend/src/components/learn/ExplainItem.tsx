@@ -8,6 +8,7 @@ import { LearnFirst } from '@/components/learn/LearnFirst'
 import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import { EASE_OUT } from '@/lib/motion'
 import type { ExplainQuestion } from '@/data/lessons/types'
+import { tr } from '@/lib/i18n'
 
 const MIN_ANSWER_CHARS = 60
 
@@ -48,7 +49,7 @@ export function ExplainItem({ question, savedAnswer, isPassed, onSave, onPass }:
           if (text !== (savedAnswer ?? '')) onSave(text)
         }}
         minHeight={110}
-        placeholder="Answer as if you are talking to the interviewer. Short sentences are fine."
+        placeholder={tr('Answer as if you are talking to the interviewer. Short sentences are fine.')}
         className="mt-3 w-full resize-none rounded-xl border border-border bg-background px-3 py-2.5 text-sm leading-relaxed outline-none focus:border-foreground/40 transition-colors"
       />
       {!isRevealed && (
@@ -59,10 +60,10 @@ export function ExplainItem({ question, savedAnswer, isPassed, onSave, onPass }:
             disabled={length < MIN_ANSWER_CHARS}
             className="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background hover:bg-foreground/85 disabled:opacity-40 disabled:hover:bg-foreground transition-colors"
           >
-            Compare with a strong answer
+            {tr('Compare with a strong answer')}
           </button>
           {length < MIN_ANSWER_CHARS && (
-            <span className="text-xs text-muted-foreground">Write at least {MIN_ANSWER_CHARS - length} more characters first.</span>
+            <span className="text-xs text-muted-foreground">{tr('Write at least {0} more characters first.', MIN_ANSWER_CHARS - length)}</span>
           )}
         </div>
       )}
@@ -76,7 +77,7 @@ export function ExplainItem({ question, savedAnswer, isPassed, onSave, onPass }:
             className="overflow-hidden"
           >
             <p className="mt-4 mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-              Key points · tick the ones you covered ({coveredCount}/{question.points.length})
+              {tr('Key points · tick the ones you covered ({0}/{1})', coveredCount, question.points.length)}
             </p>
             <ul className="space-y-1.5">
               {question.points.map((point, i) => (
@@ -102,16 +103,16 @@ export function ExplainItem({ question, savedAnswer, isPassed, onSave, onPass }:
               ))}
             </ul>
             <div className="mt-3 rounded-xl bg-violet-500/[0.06] px-3 py-2.5">
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300">A strong answer</p>
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300">{tr('A strong answer')}</p>
               <MarkdownPreview content={question.answer} withGlossary />
               <p className="mt-2 border-t border-foreground/10 pt-2 text-[11px] text-muted-foreground">
-                Model answer written by Claude (AI) from the sources listed at the end of this test.
+                {tr('Model answer written by Claude (AI) from the sources listed at the end of this test.')}
               </p>
             </div>
             <div className="mt-3">
               {isPassed ? (
                 <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-                  <CircleCheck className="h-4 w-4" /> Done
+                  <CircleCheck className="h-4 w-4" /> {tr('Done')}
                 </p>
               ) : (
                 <button
@@ -119,7 +120,7 @@ export function ExplainItem({ question, savedAnswer, isPassed, onSave, onPass }:
                   onClick={() => onPass(text, coveredCount === question.points.length)}
                   className="rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 transition-colors"
                 >
-                  {coveredCount === question.points.length ? 'I covered everything — done' : 'I learned the missing points — done'}
+                  {coveredCount === question.points.length ? tr('I covered everything — done') : tr('I learned the missing points — done')}
                 </button>
               )}
             </div>

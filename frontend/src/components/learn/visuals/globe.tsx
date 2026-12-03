@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { VisualCard } from './Player'
+import { tr, trNodes } from '@/lib/i18n'
 
 interface City {
   name: string
@@ -279,7 +280,7 @@ export default function GlobeVisual({ caption }: { caption?: string }) {
 
   return (
     <VisualCard
-      title="Distance and the speed of light"
+      title={tr('Distance and the speed of light')}
       caption={caption}
       inputs={
         <>
@@ -289,9 +290,15 @@ export default function GlobeVisual({ caption }: { caption?: string }) {
       }
       note={
         <>
-          {CITIES[from].name} → {CITIES[to].name}: about <b>{Math.round(km).toLocaleString('en')} km</b> in a straight line over the Earth. Light in fibre needs at least{' '}
-          <b>{Math.round(oneWayMs)} ms</b> one way, so one round trip is at least <b>{Math.round(rttMs)} ms</b>, and a new HTTPS request (3 round trips) at least{' '}
-          <b>{Math.round(rttMs * 3)} ms</b>. Real cables are not straight, so real numbers are often 1.5–2× higher.
+          {trNodes(
+            '{0} → {1}: about {2} in a straight line over the Earth. Light in fibre needs at least {3} one way, so one round trip is at least {4}, and a new HTTPS request (3 round trips) at least {5}. Real cables are not straight, so real numbers are often 1.5–2× higher.',
+            CITIES[from].name,
+            CITIES[to].name,
+            <b>{Math.round(km).toLocaleString('en')} km</b>,
+            <b>{Math.round(oneWayMs)} ms</b>,
+            <b>{Math.round(rttMs)} ms</b>,
+            <b>{Math.round(rttMs * 3)} ms</b>
+          )}
         </>
       }
     >
@@ -299,7 +306,7 @@ export default function GlobeVisual({ caption }: { caption?: string }) {
         <div ref={hostRef} className="absolute inset-0" />
         <div ref={labelsRef} className="pointer-events-none absolute inset-0 overflow-hidden" />
       </div>
-      <p className="mt-1 text-center text-[11px] text-muted-foreground">Drag to turn the globe; it turns to face the route you pick. The yellow dot is one packet going there and back (slowed down).</p>
+      <p className="mt-1 text-center text-[11px] text-muted-foreground">{tr('Drag to turn the globe; it turns to face the route you pick. The yellow dot is one packet going there and back (slowed down).')}</p>
     </VisualCard>
   )
 }

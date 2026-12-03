@@ -260,6 +260,13 @@ export function getLessonOutline(lesson: Lesson): OutlineItem[] {
   return items
 }
 
+// Outline labels of lessons before they were translated (data/lessons/vi), by lesson id.
+const ENGLISH_OUTLINES = new Map<string, string[]>()
+
+export function rememberEnglishOutline(lesson: Lesson) {
+  ENGLISH_OUTLINES.set(lesson.id, getLessonOutline(lesson).map((i) => i.label))
+}
+
 export interface PrimerLink {
   lessonId: string
   lessonTitle: string
@@ -271,6 +278,9 @@ export interface PrimerLink {
 export function getPrimerLink(primer: Primer): PrimerLink | null {
   const lesson = primer.lessonId ? LESSON_BY_ID.get(primer.lessonId) : undefined
   if (!lesson || !primer.section) return null
-  const item = getLessonOutline(lesson).find((i) => i.label === primer.section)
+  const outline = getLessonOutline(lesson)
+  // Primers name sections in English; a translated lesson keeps the same outline order.
+  const englishIndex = ENGLISH_OUTLINES.get(lesson.id)?.indexOf(primer.section) ?? -1
+  const item = englishIndex >= 0 ? outline[englishIndex] : outline.find((i) => i.label === primer.section)
   return item ? { lessonId: lesson.id, lessonTitle: lesson.title, anchor: item.anchor, label: item.label } : null
 }

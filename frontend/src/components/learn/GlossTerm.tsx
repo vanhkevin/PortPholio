@@ -7,6 +7,7 @@ import { InlineText } from '@/components/learn/InlineText'
 import { useReviewDeck } from '@/components/learn/ReviewDeckContext'
 import { EASE_OUT } from '@/lib/motion'
 import { GLOSSARY } from '@/data/lessons/glossary'
+import { tr } from '@/lib/i18n'
 
 const OPEN_DELAY_MS = 120
 const CLOSE_DELAY_MS = 160
@@ -195,14 +196,14 @@ export function GlossTerm({ termKey, children }: GlossTermProps) {
                 <InlineText text={entry.en} />
               </p>
               <p className="mt-2 rounded-xl bg-sky-500/[0.07] px-2.5 py-2 text-[13px] leading-relaxed text-muted-foreground">
-                <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">For example</span>
+                <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">{tr('For example')}</span>
                 <InlineText text={entry.example} />
               </p>
               {deck && (
                 <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border/70 pt-2 text-xs text-muted-foreground">
                   {isInDeck ? (
                     <span className="inline-flex items-center gap-1.5">
-                      <Layers className="h-3.5 w-3.5 text-sky-500" /> In your flashcards
+                      <Layers className="h-3.5 w-3.5 text-sky-500" /> {tr('In your flashcards')}
                     </span>
                   ) : (
                     <button
@@ -210,10 +211,10 @@ export function GlossTerm({ termKey, children }: GlossTermProps) {
                       onClick={() => deck.addTerm(termKey)}
                       className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-1 font-semibold text-sky-700 hover:bg-sky-500/20 dark:text-sky-300 transition-colors"
                     >
-                      <Plus className="h-3.5 w-3.5" /> Add to flashcards
+                      <Plus className="h-3.5 w-3.5" /> {tr('Add to flashcards')}
                     </button>
                   )}
-                  <span className="hidden sm:inline">{mode === 'pinned' ? 'Esc to close' : 'Click to pin'}</span>
+                  <span className="hidden sm:inline">{mode === 'pinned' ? tr('Esc to close') : tr('Click to pin')}</span>
                 </div>
               )}
             </motion.div>
