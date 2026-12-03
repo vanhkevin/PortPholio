@@ -50,7 +50,7 @@ export function AccountSheet({ isOpen, session, isOwner, onClose, onSignIn, onSi
             role="dialog"
             aria-modal="true"
             aria-label={tr('Account')}
-            className="fixed inset-x-0 bottom-0 z-[61] mx-auto max-w-lg rounded-t-3xl border-t border-border bg-background px-6 pt-3 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
+            className="fixed inset-x-0 bottom-0 z-[61] mx-auto max-h-[90dvh] max-w-lg overflow-y-auto rounded-t-3xl border-t border-border bg-background px-6 pt-3 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}

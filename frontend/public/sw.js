@@ -26,7 +26,8 @@ self.addEventListener('activate', (event) => {
   )
 })
 
-// Daily reminder pushed by /api/remind.
+// Notifications pushed by the Worker crons: the daily reminder and knowledge reminders (a newer knowledge one
+// replaces the older through its tag).
 self.addEventListener('push', (event) => {
   let data = { title: 'Road to Big Tech', body: 'Time to study.', url: '/roadmap' }
   try {
@@ -39,6 +40,7 @@ self.addEventListener('push', (event) => {
       body: data.body,
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
+      tag: data.tag,
       data: { url: data.url },
     }),
   )

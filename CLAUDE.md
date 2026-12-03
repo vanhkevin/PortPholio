@@ -21,6 +21,9 @@ mọi lưu ý cần giữ lâu dài phải nằm ở đây.
 - GitHub Actions (`ci.yml`, `deploy.yml`) chỉ chạy tay (`workflow_dispatch`): tài khoản GitHub bị khóa
   billing và người dùng muốn mọi thứ miễn phí. Không bật lại chạy theo push, không thêm dịch vụ trả phí.
 - Commit message: Conventional Commits, tiếng Anh, ghi rõ triệu chứng, nguyên nhân, cách sửa, cách kiểm chứng.
+- Thông báo đẩy do Cloudflare Worker gửi (`frontend/worker/index.ts`, cron trong `wrangler.jsonc`): 20:00 nhắc học, mỗi phút
+  "Knowledge reminders" (1 mục glossary theo area và giờ đã chọn). Cài đặt ở bảng 1 dòng `notification_settings` (migration 013);
+  hai loại dùng chung push subscription của thiết bị, chỉ hủy khi cả hai tắt (`ReminderToggle.tsx`). `api/remind.ts` + Vercel cron còn chạy song song.
 
 ## App `/roadmap` — "Road to Big Tech"
 App học tập cá nhân (PWA), người dùng học hằng ngày trên iPhone 15 (PWA) và máy tính. Mọi thay đổi lên

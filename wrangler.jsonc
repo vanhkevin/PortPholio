@@ -14,7 +14,8 @@
     // /roadmap serves roadmap/index.html without redirecting to /roadmap/.
     "html_handling": "drop-trailing-slash"
   },
-  // 13:00 UTC = 20:00 in Vietnam.
-  "triggers": { "crons": ["0 13 * * *"] },
+  // 13:00 UTC = 20:00 in Vietnam: the daily reminder (DAILY_CRON in frontend/worker/index.ts).
+  // Every minute: knowledge reminders at the times chosen in the app.
+  "triggers": { "crons": ["0 13 * * *", "* * * * *"] },
   "observability": { "enabled": true }
 }

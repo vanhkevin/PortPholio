@@ -41,15 +41,16 @@ export function usePushReminders(isEnabled: boolean) {
     void check()
   }, [isEnabled])
 
-  async function enable() {
-    if (!supabase || !VAPID_PUBLIC_KEY) return
+  // Subscribes this device; true when it can now receive pushes.
+  async function enable(): Promise<boolean> {
+    if (!supabase || !VAPID_PUBLIC_KEY) return false
     setIsBusy(true)
     setError(null)
     try {
       const permission = await Notification.requestPermission()
       if (permission !== 'granted') {
         setStatus(permission === 'denied' ? 'blocked' : 'off')
-        return
+        return false
       }
       const registration = await navigator.serviceWorker.ready
       const subscription = await registration.pushManager.subscribe({
@@ -67,8 +68,10 @@ export function usePushReminders(isEnabled: boolean) {
         throw saveError
       }
       setStatus('on')
+      return true
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not turn on reminders.')
+      return false
     } finally {
       setIsBusy(false)
     }

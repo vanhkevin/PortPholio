@@ -27,6 +27,9 @@ export async function GET(request: Request): Promise<Response> {
   })
   webpush.setVapidDetails('mailto:vanhleg2301@gmail.com', getEnv('VITE_VAPID_PUBLIC_KEY'), getEnv('VAPID_PRIVATE_KEY'))
 
+  const { data: settings } = await supabase.from('notification_settings').select('daily_enabled').eq('id', 1).maybeSingle()
+  if (settings && !settings.daily_enabled) return Response.json({ sent: 0, reason: 'daily reminder turned off' })
+
   const today = getTodayInVietnam()
 
   const [progress, reviews, subscriptions] = await Promise.all([
