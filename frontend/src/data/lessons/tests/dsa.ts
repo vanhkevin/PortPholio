@@ -125,39 +125,21 @@ assert contains_nearby_duplicate([], 0) is False`,
   },
   'dsa-two-pointers': {
     choice: [
-      choice('tp-cost', 'Two Sum II with two pointers on a sorted array of n numbers: what are the time and the extra memory?',
-        ['O(n) time, O(1) memory', 'O(n log n) time, O(1) memory', 'O(n) time, O(n) memory', 'O(n²) time, O(1) memory'],
-        'Each step moves one pointer and throws away one number for good, so there are at most n steps. Only two indexes are stored.'),
       choice('tp-why-left', 'Sorted `[1, 3, 5, 8]`, target 12, `l` at 1, `r` at 8: the sum is 9. Why is it safe to move `l`?',
         ['1 plus any number up to 8 is at most 9 < 12, so 1 can never be in the answer', 'Because the left pointer always moves first', 'Because 9 is odd', 'It is not safe; we should check every pair'],
         'This is the [[invariant]]: every pair that is skipped is proven too small (or too big). Saying this out loud is what makes the solution convincing.'),
-      choice('tp-trace', PRINT, ['1 4 1', '0 4 0', '1 3 2', '2 4 1'],
-        '1 + 11 = 12 is too small → `l` moves to 2; 2 + 11 = 13 stops the loop after one step.',
-        'nums = [1, 2, 4, 7, 11]\nl, r, steps = 0, len(nums) - 1, 0\nwhile l < r and nums[l] + nums[r] != 13:\n    if nums[l] + nums[r] < 13:\n        l += 1\n    else:\n        r -= 1\n    steps += 1\nprint(l, r, steps)'),
       choice('tp-sorted', 'What goes wrong if you use opposite-end two pointers for Two Sum on an **unsorted** array?',
         ['Moving a pointer may skip the answer: “too small” no longer proves anything about the other numbers', 'Nothing — it works the same', 'It becomes O(n²)', 'Python raises an error'],
         'The proof needs order. Without sorting, use the hash map from Week 1 — or sort first (and keep the original indexes if you need them).'),
       choice('three-dupes', 'In 3Sum, why do we skip `i` when `nums[i] == nums[i - 1]` (after sorting)?',
         ['The same first number would find the same triples again → duplicates in the answer', 'To make the loop faster only', 'Because equal numbers cannot sum to 0', 'To avoid an IndexError'],
         'Sorting puts equal values next to each other, so skipping repeats is easy. The same idea is used for `l` after a triple is found.'),
-      choice('three-cost', '3Sum with sort + two pointers: what is the time?',
-        ['O(n²)', 'O(n log n)', 'O(n³)', 'O(n)'],
-        'Sorting is O(n log n). Then for each of n values one two-pointer pass costs O(n): O(n²) in total, much better than three loops (O(n³)).'),
       choice('container-move', 'Container With Most Water: the left line has height 2, the right line height 7. Which pointer moves?',
         ['The left one (the shorter line)', 'The right one (the taller line)', 'Both at the same time', 'Whichever is closer to the middle'],
         'The area is limited by the shorter line. Moving the taller one only makes the width smaller, so it can never give a bigger area.'),
-      choice('trap-formula', 'Bars `[3, 0, 2]`. How much water stays above the middle bar?',
-        ['2', '3', '0', '5'],
-        'Water above bar i = min(highest on the left, highest on the right) − height[i] = min(3, 2) − 0 = 2. The lower wall decides.'),
       choice('trap-side', 'Trapping Rain Water: `left_max = 3`, `right_max = 5`. Which side can you finish now?',
         ['The left side: somewhere on the right there is a wall of 5 > 3, so the water at l depends only on left_max', 'The right side, because 5 is bigger', 'Neither — you need every bar first', 'Both sides at once'],
         'The smaller maximum is the limit. Its side can be computed safely and that pointer moves. That is why one pass with O(1) memory is enough.'),
-      choice('same-direction', 'Remove Duplicates in place (sorted array). What do the two pointers do?',
-        ['A read pointer visits every item; a write pointer marks where the next new value goes', 'They start at both ends and meet in the middle', 'One pointer sorts, the other one deletes', 'They both jump two places each step'],
-        'This is the **same-direction** shape. The write pointer only moves when a value is kept, so the kept values end up at the front in O(n) time and O(1) memory.'),
-      choice('palindrome-memory', 'Valid Palindrome with two pointers (skipping non-alphanumeric characters) instead of building a cleaned string: what changes?',
-        ['Extra memory goes from O(n) to O(1); time stays O(n)', 'Time goes from O(n) to O(1)', 'It becomes O(n²)', 'Nothing changes'],
-        'The cleaned string and its reverse are new strings (O(n) memory). The pointers read the original string directly.'),
       choice('tp-signals', 'Which signal points most clearly to two pointers?',
         ['The input is sorted and you look for a pair, or you must work in place with O(1) memory', 'You must count how often each word appears', 'The input is a tree', 'You need the k largest items'],
         'Counting is a hash map, k largest is a heap. Sorted input, both ends, or in-place work are the classic two-pointer hints.'),
@@ -187,30 +169,6 @@ assert sorted_squares([-3]) == [9]`,
             r -= 1
     return out`,
       },
-      {
-        id: 'move-zeroes',
-        title: 'Move Zeroes',
-        prompt: 'Move every `0` in `nums` to the end **in place**, keeping the order of the other numbers. Use a read pointer and a write pointer.',
-        starter: `def move_zeroes(nums):
-    # your code here
-    pass`,
-        tests: `a = [0, 1, 0, 3, 12]
-move_zeroes(a)
-assert a == [1, 3, 12, 0, 0], a
-b = [0]
-move_zeroes(b)
-assert b == [0]
-c = [1, 2, 3]
-move_zeroes(c)
-assert c == [1, 2, 3]`,
-        hint: 'For each read index `r`: if `nums[r] != 0`, swap it with `nums[w]` and move `w`.',
-        solution: `def move_zeroes(nums):
-    w = 0
-    for r in range(len(nums)):
-        if nums[r] != 0:
-            nums[w], nums[r] = nums[r], nums[w]
-            w += 1`,
-      },
     ],
     explain: [
       {
@@ -224,18 +182,6 @@ assert c == [1, 2, 3]`,
           'Each step removes one number: O(n) time, O(1) memory',
         ],
         answer: 'Because the array is sorted, every move removes a number that cannot be part of any answer. If `nums[l] + nums[r]` is smaller than the target, then `nums[l]` plus any number at or left of `r` is even smaller, so `nums[l]` cannot be in a solution and I can move `l`. If the sum is too big, `nums[r]` plus any number at or right of `l` is even bigger, so I drop `nums[r]`. So the invariant holds: if a pair exists, it is always between `l` and `r`, and I can never skip it. Every step removes one number, so it takes at most n steps — O(n) time and O(1) extra memory.',
-      },
-      {
-        id: 'trap-explain',
-        question: 'Explain Trapping Rain Water: the formula for one bar, the simple O(n) memory solution, and how two pointers bring the memory to O(1).',
-        points: [
-          'Water at i = min(max height on the left, max height on the right) − height[i] (never below 0)',
-          'Simple version: precompute left_max[] and right_max[] arrays — O(n) time, O(n) memory',
-          'Two pointers keep only left_max and right_max',
-          'Move the side with the smaller max: its water is decided by that max, because the other side has a higher wall',
-          'O(n) time, O(1) memory',
-        ],
-        answer: 'Water can stand above bar i only up to the lower of the highest wall on its left and the highest wall on its right, so the water there is `min(max_left, max_right) - height[i]`. The simple solution precomputes two arrays with the running maximum from the left and from the right — O(n) time but O(n) memory. With two pointers I keep just `left_max` and `right_max`. If `left_max < right_max`, I know there is a wall on the right at least as high as `right_max`, so the water at `l` is limited only by `left_max`: I add `left_max - height[l]` and move `l`. Otherwise I do the same on the right. Each bar is handled once: O(n) time and O(1) memory.',
       },
     ],
   },

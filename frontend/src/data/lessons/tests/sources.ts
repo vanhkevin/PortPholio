@@ -298,20 +298,13 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
   'dsa-two-pointers': {
     sources: [l('NeetCode 150: Two Pointers', 'https://neetcode.io/practice'), l('Tech Interview Handbook: Array', 'https://www.techinterviewhandbook.org/algorithms/array/')],
     refs: {
-      'tp-cost': leet('Two Sum II — Input Array Is Sorted', 'two-sum-ii-input-array-is-sorted'),
       'tp-why-left': leet('Two Sum II — Input Array Is Sorted', 'two-sum-ii-input-array-is-sorted'),
-      'tp-trace': leet('Two Sum II — Input Array Is Sorted', 'two-sum-ii-input-array-is-sorted'),
       'tp-sorted': leet('Two Sum', 'two-sum'),
       'three-dupes': leet('3Sum', '3sum'),
-      'three-cost': leet('3Sum', '3sum'),
       'container-move': leet('Container With Most Water', 'container-with-most-water'),
-      'trap-formula': leet('Trapping Rain Water', 'trapping-rain-water'),
       'trap-side': leet('Trapping Rain Water', 'trapping-rain-water'),
-      'same-direction': leet('Move Zeroes', 'move-zeroes'),
-      'palindrome-memory': leet('Valid Palindrome', 'valid-palindrome'),
       'tp-signals': l('Tech Interview Handbook: Array', 'https://www.techinterviewhandbook.org/algorithms/array/'),
       'sorted-squares': leet('Squares of a Sorted Array', 'squares-of-a-sorted-array'),
-      'move-zeroes': leet('Move Zeroes', 'move-zeroes'),
     },
   },
   'dsa-sliding-window': {

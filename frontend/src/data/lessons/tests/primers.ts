@@ -464,230 +464,75 @@ export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
   },
 
   'dsa-two-pointers': {
-    'tp-cost': {
-      section: TP_LOOPS,
-      read: md(
-        'To compare two solutions, **count the steps**. Checking every pair of n numbers is a loop inside a loop:',
-        '',
-        py(
-          'n = 5',
-          'pairs = sum(1 for i in range(n) for j in range(i + 1, n))',
-          'print(pairs)               # 10',
-          'print(n * (n - 1) // 2)    # 10',
-        ),
-        '',
-        'With two pointers, `l` starts at 0 and `r` at n − 1, so they begin n − 1 places apart. Every step moves one of them one place towards the other. How many steps until they meet? For memory, count what you keep **besides** the input.',
-      ),
-    },
     'tp-why-left': {
       section: TP_PROOF,
       read: md(
-        'A pointer may only move when the number it points to is **proven useless**. To prove it, give that number its **best possible partner**: of the numbers still between `l` and `r`, the one that helps it most.',
+        'A pointer may move only when its number is **proven useless**. Test it against its **best possible partner** among the numbers still between `l` and `r`. If even that partner fails, every partner fails, and the number can go for good.',
         '',
-        '- If the sum is too small, the best partner is the biggest number left. Where is it in a sorted list?',
-        '- If the sum is too big, the best partner is the smallest number left.',
-        '',
-        'If even the best partner fails, every other partner fails too, and the number can be dropped for good. This promise — “if an answer exists, it is still between `l` and `r`” — is the [[invariant]] of the loop.',
-      ),
-    },
-    'tp-trace': {
-      section: TP_LOOPS,
-      read: md(
-        'To trace a loop by hand, write one row per step: the values **before** the step, the test, then what changes. Remember that the `while` condition is checked before every step, so the loop can stop before it even starts.',
-        '',
-        py(
-          'nums = [1, 3, 6]',
-          'l, r, steps = 0, 2, []',
-          'while l < r and nums[l] + nums[r] != 9:',
-          '    steps.append((l, r, nums[l] + nums[r]))',
-          '    if nums[l] + nums[r] < 9:',
-          '        l += 1',
-          '    else:',
-          '        r -= 1',
-          'print(steps, l, r)         # [(0, 2, 7)] 1 2',
-        ),
-        '',
-        '1 + 6 = 7 is too small, so `l` moves; then 3 + 6 = 9 and the condition stops the loop. One step was made.',
+        'That promise, “if an answer exists, it is still between `l` and `r`”, is the loop’s [[invariant]].',
       ),
     },
     'tp-sorted': {
       section: TP_PROOF,
       read: md(
-        'The proof that a pointer may move uses one fact: everything between `l` and `r` is **at most** `nums[r]` and **at least** `nums[l]`. Only a sorted list makes that true. In `[8, 1, 5, 3]` the right end is 3, but 8 and 5 are bigger — “3 is the biggest partner left” is simply false.',
+        'The proof relies on one fact: every number between `l` and `r` is at least `nums[l]` and at most `nums[r]`. Only sorted data makes that true.',
         '',
-        'Sorting fixes the order but moves every number away from its original index. If you need those indexes, keep them next to the value:',
-        '',
-        py(
-          'pairs = sorted((x, i) for i, x in enumerate([8, 1, 5]))',
-          'print(pairs)               # [(1, 1), (5, 2), (8, 0)]',
-        ),
-        '',
-        'And remember the Week 1 tool for pairs in **unsorted** data, which needs no order at all.',
+        'For pairs in **unsorted** data, Week 1 has a tool that needs no order at all.',
       ),
     },
     'three-dupes': {
       section: THREE_SUM,
       read: md(
-        'Sorting puts **equal values next to each other**. So a value is a repeat exactly when it equals the one just before it:',
+        'Sorting puts **equal values next to each other**:',
         '',
         py(
           'nums = sorted([3, 1, 3, 2, 1])',
           'print(nums)                # [1, 1, 2, 3, 3]',
-          'print([x for i, x in enumerate(nums) if i == 0 or x != nums[i - 1]])  # [1, 2, 3]',
         ),
         '',
-        'In 3Sum the first number is fixed, then two pointers search the rest. Ask: if two first numbers are equal, would the search after them find anything new?',
-      ),
-    },
-    'three-cost': {
-      section: THREE_SUM,
-      read: md(
-        'Two rules for the cost of a whole solution:',
-        '',
-        '- Steps done **one after another**: add them, then keep only the biggest term. O(n log n) + O(n) = O(n log n).',
-        '- A loop **inside** a loop: multiply. n outer steps × O(n) inner work = O(n²).',
-        '',
-        'Big-O hides constants, but the size gap is huge. For n = 1,000: n log n ≈ 10,000, n² = 1,000,000 and n³ = 1,000,000,000. Python does roughly 10–50 million simple steps a second.',
+        'If two first numbers are equal, would the search after them find anything new?',
       ),
     },
     'container-move': {
       section: CONTAINER,
       read: md(
-        'The water a container holds is **width × the height of the shorter line** — water spills over the lower side.',
-        '',
-        py(
-          'def area(h, l, r):',
-          '    return (r - l) * min(h[l], h[r])',
-          '',
-          'h = [1, 8, 6, 2]',
-          'print(area(h, 0, 3))       # 3',
-        ),
-        '',
-        'Any move makes the width one smaller. So a move can only win if the **height** can grow. Try both moves on `h` above: which line limits the height, and can keeping it ever give more than 3?',
-      ),
-    },
-    'trap-formula': {
-      section: TRAP,
-      read: md(
-        'Think of one bar as the floor of a bathtub. Water rises until it spills over the **lower** of the two walls: the highest bar on its left and the highest bar on its right. The water above the bar is that level minus the bar’s own height (never below 0).',
-        '',
-        py(
-          'bars = [5, 1, 3]',
-          'level = min(max(bars[:1]), max(bars[2:]))',
-          'print(level, level - bars[1])  # 3 2',
-        ),
+        'Area = width × the height of the **shorter** line. Every move makes the width one smaller, so a move can only win if the height can grow. Which line limits the height now?',
       ),
     },
     'trap-side': {
       section: TRAP,
       read: md(
-        'The water at a bar needs both walls, but you only need to know the **lower** one.',
-        '',
-        'Suppose the highest wall seen from the left is 4, and you know there is a wall of **at least** 9 somewhere on the right. Even without knowing the exact right wall, the lower wall is 4 — the water level is settled.',
-        '',
-        'So compare `left_max` and `right_max`: on which side do you know for sure that the **other** side has a wall at least as high? That side can be finished now, and its pointer moves.',
-      ),
-    },
-    'same-direction': {
-      section: TP_LOOPS,
-      read: md(
-        'Two pointers do not always start at both ends. In the **same-direction** shape, a read pointer `r` visits every item, and a write pointer `w` marks where the next item you keep goes. `w` only moves when an item is kept, so the kept items end up at the front, in order, with no extra list:',
-        '',
-        py(
-          'nums = [3, 4, 7, 6, 8]',
-          'w = 0',
-          'for r in range(len(nums)):',
-          '    if nums[r] % 2 == 0:',
-          '        nums[w] = nums[r]',
-          '        w += 1',
-          'print(nums[:w], w)         # [4, 6, 8] 3',
-        ),
-      ),
-    },
-    'palindrome-memory': {
-      section: 'Valid Palindrome with O(1) memory',
-      read: md(
-        'The easy way builds a **cleaned copy**, then its reverse — two new strings as long as the input:',
-        '',
-        py(
-          's = "No, on!"',
-          'clean = "".join(c.lower() for c in s if c.isalnum())',
-          'print(clean, clean == clean[::-1])  # noon True',
-          'print("a".isalnum(), "7".isalnum(), " ".isalnum(), ",".isalnum())  # True True False False',
-        ),
-        '',
-        'Two pointers read the **original** string instead. Each pointer jumps over characters that do not count and compares the rest with `lower()`. Ask: what is stored now besides two indexes, and does the number of character visits change?',
+        'The water at a bar is set by the **lower** of its two walls. If you already know the other side has a wall at least as high, this side’s water level is settled. On which side can you be sure of that?',
       ),
     },
     'tp-signals': {
       section: TP_LOOPS,
       read: md(
-        'Two pointers work because a pointer can **throw an item away for good** after one comparison. That needs a reason to know which item to drop. Typical reasons: an **order** (sorted data), a question about **both ends** (palindromes, containers), or a rule that you must change the data **in place**.',
+        'Two pointers work when one comparison lets you **drop an item for good**: sorted data, a question about both ends, or work that must happen in place.',
         '',
-        'Other jobs have their own tools: counting and grouping use a [[hash map]] (Week 1), “the k largest” uses a heap, a tree uses recursion. When you read a problem, ask first: what would let me drop an item without checking it against everything?',
+        'Other jobs have other tools: counting and grouping use a [[hash map]], “the k largest” uses a heap.',
       ),
     },
     'sorted-squares': {
       section: TP_LOOPS,
       read: md(
-        'Negative numbers turn big when squared. So in a sorted list with negatives, the squares are big at **both ends** and small in the middle — like a valley:',
+        'Negative numbers turn big when squared, so the squares are big at **both ends** and small in the middle:',
         '',
         py(
           'nums = [-5, -2, 1, 4]',
           'print([x * x for x in nums])  # [25, 4, 1, 16]',
-          'print(list(range(3, -1, -1)))  # [3, 2, 1, 0]',
         ),
         '',
-        'The biggest square left is always at one of the two ends, so you know it after **one** comparison. Where in the answer does the biggest value go? `range(n - 1, -1, -1)` walks the answer slots from the back.',
-      ),
-    },
-    'move-zeroes': {
-      section: TP_LOOPS,
-      read: md(
-        'This is the **same-direction** shape: a read pointer looks at every item, a write pointer marks the next free place at the front. Python swaps two list items in one line:',
-        '',
-        py(
-          'nums = [1, 2, 3]',
-          'nums[0], nums[2] = nums[2], nums[0]',
-          'print(nums)                # [3, 2, 1]',
-        ),
-        '',
-        'Swapping (instead of only copying) keeps every value in the list, so whatever is not moved to the front ends up behind it.',
+        'The biggest square left is always at an end. Where in the answer does it go?',
       ),
     },
     'two-pointer-proof': {
       section: TP_PROOF,
       read: md(
-        'A correctness proof for a pointer loop has three parts:',
-        '',
-        '1. **The fact you rely on** — here, the sorted order.',
-        '2. **Each move is safe**: for both cases (sum too small, sum too big), say why the dropped number cannot be in any answer. Use its best possible partner.',
-        '3. **The [[invariant]]**: a sentence that is true before every step, such as “if an answer exists, it is between `l` and `r`”. Since it is never broken and the pointers meet, the loop cannot miss the answer.',
-        '',
-        'Finish with the cost: how many steps, and what you store.',
-      ),
-    },
-    'trap-explain': {
-      section: TRAP,
-      read: md(
-        'Build the answer in three steps: the formula for one bar, a simple solution, then the better one.',
-        '',
-        'The simple solution precomputes the **running maximum** from the left (and the same from the right):',
-        '',
-        py(
-          'h = [0, 2, 1, 3]',
-          'left_max, best = [], 0',
-          'for x in h:',
-          '    best = max(best, x)',
-          '    left_max.append(best)',
-          'print(left_max)            # [0, 2, 2, 3]',
-        ),
-        '',
-        'Two arrays like this cost O(n) memory. To drop them, explain which single number per side is enough, and why the side with the **smaller** maximum can be finished first.',
+        'A proof for a pointer loop has three parts: the fact you rely on (sorted order), why each move is safe (use the best possible partner), and the [[invariant]] that holds before every step. End with the cost: steps and memory.',
       ),
     },
   },
-
   'dsa-sliding-window': {
     'sw-cost': {
       section: WINDOW,

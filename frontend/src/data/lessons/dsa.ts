@@ -328,20 +328,15 @@ assert longest_consecutive([]) == 0`,
         type: 'text',
         md: md(
           '## Two indexes instead of two loops',
-          'Checking every pair costs O(n²). With [[two pointers]] you keep two indexes, `l` and `r`, and at every step you move **one** of them. Each step throws away one element for good, so the whole walk is at most n steps: **O(n) time, O(1) extra memory**.',
-          '',
-          'There are two shapes:',
+          'Checking every pair costs O(n²). With [[two pointers]] you keep two indexes and move **one** of them each step. Every step drops one element for good: **O(n) time, O(1) extra memory**.',
           '',
           '| Shape | How the pointers move | Problems |',
           '| --- | --- | --- |',
-          '| Opposite ends | `l` starts at 0, `r` at the end; they move towards each other | Valid Palindrome, Two Sum II, Container With Most Water, Trapping Rain Water |',
-          '| Same direction | a “read” pointer goes over everything, a “write” pointer marks where to put the next good item | Remove Duplicates (you did it in the Lists test), Move Zeroes |',
+          '| Opposite ends | `l = 0`, `r = n - 1`, walk towards each other | Two Sum II, 3Sum, Container With Most Water, Trapping Rain Water |',
+          '| Same direction | a read pointer visits everything, a write pointer marks where the next kept item goes | Remove Duplicates, Move Zeroes |',
+          '',
+          '**Use it when** the input is sorted (or may be sorted), you compare both ends, or you must work in place.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'In **C and C++**, “pointers” can be real memory addresses (`int *left = arr;`) — the name of the pattern comes from there. In Python, Java and JavaScript they are just two integer indexes. The algorithm and its O(n) cost are identical.',
       },
       {
         type: 'visual',
@@ -352,9 +347,9 @@ assert longest_consecutive([]) == 0`,
         type: 'text',
         md: md(
           '## Why it is correct',
-          'The pointer trick is not a guess. In Two Sum II the array is sorted. If `nums[l] + nums[r]` is **too small**, then `nums[l]` plus **any** number to the left of `r` is even smaller — so `nums[l]` can never be part of the answer and we can safely skip it (`l += 1`). If the sum is too big, the same argument removes `nums[r]`.',
+          'The array is sorted. If `nums[l] + nums[r]` is **too small**, `nums[l]` plus any number left of `r` is even smaller, so `nums[l]` is in no answer: `l += 1`. If it is **too big**, the same argument drops `nums[r]`.',
           '',
-          'In an interview, say this out loud. A rule that stays true at every step (“the answer is still between `l` and `r`”) is called an [[invariant]]. Explaining the invariant is what makes a two-pointer solution convincing.',
+          'The rule “if an answer exists, it is still between `l` and `r`” is the loop’s [[invariant]]. Saying it out loud is what makes the solution convincing in an interview.',
         ),
       },
       {
@@ -386,52 +381,30 @@ print(two_sum_sorted([1, 3, 4, 6, 8, 11], 10))
         type: 'text',
         md: md(
           '## 3Sum: sort, fix one, two pointers for the rest',
-          'To find all triples that sum to 0: **sort**, then for each `i` look for two numbers after it that sum to `-nums[i]` with two pointers. That is O(n) per `i`, so **O(n²)** in total — much better than O(n³).',
+          'Sort. For each `i`, two pointers on the numbers after it look for `-nums[i]`: O(n) per `i`, so **O(n²)** in total instead of O(n³).',
           '',
-          'The hard part is **duplicates**. Skip an `i` when `nums[i] == nums[i - 1]`, and after you find a triple, move `l` past equal values. Because the array is sorted, equal values sit next to each other.',
+          'Duplicates: skip `i` when `nums[i] == nums[i - 1]`, and after a hit move `l` past equal values. Sorting puts equal values next to each other.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## Container With Most Water: move the shorter side',
-          'The water between two lines is `min(h[l], h[r]) * (r - l)`. Start with the widest container. Moving the **taller** line inwards can never help: the width gets smaller and the height is still limited by the shorter line. So always move the **shorter** one — it is the only move that can find something bigger.',
+          'Area = `min(h[l], h[r]) * (r - l)`. Moving the **taller** line can only lose: the width shrinks and the shorter line still limits the height. So always move the **shorter** one.',
           '',
           '## Trapping Rain Water: the lower wall decides',
-          'Water above bar `i` is `min(max_left, max_right) - h[i]`. With two pointers you keep `left_max` and `right_max`. If `left_max < right_max`, the water at `l` depends only on `left_max` (the right side is surely higher), so you can compute it and move `l`. Otherwise do the same on the right. One pass, O(1) memory.',
+          'Water above bar `i` = `min(max_left, max_right) - h[i]`. Keep `left_max` and `right_max`. The side with the **smaller** max can be finished now (the other side surely has a higher wall): add its water and move that pointer. One pass, O(1) memory.',
         ),
       },
       {
         type: 'callout',
-        tone: 'interview',
-        md: 'Signals for two pointers: the input is **sorted** (or you may sort it), you compare **both ends**, or you must work **in place** with O(1) memory. Start with brute force, then say: “Because it is sorted, if the sum is too small I can move the left pointer — that element can never be in the answer.”',
+        tone: 'compare',
+        md: 'In **C and C++** the two pointers can be real memory addresses (`int *l = arr;`), which is where the name comes from. In Python, Java and JavaScript they are two integer indexes. Same algorithm, same O(n).',
       },
       {
-        type: 'exercise',
-        id: 'palindrome-two-pointers',
-        title: 'Valid Palindrome with O(1) memory',
-        prompt: 'Return `True` if `s` reads the same both ways, ignoring case and every character that is not a letter or digit. This time **do not build a new string**: use two pointers and skip characters where `isalnum()` is False.',
-        starter: `def is_palindrome(s):
-    # your code here
-    pass`,
-        tests: `assert is_palindrome("A man, a plan, a canal: Panama") is True
-assert is_palindrome("race a car") is False
-assert is_palindrome(" ") is True
-assert is_palindrome("0P") is False
-assert is_palindrome(".,") is True`,
-        hint: 'While `l < r`: move `l` right while `s[l]` is not alphanumeric, move `r` left in the same way, then compare `s[l].lower()` with `s[r].lower()`.',
-        solution: `def is_palindrome(s):
-    l, r = 0, len(s) - 1
-    while l < r:
-        while l < r and not s[l].isalnum():
-            l += 1
-        while l < r and not s[r].isalnum():
-            r -= 1
-        if s[l].lower() != s[r].lower():
-            return False
-        l += 1
-        r -= 1
-    return True`,
+        type: 'callout',
+        tone: 'interview',
+        md: 'Give the O(n²) brute force first, then: “It is sorted, so if the sum is too small, `nums[l]` can never be in the answer. I move `l`.” That sentence is the whole proof.',
       },
       {
         type: 'exercise',
@@ -518,41 +491,10 @@ assert max_area([1, 2, 1]) == 2`,
     return best`,
       },
       {
-        type: 'exercise',
-        id: 'trap',
-        title: 'Trapping Rain Water',
-        prompt: 'Return how much rain water is trapped between the bars. Water above bar `i` = `min(highest bar on the left, highest bar on the right) - height[i]`. Do it in one pass with two pointers and O(1) memory.',
-        starter: `def trap(height):
-    # your code here
-    pass`,
-        tests: `assert trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]) == 6
-assert trap([4, 2, 0, 3, 2, 5]) == 9
-assert trap([]) == 0
-assert trap([3, 3, 3]) == 0`,
-        hint: 'Keep `left_max` and `right_max`. If `left_max < right_max`, move `l`: update `left_max`, add `left_max - height[l]`. Otherwise do the same from the right.',
-        solution: `def trap(height):
-    if not height:
-        return 0
-    l, r = 0, len(height) - 1
-    left_max, right_max = height[l], height[r]
-    water = 0
-    while l < r:
-        if left_max < right_max:
-            l += 1
-            left_max = max(left_max, height[l])
-            water += left_max - height[l]
-        else:
-            r -= 1
-            right_max = max(right_max, height[r])
-            water += right_max - height[r]
-    return water`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'Why can Two Sum II move `l` when the sum is too small?', answer: 'The array is sorted, so `nums[l]` plus any number left of `r` is even smaller. `nums[l]` can never be in the answer.' },
-          { question: 'In Container With Most Water, why move the shorter line?', answer: 'Moving the taller one makes the width smaller while the height is still limited by the shorter line — the area can only go down.' },
-          { question: 'What makes 3Sum O(n²)?', answer: 'Sorting is O(n log n); then for each of the n values, one two-pointer pass is O(n).' },
+          { question: 'In Container With Most Water, why move the shorter line?', answer: 'Moving the taller one makes the width smaller while the height is still limited by the shorter line, so the area can only go down.' },
         ],
       },
     ],
