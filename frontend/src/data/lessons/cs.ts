@@ -20,19 +20,9 @@ export const CS_LESSONS: Lesson[] = [
         type: 'text',
         md: md(
           '## Two different numbers',
-          '- [[bandwidth|**Bandwidth**]]: how much data the line carries per second (for example 100 Mbit/s).',
-          '- [[latency|**Latency**]]: how long one trip takes. The [[rtt|**round-trip time (RTT)**]] is the time to go there and come back.',
+          '[[bandwidth|**Bandwidth**]] is how much data the line carries per second. [[latency|**Latency**]] is how long one trip takes; the [[rtt|**round-trip time (RTT)**]] is there and back.',
           '',
-          'For small transfers — most API calls and web pages — **latency matters most**. Double the bandwidth, and a 20 KB response is almost as slow as before. Cut the round trips in half, and it is much faster.',
-          '',
-          'Latency has four parts:',
-          '',
-          '| Delay | Cause | You can reduce it by |',
-          '| --- | --- | --- |',
-          '| [[propagation delay|Propagation]] | distance; light in [[fiber|fibre]] ≈ 200,000 km/s | moving servers closer ([[region|regions]], [[cdn|CDN]]) |',
-          '| Transmission | pushing bits onto the wire | more bandwidth, smaller payloads |',
-          '| Processing | routers, your server | faster code, caching |',
-          '| Queuing | [[congestion]] | less traffic, better routing |',
+          'For small transfers (most API calls and pages) **latency wins**: double the bandwidth and a 20 KB response is barely faster, halve the round trips and it is much faster. The biggest part is often [[propagation delay|propagation]]: light in [[fiber|fibre]] covers only ~200 km per ms, so only moving servers closer ([[region|regions]], [[cdn|CDN]]) helps.',
         ),
       },
       {
@@ -59,12 +49,12 @@ for route, km in [("Hanoi - Singapore", 2_200), ("Hanoi - Frankfurt", 8_900), ("
         type: 'text',
         md: md(
           '## What happens before the first byte',
-          'A new HTTPS connection needs several round trips before any useful data moves:',
+          'A new HTTPS connection pays several round trips before any data moves:',
           '',
-          '1. [[dns|**DNS**]] lookup (if it is not [[cache|cached]]) — the name becomes an IP address.',
-          '2. **TCP three-way [[handshake]]** — `SYN`, `SYN-ACK`, `ACK`: **1 RTT**. `SYN` sends the client’s starting sequence number, `SYN-ACK` confirms it and sends the server’s, `ACK` confirms the server’s — so both directions are checked.',
-          '3. [[tls|**TLS**]] handshake — **1 RTT** with TLS 1.3 (2 with TLS 1.2). The server also sends its **certificate**, which proves (signed by a trusted authority) that it really owns the domain name.',
-          '4. The HTTP request and the first bytes of the response — **1 RTT**.',
+          '1. [[dns|**DNS**]] lookup, unless [[cache|cached]].',
+          '2. **TCP three-way [[handshake]]** (`SYN`, `SYN-ACK`, `ACK`): **1 RTT**. Both sides send their starting sequence number and get it confirmed.',
+          '3. [[tls|**TLS**]] handshake: **1 RTT** with TLS 1.3, 2 with TLS 1.2. The server proves its identity with a **certificate**.',
+          '4. The request and the first response bytes: **1 RTT**.',
         ),
       },
       {
@@ -76,18 +66,12 @@ for route, km in [("Hanoi - Singapore", 2_200), ("Hanoi - Frankfurt", 8_900), ("
         type: 'text',
         md: md(
           '## TCP is reliable — but it has a cost',
-          '- **Reliable and in order**: every ACK says “I have everything up to byte N — send N next”. If no ACK comes in time (or the same ACK repeats), the sender knows a [[packet]] was lost and sends it again ([[retransmission]]). Bytes always arrive in the right order.',
-          '- [[flow control|**Flow control**]]: the receiver says how much data it can hold in its [[buffer]], so a fast sender cannot flood it. The sender sends at most the **smaller** of this window and its congestion window.',
-          '- [[congestion control|**Congestion control**]] and [[slow start|**slow start**]]: a new connection starts with a small [[congestion window|window]] (about **10 packets ≈ 14 KB**). It **doubles the window every round trip** until a packet is lost or it reaches the limit. After a loss it makes the window smaller again. So a new connection is slow, even on a fast line.',
-          '- [[head-of-line blocking|**Head-of-line blocking**]]: one lost packet holds back everything behind it, because TCP must deliver bytes in order. This is one reason why HTTP/3 uses [[quic|QUIC]] over UDP.',
+          '- **In order**: each ACK says “I have everything up to byte N”. A missing ACK means a lost [[packet]], which is sent again ([[retransmission]]). [[flow control|**Flow control**]] also keeps the sender from overflowing the receiver’s [[buffer]].',
+          '- [[slow start|**Slow start**]]: a new connection starts with a ~14 KB [[congestion window|window]] and **doubles it every round trip**, so new connections are slow even on a fast line.',
+          '- [[head-of-line blocking|**Head-of-line blocking**]]: one lost packet holds back everything behind it. One reason HTTP/3 uses [[quic|QUIC]] over UDP.',
           '',
-          'What this means in practice: **reuse connections** ([[keep-alive]], [[connection pool|connection pools]]) and **cut round trips** (batch requests, [[cache]], put servers close to users).',
+          'So **reuse connections** ([[keep-alive]], [[connection pool|connection pools]]; in Python a `requests.Session`) and **cut round trips** (batch calls, [[cache]], servers near users).',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'Every language talks to the network through the operating system, so the TCP costs are the same in Python, Java or Go. What differs is the default **connection reuse**: Python’s `requests.get(url)` opens a fresh connection each call (use a `requests.Session` to keep it alive), while Java’s `HttpClient`, Go’s `http.Client` and Node’s `fetch` pool and reuse connections by default. Reusing a warm connection skips the handshake and slow start.',
       },
       {
         type: 'visual',
@@ -158,7 +142,6 @@ assert sequential_vs_batched(1, 50, 10) == (60, 60)`,
         items: [
           { question: 'Round trips before the first byte on a new HTTPS connection with TLS 1.3 (DNS cached)?', answer: 'Three: TCP handshake, TLS 1.3 handshake, then the request itself.' },
           { question: 'Why is a brand-new connection slow even on gigabit Wi-Fi?', answer: 'Slow start: the window begins around 14 KB and only doubles each round trip, so early transfers are limited by round trips, not bandwidth.' },
-          { question: 'Three practical ways to cut latency?', answer: 'Reuse connections (keep-alive/pools), batch requests, and move content closer to users (CDN/regions) — plus caching.' },
         ],
       },
     ],
@@ -184,17 +167,9 @@ assert sequential_vs_batched(1, 50, 10) == (60, 60)`,
         type: 'text',
         md: md(
           '## UDP: just send it',
-          'UDP sends [[datagram|datagrams]]: separate packets, each with a [[port]] number that says which app it is for. There is **no handshake, no ordering, no resending and no congestion control**. The header is only 8 bytes. If a datagram is lost, nobody notices — unless the application checks.',
+          'UDP sends separate [[datagram|datagrams]], each with a [[port]] for the right app. There is **no handshake, no ordering, no resending and no congestion control**; if a datagram is lost, only the app can notice.',
           '',
-          '| | TCP | UDP |',
-          '| --- | --- | --- |',
-          '| Setup | 3-way handshake (1 RTT) | none — send at once |',
-          '| Order | always in order | any order |',
-          '| Lost data | sent again | lost (the app decides) |',
-          '| Speed control | congestion control | none built in |',
-          '| Good for | web pages, APIs, files, databases | DNS, live video and voice, games, QUIC |',
-          '',
-          'UDP is not “bad TCP”. It is a choice: when **late data is useless** (a video frame, a game position), waiting for a resend only makes things worse.',
+          'That is a choice, not a flaw: when **late data is useless** (a video frame, a game position) or the exchange is tiny (DNS), waiting for a resend only hurts. Files, APIs and databases need every byte in order, so they use TCP.',
         ),
       },
       {
@@ -224,35 +199,23 @@ for t in ["udp", "tcp", "https"]:
         type: 'text',
         md: md(
           '## QUIC: reliability on top of UDP',
-          'HTTP/3 runs on [[quic|QUIC]], which is built on UDP. QUIC adds what the app needs: resending, order **per stream** (so one lost packet does not block other requests — no [[head-of-line blocking]] between streams) and TLS 1.3 built in, so a new connection needs only one round trip. Why not just change TCP? TCP lives inside every operating system and in many network boxes; changing it takes years. UDP passes through almost everywhere, so new ideas can ship inside apps.',
+          'HTTP/3 runs on [[quic|QUIC]], built on UDP. It adds resending, order **per stream** (no [[head-of-line blocking]] between requests) and built-in TLS 1.3, so a new connection takes one round trip. It sits on UDP because TCP lives in every OS and network box, and changing it takes years.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## TLS: three promises',
-          '[[tls|TLS]] (the S in HTTPS) gives a connection three things:',
-          '',
-          '1. **Privacy** — [[encryption]]: people on the network see only random-looking bytes.',
-          '2. **Authentication** — the server shows a [[certificate]] that a trusted [[certificate authority]] signed, so you know you are talking to the real `bank.com`.',
-          '3. **Integrity** — if someone changes the data on the way, the receiver notices.',
-          '',
-          'Encryption without authentication is not enough: an attacker in the middle could happily encrypt your traffic **to themselves**.',
+          '[[tls|TLS]] (the S in HTTPS) gives **privacy** ([[encryption]]), **authentication** (a [[certificate]] signed by a trusted [[certificate authority]] proves it is the real `bank.com`) and **integrity** (changes are detected). Encryption without authentication is not enough: a man in the middle could encrypt your traffic **to himself**.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'Python’s `ssl` module and Node use OpenSSL underneath, Java has its own TLS (JSSE), and Go’s `crypto/tls` is written in Go. Each has a switch that turns certificate checks **off** — `verify=False` in Python `requests`, `InsecureSkipVerify` in Go, `rejectUnauthorized: false` in Node. Never ship it: it removes the “you are talking to the real server” promise.',
       },
       {
         type: 'text',
         md: md(
           '## Two kinds of keys',
-          '- [[symmetric encryption|Symmetric]]: one shared secret key encrypts and decrypts. Very fast (AES, ChaCha20). Used for all the actual data.',
-          '- **Asymmetric**: a [[public key]] that everyone may see and a [[private key]] that never leaves the server. Slow, so it is only used to set things up: to prove identity (signatures) and to agree on the shared key.',
+          '[[symmetric encryption|Symmetric]] keys (AES, ChaCha20) are fast and encrypt all the data. **Asymmetric** keys (a [[public key]] plus a [[private key]] that never leaves the server) are slow, so they only prove identity and help agree on the shared key.',
           '',
-          'How can two sides agree on a secret key while everyone listens? With a [[key exchange]] (Diffie–Hellman). Each side keeps a secret number, sends a public value, and both compute the **same** key — but someone who sees only the public values cannot. TLS 1.3 makes new secret numbers for every connection, so even if the server’s private key is stolen later, old recorded traffic stays safe: [[forward secrecy]].',
+          'The agreement is a [[key exchange]] (Diffie–Hellman): each side keeps a secret, sends a public value, and both compute the **same** key that a listener cannot. TLS 1.3 uses fresh secrets per connection, so a key stolen later cannot decrypt old traffic: [[forward secrecy]].',
         ),
       },
       {
@@ -290,10 +253,7 @@ print("Bob computes:  ", pow(A, b, p))   # (g^a)^b  -> the same number
         type: 'text',
         md: md(
           '## What the browser checks — and what TLS does not hide',
-          '- The chain leads to a **trusted root**, the **name** in the certificate matches the site, and the certificate has **not expired**. If any check fails, you get a certificate error.',
-          '- Never “fix” such an error with `verify=False`: that switches off authentication, so anyone could pretend to be the server.',
-          '- TLS hides the content, not everything: the site name is still visible in DNS and in the [[sni|SNI]] field of the handshake, and the sizes and timing of messages can tell a lot.',
-          '- Expired certificates are a classic cause of outages. Renew them automatically (Let’s Encrypt) and watch the expiry date.',
+          'The browser checks that the chain leads to a **trusted root**, the **name** matches the site, and the certificate has **not expired**. Never “fix” an error with `verify=False` (or Go’s `InsecureSkipVerify`): that turns authentication off. TLS still leaves the site name visible (DNS, [[sni|SNI]]), and expired certificates are a classic outage, so automate renewal.',
         ),
       },
       {
@@ -318,32 +278,6 @@ assert dh_shared(23, 5, 1, 1) == (5, 5, 5, 5)`,
     A = pow(g, a, p)
     B = pow(g, b, p)
     return A, B, pow(B, a, p), pow(A, b, p)`,
-      },
-      {
-        type: 'exercise',
-        id: 'tcp-deliver',
-        title: 'What TCP gives to the app',
-        prompt: 'Packets numbered 1, 2, 3, … arrive in the order given by `arrivals` (some may be missing). TCP gives bytes to the app **only in order**: a packet is delivered as soon as every packet before it has arrived. Return the list of packets delivered to the app, in the order the app gets them.',
-        starter: `def tcp_deliver(arrivals):
-    # your code here
-    pass`,
-        tests: `assert tcp_deliver([1, 2, 3]) == [1, 2, 3]
-assert tcp_deliver([1, 2, 4, 5, 3]) == [1, 2, 3, 4, 5]
-assert tcp_deliver([1, 3, 4]) == [1]
-assert tcp_deliver([2, 1]) == [1, 2]
-assert tcp_deliver([]) == []`,
-        hint: 'Keep `next_needed = 1` and a set `waiting`. After each arrival, while `next_needed` is in `waiting`, deliver it and add 1.',
-        solution: `def tcp_deliver(arrivals):
-    waiting = set()
-    next_needed = 1
-    out = []
-    for p in arrivals:
-        waiting.add(p)
-        while next_needed in waiting:
-            waiting.remove(next_needed)
-            out.append(next_needed)
-            next_needed += 1
-    return out`,
       },
       {
         type: 'exercise',
@@ -376,9 +310,8 @@ assert is_trusted([], "example.com", roots) is False`,
       {
         type: 'quiz',
         items: [
-          { question: 'Why does live video often use UDP?', answer: 'A frame that arrives late is useless. Waiting for TCP to resend it would freeze the picture; skipping it is better.' },
-          { question: 'What are the three things TLS gives you?', answer: 'Privacy (encryption), authentication (a certificate signed by a trusted CA) and integrity (changes are detected).' },
-          { question: 'Why is symmetric encryption used for the data and not asymmetric?', answer: 'Symmetric encryption is much faster. Asymmetric keys are only used to prove identity and agree on the shared key.' },
+          { question: 'Why does live video often use UDP?', answer: 'A late frame is useless. Waiting for a TCP resend freezes the picture; skipping the frame keeps it live.' },
+          { question: 'Why is symmetric encryption used for the data and not asymmetric?', answer: 'Symmetric is much faster. Asymmetric keys are only used to prove identity and agree on the shared key.' },
         ],
       },
     ],
@@ -404,27 +337,14 @@ assert is_trusted([], "example.com", roots) is False`,
         type: 'text',
         md: md(
           '## Where this fits',
-          'You already know the middle of the story: the TCP handshake and the TLS handshake. This lesson adds the two ends:',
-          '',
-          '1. **DNS** — before anything else, the browser needs the IP address of `shop.example.com`.',
-          '2. TCP handshake, then TLS handshake (earlier lessons).',
-          '3. **HTTP** — the browser sends a request message and reads the response message.',
+          'You know the middle of the story (TCP, then TLS). This lesson adds the two ends: **DNS** finds the IP address first, and **HTTP** is the request and response that travel last.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## DNS: from a name to an address',
-          '[[dns|DNS]] is the phone book of the internet. Asking it is a chain of [[cache|caches]] and servers; each step is tried only when the one before does not know the answer:',
-          '',
-          '1. the browser’s own cache;',
-          '2. the operating system’s cache;',
-          '3. a [[dns resolver|recursive resolver]] — your ISP’s, or a public one like `1.1.1.1` or `8.8.8.8`. If it has no cached answer, it asks:',
-          '4. a **root** server: “who knows about `.com`?”',
-          '5. the **TLD** server for `.com`: “who knows about `example.com`?”',
-          '6. the [[authoritative name server]] for `example.com`, which gives the real answer.',
-          '',
-          'Most lookups stop at step 1–3 because the answer is cached. A full, uncached lookup can cost several round trips — one reason sites put their files on few domains.',
+          '[[dns|DNS]] turns `shop.example.com` into an IP through a chain of [[cache|caches]]: the browser, the OS, then a [[dns resolver|recursive resolver]] (your ISP’s or `1.1.1.1`). Only if the resolver has no answer does it ask a **root** server, the **.com** server and finally the [[authoritative name server]]. Most lookups stop at a cache.',
         ),
       },
       {
@@ -449,7 +369,7 @@ assert is_trusted([], "example.com", roots) is False`,
         type: 'text',
         md: md(
           '## TTL: why a DNS change takes time',
-          'Every answer comes with a [[ttl|TTL]] (time to live) in seconds. Caches keep the answer that long and do not ask again. That makes DNS fast — but if you move your site to a new server, people keep going to the **old** IP until their cached answer expires.',
+          'Every answer carries a [[ttl|TTL]] in seconds, and caches reuse it that long without asking. So after you move a server, people keep reaching the **old** IP until their copy expires. Lower the TTL a day before a move, and raise it again afterwards.',
         ),
       },
       {
@@ -470,116 +390,42 @@ print(resolve("shop.example.com", now=120))   # ('203.0.113.10', 'from cache')
 print(resolve("shop.example.com", now=300))   # ('203.0.113.10', 'asked DNS')`,
       },
       {
-        type: 'callout',
-        tone: 'tip',
-        md: 'Before moving a server, lower the TTL (for example from 1 day to 60 seconds) **a day or two in advance**, so old long-lived answers expire first. After the move works, raise it again. Long TTL = fewer lookups; short TTL = faster changes. A classic [[trade-off]].',
-      },
-      {
         type: 'text',
         md: md(
           '## The records you will meet',
-          'A name server stores [[dns record|records]]. The common ones:',
-          '',
-          '| Record | Meaning | Example |',
-          '| --- | --- | --- |',
-          '| A | name → IPv4 address | `shop.example.com → 203.0.113.10` |',
-          '| AAAA | name → IPv6 address | `→ 2001:db8::10` |',
-          '| CNAME | name → **another name** (an alias) | `www.example.com → example.com` |',
-          '| MX | where to deliver email | `example.com → mail.example.com` |',
-          '| TXT | free text, often proof you own the domain | Google or Vercel domain checks |',
-          '| NS | which servers are authoritative | `example.com → ns1.provider.com` |',
-          '',
-          'DNS questions are tiny, so they usually travel over **UDP** on [[port]] 53 — one [[datagram]] there, one back. Big answers fall back to TCP. DNS can also do simple load balancing: return several IPs, or a different IP depending on where the user is (a [[cdn|CDN]] works this way).',
+          '`A` maps a name to an IPv4 address, `AAAA` to IPv6, `CNAME` to **another name** (an alias), `MX` says where email goes and `TXT` holds proof that you own the domain. Questions are tiny, so DNS usually uses **UDP** on [[port]] 53.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## HTTP: plain-text messages',
-          '[[http|HTTP]] is a request–response protocol. In HTTP/1.1 a message is just text:',
+          '[[http|HTTP]] is request–response. In HTTP/1.1 a request is just text: a [[http method|method]], a path and a version, then [[http header|headers]], an empty line and an optional body. The `Host` header lets one IP serve many sites.',
           '',
           '```',
           'GET /search?q=shoes HTTP/1.1',
           'Host: shop.example.com',
-          'Accept: application/json',
-          '',
           '```',
-          '',
-          'The first line is the [[http method|method]], the path and the version. Then come [[http header|headers]] (`Name: value`), an empty line, and an optional body. The `Host` header lets one server (one IP) host many websites. The response looks the same, but starts with a [[status code]]:',
         ),
-      },
-      {
-        type: 'code',
-        id: 'parse-response',
-        caption: 'Split a raw response into status, headers and body. Header names are case-insensitive, so store them in lower case.',
-        code: `raw = (
-    "HTTP/1.1 200 OK\\r\\n"
-    "Content-Type: application/json\\r\\n"
-    "Content-Length: 14\\r\\n"
-    "Cache-Control: max-age=60\\r\\n"
-    "\\r\\n"
-    '{"items": [1]}'
-)
-head, body = raw.split("\\r\\n\\r\\n", 1)
-status_line, *header_lines = head.split("\\r\\n")
-version, code, reason = status_line.split(" ", 2)
-headers = {}
-for line in header_lines:
-    name, value = line.split(": ", 1)
-    headers[name.lower()] = value
-print(version, int(code), reason)   # HTTP/1.1 200 OK
-print(headers["cache-control"])     # max-age=60
-print(len(body), body)              # 14 {"items": [1]}`,
       },
       {
         type: 'text',
         md: md(
           '## Status codes: the first digit tells you who is at fault',
-          '| Code | Meaning | When you see it |',
-          '| --- | --- | --- |',
-          '| 200 OK / 201 Created / 204 No Content | success | a read, a new row, a delete with no body |',
-          '| 301 / 302 | moved (for good / for now) — go to the `Location` header | `http://` → `https://` |',
-          '| 304 Not Modified | your cached copy is still good | cache check with an ETag |',
-          '| 400 Bad Request | the request is wrong | invalid JSON, missing field |',
-          '| 401 Unauthorized | **who are you?** — not logged in, or bad token | expired login |',
-          '| 403 Forbidden | **I know you, but no** | a normal user opens the admin page |',
-          '| 404 Not Found / 409 Conflict | no such thing / clashes with the current state | wrong id / email already used |',
-          '| 429 Too Many Requests | [[rate limiting|rate limit]] hit — slow down | calling an API in a tight loop |',
-          '| 500 Internal Server Error | the server code crashed | a bug |',
-          '| 502 Bad Gateway | the proxy got a **bad answer** from the app behind it | the app crashed or restarted |',
-          '| 503 Service Unavailable | overloaded or in maintenance | too much traffic |',
-          '| 504 Gateway Timeout | the proxy got **no answer in time** | a slow database query |',
+          '**4xx**: the **client** must change something, so retrying will not help. **5xx**: the **server** failed, so a retry later might work.',
           '',
-          '4xx: the **client** must change something; trying again will not help. 5xx: the **server** failed; trying again later might work.',
+          '| Code | Meaning |',
+          '| --- | --- |',
+          '| 401 / 403 | **who are you?** (not logged in) / **I know you, but no** |',
+          '| 404 / 429 | no such thing / [[rate limiting|rate limit]] hit |',
+          '| 502 / 504 | the proxy got a **bad** answer / **no answer in time** from the app |',
         ),
-      },
-      {
-        type: 'code',
-        id: 'status-classes',
-        code: `def status_class(code):
-    return {1: "info", 2: "success", 3: "redirect", 4: "client error", 5: "server error"}[code // 100]
-
-for code in [200, 304, 404, 429, 503]:
-    print(code, status_class(code))
-# 200 success
-# 304 redirect
-# 404 client error
-# 429 client error
-# 503 server error`,
       },
       {
         type: 'text',
         md: md(
           '## Methods: safe and idempotent',
-          '| Method | Use | [[safe method|Safe]] (only reads) | [[idempotent|Idempotent]] (doing it twice = once) |',
-          '| --- | --- | --- | --- |',
-          '| GET | read | yes | yes |',
-          '| POST | create, or “do this action” | no | **no** |',
-          '| PUT | replace the whole thing | no | yes |',
-          '| PATCH | change some fields | no | not guaranteed |',
-          '| DELETE | remove | no | yes |',
-          '',
-          'Why it matters: networks fail **after** the server did the work but **before** you got the answer. Retrying a GET or a PUT is harmless. Retrying a POST might create two orders or charge a card twice.',
+          'GET only reads ([[safe method|safe]]). GET, PUT and DELETE are [[idempotent]]: doing them twice equals doing them once. **POST is not**, and PATCH is not guaranteed. This matters because a network can fail **after** the server did the work: retrying a PUT is harmless, retrying a POST may create two orders.',
         ),
       },
       {
@@ -603,76 +449,29 @@ print(can_retry("PUT", 404))    # False: a 404 will not fix itself`,
         type: 'text',
         md: md(
           '## HTTP is stateless',
-          'Each request stands alone: the server does not remember the previous one. HTTP is [[stateless]]. To know who you are, every request carries proof: a [[cookie]] with a session id (the browser sends it automatically), or an [[auth token|access token]] in the `Authorization: Bearer …` header. Stateless servers are easy to scale — any server behind the [[load balancer]] can answer any request.',
+          'The server does not remember the previous request ([[stateless]]), so every request carries proof of who you are: a [[cookie]] with a session id, or an [[auth token|access token]] in `Authorization: Bearer …`.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## Caching: do not download it again',
-          '- `Cache-Control: max-age=60` — the copy is fresh for 60 seconds; use it without asking.',
-          '- `Cache-Control: no-cache` — you **may** store it, but must check with the server before each use.',
-          '- `Cache-Control: no-store` — never store it (bank pages, private data).',
-          '- An [[etag|ETag]] is a version tag of the response. When the copy is stale, the browser asks `If-None-Match: "v42"`. If nothing changed, the server answers **304 Not Modified** with no body — one round trip, almost no bytes.',
+          '`Cache-Control: max-age=60` means “fresh for 60 s, use it without asking”. `no-cache` means you may store it but must check with the server first; `no-store` means never store it. An [[etag|ETag]] makes that check cheap: if nothing changed, the server answers **304 Not Modified** with no body.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## HTTP/1.1 → HTTP/2 → HTTP/3',
-          '| Version | Key idea | Problem left |',
-          '| --- | --- | --- |',
-          '| HTTP/1.1 | text messages, [[keep-alive]] reuses the connection | one request at a time per connection, so browsers open ~6 connections per site |',
-          '| HTTP/2 | binary frames, many requests at once on **one** TCP connection ([[multiplexing]]), compressed headers | one lost TCP packet blocks **all** streams ([[head-of-line blocking]]) |',
-          '| HTTP/3 | HTTP/2 ideas over [[quic|QUIC]] on UDP, TLS 1.3 built in | some networks block UDP, so browsers keep HTTP/2 as a fallback |',
-          '',
-          'The messages mean the same in all three: same methods, status codes and headers. Only how they travel changes.',
+          'HTTP/1.1 sends one request at a time per connection. HTTP/2 sends many at once on **one** TCP connection ([[multiplexing]]), but one lost packet blocks them all ([[head-of-line blocking]]). HTTP/3 moves to [[quic|QUIC]] over UDP to fix that. Methods, status codes and headers mean the same in all three.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'HTTP errors are **not** exceptions in most clients. JavaScript `fetch` only rejects on a network failure; a 404 or 500 still resolves — you must check `response.ok`. Python `requests` is the same until you call `response.raise_for_status()`. Java’s `HttpClient` and Go’s `http.Client` also return 4xx/5xx as normal responses and give an error only when no response came back. Forgetting this check is a common bug in every language.',
       },
       {
         type: 'text',
         md: md(
           '## The parts of a URL',
-          '`https://shop.example.com:8443/search?q=shoes&page=2#top` = scheme `https`, host `shop.example.com` (what DNS looks up), port `8443` (443 is the default for https), path `/search`, query `q=shoes&page=2`, fragment `top` (never sent to the server — only the browser uses it).',
+          '`https://shop.example.com:8443/search?q=shoes#top` = scheme, host (what DNS looks up), port (443 by default), path, query, and a fragment that is **never sent** to the server.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'url-parts',
-        code: `from urllib.parse import urlsplit, parse_qs
-
-u = urlsplit("https://shop.example.com:8443/search?q=shoes&page=2#top")
-print(u.scheme, u.hostname, u.port)   # https shop.example.com 8443
-print(u.path, u.query, u.fragment)    # /search q=shoes&page=2 top
-print(parse_qs(u.query))              # {'q': ['shoes'], 'page': ['2']}`,
-      },
-      {
-        type: 'exercise',
-        id: 'parse-headers',
-        title: 'Parse response headers',
-        prompt: 'Given the header part of a response (lines split by `"\\r\\n"`, the first line is the status line), return `(status_code, headers)`: the code as an `int`, and a dict with **lower-case** names. A value may contain `": "` itself, so split each line only at the first one.',
-        starter: `def parse_head(head):
-    # your code here
-    pass`,
-        tests: `code, h = parse_head("HTTP/1.1 404 Not Found\\r\\nContent-Type: text/html\\r\\nX-Note: a: b")
-assert code == 404
-assert h == {"content-type": "text/html", "x-note": "a: b"}
-code, h = parse_head("HTTP/1.1 204 No Content")
-assert code == 204 and h == {}`,
-        hint: '`lines = head.split("\\r\\n")`. The code is `int(lines[0].split(" ")[1])`. For the rest: `name, value = line.split(": ", 1)`.',
-        solution: `def parse_head(head):
-    lines = head.split("\\r\\n")
-    code = int(lines[0].split(" ")[1])
-    headers = {}
-    for line in lines[1:]:
-        name, value = line.split(": ", 1)
-        headers[name.lower()] = value
-    return code, headers`,
       },
       {
         type: 'exercise',
@@ -730,9 +529,7 @@ assert retries("DELETE", 429) == 0`,
         type: 'quiz',
         items: [
           { question: 'Why can a DNS change take hours to reach everyone?', answer: 'Resolvers and browsers keep the old answer until its TTL runs out. Lower the TTL before a move.' },
-          { question: '401 or 403: which one means “I know who you are, but you may not do this”?', answer: '403 Forbidden. 401 means you are not authenticated (no or bad login).' },
           { question: 'Why is retrying a POST risky?', answer: 'POST is not idempotent: the first request may have worked, so a retry can create a second order. Use an idempotency key.' },
-          { question: 'What problem does HTTP/2 solve, and which one is left for HTTP/3?', answer: 'HTTP/2 sends many requests at once on one connection. One lost TCP packet still blocks all of them; QUIC in HTTP/3 fixes that.' },
         ],
       },
     ],
@@ -759,22 +556,14 @@ assert retries("DELETE", 429) == 0`,
         type: 'text',
         md: md(
           '## A program is a file; a process is a program running',
-          'Your `app.py` on disk is just a file. When you run it, the operating system creates a [[process]]: the running program plus everything it needs —',
-          '',
-          '- its own [[address space]]: code, data, the heap and the stack, which no other process can touch;',
-          '- a process id (PID), open files and network sockets;',
-          '- the CPU registers, saved whenever the process is paused.',
-          '',
-          'Open two Chrome tabs and look at the task manager: each tab can be its own process. If one crashes, the others keep working — that is the point of separate memory.',
+          'When you run `app.py`, the OS creates a [[process]]: the running program with its own [[address space]] (code, heap, stack), a PID, open files and saved CPU registers. No other process can touch that memory, which is why one crashed browser tab does not take down the others.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## One CPU, many processes: time sharing',
-          'A CPU core runs one thing at a time. The OS [[scheduler]] gives each ready process a short slice of time (a few milliseconds), then does a [[context switch]]: it saves the registers of one process and loads another. It happens so often that everything seems to run at once.',
-          '',
-          'A process is always in one of three main states:',
+          'A core runs one thing at a time. The [[scheduler]] gives each ready process a slice of a few milliseconds, then does a [[context switch]]: save one process’s registers, load the next. A process is always in one of three states:',
         ),
       },
       {
@@ -792,7 +581,7 @@ assert retries("DELETE", 429) == 0`,
         type: 'text',
         md: md(
           '## Round robin: everyone gets a turn',
-          'The simplest fair scheduler is round robin: a queue of ready jobs; each runs for one time slice (the **quantum**), then goes to the back of the queue if it is not finished. A small quantum feels responsive but wastes time on context switches; a big one wastes less but short jobs wait longer.',
+          'Ready jobs wait in a queue; each runs for one **quantum**, then goes to the back if unfinished. A small quantum feels responsive but wastes time on switches; a big one makes short jobs wait.',
         ),
       },
       {
@@ -820,65 +609,35 @@ print(round_robin({"A": 5, "B": 2, "C": 4}, 2))   # [('B', 4), ('C', 10), ('A', 
         type: 'text',
         md: md(
           '## Threads: several workers inside one process',
-          'A [[thread]] is a line of execution inside a process. All threads of a process **share** its memory (the same variables, the same heap), but each has its own stack and registers.',
-          '',
-          '| | Process | Thread |',
-          '| --- | --- | --- |',
-          '| memory | its own, protected | shared with the other threads |',
-          '| start cost | high (new address space) | low |',
-          '| talking to others | pipes, sockets, files (copying data) | just read the same variables |',
-          '| a crash | kills only that process | kills the whole process |',
-          '| typical use | isolation: browser tabs, separate services, worker pools | many tasks in one app: a web server answering many requests |',
-          '',
-          'On Unix a new process is made with `fork()` (copy me) and then `exec()` (replace me with another program) — that is how your terminal starts every command.',
+          'A [[thread]] is a line of execution inside a process. Threads **share** the process’s memory (variables, heap, open files) but each has its own stack and registers. So threads are cheap and talk by reading the same variables, while processes are isolated and talk by copying data (pipes, sockets). On Unix a new process starts with `fork()` then `exec()`.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## Concurrency is not parallelism',
-          '- [[concurrency|Concurrency]]: several tasks are **in progress** at the same time, taking turns. One cook making three dishes, switching between them while the water boils.',
-          '- [[parallelism|Parallelism]]: several tasks **run at the same moment** on different CPU cores. Three cooks.',
-          '',
-          'Waiting for the network or the disk (I/O) only needs concurrency: while one task waits, another runs. Heavy computing needs parallelism: more cores doing work at once.',
+          '[[concurrency|Concurrency]]: several tasks **in progress**, taking turns (one cook, three dishes). [[parallelism|Parallelism]]: tasks **running at the same moment** on different cores (three cooks). Waiting on I/O only needs concurrency; heavy computing needs parallelism.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## Python’s GIL',
-          'In standard CPython, the [[gil|Global Interpreter Lock]] lets only **one thread run Python code at a time**. So:',
-          '',
-          '- **I/O-bound** work (downloads, API calls, database queries): threads work well — a thread releases the GIL while it waits. Or use `asyncio`.',
-          '- **CPU-bound** work (image processing, big calculations in pure Python): threads do not get faster; use **processes** (`multiprocessing`, `ProcessPoolExecutor`), each with its own interpreter and its own GIL. NumPy and similar libraries do their heavy work in C without the GIL.',
-          '',
-          'Python 3.13 added an optional “free-threaded” build without the GIL, but most code still runs on the normal build.',
+          'In CPython the [[gil|GIL]] lets only **one thread run Python code at a time**. **I/O-bound** work (downloads, queries): threads or `asyncio` work well, because a waiting thread releases the GIL. **CPU-bound** work in pure Python: use **processes**, each with its own GIL. (Java, C# and Go threads have no GIL; Node runs your JavaScript on one thread.)',
           '',
           '```python',
-          'from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor',
-          '',
-          'with ThreadPoolExecutor(max_workers=8) as pool:       # I/O: many downloads at once',
+          'with ThreadPoolExecutor(max_workers=8) as pool:   # I/O: many downloads',
           '    pages = list(pool.map(download, urls))',
-          '',
-          'with ProcessPoolExecutor() as pool:                   # CPU: one process per core',
+          'with ProcessPoolExecutor() as pool:               # CPU: one process per core',
           '    results = list(pool.map(resize_image, files))',
           '```',
-          '',
-          '(This example is not runnable here: the in-browser Python cannot start threads or processes.)',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: '**Java** and **C#** threads run truly in parallel on all cores (no GIL), and Java 21 added cheap **virtual threads** for millions of waiting tasks. **Go** starts goroutines — tiny threads managed by the Go runtime — with one word, `go f()`. **JavaScript / Node.js** runs your code on **one** thread with an event loop: great for I/O, and heavy CPU work blocks everything (you move it to worker threads). **Rust** checks at compile time that threads cannot share data unsafely. Python’s trade-off: simple, safe-ish threads for I/O, processes for CPU.',
       },
       {
         type: 'text',
         md: md(
           '## Race conditions: when sharing goes wrong',
-          '`counter += 1` looks like one step, but it is three: **read** the value, **add** 1, **write** it back. It is not [[atomic]]. If the scheduler switches threads between the read and the write, two threads can both read 0, both write 1 — one update is lost. A bug whose result depends on the timing is a [[race condition]].',
-          '',
-          'Real threads cannot run in this browser, so the code below replays one unlucky order of steps by hand:',
+          '`counter += 1` is three steps: **read**, **add**, **write**; it is not [[atomic]]. If two threads both read 0 before either writes, both write 1 and an update is lost: a [[race condition]]. The code below replays that unlucky order by hand.',
         ),
       },
       {
@@ -906,35 +665,18 @@ print("final:", counter)
         type: 'text',
         md: md(
           '## Locks fix it — and can cause deadlocks',
-          'A lock ([[mutex]]) lets only one thread at a time into a **critical section**:',
+          'A [[mutex]] lets one thread at a time into a **critical section**, so read, add and write happen as one step. With two locks a new danger appears, a [[deadlock]]: A holds lock 1 and waits for 2, B holds 2 and waits for 1. Prevent it by **taking locks in the same order everywhere**.',
           '',
           '```python',
-          'import threading',
-          'lock = threading.Lock()',
-          '',
-          'def add_one():',
-          '    global counter',
-          '    with lock:              # read, add and write happen as one step',
-          '        counter += 1',
+          'with lock:',
+          '    counter += 1',
           '```',
-          '',
-          'Locks have a cost: threads wait for each other. And with two locks there is a new danger, a [[deadlock]]: thread A holds lock 1 and waits for lock 2, thread B holds lock 2 and waits for lock 1 — both wait forever. The simple rule that prevents it: **every thread takes the locks in the same order**.',
         ),
       },
       {
         type: 'callout',
         tone: 'interview',
         md: '“Process vs thread?” Answer with memory first: processes have **separate** memory (safe, costly to start, talk by copying), threads **share** memory (cheap, fast to communicate, but need locks). Then give a real example (browser tabs as processes; a web server handling requests on threads) and, for Python, the GIL rule: threads for I/O, processes for CPU.',
-      },
-      {
-        type: 'text',
-        md: md(
-          '## Where you meet this at work',
-          '- Web servers: Gunicorn runs several **worker processes**, each can use threads; Node runs one process per core.',
-          '- Background jobs: Celery or RQ workers are separate processes reading from a queue.',
-          '- “It works on my machine but fails under load” is often a race condition: two requests updating the same row or the same cache key.',
-          '- Docker containers are processes with their own view of files and network.',
-        ),
       },
       {
         type: 'exercise',
@@ -984,36 +726,8 @@ assert replay([]) == 0`,
     return counter`,
       },
       {
-        type: 'exercise',
-        id: 'round-robin-ex',
-        title: 'Round-robin scheduler',
-        prompt: '`jobs` is a list of `(name, time_needed)` in arrival order (all arrive at time 0). Run them round robin with time slice `quantum`, and return how many **context switches** happen: every time the CPU moves from one job to a different job. (Running the same job again right after itself is not a switch.)',
-        starter: `def count_switches(jobs, quantum):
-    # your code here
-    pass`,
-        tests: `assert count_switches([("A", 5), ("B", 2), ("C", 4)], 2) == 5
-assert count_switches([("A", 3)], 1) == 0
-assert count_switches([("A", 2), ("B", 2)], 5) == 1
-assert count_switches([], 2) == 0`,
-        hint: 'Simulate with a `deque` like the example. Keep the name of the last job that ran; when the next job has a different name, add 1.',
-        solution: `from collections import deque
-
-def count_switches(jobs, quantum):
-    queue = deque(jobs)
-    last, switches = None, 0
-    while queue:
-        name, left = queue.popleft()
-        if last is not None and name != last:
-            switches += 1
-        last = name
-        if left > quantum:
-            queue.append((name, left - quantum))
-    return switches`,
-      },
-      {
         type: 'quiz',
         items: [
-          { question: 'What do threads of one process share, and what do they not share?', answer: 'They share memory (variables, heap, open files). Each thread has its own stack and registers.' },
           { question: 'In Python, threads or processes for resizing 10,000 images in pure Python code?', answer: 'Processes: the work is CPU-bound, and the GIL lets only one thread run Python code at a time.' },
           { question: 'Why is `counter += 1` unsafe with threads?', answer: 'It is read, add, write. A switch between the read and the write lets two threads write the same value, so an update is lost.' },
         ],
@@ -1042,29 +756,21 @@ def count_switches(jobs, quantum):
         type: 'text',
         md: md(
           '## Step 0: one server',
-          'Every product starts here: one machine runs the web app **and** the database. Users find it with [[dns|DNS]] and talk to it over HTTPS. It is cheap and simple — and it is a [[single point of failure]]: if that machine dies, everything is down, and it can only grow as big as one machine.',
+          'Every product starts with one machine running the app **and** the database. It is cheap and simple, but it is a [[single point of failure]] and can only grow as big as one machine.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## Scale up or scale out',
-          '| | [[vertical scaling|Vertical]] (scale up) | [[horizontal scaling|Horizontal]] (scale out) |',
-          '| --- | --- | --- |',
-          '| how | a bigger machine: more CPU, RAM | more machines doing the same job |',
-          '| good | no code change | almost no upper limit; one machine can fail |',
-          '| bad | hard limit and very expensive at the top; still one machine | needs a load balancer and **stateless** servers |',
-          '',
-          'The first step is usually to move the database to its own machine. Then the app servers scale out.',
+          '[[vertical scaling|Scaling up]] means a bigger machine: no code change, but a hard limit, a high price and still one machine. [[horizontal scaling|Scaling out]] means more machines doing the same job: almost no limit, but it needs a load balancer and **stateless** servers. The usual first step is moving the database to its own machine.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## Load balancer + stateless app servers',
-          'A [[load balancer]] gets every request and passes it to one of many app servers — round robin, or the server with the fewest open connections. It runs **health checks** and stops sending traffic to a dead server.',
-          '',
-          'This only works if the app servers are [[stateless]]: no user session kept in one server’s memory. Sessions go to a shared store (Redis, the database) or into a token the client sends. Then any server can answer any request, and you can add or remove servers at any time.',
+          'A [[load balancer]] spreads requests over many app servers and uses **health checks** to skip dead ones. This only works if the servers are [[stateless]]: sessions live in a shared store (Redis, the database) or a token, never in one server’s memory, so any server can answer any request.',
         ),
       },
       {
@@ -1080,12 +786,7 @@ print([next(servers) for _ in range(5)])   # ['app-1', 'app-2', 'app-3', 'app-1'
         type: 'text',
         md: md(
           '## The database: replicas for reads',
-          'Most apps read far more than they write (a feed is read 100 times for every post). [[replication|Replication]] keeps copies of the database:',
-          '',
-          '- the **primary** takes all writes;',
-          '- [[read replica|read replicas]] copy the changes and answer reads. More replicas = more read capacity.',
-          '',
-          'Two things to say in an interview: replicas are a little **behind** (replication lag — a user may not see their own new post for a moment, so “read your own writes” can go to the primary), and if the primary dies, a replica is promoted ([[failover]]). When even the writes do not fit on one machine, you split the data by key across machines: [[sharding]].',
+          'Most apps read far more than they write. With [[replication]], the **primary** takes all writes and [[read replica|read replicas]] copy the changes and serve reads. Replicas are slightly **behind** (replication lag), and if the primary dies one is promoted ([[failover]]). When even the writes do not fit one machine, split the data by key: [[sharding]].',
         ),
       },
       {
@@ -1106,12 +807,7 @@ print([next(servers) for _ in range(5)])   # ['app-1', 'app-2', 'app-3', 'app-1'
         type: 'text',
         md: md(
           '## Cache: do not ask the database twice',
-          'A [[cache]] keeps hot data in memory (Redis, Memcached) — reading memory takes well under a millisecond, a database query often several milliseconds or more. The most common pattern is [[cache-aside]]:',
-          '',
-          '1. look in the cache; if it is there (a **hit**), return it;',
-          '2. on a **miss**, read the database, put the result in the cache with a [[ttl|TTL]], return it.',
-          '',
-          'The [[hit rate]] — hits / all requests — tells you how much load the cache removes.',
+          'A [[cache]] (Redis, Memcached) answers from memory in well under a millisecond. With [[cache-aside]], the app checks the cache first; on a **miss** it reads the database and stores the result with a [[ttl|TTL]]. The hard part is **stale data**: delete the key on every write and keep the TTL as a safety net.',
         ),
       },
       {
@@ -1136,16 +832,10 @@ print("requests:", 5, "db reads:", db_reads, "hit rate:", f"{(5 - db_reads) / 5:
 # requests: 5 db reads: 2 hit rate: 60%`,
       },
       {
-        type: 'callout',
-        tone: 'warning',
-        md: 'The hard part of caching is **stale data**. When the user changes their name, the cache still has the old one. Fixes: delete the key on every write (then the next read refills it), and always set a TTL as a safety net. A cache also has limited memory, so it removes old keys — usually the least recently used ([[lru cache|LRU]], the Linked List lesson).',
-      },
-      {
         type: 'text',
         md: md(
           '## CDN for static files, queues for slow work',
-          '- A [[cdn|CDN]] keeps copies of images, videos, JS and CSS on servers near the users. The files load fast and never touch your app servers.',
-          '- A [[message queue]] (SQS, RabbitMQ, Kafka) takes slow work out of the request: the app puts “resize this photo” or “send this email” on the queue and answers at once; [[worker process|worker processes]] do the job in the background. If workers fall behind, the queue just gets longer instead of the site going down.',
+          'A [[cdn|CDN]] serves images, JS and CSS from servers near the users, so they never touch your app. A [[message queue]] takes slow work (resize a photo, send an email) out of the request: the app answers at once and [[worker process|workers]] do the job in the background.',
         ),
       },
       {
@@ -1175,12 +865,7 @@ print(round(storage_per_year_tb))   # 730   TB of photos per year`,
         type: 'text',
         md: md(
           '## How to run a design interview',
-          '1. **Requirements** (5 min): what must it do? How many users? Read-heavy or write-heavy? What matters most — speed, consistency, cost?',
-          '2. **Estimates**: [[qps|QPS]], storage, bandwidth — just enough to choose the boxes.',
-          '3. **API and data**: the main endpoints and tables.',
-          '4. **High-level design**: draw the boxes above, follow one request through them.',
-          '5. **Deep dive**: the hardest part (the feed, the cache, the hot key), the bottleneck and the [[single point of failure|single points of failure]].',
-          '6. **Trade-offs**: say what you chose **and what you gave up**.',
+          '**Requirements** → **estimates** ([[qps|QPS]], storage) → **API and data** → **high-level boxes** → **deep dive** on the hardest part and the [[single point of failure|single points of failure]] → **trade-offs**: what you chose and what you gave up.',
         ),
       },
       {
@@ -1239,29 +924,10 @@ def count_hits(requests, capacity):
     return hits`,
       },
       {
-        type: 'exercise',
-        id: 'estimate-qps',
-        title: 'Estimate the servers you need',
-        prompt: 'Return `(avg_qps, peak_qps, servers)`. `avg_qps` = `dau * requests_per_user / 86400`, **rounded up** to a whole number. `peak_qps` = `avg_qps * peak_factor`. `servers` = how many servers handle the peak if one server handles `qps_per_server`, rounded up, **plus one spare** (so one can fail).',
-        starter: `def plan(dau, requests_per_user, peak_factor, qps_per_server):
-    # your code here
-    pass`,
-        tests: `assert plan(10_000_000, 20, 3, 1000) == (2315, 6945, 8)
-assert plan(86_400, 1, 2, 10) == (1, 2, 2)
-assert plan(1_000_000, 50, 3, 500) == (579, 1737, 5)`,
-        hint: 'Round up without floats: `-(-a // b)`, or `(a + b - 1) // b`.',
-        solution: `def plan(dau, requests_per_user, peak_factor, qps_per_server):
-    avg_qps = (dau * requests_per_user + 86_399) // 86_400
-    peak_qps = avg_qps * peak_factor
-    servers = (peak_qps + qps_per_server - 1) // qps_per_server + 1
-    return avg_qps, peak_qps, servers`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'Why must app servers be stateless behind a load balancer?', answer: 'Any server may get the next request of a user. If the session lived in one server’s memory, the user would be logged out on another server.' },
           { question: 'What do read replicas fix, and what problem do they bring?', answer: 'They add read capacity. The data on them can be slightly behind the primary (replication lag).' },
-          { question: 'About how many requests per second is 1 million daily users × 10 requests?', answer: '10 million / ~100,000 seconds ≈ 100 QPS on average (about 116), maybe 300 at peak.' },
         ],
       },
     ],

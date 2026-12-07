@@ -11,29 +11,21 @@ export const SD_BASICS_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Bước 0: một server',
-        'Sản phẩm nào cũng bắt đầu từ đây: một máy chạy cả web app **và** database. Người dùng tìm tới nó qua [[dns|DNS]] và nói chuyện với nó qua HTTPS. Rẻ và đơn giản, nhưng nó là một [[single point of failure]]: máy đó chết là mọi thứ sập, và nó chỉ lớn được tới mức một chiếc máy.',
+        'Sản phẩm nào cũng bắt đầu với một máy chạy cả app **và** database. Rẻ và đơn giản, nhưng đó là một [[single point of failure]] và chỉ lớn được bằng một máy.',
       ),
     },
     {
       type: 'text',
       md: md(
         '## Scale up hay scale out',
-        '| | [[vertical scaling|Vertical]] (scale up) | [[horizontal scaling|Horizontal]] (scale out) |',
-        '| --- | --- | --- |',
-        '| cách làm | máy lớn hơn: thêm CPU, RAM | thêm máy cùng làm một việc |',
-        '| ưu điểm | không phải sửa code | gần như không có giới hạn trên; một máy chết cũng không sao |',
-        '| nhược điểm | có giới hạn cứng và rất đắt ở mức cao; vẫn chỉ là một máy | cần load balancer và server **stateless** |',
-        '',
-        'Bước đầu tiên thường là tách database ra máy riêng. Sau đó mới scale out các app server.',
+        '[[vertical scaling|Scale up]] là dùng máy lớn hơn: không sửa code, nhưng có giới hạn cứng, giá rất cao và vẫn chỉ là một máy. [[horizontal scaling|Scale out]] là thêm máy làm cùng một việc: gần như không giới hạn, nhưng cần load balancer và server **stateless**. Bước đầu thường là chuyển database sang máy riêng.',
       ),
     },
     {
       type: 'text',
       md: md(
         '## Load balancer + app server stateless',
-        '[[load balancer]] nhận mọi request và chuyển nó tới một trong nhiều app server: theo round robin, hoặc server đang có ít kết nối mở nhất. Nó chạy **health check** và ngừng gửi traffic tới server đã chết.',
-        '',
-        'Cách này chỉ chạy được khi app server là [[stateless]]: không giữ session người dùng trong bộ nhớ của một server. Session được đưa vào một kho dùng chung (Redis, database) hoặc vào token mà client gửi lên. Khi đó server nào cũng trả lời được request nào, và bạn thêm bớt server lúc nào cũng được.',
+        '[[load balancer]] chia request cho nhiều app server và dùng **health check** để bỏ qua server chết. Cách này chỉ chạy được khi server là [[stateless]]: session nằm ở kho dùng chung (Redis, database) hoặc trong token, không bao giờ trong bộ nhớ của một server, nên server nào cũng trả lời được mọi request.',
       ),
     },
     { type: 'code', caption: 'Round robin trong một dòng: `cycle` lặp lại list mãi mãi.' },
@@ -41,12 +33,7 @@ export const SD_BASICS_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Database: replica cho việc đọc',
-        'Hầu hết app đọc nhiều hơn ghi rất nhiều (một news feed được đọc 100 lần cho mỗi bài đăng). [[replication|Replication]] giữ các bản sao của database:',
-        '',
-        '- **primary** nhận mọi lệnh ghi;',
-        '- các [[read replica]] chép lại thay đổi và trả lời các lệnh đọc. Thêm replica = thêm khả năng đọc.',
-        '',
-        'Hai điều nên nói khi phỏng vấn: replica luôn **chậm hơn** một chút (replication lag: người dùng có thể chưa thấy bài mình vừa đăng ngay, nên “đọc dữ liệu chính mình vừa ghi” có thể chuyển sang primary), và nếu primary chết thì một replica được nâng lên thay ([[failover]]). Khi ngay cả lệnh ghi cũng không vừa một máy, bạn chia dữ liệu theo key ra nhiều máy: [[sharding]].',
+        'Phần lớn app đọc nhiều hơn ghi rất nhiều. Với [[replication]], **primary** nhận mọi lần ghi và [[read replica]] sao chép thay đổi rồi phục vụ việc đọc. Replica luôn **chậm hơn** một chút (replication lag), và khi primary chết thì một replica được nâng lên ([[failover]]). Khi ngay cả việc ghi cũng không vừa một máy, hãy chia dữ liệu theo key: [[sharding]].',
       ),
     },
     {
@@ -67,25 +54,15 @@ export const SD_BASICS_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Cache: đừng hỏi database hai lần',
-        '[[cache]] giữ dữ liệu hay dùng trong bộ nhớ (Redis, Memcached): đọc bộ nhớ mất chưa tới một mili giây, còn một query database thường mất vài mili giây hoặc hơn. Pattern hay gặp nhất là [[cache-aside]]:',
-        '',
-        '1. tìm trong cache; nếu có (**hit**) thì trả về;',
-        '2. nếu **miss**, đọc database, đặt kết quả vào cache kèm [[ttl|TTL]], rồi trả về.',
-        '',
-        '[[hit rate]] (số hit / tổng số request) cho biết cache gánh bớt được bao nhiêu tải.',
+        '[[cache]] (Redis, Memcached) trả lời từ bộ nhớ trong chưa tới một mili giây. Với [[cache-aside]], app xem cache trước; khi **miss** thì đọc database và lưu kết quả kèm [[ttl|TTL]]. Phần khó là **dữ liệu cũ**: xóa key mỗi lần ghi và giữ TTL làm lưới an toàn.',
       ),
     },
     { type: 'code' },
     {
-      type: 'callout',
-      md: 'Phần khó của cache là **dữ liệu cũ (stale)**. Khi người dùng đổi tên, cache vẫn giữ tên cũ. Cách sửa: xóa key mỗi lần ghi (lần đọc sau sẽ nạp lại), và luôn đặt TTL làm lưới an toàn. Cache cũng có bộ nhớ giới hạn, nên nó sẽ xóa các key cũ, thường là key lâu nhất chưa được dùng ([[lru cache|LRU]], xem bài Linked List).',
-    },
-    {
       type: 'text',
       md: md(
         '## CDN cho file tĩnh, queue cho việc chậm',
-        '- [[cdn|CDN]] giữ bản sao của ảnh, video, JS và CSS trên các server gần người dùng. File tải nhanh và không bao giờ chạm tới app server của bạn.',
-        '- [[message queue]] (SQS, RabbitMQ, Kafka) đưa việc chậm ra khỏi request: app đặt “resize ảnh này” hay “gửi email này” vào queue rồi trả lời ngay; các [[worker process]] làm việc đó ở background. Nếu worker làm không kịp, queue chỉ dài thêm chứ trang web không sập.',
+        '[[cdn|CDN]] phục vụ ảnh, JS và CSS từ server gần người dùng, nên chúng không bao giờ chạm tới app của bạn. [[message queue]] đưa việc chậm (resize ảnh, gửi email) ra khỏi request: app trả lời ngay và [[worker process|worker]] làm việc đó ở nền.',
       ),
     },
     {
@@ -100,12 +77,7 @@ export const SD_BASICS_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Cách dẫn dắt một buổi phỏng vấn thiết kế',
-        '1. **Yêu cầu** (5 phút): hệ thống phải làm gì? Bao nhiêu người dùng? Đọc nhiều hay ghi nhiều? Điều gì quan trọng nhất: tốc độ, tính nhất quán, chi phí?',
-        '2. **Ước lượng**: [[qps|QPS]], dung lượng lưu trữ, bandwidth, chỉ vừa đủ để chọn các khối.',
-        '3. **API và dữ liệu**: các endpoint và bảng chính.',
-        '4. **Thiết kế tổng thể (high-level design)**: vẽ các khối ở trên, đi theo một request qua chúng.',
-        '5. **Đào sâu (deep dive)**: phần khó nhất (feed, cache, hot key), điểm nghẽn và các [[single point of failure]].',
-        '6. **Trade-off**: nói rõ bạn chọn gì **và đã đánh đổi điều gì**.',
+        '**Yêu cầu** → **ước lượng** ([[qps|QPS]], dung lượng) → **API và dữ liệu** → **các khối tổng quan** → **đào sâu** phần khó nhất và các [[single point of failure]] → **đánh đổi**: bạn chọn gì và bỏ gì.',
       ),
     },
     {
@@ -127,18 +99,10 @@ export const SD_BASICS_VI: LessonVi = {
       hint: 'Khi hit: đếm và `move_to_end(key)`. Khi miss: thêm key; nếu cache giờ lớn hơn `capacity` thì `popitem(last=False)`.',
     },
     {
-      type: 'exercise',
-      title: 'Ước lượng số server cần dùng',
-      prompt:
-        'Trả về `(avg_qps, peak_qps, servers)`. `avg_qps` = `dau * requests_per_user / 86400`, **làm tròn lên** thành số nguyên. `peak_qps` = `avg_qps * peak_factor`. `servers` = số server cần để gánh lúc cao điểm nếu mỗi server chịu được `qps_per_server`, làm tròn lên, **cộng thêm một máy dự phòng** (để một máy chết vẫn ổn).',
-      hint: 'Làm tròn lên mà không dùng số thực: `-(-a // b)`, hoặc `(a + b - 1) // b`.',
-    },
-    {
       type: 'quiz',
       items: [
         { question: 'Vì sao app server sau load balancer phải là stateless?', answer: 'Request tiếp theo của một người dùng có thể tới bất kỳ server nào. Nếu session nằm trong bộ nhớ của một server, người dùng sẽ bị đăng xuất khi sang server khác.' },
         { question: 'Read replica giải quyết được gì, và mang tới vấn đề gì?', answer: 'Chúng tăng khả năng đọc. Dữ liệu trên replica có thể chậm hơn primary một chút (replication lag).' },
-        { question: '1 triệu người dùng mỗi ngày × 10 request thì khoảng bao nhiêu request mỗi giây?', answer: '10 triệu / ~100.000 giây ≈ trung bình 100 QPS (chính xác khoảng 116), lúc cao điểm có thể tới 300.' },
       ],
     },
   ],

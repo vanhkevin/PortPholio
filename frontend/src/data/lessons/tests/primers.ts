@@ -105,185 +105,52 @@ export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
   'net-latency-tcp': {
     ttfb: {
       section: BEFORE_FIRST_BYTE,
-      read: md(
-        'To estimate when the first byte arrives, **count the round trips and multiply by the RTT**, then add DNS time and server time.',
-        '',
-        'On a new HTTPS connection the steps are: DNS (skip it if cached) → TCP handshake → TLS handshake → the request. The lesson lists how many round trips each step costs, and the TLS version changes one of them.',
-        '',
-        'Example of the sum: RTT 40 ms and 5 round trips → 5 × 40 = 200 ms, plus the server’s time.',
-      ),
+      read: '**Count the round trips and multiply by the RTT**, then add DNS and server time. Example: 5 round trips at 40 ms = 200 ms plus server time.',
     },
     'bandwidth-small': {
       section: 'Two different numbers',
       read: md(
-        'Two different numbers set the speed: [[bandwidth]] (bits per second) and [[latency]] (how long one trip takes). The time to push the data onto the line is **size ÷ bandwidth** — and 1 byte = 8 bits:',
-        '',
+        'Sending time is **size ÷ bandwidth** (1 byte = 8 bits). Compare it with the round-trip cost:',
         py(
-          'size_kbit = 50 * 8          # 50 KB',
-          'mbit_per_s = 10',
-          'print(size_kbit / (mbit_per_s * 1000) * 1000, "ms")  # 40.0 ms',
+          'size_kbit = 50 * 8          # 50 KB, sent at 10 Mbit/s',
+          'print(size_kbit / 10_000 * 1000, "ms")  # 40.0 ms',
         ),
-        '',
-        'Compare that with what the round trips cost. Whichever is bigger decides which change helps.',
-      ),
-    },
-    'light-floor': {
-      section: 'Distance and the speed of light',
-      read: md(
-        'Light in fibre travels about 200,000 km per second — that is **200 km per millisecond**. A round trip goes there **and back**, so double the distance:',
-        '',
-        py(
-          'km = 3_000',
-          'print(2 * km / 200, "ms")   # 30.0 ms',
-        ),
-        '',
-        'This is a floor, not a typical value: real routes are longer than a straight line, and every router and queue on the way adds time.',
       ),
     },
     'three-way': {
       section: BEFORE_FIRST_BYTE,
-      read: md(
-        'TCP gives every byte a **sequence number**, so the other side can put bytes in order and say what is missing. Each side picks its own starting number, and a number is only safe to use after the other side has confirmed it.',
-        '',
-        'The receiver confirms with an **ACK** that names the next byte it expects — like saying “I have pages 1–40, send page 41”.',
-        '',
-        'Think about how many messages are needed so that **both** sides’ numbers are sent and confirmed.',
-      ),
+      read: 'Each side picks a starting **sequence number**, and a number is only safe once the other side ACKs it. Count the messages needed so that **both** numbers are sent and confirmed.',
     },
     'slow-start-count': {
       section: 'Slow start',
       read: md(
-        'A new TCP connection does not know how fast the network is, so it starts with a small [[congestion window]] and **doubles** it after every round trip. To count the round trips for a size, keep adding windows until the total is big enough. (Here the first window is 10 KB to keep the numbers easy.)',
-        '',
+        'Add one window per round trip, doubling each time, until the total is big enough. With a first window of 10 KB:',
         py(
           'window, sent, trips = 10, 0, 0',
           'while sent < 60:',
-          '    sent += window',
-          '    window *= 2',
-          '    trips += 1',
+          '    sent += window; window *= 2; trips += 1',
           'print(trips, sent)          # 3 70',
         ),
-        '',
-        '10 + 20 + 40 = 70 KB after 3 round trips. Do the same sum with a first window of 14 KB.',
       ),
     },
     hol: {
       section: 'Head-of-line blocking',
-      read: md(
-        'TCP promises the app gets the bytes **in order**. Picture a queue at a ticket desk where the first person has lost their ticket: everyone behind them waits, even though their tickets are fine. That is [[head-of-line blocking]].',
-        '',
-        'HTTP/2 puts many requests on one TCP connection, so they all share one queue. [[quic|QUIC]] (used by HTTP/3) runs over UDP and keeps the order **per stream**, so each stream has its own queue.',
-      ),
-    },
-    'flow-vs-congestion': {
-      section: TCP_COST,
-      read: md(
-        'A TCP sender has two different limits:',
-        '',
-        '- [[flow control|Flow control]]: the **receiver** says how much free [[buffer]] space it has, so the sender does not fill it faster than the app reads it.',
-        '- [[congestion control|Congestion control]]: the sender guesses how much the **network** between them can carry, from packet loss.',
-        '',
-        'Picture water poured through a pipe into a bucket: the bucket size is one limit, the pipe width is the other. The sender must respect both at the same time.',
-      ),
+      read: 'TCP delivers bytes **in order**, so one lost packet makes everything behind it wait, like a queue behind someone who lost their ticket. QUIC keeps order **per stream** instead.',
     },
     'keep-alive': {
       section: TCP_COST,
-      read: md(
-        'Opening a connection costs time **before** any useful data moves: the TCP handshake, the TLS handshake (and for a database, logging in), and then slow start begins from a small window. A connection that stays open is “warm”: it has paid all of that already.',
-        '',
-        '[[keep-alive|Keep-alive]] keeps one connection open between requests; a [[connection pool]] keeps several open and lends them out. In Python, `requests.Session()` reuses connections, while each plain `requests.get()` opens a new one.',
-      ),
-    },
-    chatty: {
-      section: 'Chatty API vs one batched call',
-      read: md(
-        'When calls run **one after another**, each one waits for the previous answer, so every call pays a full round trip:',
-        '',
-        '**total ≈ number of calls × (RTT + server time)**',
-        '',
-        'When the work is combined into **one** call, you pay the round trip once. For small requests, bandwidth barely matters — the waiting does.',
-      ),
-    },
-    cdn: {
-      section: 'Two different numbers',
-      read: md(
-        'Latency has four parts, and each has its own fix:',
-        '',
-        '| Part | Comes from | Fix |',
-        '| --- | --- | --- |',
-        '| Propagation | distance | move closer |',
-        '| Transmission | size ÷ bandwidth | more bandwidth, smaller data |',
-        '| Processing | routers, your code | faster code, caching |',
-        '| Queuing | busy links | less congestion |',
-        '',
-        'A [[cdn|CDN]] keeps copies of files on servers near users, and connections end at that nearby server. It can only serve what it is allowed to copy; a response that must be computed fresh for one user still comes from the origin server.',
-      ),
-    },
-    'tls-versions': {
-      section: 'New HTTPS connection',
-      read: md(
-        'TLS does two jobs before data flows:',
-        '',
-        '1. The client and the server **agree on keys** for encryption.',
-        '2. The server **proves who it is** with a certificate, signed by an authority the browser trusts — like a passport stamped by a government.',
-        '',
-        'Newer TLS versions save time by sending more in the first message. Open the handshake animation, switch between 1.2 and 1.3, and count the trips there and back.',
-      ),
-    },
-    'loss-detect': {
-      section: TCP_COST,
-      read: md(
-        'TCP has no message that says “this packet was lost”. The sender has to **notice**: either the ACK it waits for never comes (a timer runs out), or the receiver keeps sending the **same** ACK (“still waiting for byte N”) because later packets arrive but N is missing.',
-        '',
-        'Then the sender sends the packet again ([[retransmission]]) and reads the loss as a sign of [[congestion]]: it slows down, then speeds up again carefully.',
-      ),
+      read: 'A new connection pays the TCP and TLS handshakes and then slow start. [[keep-alive|Keep-alive]] and [[connection pool|pools]] keep connections open and “warm”, so that cost is paid once.',
     },
     'slow-start-cap': {
       section: 'Slow start',
       read: md(
-        'Start from the slow-start loop in the lesson: each round trip sends one window, then the window doubles. A **cap** means the window grows up to a limit and then stays there. `min(a, b)` returns the smaller value, so it caps a number in one step:',
-        '',
-        py(
-          'print(min(40 * 2, 64))    # 64',
-          'print(min(16 * 2, 64))    # 32',
-        ),
-      ),
-    },
-    'reuse-connection': {
-      section: 'Time to first byte',
-      read: md(
-        'Write down the cost of each request first, then add them up. A **new** connection pays the handshakes and the request; a **reused** one pays only the request.',
-        '',
-        'Draw a small table for n = 3 — requests 1, 2 and 3 — and mark which ones pay the handshakes in each mode. Then check the edge case n = 0: no requests means no time.',
+        'Same loop as the lesson, but the window stops growing at a cap. `min` does that in one step:',
+        py('print(min(40 * 2, 64), min(16 * 2, 64))    # 64 32'),
       ),
     },
     'type-url': {
       section: BEFORE_FIRST_BYTE,
-      read: md(
-        'Answer this as a **timeline**: one step per line, in order, each with its cost in round trips. The network part has four steps: DNS, TCP, TLS, then the request and response.',
-        '',
-        'Then say what happens when the response is big (slow start) and when the page needs more files. Picking one RTT number, for example 50 ms, and adding it up at the end makes the answer concrete.',
-      ),
-    },
-    'slow-for-vietnam': {
-      section: 'Distance and the speed of light',
-      read: md(
-        'Use numbers: distance → minimum RTT (200 km per ms in fibre, there and back), then **× the number of round trips** a page needs. The same code is fast or slow only because of how far away the user is.',
-        '',
-        'Then group the fixes: **move closer** (CDN, a region near the users) and **fewer round trips** (reuse connections, newer protocols, batch calls, caching). Also say why more bandwidth would not help.',
-      ),
-    },
-    'slow-start-why': {
-      section: 'Slow start',
-      read: md(
-        'A clear structure:',
-        '',
-        '1. **What** it does: start with a small window, double it every round trip, shrink it after a loss.',
-        '2. **Why** it exists: the sender cannot see the network; sending too much at once fills router queues and causes loss for everyone.',
-        '3. **What it costs**: count the round trips for a size, like the slow-start code in the lesson.',
-        '',
-        'End with what engineers do about it: reuse warm connections and keep responses small.',
-      ),
+      read: 'Answer as a **timeline**: DNS, TCP, TLS, request, each with its round trips. Then add slow start for a big response, and pick one RTT (say 50 ms) to total it up.',
     },
   },
 
@@ -424,179 +291,43 @@ export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
   },
 
   'net-udp-tls': {
-    'udp-features': {
-      section: UDP_SECTION,
-      read: md(
-        'Think of TCP as a **phone call**: you dial first (handshake), words arrive in order, and if a word is lost the other side asks “sorry?”.',
-        '',
-        '[[udp|UDP]] is like **postcards**: you just drop each one in the box. Each card travels on its own — it may arrive late, out of order, or not at all, and the post office never tells you. UDP adds very little on top of IP: [[port|ports]], a length and a checksum.',
-        '',
-        'For each feature in the question, ask: does a postcard do that?',
-      ),
-    },
     'udp-use': {
       section: UDP_SECTION,
-      read: md(
-        'Ask two questions about the data:',
-        '',
-        '1. **Must every byte arrive, in order?** A file, a database write, a piece of JavaScript — one missing byte breaks the whole thing.',
-        '2. **Is late data still useful?** In a voice call or a game, a sound or position from half a second ago is worth nothing; the next one matters more.',
-        '',
-        'TCP waits and resends until everything is there. That is perfect for the first kind and painful for the second.',
-      ),
-    },
-    'udp-loss': {
-      section: UDP_SECTION,
-      read: md(
-        'TCP notices loss because the receiver sends ACKs and the sender counts them. UDP has **no ACKs and no numbering** — the [[datagram]] is gone and no layer keeps track.',
-        '',
-        'So someone else must keep count. An app that cares can put its own number in every message, notice a gap, and choose what to do: skip it, ask again, or hide it (a video call can repeat the last frame).',
-      ),
+      read: 'Ask: **must every byte arrive, in order** (a file, a database write)? Or is **late data useless** (a call, a game)? TCP is perfect for the first and painful for the second.',
     },
     'dns-udp': {
       section: UDP_SECTION,
-      read: md(
-        'Count **round trips**, then multiply by the [[rtt|RTT]]:',
-        '',
-        '- The question and its answer always cost one round trip.',
-        '- Every setup step before the question costs one more: a TCP [[handshake]], and on top of that a TLS handshake (one round trip for TLS 1.3).',
-        '',
-        'Which setup steps does each transport need **before** the question can leave? A DNS question is tiny, so with UDP it fits in a single message.',
-      ),
+      read: 'Count round trips × RTT: the question and answer cost one, and each setup step before them (TCP handshake, TLS handshake) costs one more.',
     },
     'quic-why': {
       section: QUIC_SECTION,
-      read: md(
-        'Where does each protocol live?',
-        '',
-        '- **TCP** is built into every operating system (Windows, Linux, phones) and is inspected by many boxes on the way: routers, firewalls, NAT. Changing how TCP works means updating all of them — that takes many years.',
-        '- **UDP** is so simple that almost every network lets it through, and an app can put whatever it likes inside.',
-        '',
-        'So a new protocol that runs **inside the app** on top of UDP can ship with a browser update. [[quic|QUIC]] rebuilds what it needs — resending, ordering, encryption — itself. Ordering per stream also removes [[head-of-line blocking]] between requests.',
-      ),
+      read: 'TCP is built into every OS and inspected by routers and firewalls, so changing it takes years. UDP passes almost everywhere, so a protocol **inside the app** on top of UDP can ship with a browser update.',
     },
     'tls-three': {
       section: TLS_SECTION,
-      read: md(
-        'Imagine three different attackers on the Wi-Fi:',
-        '',
-        '1. One **reads** everything you send.',
-        '2. One **pretends to be** the bank and answers you.',
-        '3. One **changes** your messages on the way (“send $10” → “send $1,000”).',
-        '',
-        'A safe connection needs one protection against each. Notice that hiding the data (1) does not help against (2): if you are talking to the wrong server, you encrypt your secrets **for the attacker**. Ordering and resending lost data are not security — another layer already does that.',
-      ),
+      read: 'Picture three attackers on the Wi-Fi: one **reads** your data, one **pretends** to be the bank, one **changes** your messages. TLS has one answer for each.',
     },
     'sym-asym': {
       section: KEYS_SECTION,
-      read: md(
-        '[[symmetric encryption|Symmetric]] encryption uses **one shared key** on both sides. It is very fast (AES, ChaCha20), so it can protect gigabytes. Its problem: how do two strangers get the same key without anyone seeing it?',
-        '',
-        'Asymmetric keys come as a **pair**: a public key everyone may see and a private key that never leaves its owner. They are much slower, but they can do what shared keys cannot: prove who you are (a signature) and help two sides agree on a secret.',
-        '',
-        'TLS uses each kind for the job it is good at. Which kind should protect every byte of a page?',
-      ),
-    },
-    'dh-print': {
-      section: 'Diffie–Hellman by hand',
-      read: md(
-        '`pow(g, a, p)` means g to the power a, then the remainder after dividing by p — the same as `g ** a % p`, but fast even for huge numbers:',
-        '',
-        py(
-          'print(pow(2, 5, 7), 2 ** 5 % 7)  # 4 4',
-        ),
-        '',
-        'The idea of Diffie–Hellman is like mixing paint: each side keeps a secret colour, mixes it with a shared public colour and sends the mix. Then each adds its own secret to the **other** side’s mix — both end with the same final colour, but nobody watching can unmix it. Work out each `pow` step by step, then compare the two final values.',
-      ),
-    },
-    'forward-secrecy': {
-      section: KEYS_SECTION,
-      read: md(
-        'In TLS 1.3 the server’s long-term private key only **signs** — it proves the server is real. The session key comes from a key exchange with **temporary secrets** that are created for one connection and then thrown away.',
-        '',
-        'To answer questions like this, follow the key: was the stolen key ever used to make the session key? Does anything that was recorded let someone rebuild the temporary secrets? That property has a name: [[forward secrecy]].',
-      ),
-    },
-    'cert-checks': {
-      section: BROWSER_SECTION,
-      read: md(
-        'A [[certificate]] works like a passport. A border officer does not trust a passport just because it looks official. They check:',
-        '',
-        '- **Who issued it**: a country they trust? For a certificate, the chain must lead up to a root [[certificate authority]] that the browser trusts.',
-        '- **Whose it is**: the name must be the person in front of them. For a site, the name in the certificate must match the host you visit (`*.example.com` covers one level of subdomains).',
-        '- **Is it still valid**: not expired.',
-      ),
+      read: 'Symmetric ciphers are fast; public-key maths is slow. So TLS uses public keys only in the handshake, then fast symmetric keys for every byte.',
     },
     'verify-false': {
       section: BROWSER_SECTION,
-      read: md(
-        'TLS makes three promises, and each depends on something: encryption on the session key, integrity on checks of every message, and **knowing who the server is** on the certificate check.',
-        '',
-        'So ask: if you switch the certificate check off, which promise is gone? Is the data still encrypted — and if yes, encrypted for whom?',
-        '',
-        'A certificate error always has a real cause: an incomplete chain, the wrong name, or an expired date. Fix the cause, and stop it from coming back (automatic renewal and an alert before expiry).',
-      ),
-    },
-    'what-visible': {
-      section: BROWSER_SECTION,
-      read: md(
-        'Think of a sealed envelope. The postman must read the **address** to deliver it, but cannot read the **letter** inside.',
-        '',
-        'With HTTPS, the “address” part is what the network needs to deliver your traffic: the server’s IP, the site name you looked up in DNS, and the name in the [[sni|SNI]] field of the handshake. Everything inside the HTTP message is the letter. Also, anyone can see **how big** the envelopes are and **when** they are sent.',
-        '',
-        'For each part of a visit — the site name, the path, a cookie, a password — decide: address or letter?',
-      ),
+      read: 'A certificate error means one of the checks failed: chain, name or expiry. `verify=False` silences **all** of them, so you may be talking to an attacker. Fix the cause instead.',
     },
     'missing-packets': {
       section: UDP_SECTION,
       read: md(
-        'Two tools make this short. `range(1, total + 1)` gives every number that **should** arrive (the end of a range is not included), and a set answers “did this one arrive?” in O(1) and ignores duplicates:',
-        '',
+        'Put what arrived in a set, then check every expected number:',
         py(
-          'print(list(range(1, 4)))   # [1, 2, 3]',
-          'got = set([2, 2, 1])',
-          'print(got, 3 in got)       # {1, 2} False',
+          'got = {1, 2, 4}',
+          'print([n for n in range(1, 5) if n not in got])   # [3]',
         ),
-        '',
-        'Walk the numbers in order, and the result comes out sorted for free.',
-      ),
-    },
-    'first-byte-transport': {
-      section: QUIC_SECTION,
-      read: md(
-        'The time is **round trips × RTT**, and each transport needs a fixed number of round trips. A dict maps a name to its number, so the function becomes one lookup and one multiplication:',
-        '',
-        py(
-          'price = {"tea": 2, "cake": 5}',
-          'print(price["cake"] * 3)   # 15',
-        ),
-        '',
-        'The prompt lists the round trips for every transport — copy them carefully into the dict.',
       ),
     },
     'tcp-or-udp': {
       section: UDP_SECTION,
-      read: md(
-        'A strong trade-off answer has four parts:',
-        '',
-        '1. **What each one gives** and what it costs: setup round trips, waiting for resends, or no guarantees at all.',
-        '2. **The deciding question**: must every byte arrive, and is late data still useful?',
-        '3. **One real example for each** side, with the reason.',
-        '4. **What QUIC changes**: what it keeps from each side, and what HTTP/3 gains.',
-      ),
-    },
-    'https-walkthrough': {
-      section: TLS_SECTION,
-      read: md(
-        'Tell it as a story in time order, and link each step to the promise it gives:',
-        '',
-        '1. TCP connects first.',
-        '2. The server shows its [[certificate]]; the browser checks it → **who** you are talking to.',
-        '3. Both sides agree on a session key without ever sending it (Diffie–Hellman) → nobody else has the key.',
-        '4. Every byte, including the password, is encrypted with fast [[symmetric encryption]], and changes are detected → **privacy** and **integrity**.',
-        '',
-        'End with the limits: what stays safe later ([[forward secrecy]]) and what is still visible on the network.',
-      ),
+      read: 'Give the trade-off (reliable and ordered vs no setup and no waiting), one real example each, then say what QUIC adds on top of UDP.',
     },
   },
 

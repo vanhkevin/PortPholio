@@ -20,16 +20,11 @@ const LOWER = 'Lower bound: the first position that fits'
 const ON_ANSWER = 'Binary search on the answer'
 const ROTATED = 'Rotated sorted arrays'
 
-const DNS = 'DNS: from a name to an address'
 const TTL = 'TTL: why a DNS change takes time'
-const RECORDS = 'The records you will meet'
-const MESSAGES = 'HTTP: plain-text messages'
 const STATUS = 'Status codes: the first digit tells you who is at fault'
 const METHODS = 'Methods: safe and idempotent'
-const STATELESS = 'HTTP is stateless'
 const CACHING = 'Caching: do not download it again'
 const VERSIONS = 'HTTP/1.1 → HTTP/2 → HTTP/3'
-const URL_PARTS = 'The parts of a URL'
 
 export const WEEK_3_4_PRIMERS: Record<string, Record<string, Primer>> = {
   'dsa-stack': {
@@ -149,159 +144,43 @@ export const WEEK_3_4_PRIMERS: Record<string, Record<string, Primer>> = {
   },
 
   'net-http-dns': {
-    'dns-chain': {
-      section: DNS,
-      read: md(
-        'You need the number of a small shop in another town. You ask an **information service**. It may remember the answer; if not, it calls the national office, which names the office of the region, which names the office of the town, and **that** one keeps the book.',
-        '',
-        'Keep two roles apart: the helper who **asks around for you**, and the one who **owns the answer**.',
-      ),
-    },
     ttl: {
       section: TTL,
       read: md(
-        'Every DNS answer carries a “best before” time, the [[ttl|TTL]]. Until then, anyone who has the answer may use it again without asking.',
-        '',
-        py('expires_at = 50', 'print(49 < expires_at, 51 < expires_at)   # True False'),
-        '',
-        'Think about who still has a copy when the original changes, and how long they may trust it. In code, check carefully what happens at **exactly** the end time.',
-      ),
-    },
-    records: {
-      section: RECORDS,
-      read: md(
-        'DNS keeps different kinds of notes for one name:',
-        '',
-        '- a name → an **address** (A, AAAA)',
-        '- a name → **another name** (an alias that follows the other one)',
-        '- who receives the **mail**',
-        '- free **text**, for example to prove that you own the domain',
-        '- which name servers are **responsible**',
-        '',
-        'For each question, decide which of these jobs is needed, then find the record type for that job.',
-      ),
-    },
-    'dns-transport': {
-      section: DNS,
-      read: md(
-        'A DNS question is as small as a postcard, and so is the usual answer. Remember the two kinds of delivery from last week: one needs a [[handshake]] first and keeps everything in order; the other just sends.',
-        '',
-        'Which one suits a postcard? And what do you do when the answer does **not** fit on one postcard?',
+        'A cache keeps an answer until its TTL runs out, and only then asks again:',
+        py(
+          'expires = 0 + 300            # stored at t=0 with TTL 300',
+          'print(299 < expires, 300 < expires)   # True False',
+        ),
       ),
     },
     'status-401-403': {
       section: STATUS,
-      read: md(
-        'Two different reasons to be stopped at a door:',
-        '',
-        '1. “**Who are you?**” You showed nothing, or your pass is not valid.',
-        '2. “**I know who you are**, but this room is not for you.”',
-        '',
-        'One status code exists for each. In every question, find out whether the server already knows the person.',
-      ),
+      read: '401 asks **“who are you?”** (no valid login). 403 says **“I know who you are, but no.”** First decide whether the server knows the user.',
     },
     'status-5xx': {
       section: STATUS,
-      read: md(
-        'A waiter (the proxy) stands between you and the kitchen (the app). Two things can go wrong in the kitchen:',
-        '',
-        '- The waiter gets **nothing usable**: the kitchen is closed, or something broken comes back.',
-        '- The waiter **waits and waits**, and at some point stops waiting.',
-        '',
-        'Both are the server’s side (5xx), but they have different numbers. One of the two names contains the word for “waited too long”.',
-      ),
-    },
-    'retry-4xx': {
-      section: STATUS,
-      read: md(
-        'The first digit says **whose problem** it is: 2 = fine, 4 = the request, 5 = the server.',
-        '',
-        py('for code in (204, 418, 500):', '    print(code // 100, end=" ")', 'print()   # 2 4 5'),
-        '',
-        'Would sending exactly the same thing again change the result? For a letter with a wrong address, and for a shop that is closed for an hour, the answers differ. In chained conditions, the first true one wins.',
-      ),
+      read: 'Both come from a proxy in front of your app: **502** means the app gave a broken answer (or crashed), **504** means it gave **no answer in time**.',
     },
     idempotent: {
       section: METHODS,
-      read: md(
-        '“Set the lamp to **on**” can be said ten times; the lamp is on. “**Press** the switch” said twice gives something else. The first kind is called [[idempotent]]: doing it again leaves the same **state**.',
-        '',
-        'For every request ask: does it say what the result should **be**, or does it say **add / create / change by**? Note that the state counts, not whether the second answer looks the same.',
-      ),
-    },
-    'idempotency-key': {
-      section: METHODS,
-      read: md(
-        'You order by phone and the line breaks. You call again: “order **number 4417**, did you get it?” The shop looks up the number and either says “yes, already done” or takes the order.',
-        '',
-        'For this to work, both calls must use the **same** number. So who should invent it, and when: before the first call, or anew for each one?',
-      ),
-    },
-    stateless: {
-      section: STATELESS,
-      read: md(
-        'Imagine a counter where the clerk forgets you after every sentence. To be recognised you must **show something each time**.',
-        '',
-        'That sounds annoying, but it has an advantage: think of ten counters with forgetful clerks. Does it matter which one you go to next?',
-      ),
+      read: 'Ask: if this request runs **twice**, is the result the same as once? Replacing a whole profile: yes. Adding 1 or creating an order: no.',
     },
     'cache-headers': {
       section: CACHING,
-      read: md(
-        'You have a photocopy of a price list. Three different rules are possible: use it freely until a date; use it **only after asking** whether it is still valid; **never keep** a copy at all.',
-        '',
-        'When you ask, you name the version you hold. If it is still the current one, does the shop have to hand you the whole list again?',
-      ),
+      read: '`no-cache` = keep it, but **check** with the server before use. `no-store` = **never keep** it. A check with an ETag that finds no change gets a 304 with no body.',
     },
     http2: {
       section: VERSIONS,
-      read: md(
-        'Version by version, ask **what was waiting for what**:',
-        '',
-        '- one road, one truck at a time',
-        '- many trucks on one road at the same time, but if one parcel is lost, the whole road stops until it is sent again',
-        '- many trucks, and a lost parcel stops only **its own** truck',
-        '',
-        'Match these pictures with HTTP/1.1, HTTP/2 and HTTP/3, and remember [[head-of-line blocking]].',
-      ),
-    },
-    'query-parse': {
-      section: URL_PARTS,
-      read: md(
-        'Cut the text in two steps: first into parts, then each part into name and value. `partition` always gives three pieces, also when the sign is missing:',
-        '',
-        py('print("color=red".partition("="))   # (\'color\', \'=\', \'red\')', 'print("sale".partition("="))        # (\'sale\', \'\', \'\')'),
-        '',
-        'One name can appear several times, so each name needs a **list**. `setdefault` creates it the first time:',
-        '',
-        py('d = {}', 'd.setdefault("x", []).append(1)', 'd.setdefault("x", []).append(2)', 'print(d)   # {\'x\': [1, 2]}'),
-        '',
-        'Try `"".split("&")` yourself before you decide how to handle the empty string.',
-      ),
+      read: 'HTTP/1.1: one request at a time per connection. HTTP/2: many at once on **one** TCP connection. HTTP/3: the same idea over QUIC, so a lost packet blocks only its own stream.',
     },
     'follow-redirects': {
       section: STATUS,
-      read: md(
-        'Walk like a person following signs: look at the current place, and while it says “go on to …”, go there. Keep two notes: **how many** signs you followed, and **which places** you have seen.',
-        '',
-        'Decide the order of the checks with small cases by hand: no redirect at all; exactly the allowed number; one more than allowed; two pages that point to each other.',
-      ),
-    },
-    'dns-http-explain': {
-      section: MESSAGES,
-      read: md(
-        'Tell it as a journey with stations, and say at each station **who talks to whom** and **what may already be cached**: name → address, connection, request, response.',
-        '',
-        'Describe a message by its parts: first line, headers, body. Mention two or three headers that really do something, and what happens on the **second** visit.',
-      ),
+      read: 'Loop: look up the URL, and while the status is 301 or 302 move to `location`. Keep a **set of visited URLs** to catch loops, and count hops against the limit.',
     },
     'safe-retry-explain': {
       section: METHODS,
-      read: md(
-        'A timeout means “I did not hear an answer”. List everything that could have happened on the other side, from “never arrived” to “all done, only the answer was lost”.',
-        '',
-        'Then design backwards: what must the server be able to **recognise** so that a repeat is harmless, what must it **remember**, and for which errors should the app try again at all?',
-      ),
+      read: 'Start with what a timeout really means (the work may be done), why POST is risky, then the fix: an **idempotency key** the server stores with the result.',
     },
   },
 
