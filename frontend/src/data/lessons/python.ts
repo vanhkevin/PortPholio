@@ -17,24 +17,8 @@ export const PYTHON_LESSONS: Lesson[] = [
         type: 'text',
         md: md(
           '## Names point at objects',
-          'In Python, a variable is **a name that points to an [[object]]**. It is not a box with a value inside. `x = 5` makes an `int` object and puts the label `x` on it.',
-          '',
-          'The **type belongs to the object**, not to the name. So the same name can point to a string later. We say Python is [[dynamically typed]].',
-          '',
-          'You will use these four basic types every day:',
-          '',
-          '| Type | Example | Notes |',
-          '| --- | --- | --- |',
-          '| `int` | `42`, `-7`, `10**18` | whole numbers, **never [[overflow]]** |',
-          '| `float` | `3.14`, `1e-9` | decimal numbers, *not exact* |',
-          '| `str` | `"hello"` | text, [[immutable]] |',
-          '| `bool` | `True`, `False` | the result of a comparison |',
+          'A variable is **a name that points to an [[object]]**, not a box. The **type belongs to the object**, so the same name can later point to a string: Python is [[dynamically typed]]. The four everyday types are `int` (whole numbers that **never [[overflow]]**), `float` (*not exact*), `str` ([[immutable]] text) and `bool`.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'In **Java and C**, an `int` variable holds the number itself in a fixed-size box, and only objects are held by reference. In Python **every** name is a reference to an object, even for `5`. That is why `b = a` never copies a list, in Python *and* in Java or JavaScript (arrays and objects are references there too). **C++** is different: `vector<int> b = a;` makes a real copy unless you use a reference `&`.',
       },
       {
         type: 'code',
@@ -55,16 +39,8 @@ print(int("42") + 1, str(42) + "!", float("3.5"))      # 43 42! 3.5`,
         type: 'text',
         md: md(
           '## Maths you will use in interviews',
-          '- `/` always gives a float. `//` is [[floor division]]: it rounds **down**, also for negative numbers.',
-          '- `%` gives the [[remainder]]. `n % 2 == 0` checks for even numbers. `n % 10` is the last digit.',
-          '- `divmod(a, b)` gives `(a // b, a % b)` in one step.',
-          '- Never compare floats with `==`. Check that the difference is very small instead (`abs(a - b) < 1e-9`). This small number is called a [[tolerance]].',
+          '`/` always gives a float; `//` is [[floor division]] and rounds **down**, even for negatives. `%` is the [[remainder]] (`n % 10` is the last digit), and `divmod(a, b)` gives both at once. Never compare floats with `==`: use a [[tolerance]] like `abs(a - b) < 1e-9`.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: '**Overflow:** Java / C / Go ints have a fixed size and wrap around silently (`Integer.MAX_VALUE + 1` is negative); Python ints never [[overflow]]. **Division:** Python’s `//` rounds down (`-7 // 2 == -4`), Java and C round towards zero (`-7 / 2 == -3`), and `%` differs too (`-7 % 2` is `1` in Python, `-1` in Java). **JavaScript** has one number type (64-bit floats): `7 / 2` is `3.5`, use `Math.floor` or `Math.trunc` for integer division, and integers are exact only up to 2⁵³.',
       },
       {
         type: 'visual',
@@ -86,16 +62,8 @@ print(a is b, a is c, a == c + [4])   # True False True`,
         type: 'text',
         md: md(
           '## `is` or `==`?',
-          '- `==` asks: **do they have the same value?**',
-          '- `is` asks: **are they the same object?** Use it mainly for `x is None`.',
-          '',
-          'Two names for one object is called [[aliasing]]. It is safe with immutable objects, because nobody can change them. It is risky with [[mutable]] objects.',
+          '`==` asks **same value?**, `is` asks **same object?** (use it for `x is None`). Two names for one object is [[aliasing]]. It is safe for immutable objects (`int`, `str`, `tuple`), because “changing” them makes a new object. With [[mutable]] ones (`list`, `dict`, `set`) every name sees an in-place change.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'warning',
-        md: 'Mutable objects (`list`, `dict`, `set`) can change **in place**, so every name that points to them sees the change. Immutable objects (`int`, `float`, `str`, `tuple`) cannot change. When you “change” them, Python makes a new object.',
       },
       {
         type: 'callout',
@@ -143,7 +111,6 @@ assert digit_sum(10 ** 20) == 1`,
         items: [
           { question: 'What do `7 // 2` and `-7 // 2` give?', answer: '`3` and `-4`: floor division always rounds down.' },
           { question: '`a = [1]; b = a; b.append(2)` — what is `a`?', answer: '`[1, 2]`: `a` and `b` are two names for the same list.' },
-          { question: 'Why is `0.1 + 0.2 == 0.3` False?', answer: 'Floats are stored in binary, so they are not exact. Compare with a tolerance instead.' },
         ],
       },
     ],
@@ -164,20 +131,8 @@ assert digit_sum(10 ** 20) == 1`,
         type: 'text',
         md: md(
           '## Indexing and slicing',
-          'A string is a [[sequence]]. Every character has an [[index]] that starts at `0`. Negative indexes count from the end.',
-          '',
-          '| `s = "python"` | p | y | t | h | o | n |',
-          '| --- | --- | --- | --- | --- | --- | --- |',
-          '| index | 0 | 1 | 2 | 3 | 4 | 5 |',
-          '| negative | -6 | -5 | -4 | -3 | -2 | -1 |',
-          '',
-          '[[slicing|Slice]] with `s[start:stop:step]`. It takes characters from `start` up to `stop`, **but `stop` is not included**. If you leave a part out, Python uses the start, the end and `1`. `s[::-1]` gives the string backwards.',
+          'A string is a [[sequence]]: each character has an [[index]] from `0`, and negative indexes count from the end (`s[-1]` is the last). [[slicing|Slice]] with `s[start:stop:step]`; **`stop` is not included**, and missing parts default to the start, the end and `1`. `s[::-1]` reverses the string.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'Strings are [[immutable]] in **Java, JavaScript and C#** too; **C++** `std::string` can be changed in place. Negative indexes and slices are a Python luxury: Java writes `s.substring(1, 4)` and `s.charAt(s.length() - 1)`; JavaScript has `s.slice(1, 4)` and, since 2022, `s.at(-1)`. To build a long string, Java uses `StringBuilder` and Python uses `"".join(parts)` — never `+=` in a big loop in either language.',
       },
       {
         type: 'code',
@@ -195,22 +150,12 @@ print(len(s), "th" in s, s.find("th"), s.find("x"))  # 6 True 2 -1`,
         type: 'text',
         md: md(
           '## Methods that solve most problems',
-          '- Cleaning: `strip()`, `lower()`, `upper()`, `replace(a, b)`',
-          '- Splitting and joining: `"a b c".split()` gives a list, `" ".join(words)` gives a string',
-          '- Checks: `isalnum()` (letter or digit), `isdigit()`, `isalpha()`, `startswith()`, `endswith()`',
-          '- Characters and numbers: `ord("a") == 97`, `chr(97) == "a"`. This is useful for counting 26 letters.',
-          '- Formatting: [[f-string|f-strings]], `f"{name} has {n} items"`',
-          '- Searching: `s.find(x)` gives the first position or `-1`; `s.index(x)` is the same but raises `ValueError` when `x` is missing; `s.rfind(x)` searches from the end; `s.count(x)` counts matches.',
-          '- Repeating: `"ab" * 3` is `"ababab"`.',
-          '- Comparing: `<` and `>` compare strings **character by character** using their codes. Upper case comes before lower case (`"Z" < "a"`), and `"10" < "9"`, because `"1"` comes before `"9"`. Never compare numbers stored as strings.',
+          '- Clean: `strip()`, `lower()`, `replace(a, b)`. Split and join: `s.split()`, `" ".join(words)`.',
+          '- Check: `isalnum()`, `isdigit()`, `startswith()`. Search: `find(x)` gives `-1` when missing, `index(x)` raises `ValueError`.',
+          '- Letters as numbers: `ord("a") == 97`, `chr(97) == "a"`. Format with [[f-string|f-strings]]: `f"{name} has {n}"`.',
           '',
-          'Every method **returns a new string**. The old string never changes, because strings are [[immutable]].',
+          'Every method **returns a new string**: strings are [[immutable]].',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'Same tools, other names: Java `s.split(",")` takes a **regular expression** (so `split(".")` does not do what you think), JavaScript `s.split(",")` takes plain text; `strip` is `trim()` in Java and JavaScript; `str.join(list)` is `String.join(",", list)` in Java and `arr.join(",")` in JavaScript (the method is on the array, not on the separator).',
       },
       {
         type: 'code',
@@ -262,29 +207,9 @@ assert reverse_words("a good   example") == "example good a"`,
     return " ".join(reversed(s.split()))`,
       },
       {
-        type: 'exercise',
-        id: 'letter-counts',
-        title: '26-letter counts',
-        prompt: 'Return a list of 26 counts: how many times each letter `a`–`z` appears in a lowercase string. Use `ord()`.',
-        starter: `def letter_counts(s):
-    # your code here
-    pass`,
-        tests: `counts = letter_counts("banana")
-assert len(counts) == 26
-assert counts[0] == 3 and counts[1] == 1 and counts[13] == 2, counts
-assert sum(letter_counts("")) == 0`,
-        hint: 'Start with `[0] * 26`. Add 1 at index `ord(ch) - ord("a")`.',
-        solution: `def letter_counts(s):
-    counts = [0] * 26
-    for ch in s:
-        counts[ord(ch) - ord("a")] += 1
-    return counts`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'What is `"python"[1:4]`?', answer: '`"yth"`: from index 1 up to 4, but 4 is not included.' },
-          { question: 'Can you write `s[0] = "P"`?', answer: 'No — strings are immutable. Build a new one: `"P" + s[1:]`.' },
           { question: 'What is the fastest way to build a long string from many pieces?', answer: 'Add the pieces to a list and call `"".join(parts)` once.' },
         ],
       },
@@ -306,22 +231,14 @@ assert sum(letter_counts("")) == 0`,
         type: 'text',
         md: md(
           '## A list is a dynamic array',
-          'A list is a [[dynamic array]]. It keeps [[reference|references]] to its items next to each other in memory, with some free space at the end. This one fact explains every cost you need to know:',
+          'A list is a [[dynamic array]]: [[reference|references]] side by side in memory, with spare room at the end. Work at the end is cheap; work at the front moves everything.',
           '',
-          '| Operation | Cost | Why |',
-          '| --- | --- | --- |',
-          '| `a[i]`, `a[i] = x` | O(1) | jump straight to the slot |',
-          '| `a.append(x)`, `a.pop()` | O(1)* | work at the end (*[[amortized]]) |',
-          '| `a.insert(0, x)`, `a.pop(0)` | O(n) | every item must move |',
-          '| `x in a` | O(n) | checks items one by one |',
-          '| `a.remove(x)` | O(n) | finds the first `x`, then moves the items after it |',
-          '| `a.sort()` | O(n log n) | Python uses [[timsort|Timsort]] |',
+          '| Operation | Cost |',
+          '| --- | --- |',
+          '| `a[i]`, `a.append(x)`, `a.pop()` | O(1) (append is [[amortized]]) |',
+          '| `a.insert(0, x)`, `a.pop(0)`, `x in a` | O(n) |',
+          '| `a.sort()` ([[timsort|Timsort]]) | O(n log n) |',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'Python `list` = Java `ArrayList` = C++ `vector` = JavaScript `Array`: all are [[dynamic array|dynamic arrays]] with O(1) amortized append. Plain arrays in **C and Java** (`int[] a = new int[10]`) have a fixed size but store the numbers themselves, packed tightly — faster and smaller. A Python list stores [[reference|references]] to objects, so it can mix types but uses more memory; for big numeric data people use NumPy arrays, which store raw numbers like C.',
       },
       {
         type: 'visual',
@@ -351,17 +268,8 @@ for i, w in enumerate(words):
         type: 'text',
         md: md(
           '## Tuples and unpacking',
-          'A tuple is a list that cannot change: `point = (3, 4)`. Use it for small fixed groups of values, to return several values from a function, and as dict keys (a list cannot be a key).',
-          '',
-          '[[Unpacking]] gives several names at once: `x, y = point`. To swap two values you do not need a temporary variable: `a, b = b, a`.',
-          '',
-          'Python’s sort is [[stable sort|stable]]: items with the same key keep their old order. `zip` stops at the **shortest** sequence.',
+          'A tuple is a list that cannot change: use it for small fixed groups, several return values and dict keys. [[Unpacking]] gives several names at once (`x, y = point`, and `a, b = b, a` swaps). Sort is [[stable sort|stable]], and `zip` stops at the **shortest** input.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'Java has no tuples (use a small `record`, e.g. `record Point(int x, int y)`); C++ has `std::pair` / `std::tuple`; Go returns several values directly (`q, r := divmod(a, b)`); JavaScript uses arrays and destructuring: `[a, b] = [b, a]` swaps like Python’s `a, b = b, a`.',
       },
       {
         type: 'code',
@@ -381,13 +289,7 @@ print(list(zip([1, 2, 3], "abc")))           # [(1, 'a'), (2, 'b'), (3, 'c')]`,
       {
         type: 'callout',
         tone: 'warning',
-        md: md(
-          '`grid = [[0] * 3] * 3` makes **three references to the same row**. Change one row and all three change. Use `[[0] * 3 for _ in range(3)]` for a real 2-D grid.',
-          '',
-          '`a[:]` is a **shallow** copy: a new outer list, but inner lists are shared. Use `copy.deepcopy(a)` to copy nested lists too.',
-          '',
-          'Do not add or remove items while you loop over the **same** list — the loop skips items. Build a new list instead.',
-        ),
+        md: '`[[0] * 3] * 3` makes **three references to one row**: use `[[0] * 3 for _ in range(3)]`. `a[:]` is a **shallow** copy, so inner lists are still shared (`copy.deepcopy` copies them too).',
       },
       {
         type: 'exercise',
@@ -429,33 +331,10 @@ assert rotate_right([], 5) == []`,
     return nums[-k:] + nums[:-k] if k else nums[:]`,
       },
       {
-        type: 'exercise',
-        id: 'second-largest',
-        title: 'Second largest distinct value',
-        prompt: 'Return the second largest **different** value, or `None` if there is none. Do it in one pass, without sorting.',
-        starter: `def second_largest(nums):
-    # your code here
-    pass`,
-        tests: `assert second_largest([3, 1, 4, 4, 2]) == 3
-assert second_largest([7, 7]) is None
-assert second_largest([]) is None
-assert second_largest([-1, -5, -3]) == -3`,
-        hint: 'Keep `first` and `second` (start with `None`). Skip numbers that are equal to `first`.',
-        solution: `def second_largest(nums):
-    first = second = None
-    for x in nums:
-        if first is None or x > first:
-            first, second = x, first
-        elif x != first and (second is None or x > second):
-            second = x
-    return second`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'Why is `nums.pop(0)` slow on a long list?', answer: 'Every other item must move one slot left: O(n). Use `collections.deque` for queues.' },
           { question: '`sorted(a)` or `a.sort()`?', answer: '`sorted` returns a new list and does not change `a`. `a.sort()` changes `a` itself and returns `None`.' },
-          { question: 'Why can a tuple be a dict key, but a list cannot?', answer: 'Keys must be hashable (they never change). Tuples are immutable; lists are not.' },
         ],
       },
     ],
@@ -476,19 +355,10 @@ assert second_largest([-1, -5, -3]) == -3`,
         type: 'text',
         md: md(
           '## How a hash table finds things',
-          'A dict and a set are [[hash table|hash tables]]. `hash(key)` turns the key into a number, and that number chooses a slot. So Python jumps straight to the slot. It does not check items one by one. That is why `key in d` is O(1) on average, but `x in some_list` is O(n).',
+          'Dicts and sets are [[hash table|hash tables]]: `hash(key)` picks a slot, so Python jumps straight there and `key in d` is O(1) **on average** (many [[collision|collisions]] can slow it down). Keys must be [[hashable]], which means they never change: `str`, `int`, `tuple` work; `list`, `dict`, `set` do not.',
           '',
-          'Keys must be [[hashable]], which means they can never change: `str`, `int` and `tuple` work; `list`, `dict` and `set` do not.',
-          '',
-          'Sometimes two keys get the same slot. This is a [[collision]]. Python handles it for you, but many collisions make lookups slower. That is why we say O(1) **on average**, not always.',
-          '',
-          'A key appears only once: `d["a"] = 2` replaces the old value. And do not add or delete keys while you loop over the same dict — Python raises `RuntimeError`. Loop over a copy instead: `for k in list(d):`.',
+          'A key appears once (`d["a"] = 2` replaces the value), and adding or deleting keys while looping over the same dict raises `RuntimeError`.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'Same [[hash table]], other names: Java `HashMap` / `HashSet`, C++ `unordered_map` / `unordered_set`, JavaScript `Map` / `Set`, Go `map`. Differences that bite: Java `HashMap` and Go `map` give **no order** when you loop (Go even randomises it on purpose), while a Python `dict` keeps insertion order (3.7+). C++ `std::map` is a sorted tree — O(log n), not O(1). A plain JavaScript object turns every key into a **string** (`obj[1]` and `obj["1"]` are the same key); use `Map` for real keys. Java finds keys with `hashCode()` + `equals()`, Python with `__hash__` + `__eq__`.',
       },
       {
         type: 'visual',
@@ -547,27 +417,6 @@ assert contains_duplicate([]) is False`,
       },
       {
         type: 'exercise',
-        id: 'first-unique',
-        title: 'First unique character',
-        prompt: 'Return the index of the first character that appears only once in `s`, or `-1`.',
-        starter: `def first_unique(s):
-    # your code here
-    pass`,
-        tests: `assert first_unique("leetcode") == 0
-assert first_unique("loveleetcode") == 2
-assert first_unique("aabb") == -1`,
-        hint: 'Two passes: count every character, then find the first one with count 1.',
-        solution: `def first_unique(s):
-    counts = {}
-    for ch in s:
-        counts[ch] = counts.get(ch, 0) + 1
-    for i, ch in enumerate(s):
-        if counts[ch] == 1:
-            return i
-    return -1`,
-      },
-      {
-        type: 'exercise',
         id: 'two-sum',
         title: 'Two Sum',
         prompt: 'Return the indexes `[i, j]` of two numbers that add up to `target` (there is exactly one answer, `i < j`). Use one pass with a dict. (NeetCode’s *Two Sum*.)',
@@ -590,7 +439,6 @@ assert two_sum([3, 3], 6) == [0, 1]`,
         items: [
           { question: 'Cost of `x in my_set` and of `x in my_list`?', answer: 'O(1) on average for the set, O(n) for the list.' },
           { question: 'What does `d.get(k, 0)` do that `d[k]` does not?', answer: 'It returns 0 when the key is missing. `d[k]` raises `KeyError`.' },
-          { question: 'Do dicts keep the order you added things?', answer: 'Yes, since Python 3.7. Sets have no order.' },
         ],
       },
     ],
@@ -615,14 +463,7 @@ assert two_sum([3, 3], 6) == [0, 1]`,
         type: 'text',
         md: md(
           '## Loops',
-          '- `for x in items:` walks over any [[iterable]]. `range(n)` gives `0 … n-1`.',
-          '- `enumerate(items)` gives `(index, value)` pairs (`start=1` makes it count from 1). `zip(a, b)` puts two sequences side by side.',
-          '- Use `while condition:` when you do not know the number of steps (two pointers, binary search).',
-          '- `break` leaves the loop. `continue` jumps to the next round.',
-          '- A loop can have an `else` block: it runs only when the loop ends **without** `break` — handy for “search, and do something if not found”.',
-          '- The loop variable still exists after a `for` loop and keeps its last value.',
-          '',
-          'A [[comprehension]] builds a collection in one line: `[x * x for x in nums if x > 0]`. The same shape works for sets `{…}` and dicts `{k: v …}`.',
+          '`for` walks any [[iterable]]; `enumerate` adds the index and `zip` pairs two sequences. `break` leaves the loop, `continue` skips to the next round, and a loop’s `else` runs only when there was **no `break`**. A [[comprehension]] builds a collection in one line: `[x * x for x in nums if x > 0]` (also `{…}` for sets and dicts).',
         ),
       },
       {
@@ -645,18 +486,8 @@ print([v for row in matrix for v in row])       # [1, 2, 3, 4]`,
         type: 'text',
         md: md(
           '## Functions',
-          '`def name(params):` … `return value`. A function with no `return` gives back `None`.',
-          '',
-          '- Default values: `def greet(name, greeting="Hi")`.',
-          '- **Python creates default values only once**, when it reads the `def` line. So a mutable default (`[]`, `{}`) is **shared by all calls**.',
-          '- A variable you assign inside a function is [[local variable|local]]. Use `nonlocal` to change a variable of the outer function (you will see this in [[recursion|recursive]] helpers).',
-          '- `lambda x: x[1]` is a small function with no name ([[lambda]]). We use it mostly as `key=` when sorting.',
+          'A function with no `return` gives back `None`. Default values are created **once**, when Python reads the `def` line, so a mutable default (`[]`, `{}`) is **shared by all calls**. A name you assign inside a function is [[local variable|local]] (`nonlocal` changes an outer one), and a [[lambda]] is a small nameless function, mostly used as `key=`.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'Arguments are passed as [[reference|references]] to objects in Python, Java (for objects) and JavaScript: a function can change a list you pass, but cannot rebind your variable. C++ chooses per parameter (copy, `&` reference, or pointer). The mutable-default trap is Python-only: JavaScript evaluates a default value **on every call**, and Java has no default arguments at all (it uses overloading).',
       },
       {
         type: 'code',
@@ -689,11 +520,6 @@ print(add_good(1), add_good(2))        # [1] [2]`,
         ),
       },
       {
-        type: 'callout',
-        tone: 'compare',
-        md: 'Python stops deep recursion at about 1,000 calls (`RecursionError`). Java’s limit depends on the thread’s stack size, usually thousands of calls; C and C++ just crash with a stack overflow. Python, Java and (in practice) JavaScript do **not** turn tail calls into loops, unlike Scheme or Scala’s `@tailrec`. In interviews, if the input can be 10⁵ deep, write the loop with your own stack.',
-      },
-      {
         type: 'exercise',
         id: 'fizzbuzz',
         title: 'FizzBuzz',
@@ -720,20 +546,6 @@ assert fizzbuzz(0) == []`,
       },
       {
         type: 'exercise',
-        id: 'transpose',
-        title: 'Transpose a matrix',
-        prompt: 'Return the [[transpose]] of a rectangular matrix (rows become columns). Use a comprehension.',
-        starter: `def transpose(matrix):
-    # your code here
-    pass`,
-        tests: `assert transpose([[1, 2, 3], [4, 5, 6]]) == [[1, 4], [2, 5], [3, 6]]
-assert transpose([[7]]) == [[7]]`,
-        hint: 'For each column index `c`, build `[row[c] for row in matrix]`.',
-        solution: `def transpose(matrix):
-    return [[row[c] for row in matrix] for c in range(len(matrix[0]))]`,
-      },
-      {
-        type: 'exercise',
         id: 'fib',
         title: 'Fibonacci without recursion',
         prompt: 'Return the n-th Fibonacci number (`fib(0) = 0`, `fib(1) = 1`). Use a loop and two variables: O(n) time, O(1) memory.',
@@ -752,7 +564,6 @@ assert fib(50) == 12586269025`,
       {
         type: 'quiz',
         items: [
-          { question: 'What does a function with no `return` give back?', answer: '`None`.' },
           { question: 'Why is `def f(x, acc=[])` dangerous?', answer: 'Python creates the default list once, and every call shares it. Use `None` and create the list inside.' },
           { question: 'Write `out = []; for x in a: if x % 2: out.append(x)` in one line.', answer: '`out = [x for x in a if x % 2]`' },
         ],
@@ -802,17 +613,11 @@ assert fib(50) == 12586269025`,
         type: 'text',
         md: md(
           '## Five tools',
-          '- `Counter`: a dict that counts things. A missing key counts as `0`.',
-          '- `defaultdict(list)`: a dict that makes an empty list the first time you use a key. Good for grouping.',
-          '- `deque`: a [[deque|double-ended queue]]. Adding or removing at **both ends** is O(1). `deque(maxlen=k)` keeps only the last k items.',
-          '- `heapq`: a [[heap|min-heap]]. The smallest item is always at `h[0]`. Push and pop are O(log n). `heapq.nsmallest(k, items)` and `heapq.nlargest(k, items)` give the k smallest / largest.',
-          '- `sorted(items, key=…)`: sort by any rule you want.',
+          '- `Counter` counts things; a missing key counts as `0`. `defaultdict(list)` creates an empty list on first use: good for grouping.',
+          '- `deque`: a [[deque|double-ended queue]] with O(1) at **both ends**, the right queue for BFS.',
+          '- `heapq`: a [[heap|min-heap]], smallest item at `h[0]`, push and pop O(log n).',
+          '- `sorted(items, key=…)`: sort by any rule.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'Java: `HashMap` for counting (`merge(k, 1, Integer::sum)`), `ArrayDeque` for a [[deque]], `PriorityQueue` — a **min**-[[heap]] by default, like `heapq`. C++: `std::priority_queue` is a **max**-heap by default (opposite of Python!). JavaScript has **no** built-in heap or deque: in a JS interview you write a heap yourself, and `arr.shift()` is O(n). This is one reason Python is popular for interviews.',
       },
       {
         type: 'code',
@@ -862,11 +667,6 @@ print(-max_heap[0])                    # 8`,
       },
       {
         type: 'callout',
-        tone: 'compare',
-        md: 'Java sorts with a `Comparator` (`list.sort(Comparator.comparing(s -> s.length()))`), C++ with a compare function, JavaScript with `(a, b) => a - b`. JavaScript’s trap: `[10, 9, 1].sort()` gives `[1, 10, 9]`, because without a function it compares as **strings**. Python’s `sorted` and Java’s object sort are both [[stable sort|stable]].',
-      },
-      {
-        type: 'callout',
         tone: 'tip',
         md: '`heapq` is a **min**-heap. For a max-heap, push `-x` and read `-h[0]`. To keep the k largest items, use a **min**-heap of size k, and pop when it has more than k items.',
       },
@@ -905,35 +705,10 @@ def top_k_frequent(nums, k):
     return [x for x, _ in Counter(nums).most_common(k)]`,
       },
       {
-        type: 'exercise',
-        id: 'k-largest',
-        title: 'k-th largest with a heap',
-        prompt: 'Return the k-th largest value. Use a **min-heap of size k**: O(n log k).',
-        starter: `import heapq
-
-def kth_largest(nums, k):
-    # your code here
-    pass`,
-        tests: `assert kth_largest([3, 2, 1, 5, 6, 4], 2) == 5
-assert kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4) == 4
-assert kth_largest([1], 1) == 1`,
-        hint: 'Push every number. When the heap has more than k items, pop the smallest. The answer is `h[0]`.',
-        solution: `import heapq
-
-def kth_largest(nums, k):
-    h = []
-    for x in nums:
-        heapq.heappush(h, x)
-        if len(h) > k:
-            heapq.heappop(h)
-    return h[0]`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'Why use `deque` and not a list for a BFS queue?', answer: '`popleft()` is O(1). `list.pop(0)` is O(n).' },
           { question: 'Why a MIN-heap to keep the k LARGEST items?', answer: 'Its smallest item is on top — exactly the one to remove when a bigger one arrives.' },
-          { question: 'What does `Counter("abca")["z"]` return?', answer: '`0` — a missing key counts as zero (and it is not added).' },
         ],
       },
     ],

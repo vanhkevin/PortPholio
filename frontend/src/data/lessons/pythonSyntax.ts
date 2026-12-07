@@ -19,20 +19,10 @@ export const PYTHON_SYNTAX_LESSONS: Lesson[] = [
         type: 'text',
         md: md(
           '## Statements, expressions and blocks',
-          'A Python file is a list of [[statement|statements]]. Python runs them **from top to bottom, one at a time**.',
+          'An [[expression]] **gives a value** (`x > 0`, `len(s)`); a [[statement]] **does something** (`x = 5`, `if …:`, `return x`). A line ending in `:` opens a **block**: every line under it with more [[indentation]]. The spaces **are** the braces.',
           '',
-          '- An [[expression]] **gives a value**: `2 + 3`, `x > 0`, `len(s)`, `name.upper()`.',
-          '- A statement **does something**: `x = 5`, `if …:`, `for …:`, `return x`, `import math`.',
-          '',
-          'A line that ends with a colon `:` (`if`, `elif`, `else`, `for`, `while`, `def`) opens a **block**. The block is every line under it with **more** [[indentation]]. The block ends when the indentation goes back. There are no `{ }` brackets: the spaces **are** the syntax. Use 4 spaces and never mix tabs and spaces.',
-          '',
-          'Before line 1 runs, Python first reads (compiles) the **whole file**. So a `SyntaxError` on line 50 stops the program before line 1 prints anything. A `NameError` or `TypeError` is different: it happens only when Python reaches that line.',
+          'Python compiles the **whole file** first, so a `SyntaxError` on line 50 stops everything before line 1 runs. A `NameError` only happens when Python reaches that line.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: '**C, Java, JavaScript, Go and Rust** mark blocks with `{ }`; the spaces are only for humans, so code can *look* inside a block while the braces say otherwise. In Python the [[indentation]] **is** the block, so what you see is what runs. The cost: mixing tabs and spaces or a bad copy-paste can break a file. Go and Rust also force `{ }` even around one line, for the same “no hidden mistakes” reason.',
       },
       {
         type: 'code',
@@ -59,11 +49,7 @@ except SyntaxError as e:
         type: 'text',
         md: md(
           '## if / elif / else: the first true branch wins',
-          'Python checks the conditions **from top to bottom**. It runs the block of the **first** condition that is true and then **jumps past the whole chain**. The conditions below it are not even checked. `else` runs only when no condition was true.',
-          '',
-          'So the order matters. Put the **most specific** case first: `score >= 90` before `score >= 80`, and `n % 15 == 0` before `n % 3 == 0` in FizzBuzz.',
-          '',
-          'Many `if` lines (without `elif`) are different: each one is checked separately, so more than one block can run.',
+          'Conditions are checked top to bottom; the **first** true one runs and the rest of the chain is skipped. So put the **most specific** case first (`n % 15` before `n % 3` in FizzBuzz). Separate `if` lines are each checked, so several can run.',
         ),
       },
       {
@@ -114,23 +100,10 @@ if n % 5 == 0:
         type: 'text',
         md: md(
           '## Truthiness: what `if x:` really asks',
-          'The condition does not have to be `True` or `False`. Python calls `bool(x)` on it. Values that count as false are called [[falsy]]; everything else is [[truthy]].',
+          'Python calls `bool(x)`. [[falsy|Falsy]] values are `False`, `None`, `0`, `0.0` and every **empty** collection (`""`, `[]`, `{}`, `set()`); everything else is [[truthy]]. So `if nums:` means “if the list is not empty”.',
           '',
-          '| Falsy values | Why |',
-          '| --- | --- |',
-          '| `False`, `None` | “no” and “nothing” |',
-          '| `0`, `0.0` | zero |',
-          '| `""`, `[]`, `{}`, `set()`, `()`, `range(0)` | empty collections |',
-          '',
-          'So `if nums:` means **“if the list is not empty”**, and `while queue:` means “while there is still work”. This is the normal Python style.',
-          '',
-          'Be careful when `0` or `""` is a **valid** value: `if index:` is false for index `0`. Write `if index is not None:` instead.',
+          'Careful when `0` or `""` is a **valid** value: `if index:` is false for index 0, so write `if index is not None:`.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: '**JavaScript** also has [[truthy]] / [[falsy]] values, but different ones: an empty array `[]` and an empty object `{}` are **truthy** in JS, while `""`, `0`, `null`, `undefined` and `NaN` are falsy. **Java, Go, Rust and C#** have no truthiness at all: `if (list)` does not compile, you must write `if (!list.isEmpty())`. **C** treats `0` as false and every other number as true. Python’s rule — “empty or zero is false” — is short, but remember it when an index `0` is a real answer.',
       },
       {
         type: 'code',
@@ -153,18 +126,7 @@ if index is not None:
         type: 'text',
         md: md(
           '## Comparisons and `and` / `or` / `not`',
-          '- A comparison (`==`, `!=`, `<`, `<=`, `>`, `>=`, `in`, `is`) gives `True` or `False`.',
-          '- Comparisons can be **chained**: `0 <= i < n` means `0 <= i and i < n`. This is the clean way to check that an index is inside a list.',
-          '- `not` is done first, then `and`, then `or`. Use brackets when you mix them.',
-          '',
-          '`and` and `or` use [[short-circuit evaluation]]: they stop as soon as the answer is known, and they **return one of the two values**, not always `True` / `False`:',
-          '',
-          '| Expression | Gives back |',
-          '| --- | --- |',
-          '| `a and b` | `a` if `a` is falsy (and `b` is **never run**), otherwise `b` |',
-          '| `a or b` | `a` if `a` is truthy (and `b` is **never run**), otherwise `b` |',
-          '',
-          'This is why `if i < len(nums) and nums[i] > 0:` is safe: when `i` is too big, `nums[i]` is never run, so there is no `IndexError`.',
+          'Comparisons can be **chained**: `0 <= i < n`. `not` binds first, then `and`, then `or`. `and` / `or` use [[short-circuit evaluation]] and **return one of their values**: `a or b` gives `a` if it is truthy (and never runs `b`), otherwise `b`. That is why `i < len(nums) and nums[i] > 0` never raises `IndexError`.',
         ),
       },
       {
@@ -195,15 +157,8 @@ print(0 <= i < len(nums))                       # chained: False`,
         type: 'text',
         md: md(
           '## Conditional expression and `match`',
-          '`if` is a statement, but `a if condition else b` is an **expression**: it gives a value, so you can use it inside other code: `sign = -1 if n < 0 else 1`. Only the chosen side is run.',
-          '',
-          'Python 3.10+ also has `match`. It compares one value against **patterns** from top to bottom; the first one that fits wins, and `case _:` catches everything else. It is useful for commands and shapes of data, but in interviews `if / elif` is enough.',
+          '`a if condition else b` is an **expression**, so it fits inside other code: `sign = -1 if n < 0 else 1`. Python 3.10+ also has `match`, which tries patterns top to bottom; `case _:` catches the rest.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'C, Java and JavaScript write the conditional expression as `cond ? a : b`; Python reads like English: `a if cond else b`. Their `switch` **falls through** to the next `case` unless you write `break` — a classic bug. Python’s `match` (3.10+) never falls through, and it can match shapes like `[x, y]` or `{"type": "click"}`, closer to `match` in Rust.',
       },
       {
         type: 'code',
@@ -273,10 +228,8 @@ assert safe_get(g, -1, 0, "x") == "x"`,
       {
         type: 'quiz',
         items: [
-          { question: 'A file has a SyntaxError on its last line. Does line 1 run?', answer: 'No. Python compiles the whole file before running anything.' },
-          { question: 'What does `[] or "empty"` give?', answer: '`"empty"`: `[]` is falsy, so `or` gives back the second value.' },
-          { question: 'In an `if / elif` chain, can two blocks run?', answer: 'No. Only the first true branch runs; the rest is skipped.' },
-          { question: 'Why is `if x == 1 or 2:` a bug?', answer: 'It means `(x == 1) or 2`, and `2` is truthy, so it is always true. Use `x in (1, 2)`.' },
+          { question: 'What does `[] or "empty"` give?', answer: '`"empty"`: `[]` is falsy, so `or` returns the second value.' },
+          { question: 'Why is `if x == 1 or 2:` a bug?', answer: 'It means `(x == 1) or 2`, and `2` is truthy, so it is always true. Write `x in (1, 2)`.' },
         ],
       },
     ],
@@ -299,19 +252,8 @@ assert safe_get(g, -1, 0, "x") == "x"`,
         type: 'text',
         md: md(
           '## What `for` really does',
-          'In C or Java, `for` counts with an index. In Python, `for x in items:` works on any [[iterable]] — a list, a string, a dict, a file, a `range` — and it never uses an index. Underneath, it does this:',
-          '',
-          '1. Call `iter(items)` **once** to get an [[iterator]]: an object that remembers where it is.',
-          '2. Call `next()` on it. The result is **assigned** to `x`, then the body runs.',
-          '3. Repeat step 2. When `next()` has nothing left, it raises `StopIteration`, and the loop ends quietly.',
-          '',
-          'This is called the **iterator protocol**. A list does not know about loops; it only knows how to make an iterator.',
+          '`for x in items:` works on any [[iterable]] (list, string, dict, file, `range`) and never uses an index. It calls `iter(items)` **once** to get an [[iterator]], then `x = next(it)` before every round, and stops quietly when `next()` raises `StopIteration`. This is the **iterator protocol**.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'The C-style loop `for (int i = 0; i < n; i++)` (C, Java, JavaScript, Go) counts **indexes**. Python’s `for` walks over the **items** of an [[iterable]], like Java’s `for (int x : list)` or JavaScript’s `for (const x of arr)`. Watch out in JavaScript: `for (const k in arr)` gives the **keys** (as strings), not the items. When you do need the index in Python, use `enumerate`, not `range(len(...))`.',
       },
       {
         type: 'code',
@@ -348,11 +290,7 @@ while True:
         type: 'text',
         md: md(
           '## The loop variable is just an assignment',
-          'Every round does `x = next(it)`. So `x` is only a name for the current item. Changing `x` in the body (`x = x * 2`) moves the name — **the list does not change**, and the next round overwrites `x` anyway.',
-          '',
-          'To change the list, write to it by index (`nums[i] = …`) or build a new list with a [[comprehension]].',
-          '',
-          'The target can [[unpacking|unpack]]: `for k, v in d.items():`, `for i, (a, b) in enumerate(pairs):`. It is the same unpacking as `a, b = pair`.',
+          'Each round does `x = next(it)`, so `x = x * 2` in the body only moves the name: **the list does not change**. Write by index (`nums[i] = …`) or build a new list. The target can [[unpacking|unpack]]: `for k, v in d.items():`.',
         ),
       },
       {
@@ -378,17 +316,8 @@ for i, (a, b) in enumerate([(1, 2), (3, 4)]):
         type: 'text',
         md: md(
           '## `range` does not build a list',
-          '`range(start, stop, step)` gives `start, start + step, …` and stops **before** `stop`. `range(5)` is `0 … 4`. For backwards: `range(n - 1, -1, -1)`.',
-          '',
-          'A `range` object only stores three numbers and computes each value when asked. So `range(10**12)` uses almost no memory, and `x in range(…)` is O(1) for ints.',
-          '',
-          'The `range(len(nums))` expression is evaluated **once**, at the start. If the body appends to `nums`, the loop still runs only the original number of times.',
+          '`range(start, stop, step)` stops **before** `stop`; count down with `range(n - 1, -1, -1)`. It stores only three numbers, so `range(10**12)` costs no memory. `range(len(nums))` is evaluated **once**, so appending inside the loop does not make it longer.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'In Python 2, `range(10**9)` really built a list of a billion numbers; Python 3’s `range` is a tiny object that computes each number when asked. Java, C and Go have no `range` object: the loop counter `i++` plays that role. JavaScript has no built-in `range` at all (people write `Array.from({ length: n }, (_, i) => i)`).',
       },
       {
         type: 'code',
@@ -406,9 +335,7 @@ print(nums)                              # [1, 2, 10, 20]`,
         type: 'text',
         md: md(
           '## An iterator can be used only once',
-          'A **list** is iterable: each `for` asks it for a **new** iterator, so you can loop over it many times. But `zip`, `map`, `filter`, `enumerate`, `reversed` and file objects **are** iterators: they remember their position and, once they reach the end, they stay empty.',
-          '',
-          'If you need the values twice, keep them in a list: `pairs = list(zip(a, b))`.',
+          'A list gives a **new** iterator to every `for`, so you can loop over it many times. `zip`, `map`, `filter`, `enumerate` and files **are** iterators: once used up, they stay empty. Need the values twice? Keep `list(zip(a, b))`.',
         ),
       },
       {
@@ -453,10 +380,7 @@ except RuntimeError as e:
         type: 'text',
         md: md(
           '## Nested loops, `break` and `else`',
-          '- The inner loop runs **completely** for every round of the outer loop: `n × m` rounds in total, O(n·m) time.',
-          '- `break` leaves **only the innermost** loop. `continue` jumps to the next round of the innermost loop.',
-          '- The `else` of a loop runs when the iterator was used up — that is, **no `break`** happened.',
-          '- To leave two loops at once, put them in a function and `return`.',
+          'The inner loop runs fully for every outer round: O(n·m). `break` and `continue` affect **only the innermost** loop; to leave both, put them in a function and `return`. A loop’s `else` runs only when **no `break`** happened.',
         ),
       },
       {
@@ -535,33 +459,10 @@ assert c == []`,
         nums[i] *= 2`,
       },
       {
-        type: 'exercise',
-        id: 'count-pairs',
-        title: 'Count pairs with a sum',
-        prompt: 'Return how many pairs of positions `i < j` have `nums[i] + nums[j] == target`. Use two nested loops: the inner one starts at `i + 1`, so no pair is counted twice. What is the time complexity?',
-        starter: `def count_pairs(nums, target):
-    # your code here
-    pass`,
-        tests: `assert count_pairs([1, 2, 3, 4], 5) == 2
-assert count_pairs([1, 1, 1], 2) == 3
-assert count_pairs([], 3) == 0
-assert count_pairs([5], 10) == 0`,
-        hint: '`for i in range(len(nums)):` then `for j in range(i + 1, len(nums)):`. It is O(n²) — later you will do it in O(n) with a hash map.',
-        solution: `def count_pairs(nums, target):
-    count = 0
-    for i in range(len(nums)):
-        for j in range(i + 1, len(nums)):
-            if nums[i] + nums[j] == target:
-                count += 1
-    return count`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'What three steps does `for x in items` do?', answer: '`iter(items)` once, then `x = next(it)` and the body every round, until `next` raises `StopIteration`.' },
           { question: 'Why does `for x in nums: x += 1` not change `nums`?', answer: '`x` is just a name for the current item. Assigning to it moves the name; the list is never touched.' },
-          { question: 'Why is the second `list(z)` empty after `z = zip(a, b); list(z)`?', answer: '`zip` returns an iterator, and an iterator is used up after one pass.' },
-          { question: 'Does `break` in an inner loop stop the outer loop?', answer: 'No, only the innermost loop. Use a function and `return` to leave both.' },
         ],
       },
     ],
@@ -584,21 +485,8 @@ assert count_pairs([5], 10) == 0`,
         type: 'text',
         md: md(
           '## How `while` runs',
-          '`while condition:` repeats three steps:',
-          '',
-          '1. Check the condition (with the same [[truthy]] rule as `if`).',
-          '2. If it is falsy, leave the loop and go to the line after it.',
-          '3. Otherwise run the **whole** body, then go back to step 1.',
-          '',
-          'Two facts follow. The condition is checked **only at the top**: if it becomes false in the middle of the body, the rest of the body still runs. And if the condition is false at the start, the body runs **zero** times.',
-          '',
-          'Unlike `for`, `while` does not walk over anything. **You** must change the variables the condition depends on.',
+          '`while condition:` checks the condition (same [[truthy]] rule as `if`), runs the **whole** body, and checks again. The check happens **only at the top**, so if the condition turns false mid-body the rest still runs, and a false start means zero rounds. Unlike `for`, **you** must change what the condition depends on.',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'C, Java, JavaScript and C# also have `do { … } while (cond);`, which always runs the body **at least once**. Python has no `do … while`: write `while True:` and `break` at the end. Python also has no `i++`: write `i += 1`. Go has only one loop keyword, `for`, which also does the job of `while` (`for x > 0 { … }`).',
       },
       {
         type: 'code',
@@ -632,12 +520,7 @@ while queue:                     # truthiness: "while not empty"
         type: 'text',
         md: md(
           '## Every loop must make progress',
-          'If nothing in the body moves the condition toward false, you get an [[infinite loop]]. Before you write a `while`, answer two questions:',
-          '',
-          '1. **What gets closer to the end every round?** A number that gets smaller (`n //= 10`), a gap that shrinks (`hi - lo`), a list that gets shorter.',
-          '2. **What stays true every round?** This rule is the loop [[invariant]], and it is why the answer is correct when the loop stops.',
-          '',
-          'The classic bugs: forgetting `i += 1`, and `continue` **before** the `i += 1` — `continue` jumps straight back to the condition, so the step is skipped forever.',
+          'Ask two questions: **what gets closer to the end every round** (`n //= 10`, a shrinking `hi - lo`), and **what stays true every round** (the loop [[invariant]])? Without progress you get an [[infinite loop]]. Classic bug: `continue` **before** `i += 1` skips the step forever.',
         ),
       },
       {
@@ -669,11 +552,7 @@ print("total =", total)                   # 7`,
         type: 'text',
         md: md(
           '## `while True` + `break`',
-          'Python has no `do … while` loop. When the exit check belongs **in the middle** of the round — read, then check, then use — write `while True:` and `break` at the right place.',
-          '',
-          '`while` can also have an `else` block. Like `for … else`, it runs only when the loop ended because the condition became false, **not** because of `break`.',
-          '',
-          'The [[walrus operator]] `:=` assigns **and** gives the value, so it can sit inside the condition: `while (line := read()) != "":`.',
+          'Python has no `do … while`. When the exit check belongs **in the middle** (read, check, use), write `while True:` and `break`. A `while … else` runs only when the loop ended without `break`, and the [[walrus operator]] `:=` assigns inside the condition: `while (line := read()) != "":`.',
         ),
       },
       {
@@ -705,12 +584,7 @@ else:
         type: 'text',
         md: md(
           '## `for` or `while`?',
-          '| Use | When | Example |',
-          '| --- | --- | --- |',
-          '| `for` | you walk over a collection or a known number of steps | every item of a list, `range(n)` |',
-          '| `while` | you stop when a **condition** changes, and the step size depends on the data | [[two pointers]], binary search, digits of a number, `while queue:` in BFS |',
-          '',
-          'If you write `i = 0 … while i < len(nums): … i += 1` with a step of exactly 1, a `for` loop is shorter and cannot forget the step.',
+          'Use `for` to walk a collection or a known number of steps. Use `while` when you stop on a **condition** and the step depends on the data: [[two pointers]], binary search, digits of a number, `while queue:` in BFS.',
         ),
       },
       {
@@ -802,36 +676,10 @@ assert to_binary(2 ** 40) == "1" + "0" * 40`,
     return "".join(reversed(bits))`,
       },
       {
-        type: 'exercise',
-        id: 'first-repeat',
-        title: 'First value seen twice',
-        prompt: 'Read values from an [[iterator]] one by one with `next()` and return the **first** value that appears a second time. If the iterator ends without a repeat, return `None`. Use `while True` + `break` (or `return`).',
-        starter: `def first_repeat(it):
-    # your code here
-    pass`,
-        tests: `assert first_repeat(iter([3, 1, 4, 1, 5, 3])) == 1
-assert first_repeat(iter([1, 2, 3])) is None
-assert first_repeat(iter([])) is None
-assert first_repeat(iter("abca")) == "a"`,
-        hint: 'Keep a `seen` set. Inside `while True:`, get the next value with `try / except StopIteration: return None`.',
-        solution: `def first_repeat(it):
-    seen = set()
-    while True:
-        try:
-            x = next(it)
-        except StopIteration:
-            return None
-        if x in seen:
-            return x
-        seen.add(x)`,
-      },
-      {
         type: 'quiz',
         items: [
-          { question: 'The condition becomes false in the middle of the body. Does the rest of the body run?', answer: 'Yes. `while` checks the condition only at the top of each round.' },
-          { question: 'Why can `continue` cause an infinite loop in a `while`?', answer: 'It jumps back to the condition, so a `i += 1` written after it is skipped.' },
-          { question: 'When does the `else` of a `while` run?', answer: 'When the condition became false — not when the loop was left with `break`.' },
-          { question: 'Name two problems where `while` is the natural choice.', answer: 'Two pointers, binary search, digit loops (`n //= 10`), Euclid’s gcd, BFS with `while queue:`.' },
+          { question: 'The condition becomes false in the middle of the body. Does the rest of the body run?', answer: 'Yes. The condition is checked only at the top of each round.' },
+          { question: 'Why can `continue` cause an infinite loop in a `while`?', answer: 'It jumps back to the condition, so a step written after it (like `i += 1`) is skipped.' },
         ],
       },
     ],
