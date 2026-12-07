@@ -189,6 +189,16 @@ export const COURSE: CourseTrack[] = [
     about: 'Build one real AI project with evals and numbers: LLM APIs, RAG, agents, deployment.',
     modules: [
       {
+        title: '2027 · lessons',
+        items: [
+          lesson('ai-llm-basics', 'How LLMs work for engineers'),
+          lesson('ai-prompts-api', 'LLM APIs, prompts and tool use'),
+          lesson('ai-rag', 'RAG: answers from your own documents'),
+          lesson('ai-evals', 'Evals: measure before you change'),
+          lesson('ai-agents', 'Agents, tools and guardrails'),
+        ],
+      },
+      {
         title: '2027 · the AI project',
         items: [
           topic('Pick the problem and write the spec', { match: 'AI project: pick a problem' }),

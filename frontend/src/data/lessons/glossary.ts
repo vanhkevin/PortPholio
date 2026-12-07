@@ -945,6 +945,81 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     en: 'a model that runs in a loop, choosing which tool to call next until the task is done',
     example: 'A coding agent reads the error, edits a file, runs the tests, and repeats until they pass.',
   },
+  temperature: {
+    area: 'AI engineering',
+    en: 'a setting that controls how random the model’s choice of the next token is: low is stable, high is varied',
+    example: 'Temperature 0 for pulling an order number out of an email; 1.0 for ten ideas for a product name.',
+  },
+  streaming: {
+    area: 'AI engineering',
+    en: 'sending the answer piece by piece while it is being written, instead of all at the end',
+    example: 'A chat app shows the first words after 0.5 seconds, though the full answer takes 6 seconds.',
+  },
+  'system prompt': {
+    area: 'AI engineering',
+    en: 'the instructions that set the model’s role and rules for a whole conversation',
+    example: '"You are a support assistant for an online shop. Answer in at most three sentences."',
+  },
+  'few-shot prompting': {
+    area: 'AI engineering',
+    en: 'putting a few solved examples in the prompt so the model copies the pattern',
+    example: 'Three tickets with their correct categories, then the new ticket to classify.',
+  },
+  'structured output': {
+    area: 'AI engineering',
+    en: 'model output in a fixed machine-readable format, usually JSON with set fields',
+    example: '`{"category": "refund", "urgent": true}` that your code can read, instead of a friendly sentence.',
+  },
+  'tool use': {
+    area: 'AI engineering',
+    en: 'letting a model ask your code to run a function and give it the result; also called function calling',
+    example: 'The model asks for `get_order_status("4512")`, your code looks it up, and the model answers "it has shipped".',
+  },
+  'exponential backoff': {
+    area: 'AI engineering',
+    en: 'waiting longer after each failed try (1 s, 2 s, 4 s…) before retrying, so a busy service can recover',
+    example: 'After a 429 "too many requests", the app waits 1 second, then 2, then 4, and gives up after 5 tries.',
+  },
+  'cosine similarity': {
+    area: 'AI engineering',
+    en: 'a number that says how close two embeddings point in the same direction: near 1 is similar meaning, near 0 is unrelated',
+    example: '"reset my password" vs "I forgot my login": 0.9. "reset my password" vs "shipping costs": 0.1.',
+  },
+  chunking: {
+    area: 'AI engineering',
+    en: 'splitting long documents into small pieces before embedding them, so search can find the right part',
+    example: 'A 30-page manual becomes 120 chunks of about 300 tokens, each with its page title and URL.',
+  },
+  'vector database': {
+    area: 'AI engineering',
+    en: 'a database that stores embeddings and quickly finds the ones closest to a query embedding',
+    example: 'pgvector adds this to Postgres: `ORDER BY embedding <=> :question LIMIT 5`.',
+  },
+  bm25: {
+    area: 'AI engineering',
+    en: 'a classic keyword search score: documents with more of the rare words from the query rank higher',
+    example: 'A search for "error E42" finds the one page that contains "E42", which embeddings may miss.',
+  },
+  reranking: {
+    area: 'AI engineering',
+    en: 'a second, more careful scoring of the top search results against the question, to keep only the best few',
+    example: 'Search returns 50 chunks; a reranker model scores each against the question and the top 5 go into the prompt.',
+  },
+  'llm-as-judge': {
+    area: 'AI engineering',
+    en: 'using a language model with a rubric to grade the answers of another model',
+    example: 'The judge answers "does the reply cite a source? yes/no" and "is it correct given the reference? yes/no".',
+  },
+  'recall at k': {
+    area: 'AI engineering',
+    en: 'the share of the relevant documents that appear in the top k search results',
+    example: '2 documents hold the answer and 1 of them is in the top 5: recall@5 is 0.5.',
+  },
+  mcp: {
+    area: 'AI engineering',
+    en: 'Model Context Protocol: an open standard for offering tools and data to AI apps',
+    example: 'A GitHub MCP server lets Claude Desktop and an IDE both read issues, with one piece of code.',
+  },
 
   // Python internals and other languages
   'machine code': {

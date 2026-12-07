@@ -785,6 +785,11 @@ export const VI: Record<string, string> = {
   'AI engineering': 'AI engineering',
   'Build one real AI project with evals and numbers: LLM APIs, RAG, agents, deployment.': 'Xây một dự án AI thật có eval và số liệu: LLM API, RAG, agent, deploy.',
   '2027 · the AI project': '2027 · dự án AI',
+  '2027 · lessons': '2027 · bài học',
+  'How LLMs work for engineers': 'LLM hoạt động thế nào, góc nhìn kỹ sư',
+  'LLM APIs, prompts and tool use': 'LLM API, prompt và tool use',
+  'RAG: answers from your own documents': 'RAG: trả lời từ tài liệu của chính bạn',
+  'Agents, tools and guardrails': 'Agent, tool và guardrail',
   'Pick the problem and write the spec': 'Chọn bài toán và viết spec',
   'LLM API: structured output and tool use': 'LLM API: structured output và tool use',
   'Evals and a baseline': 'Eval và baseline',
@@ -862,8 +867,6 @@ export const VI: Record<string, string> = {
 // generated so each title of the plan needs no entry of its own.
 const PATTERNS: Array<[RegExp, string]> = [
   [/^Week (\d+)$/, 'Tuần $1'],
-  [/^Week (\d+) mock interview$/, 'Mock interview tuần $1'],
-  [/^Month (\d+) mock interview$/, 'Mock interview tháng $1'],
   [/^Week (\d+) mock interview$/, 'Mock interview tuần $1'],
   [/^Month (\d+) mock interview$/, 'Mock interview tháng $1'],
   [/^Weeks (\d+)–(\d+)$/, 'Tuần $1–$2'],

@@ -13,6 +13,7 @@ const LC = 'https://leetcode.com/problems'
 const MDN = 'https://developer.mozilla.org/en-US/docs/Web/HTTP'
 const OSTEP = 'https://pages.cs.wisc.edu/~remzi/OSTEP'
 const BBG = 'https://bytebytego.com/courses/system-design-interview'
+const CLAUDE = 'https://docs.claude.com/en/docs'
 const l = (label: string, url: string): TaskLink => ({ label, url })
 
 const DOCS = {
@@ -430,6 +431,86 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       queue: l('ByteByteGo: Message queue', `${BBG}/scale-from-zero-to-millions-of-users`),
       estimate: l('ByteByteGo: Back-of-the-envelope estimation', `${BBG}/back-of-the-envelope-estimation`),
       'route-query': l('ByteByteGo: Database replication', `${BBG}/scale-from-zero-to-millions-of-users`),
+    },
+  },
+  'ai-llm-basics': {
+    sources: [
+      l('Claude docs: Glossary', `${CLAUDE}/about-claude/glossary`),
+      l('Claude docs: Choosing a model', `${CLAUDE}/about-claude/models/overview`),
+      l('Claude docs: Streaming', `${CLAUDE}/build-with-claude/streaming`),
+      l('Claude docs: Reduce hallucinations', `${CLAUDE}/test-and-evaluate/strengthen-guardrails/reduce-hallucinations`),
+    ],
+    refs: {
+      'tokens-cost': l('Claude docs: Choosing a model (pricing)', `${CLAUDE}/about-claude/models/overview`),
+      'stateless-history': l('Claude docs: Glossary', `${CLAUDE}/about-claude/glossary`),
+      'context-window': l('Claude docs: Glossary (context window)', `${CLAUDE}/about-claude/glossary`),
+      temperature: l('Claude docs: Glossary (temperature)', `${CLAUDE}/about-claude/glossary`),
+      streaming: l('Claude docs: Streaming', `${CLAUDE}/build-with-claude/streaming`),
+      hallucination: l('Claude docs: Reduce hallucinations', `${CLAUDE}/test-and-evaluate/strengthen-guardrails/reduce-hallucinations`),
+      'cheapest-good-model': l('Claude docs: Choosing a model', `${CLAUDE}/about-claude/models/overview`),
+    },
+  },
+  'ai-prompts-api': {
+    sources: [
+      l('Claude docs: Prompt engineering overview', `${CLAUDE}/build-with-claude/prompt-engineering/overview`),
+      l('Claude docs: Structured outputs', `${CLAUDE}/build-with-claude/structured-outputs`),
+      l('Claude docs: Tool use', `${CLAUDE}/build-with-claude/tool-use`),
+    ],
+    refs: {
+      'system-prompt': l('Claude docs: Prompt engineering overview', `${CLAUDE}/build-with-claude/prompt-engineering/overview`),
+      'prompt-structure': l('Claude docs: Use XML tags', `${CLAUDE}/build-with-claude/prompt-engineering/use-xml-tags`),
+      'structured-output': l('Claude docs: Structured outputs', `${CLAUDE}/build-with-claude/structured-outputs`),
+      'tool-use-flow': l('Claude docs: Tool use', `${CLAUDE}/build-with-claude/tool-use`),
+      'max-tokens': l('Claude docs: Handling stop reasons', `${CLAUDE}/build-with-claude/handling-stop-reasons`),
+      'retry-429': l('Claude API: Errors', 'https://docs.claude.com/en/api/errors'),
+      'run-tool-calls': l('Claude docs: Tool use', `${CLAUDE}/build-with-claude/tool-use`),
+    },
+  },
+  'ai-rag': {
+    sources: [
+      l('Anthropic: Contextual retrieval', 'https://www.anthropic.com/news/contextual-retrieval'),
+      l('Claude docs: Embeddings', `${CLAUDE}/build-with-claude/embeddings`),
+      l('Pinecone: Chunking strategies', 'https://www.pinecone.io/learn/chunking-strategies/'),
+    ],
+    refs: {
+      'why-rag': l('Anthropic: Contextual retrieval', 'https://www.anthropic.com/news/contextual-retrieval'),
+      cosine: l('Claude docs: Embeddings', `${CLAUDE}/build-with-claude/embeddings`),
+      'chunk-size': l('Pinecone: Chunking strategies', 'https://www.pinecone.io/learn/chunking-strategies/'),
+      'top-k': l('Claude docs: Embeddings', `${CLAUDE}/build-with-claude/embeddings`),
+      hybrid: l('Anthropic: Contextual retrieval (BM25 and reranking)', 'https://www.anthropic.com/news/contextual-retrieval'),
+      grounding: l('Claude docs: Reduce hallucinations', `${CLAUDE}/test-and-evaluate/strengthen-guardrails/reduce-hallucinations`),
+      'rrf-merge': l('Anthropic: Contextual retrieval (BM25 and reranking)', 'https://www.anthropic.com/news/contextual-retrieval'),
+    },
+  },
+  'ai-evals': {
+    sources: [
+      l('Claude docs: Define success and build evaluations', `${CLAUDE}/test-and-evaluate/develop-tests`),
+      l('Hamel Husain: Your AI product needs evals', 'https://hamel.dev/blog/posts/evals/'),
+    ],
+    refs: {
+      'why-evals': l('Hamel Husain: Your AI product needs evals', 'https://hamel.dev/blog/posts/evals/'),
+      'eval-set': l('Claude docs: Define success and build evaluations', `${CLAUDE}/test-and-evaluate/develop-tests`),
+      'code-checks': l('Claude docs: Define success and build evaluations', `${CLAUDE}/test-and-evaluate/develop-tests`),
+      'llm-judge': l('Hamel Husain: Your AI product needs evals', 'https://hamel.dev/blog/posts/evals/'),
+      'recall-k': l('Anthropic: Contextual retrieval (retrieval failure rate)', 'https://www.anthropic.com/news/contextual-retrieval'),
+      regressions: l('Hamel Husain: Your AI product needs evals', 'https://hamel.dev/blog/posts/evals/'),
+      'compare-runs': l('Hamel Husain: Your AI product needs evals', 'https://hamel.dev/blog/posts/evals/'),
+    },
+  },
+  'ai-agents': {
+    sources: [
+      l('Anthropic: Building effective agents', 'https://www.anthropic.com/engineering/building-effective-agents'),
+      l('Model Context Protocol: Introduction', 'https://modelcontextprotocol.io/docs/getting-started/intro'),
+      l('OWASP Top 10 for LLM applications', 'https://owasp.org/www-project-top-10-for-large-language-model-applications/'),
+    ],
+    refs: {
+      'workflow-vs-agent': l('Anthropic: Building effective agents', 'https://www.anthropic.com/engineering/building-effective-agents'),
+      'step-limit': l('Anthropic: Building effective agents', 'https://www.anthropic.com/engineering/building-effective-agents'),
+      'tool-design': l('Anthropic: Building effective agents (tool design)', 'https://www.anthropic.com/engineering/building-effective-agents'),
+      mcp: l('Model Context Protocol: Introduction', 'https://modelcontextprotocol.io/docs/getting-started/intro'),
+      'prompt-injection': l('OWASP Top 10 for LLM applications', 'https://owasp.org/www-project-top-10-for-large-language-model-applications/'),
+      'human-approval': l('OWASP Top 10 for LLM applications (excessive agency)', 'https://owasp.org/www-project-top-10-for-large-language-model-applications/'),
+      'agent-loop': l('Anthropic: Building effective agents', 'https://www.anthropic.com/engineering/building-effective-agents'),
     },
   },
 }

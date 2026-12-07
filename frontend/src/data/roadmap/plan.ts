@@ -1,6 +1,7 @@
 import { createProblemTask, getCategorySlugs } from './neetcode'
 import { CS_REFERENCES, PYTHON_REFERENCES, SD_REFERENCES } from './references'
 import { getPracticalReference } from './practicalReferences'
+import { AI_LESSONS } from '../lessons/ai'
 import { CS_LESSONS } from '../lessons/cs'
 import { DSA_LESSONS } from '../lessons/dsa'
 import { PYTHON_LESSONS } from '../lessons/python'
@@ -589,6 +590,7 @@ const weekSpecs: WeekSpec[] = [
     dailyDsa: timedReview,
     study: [
       ...sdChapter('Search Autocomplete', 'design-a-search-autocomplete-system'),
+      lessonTask(lessonById(AI_LESSONS, 'ai-llm-basics'), 'ai'),
       task('ai', 'Read: Building effective agents', link('Anthropic', LINKS.agents)),
       task('ai', 'AI project: pick a problem with real users, write the spec and success metric'),
     ],
@@ -602,6 +604,7 @@ const weekSpecs: WeekSpec[] = [
     dailyDsa: timedReview,
     study: [
       ...sdChapter('YouTube', 'design-youtube'),
+      lessonTask(lessonById(AI_LESSONS, 'ai-prompts-api'), 'ai'),
       task('ai', 'AI project: call the Claude API, get structured JSON output', link('Claude docs', LINKS.claudeDocs)),
       task('ai', 'AI project: add tool use (function calling)', link('Claude docs', LINKS.claudeDocs)),
     ],
@@ -615,6 +618,7 @@ const weekSpecs: WeekSpec[] = [
     dailyDsa: timedReview,
     study: [
       ...sdChapter('Google Drive', 'design-google-drive'),
+      lessonTask(lessonById(AI_LESSONS, 'ai-rag'), 'ai'),
       task('ai', 'Read: Contextual retrieval', link('Anthropic', LINKS.contextualRetrieval)),
       task('ai', 'AI project: RAG v1 — chunking, embeddings, vector search'),
     ],
@@ -629,6 +633,7 @@ const weekSpecs: WeekSpec[] = [
     study: [
       task('sd', 'Design a RAG chatbot system: ingestion, retrieval, caching, cost'),
       askClaude('sd', 'Defend your RAG system design against Claude'),
+      lessonTask(lessonById(AI_LESSONS, 'ai-evals'), 'ai'),
       task('ai', 'AI project: write 50 eval questions with expected answers'),
       task('ai', 'AI project: run the eval, record the baseline score'),
     ],
@@ -654,6 +659,7 @@ const weekSpecs: WeekSpec[] = [
     goal: 'Agent + MCP tool. First system design mock interview.',
     dailyDsa: timedReview,
     study: [
+      lessonTask(lessonById(AI_LESSONS, 'ai-agents'), 'ai'),
       task('ai', 'Read the MCP introduction', link('MCP', LINKS.mcp)),
       task('ai', 'AI project: expose one capability as an MCP tool', link('MCP', LINKS.mcp)),
       task('ai', 'AI project: add an agent loop with step limit and error handling', link('Anthropic', LINKS.agents)),

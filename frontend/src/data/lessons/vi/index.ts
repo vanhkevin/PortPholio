@@ -24,6 +24,7 @@ import { DSA_STACK_VI } from './dsaStack'
 import { DSA_TREES_VI } from './dsaTrees'
 import { DSA_TWO_POINTERS_VI } from './dsaTwoPointers'
 import { SD_BASICS_VI } from './sdBasics'
+import { AI_AGENTS_VI, AI_EVALS_VI, AI_LLM_BASICS_VI, AI_PROMPTS_API_VI, AI_RAG_VI } from './ai'
 import { NET_HTTP_DNS_TEST_VI } from './tests/netHttpDns'
 import { NET_LATENCY_TCP_TEST_VI } from './tests/netLatencyTcp'
 import { NET_UDP_TLS_TEST_VI } from './tests/netUdpTls'
@@ -36,6 +37,7 @@ import { DSA_LINKED_LIST_TEST_VI } from './tests/dsaLinkedList'
 import { DSA_STACK_TEST_VI } from './tests/dsaStack'
 import { DSA_TREES_TEST_VI } from './tests/dsaTrees'
 import { SD_BASICS_TEST_VI } from './tests/sdBasics'
+import { AI_AGENTS_TEST_VI, AI_EVALS_TEST_VI, AI_LLM_BASICS_TEST_VI, AI_PROMPTS_API_TEST_VI, AI_RAG_TEST_VI } from './tests/ai'
 
 // Vietnamese lessons by lesson id. A lesson without an entry stays in English.
 const LESSONS_VI: Record<string, LessonVi> = {
@@ -51,6 +53,11 @@ const LESSONS_VI: Record<string, LessonVi> = {
   'dsa-binary-search': DSA_BINARY_SEARCH_VI,
   'dsa-linked-list': DSA_LINKED_LIST_VI,
   'dsa-trees': DSA_TREES_VI,
+  'ai-llm-basics': AI_LLM_BASICS_VI,
+  'ai-prompts-api': AI_PROMPTS_API_VI,
+  'ai-rag': AI_RAG_VI,
+  'ai-evals': AI_EVALS_VI,
+  'ai-agents': AI_AGENTS_VI,
 }
 
 // Vietnamese lesson tests by lesson id. A test without an entry stays in English.
@@ -67,6 +74,11 @@ const TESTS_VI: Record<string, TestVi> = {
   'dsa-binary-search': DSA_BINARY_SEARCH_TEST_VI,
   'dsa-linked-list': DSA_LINKED_LIST_TEST_VI,
   'dsa-trees': DSA_TREES_TEST_VI,
+  'ai-llm-basics': AI_LLM_BASICS_TEST_VI,
+  'ai-prompts-api': AI_PROMPTS_API_TEST_VI,
+  'ai-rag': AI_RAG_TEST_VI,
+  'ai-evals': AI_EVALS_TEST_VI,
+  'ai-agents': AI_AGENTS_TEST_VI,
 }
 
 function mergeBlock(block: LessonBlock, vi: BlockVi): LessonBlock | null {
