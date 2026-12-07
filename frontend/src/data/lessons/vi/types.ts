@@ -26,3 +26,11 @@ export interface TestVi {
   explain: Record<string, { question: string; points: string[]; answer: string }>
   primers: Record<string, string>
 }
+
+// A mock interview in Vietnamese (data/lessons/mockTests.ts), keyed by question id. Primers are
+// keyed by the coding task or interview question id; the quiz comes from the lesson tests.
+export interface MockVi {
+  code: Record<string, { title: string; prompt: string; hint?: string }>
+  explain: Record<string, { question: string; points: string[]; answer: string }>
+  primers: Record<string, string>
+}

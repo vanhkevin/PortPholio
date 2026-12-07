@@ -178,6 +178,10 @@ for (const lesson of LESSONS) {
   }
 }
 console.log(`checked Vietnamese lessons: ${viCount}`)
+for (const [day, mock] of Object.entries(MOCK_TESTS)) {
+  for (const q of mock.code) checkTerms(`vi/mock ${day}/${q.id}`, [q.prompt, q.primer?.read ?? ''].join('\n'))
+  for (const q of mock.explain) checkTerms(`vi/mock ${day}/${q.id}`, [q.question, q.answer, ...q.points, q.primer?.read ?? ''].join('\n'))
+}
 
 // Vietnamese "Read the code" text (data/codeReading/vi/<file>.ts) must match the English file of the same name.
 const viReadingFiles = readdirSync(new URL('../src/data/codeReading/vi', import.meta.url)).filter((f) => f.endsWith('.ts'))

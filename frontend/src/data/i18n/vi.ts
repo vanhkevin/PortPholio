@@ -862,6 +862,10 @@ export const VI: Record<string, string> = {
 // generated so each title of the plan needs no entry of its own.
 const PATTERNS: Array<[RegExp, string]> = [
   [/^Week (\d+)$/, 'Tuần $1'],
+  [/^Week (\d+) mock interview$/, 'Mock interview tuần $1'],
+  [/^Month (\d+) mock interview$/, 'Mock interview tháng $1'],
+  [/^Week (\d+) mock interview$/, 'Mock interview tuần $1'],
+  [/^Month (\d+) mock interview$/, 'Mock interview tháng $1'],
   [/^Weeks (\d+)–(\d+)$/, 'Tuần $1–$2'],
   [/^Redraw (.+) from memory in 30 minutes$/, 'Vẽ lại $1 theo trí nhớ trong 30 phút'],
   [/^Walk Claude through your (.+) design and defend the trade-offs$/, 'Trình bày thiết kế $1 cho Claude và bảo vệ các trade-off'],

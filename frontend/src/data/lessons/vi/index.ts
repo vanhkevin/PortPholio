@@ -8,8 +8,10 @@ import { SD_REFERENCES_VI } from '@/data/roadmap/vi/sdReferences'
 import type { TaskReference } from '@/data/roadmap/types'
 import type { ReferenceVi } from '@/data/roadmap/vi/sdReferences'
 import { PRINT } from '../tests/helpers'
+import { MOCK_TESTS, type MockTest } from '../mockTests'
 import type { LessonBlock, LessonTest } from '../types'
-import type { BlockVi, LessonVi, TestVi } from './types'
+import type { BlockVi, LessonVi, MockVi, TestVi } from './types'
+import { MOCK_TESTS_VI } from './mockTests'
 import { NET_HTTP_DNS_VI } from './netHttpDns'
 import { NET_LATENCY_TCP_VI } from './netLatencyTcp'
 import { NET_UDP_TLS_VI } from './netUdpTls'
@@ -126,6 +128,24 @@ function applyVietnameseTest(test: LessonTest, vi: TestVi) {
   for (const q of test.explain) Object.assign(q, vi.explain[q.id], withRead(q, q.id))
 }
 
+// A mock interview whose coding tasks, interview questions or primers changed stays in English.
+function applyVietnameseMock(mock: MockTest, vi: MockVi): boolean {
+  const items = [...mock.code, ...mock.explain]
+  const primerIds = items.flatMap((q) => (q.primer ? [q.id] : []))
+  const matches =
+    mock.code.length === Object.keys(vi.code).length &&
+    mock.code.every((q) => vi.code[q.id]) &&
+    mock.explain.length === Object.keys(vi.explain).length &&
+    mock.explain.every((q) => vi.explain[q.id]?.points.length === q.points.length) &&
+    primerIds.length === Object.keys(vi.primers).length &&
+    primerIds.every((id) => vi.primers[id] !== undefined)
+  if (!matches) return false
+  const withRead = (q: (typeof items)[number]) => (q.primer ? { primer: { ...q.primer, read: vi.primers[q.id] } } : {})
+  for (const q of mock.code) Object.assign(q, vi.code[q.id], { hint: vi.code[q.id].hint ?? q.hint }, withRead(q))
+  for (const q of mock.explain) Object.assign(q, vi.explain[q.id], withRead(q))
+  return true
+}
+
 // A theory card whose lists changed length since it was translated stays in English.
 function applyVietnameseReference(ref: TaskReference, vi: ReferenceVi): boolean {
   const same = (a: unknown[] | undefined, b: unknown[] | undefined) => (a?.length ?? 0) === (b?.length ?? 0)
@@ -177,6 +197,10 @@ export function applyVietnameseLessons(): string[] {
       continue
     }
     applyVietnameseTest(test, vi)
+  }
+  for (const [day, vi] of Object.entries(MOCK_TESTS_VI)) {
+    const mock = MOCK_TESTS[day]
+    if (!mock || !applyVietnameseMock(mock, vi)) skipped.push(`mock ${day}`)
   }
   if (skipped.length > 0 && import.meta.env?.DEV) console.warn('Vietnamese lessons and tests that no longer match their English version (shown in English):', skipped)
   return skipped

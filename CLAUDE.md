@@ -46,7 +46,11 @@ App học tập cá nhân (PWA), người dùng học hằng ngày trên iPhone 
   - Bài test tiếng Việt: `data/lessons/vi/tests/<bài>.ts` (`TestVi`, key = id câu hỏi kể cả câu `-b` trong variants.ts,
     primer key = concept/id). Đáp án giữ thứ tự tiếng Anh (đáp án đúng đứng đầu); câu “What does this print?” bỏ `question`
     và giữ nguyên các option. Thêm/bớt/đổi câu hỏi tiếng Anh mà không sửa bản tiếng Việt thì cả bài test hiện tiếng Anh
-    và `check:lessons` báo lỗi. Bài thi mock chưa dịch.
+    và `check:lessons` báo lỗi.
+  - Bài thi mock tiếng Việt: `data/lessons/vi/mockTests.ts` (`MockVi` theo ngày: code, explain, primers theo id; tên bài code
+    giữ tiếng Anh; số `points` phải bằng bản tiếng Anh). Quiz lấy từ bài test của các bài học. Tiêu đề dịch bằng PATTERNS
+    trong `data/i18n/vi.ts`. Thêm/bớt/đổi câu hỏi mock mà không sửa bản tiếng Việt thì bài mock đó hiện tiếng Anh và
+    `check:lessons` báo lỗi.
   - "Read the code" tiếng Việt: `data/codeReading/vi/<file>.ts` (`CodeReadingVi`: problem, why, idea, notes theo đúng thứ tự),
     cùng tên file với bản tiếng Anh, đăng ký ở `VI_LOADERS` trong `data/codeReading/index.ts`. Code, input/output, complexity
     lấy từ bản tiếng Anh. Số notes lệch thì bài đó hiện tiếng Anh và `check:lessons` báo lỗi. Đã dịch cả 14 nhóm.
