@@ -23,9 +23,7 @@ const THREE_SUM = '3Sum: sort, fix one, two pointers for the rest'
 const CONTAINER = 'Container With Most Water: move the shorter side'
 const TRAP = 'Trapping Rain Water: the lower wall decides'
 const WINDOW = 'A window that moves'
-const STOCK = 'Best Time to Buy and Sell Stock'
 const REPLACE = 'Longest Repeating Character Replacement'
-const PERM = 'Permutation in String: a fixed-size window'
 const MINWIN = 'Minimum Window Substring: grow, then shrink'
 const DEQUE = 'Sliding Window Maximum: a monotonic queue'
 const UDP_SECTION = 'UDP: just send it'
@@ -46,234 +44,60 @@ export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
     'tuple-key': {
       section: CANONICAL,
       read: md(
-        'A dict finds a key by its **hash**: a number Python computes from the key’s value when you store it. If the key could change later, its hash would change too, and the dict would look in the wrong place. So Python only accepts keys whose value can never change — they are [[hashable]]: `int`, `str`, and `tuple` (of hashable values). `list`, `dict` and `set` can change, so they are not.',
+        'A dict key must never change, so Python only accepts **hashable** (unchangeable) values as keys. A list can change; a tuple cannot:',
         '',
-        py(
-          'counts = [1, 0, 2]',
-          'key = tuple(counts)        # a frozen copy of the list',
-          'd = {key: "abc"}',
-          'print(d[(1, 0, 2)])        # abc',
-        ),
-        '',
-        'Two equal tuples have the same hash, so a tuple you build later finds the same entry.',
-      ),
-    },
-    'group-cost': {
-      section: CANONICAL,
-      read: md(
-        'To find the time of a loop, multiply: **(how many times it runs) × (cost of one run)**.',
-        '',
-        'Here the loop runs once per word. Inside, the cost depends on how you build the key: sorting k letters costs O(k log k); counting k letters into 26 slots costs O(k) — one step per letter, and building a tuple of 26 numbers is a fixed cost.',
-        '',
-        'Example: 1,000 words of 10 letters, one step per letter → about 1,000 × 10 = 10,000 steps.',
+        py('print(hash((1, 2)) == hash((1, 2)))  # True'),
       ),
     },
     'one-zero': {
       section: PREFIX,
       read: md(
-        'Product rule: if **any** number in a product is 0, the whole product is 0.',
-        '',
-        '“Everything except i” leaves out exactly one number. So for each position, ask: *does what I multiply still contain a zero?* Try a tiny list by hand, for example `[3, 0, 5]`:',
-        '',
-        '| except index | multiply | result |',
-        '| --- | --- | --- |',
-        '| 0 | 0 × 5 | ? |',
-        '| 1 | 3 × 5 | ? |',
-        '| 2 | 3 × 0 | ? |',
-        '',
-        'With two zeros, every “except i” product still keeps at least one of them.',
+        'The answer at index i multiplies **every other** number. Any product that includes a `0` is `0`. So for each index, ask: does the product of the others still contain a zero?',
       ),
     },
     'consecutive-start': {
       section: 'Longest Consecutive Sequence',
       read: md(
-        'A **run** is numbers that follow each other, like 7, 8, 9. Every run has exactly one first number: the one whose left neighbour `x - 1` is missing.',
-        '',
-        py(
-          'nums = {7, 8, 9, 20}',
-          'starts = [x for x in sorted(nums) if x - 1 not in nums]',
-          'print(starts)              # [7, 20]',
-        ),
-        '',
-        'If you started counting from every number, the run 7, 8, 9 would be walked from 7, again from 8 and again from 9 — the same work repeated. Starting only at first numbers means each number is walked once.',
-      ),
-    },
-    'length-prefix': {
-      section: 'Encode and Decode Strings',
-      read: md(
-        'Joining strings with a separator like `,` breaks when a string contains `,` itself: the decoder cannot tell where one string ends.',
-        '',
-        'A **length prefix** solves it: write how long the string is, a marker, then the string. The decoder reads the number, then copies exactly that many characters **without looking at them**:',
-        '',
-        py(
-          's = "5#a,b,c"',
-          'n = int(s[:s.index("#")])',
-          'start = s.index("#") + 1',
-          'print(s[start:start + n])  # a,b,c',
-        ),
-        '',
-        'Real protocols do the same: HTTP’s `Content-Length` header says how many bytes the body has.',
-      ),
-    },
-    'box-index': {
-      section: 'Valid Sudoku',
-      read: md(
-        'A 9×9 Sudoku has nine 3×3 boxes. Integer division `//` turns a row or column number (0–8) into a box row or box column (0–2):',
-        '',
-        py(
-          'for r in [0, 2, 3, 5, 6, 8]:',
-          '    print(r, "->", r // 3)',
-          '# 0 -> 0',
-          '# 2 -> 0',
-          '# 3 -> 1',
-          '# 5 -> 1',
-          '# 6 -> 2',
-          '# 8 -> 2',
-        ),
-        '',
-        'Do it once for the row and once for the column. To give each box a single number from 0 to 8, use `box_row * 3 + box_col` — like numbering cinema seats row by row.',
+        'A run like `1, 2, 3, 4` should be counted only **once**, from its first number. How can you tell from a set, in O(1), that `x` is the first number of its run?',
       ),
     },
     'bucket-size': {
       section: 'Bucket sort: top-k in O(n)',
       read: md(
-        'In bucket sort for counts, **the count is the index**: a value that appears 3 times goes into `buckets[3]`. So the list needs an index for every count that can happen.',
+        'Bucket `c` holds the values seen exactly `c` times. What is the largest count possible in a list of n items, and what index does that bucket need?',
         '',
-        'Ask: in a list of n numbers, what are the smallest and the largest count a value can have? And remember that a list of length m has indexes 0 … m − 1:',
-        '',
-        py(
-          'buckets = [[] for _ in range(4)]',
-          'print(len(buckets), "buckets, last index", len(buckets) - 1)  # 4 buckets, last index 3',
-        ),
+        py('print(len([0] * 4), list(range(4))[-1])  # 4 3'),
       ),
     },
     'two-sum-sort': {
       section: 'Two Sum with a hash map',
       read: md(
-        'There are two common ways to find a pair: a **hash map** of the numbers you have seen (look up the [[complement]] `target - x` in O(1)), or **sort + two pointers** (one pointer at each end). Compare them on time, extra memory, and whether the original positions survive. Sorting moves numbers:',
-        '',
-        py(
-          'nums = [3, 1, 2]',
-          'print(sorted(nums))        # [1, 2, 3]',
-          'print(nums.index(1))       # 1',
-        ),
-        '',
-        'After sorting, `1` is at index 0 — but the question asks for its index in the input.',
-        '',
-        'A dict answers one question fast: *“what is stored for this key?”* So choose as the key the thing you **look up**, and store what you need back.',
-      ),
-    },
-    'group-count': {
-      section: CANONICAL,
-      read: md(
-        '`defaultdict(list)` creates an empty list the first time you use a new key, so you can `append` right away. Words with the same canonical key land in the same list. `len(g)` counts the **keys** (the groups), not the words.',
-        '',
-        py(
-          'from collections import defaultdict',
-          'g = defaultdict(list)',
-          'for w in ["no", "on", "hi"]:',
-          '    g["".join(sorted(w))].append(w)',
-          'print(dict(g))             # {\'no\': [\'no\', \'on\'], \'hi\': [\'hi\']}',
-          'print(len(g))              # 2',
-        ),
-      ),
-    },
-    'prefix-left': {
-      section: PREFIX,
-      read: md(
-        'A **running product** walks the list and keeps multiplying. The order of two lines decides what you store. Write `out.append(running)` **before** `running *= x`, and each slot gets the product of the numbers **before** it — so the first slot gets 1, the “empty product” (just like 0 is the empty sum).',
-        '',
-        py(
-          'running, out = 1, []',
-          'for x in [5, 2]:',
-          '    out.append(running)',
-          '    running *= x',
-          'print(out, running)        # [1, 5] 10',
-        ),
-        '',
-        'Walking from the right with the same trick gives the product of the numbers **after** each slot.',
-      ),
-    },
-    'dup-no-memory': {
-      section: HASH_CORE,
-      read: md(
-        'Contains Duplicate has two classic answers:',
-        '',
-        '- A **set** remembers what you have seen: one pass, O(n) time, but O(n) extra memory.',
-        '- **Sorting** puts equal values next to each other, so you only compare neighbours. `list.sort()` works in place. Sorting costs O(n log n) — unless the data is already sorted.',
-        '',
-        py(
-          'nums = [4, 1, 4, 2]',
-          'nums.sort()',
-          'print(nums)                # [1, 2, 4, 4]',
-          'print(any(nums[i] == nums[i - 1] for i in range(1, len(nums))))  # True',
-        ),
+        'Two Sum returns **indexes**. A dict lets you ask “have I seen `target - x`, and where?” in O(1). Sorting moves every number away from its original index. What does the lookup key need to be, and what should it give back?',
       ),
     },
     'hash-worst': {
       section: HASH_CORE,
-      read: md(HASH_TABLE, '', 'That is why interviewers want to hear “O(1) **on average**”.'),
+      read: md(
+        'A hash map turns a key into a bucket number. Usually each bucket holds one or two items, so a lookup is O(1) on **average**. What happens to a lookup if many keys land in the same bucket?',
+      ),
     },
     'subarray-sum-k': {
       section: PREFIX,
       read: md(
-        'A [[prefix sum]] is the running total up to each position. The sum of any [[subarray]] is the **difference of two prefix sums**:',
+        'A [[prefix sum]] is the running total. The sum of a [[subarray]] is the **difference of two prefix sums**:',
         '',
         py(
-          'nums = [3, 4, 7, 2]',
-          'prefix, running = [], 0',
-          'for x in nums:',
-          '    running += x',
-          '    prefix.append(running)',
-          'print(prefix)                 # [3, 7, 14, 16]',
+          'prefix = [3, 7, 14, 16]       # running totals of [3, 4, 7, 2]',
           'print(prefix[2] - prefix[0])  # 11',
         ),
         '',
-        '11 = 4 + 7: the part after index 0, up to index 2. So the question “does a subarray ending here sum to k?” becomes “have I seen the prefix sum `running - k` before?” — a lookup, which a dict does in O(1). Keep a count of how many times each prefix sum has appeared. (What about a subarray that starts at index 0?)',
-      ),
-    },
-    'nearby-duplicate': {
-      section: HASH_CORE,
-      read: md(
-        'When the question is “have I seen this value **recently**?”, a set is not enough — you also need **where** you saw it. A dict can map value → the last index where it appeared. Overwrite it each time: the newest index is always the closest one to what comes next.',
-        '',
-        py(
-          'last = {}',
-          'for i, x in enumerate(["a", "b", "a"]):',
-          '    last[x] = i',
-          'print(last)                # {\'a\': 2, \'b\': 1}',
-        ),
-      ),
-    },
-    'consecutive-proof': {
-      section: 'Longest Consecutive Sequence',
-      read: md(
-        'To prove that a loop inside a loop is O(n), do not multiply the two loops. **Count the total work of the inner loop over the whole run**: how many times can one number be visited by the inner `while`?',
-        '',
-        'If each number is visited by at most one start, all inner steps together are at most n. Some outer steps do a lot, most do nothing — the total is what matters. (This way of counting is called *aggregate* or *amortized* analysis.)',
-        '',
-        'A good answer has four parts: the data structure and why, the rule for where to start, the counting argument, then time and memory.',
-      ),
-    },
-    'encoding-design': {
-      section: 'Encode and Decode Strings',
-      read: md(
-        'A good design answer names the problem first, then compares options. The problem: a separator can also appear **inside** the data.',
-        '',
-        'There are two families of fixes:',
-        '',
-        '- **Say how long** each piece is, so the reader never looks inside it.',
-        '- **Escape** the special character inside the data — like writing `\\"` for a quote inside a string in code.',
-        '',
-        'For each design, think about how simple the decoder is, its speed, and edge cases: an empty list and a list with one empty string must encode differently.',
+        'So “a subarray ending here sums to k” means “I have seen the prefix sum `running - k` before”: a dict lookup, counted.',
       ),
     },
     'two-sum-ladder': {
       section: HASH_CORE,
       read: md(
-        'Interviewers like a **ladder**: start simple, then improve, and say the cost at each step. For pair problems the usual steps are: check every pair → remember what you have seen in a hash map → sort and walk with two pointers.',
-        '',
-        'For each step, say the time, the extra memory, and when it is the best choice: how big is the input, is memory tight, is the input already sorted? Saying the [[trade-off]] out loud before you code is part of the answer.',
+        'Give three steps, each with time and memory: brute force over every pair, one pass with a dict of value → index, and sort + two pointers (when memory matters). Say what each one trades.',
       ),
     },
   },
@@ -537,240 +361,64 @@ export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
     'sw-cost': {
       section: WINDOW,
       read: md(
-        'A `while` inside a `for` is **not** automatically O(n²). Count the total moves of each pointer over the **whole run**, not per step:',
-        '',
-        py(
-          'moves_r = moves_l = l = 0',
-          'for r in range(6):',
-          '    moves_r += 1',
-          '    while r - l + 1 > 2:',
-          '        l += 1',
-          '        moves_l += 1',
-          'print(moves_r, moves_l)    # 6 4',
-        ),
-        '',
-        'Some steps of the `for` do no inner work, some do a little; what matters is the sum. Compare with brute force, which builds every substring from scratch. This way of counting is [[amortized]] analysis.',
-      ),
-    },
-    'sw-trace': {
-      section: WINDOW,
-      read: md(
-        'To trace a window, write down the window **after** each step. The `while` throws characters out from the left until the new character has no copy inside:',
-        '',
-        py(
-          's = "abca"',
-          'seen, l, trace = set(), 0, []',
-          'for r, ch in enumerate(s):',
-          '    while ch in seen:',
-          '        seen.remove(s[l])',
-          '        l += 1',
-          '    seen.add(ch)',
-          '    trace.append(s[l:r + 1])',
-          'print(trace)               # [\'a\', \'ab\', \'abc\', \'bca\']',
-        ),
-        '',
-        'The answer is the longest window you wrote down.',
+        'Brute force checks every start and end: about n²/2 substrings, and checking one costs more again. For the window, do not multiply the two loops blindly: count how many times **each pointer** can move in total. Both only move forward and neither can pass the end.',
       ),
     },
     'sw-not': {
       section: WINDOW,
       read: md(
-        'A variable window needs a rule that moves **one way**: adding items can only make the window “more” (bigger sum, more letters), and removing items can only make it “less”. Then “too big → shrink” always helps.',
-        '',
-        'Negative numbers break that promise:',
-        '',
-        py(
-          'w = [4, -3]',
-          'print(sum(w[:1]), sum(w))  # 4 1',
-        ),
-        '',
-        'Adding a number made the sum **smaller**. Also learn the other kind: when the question gives the size (“any 3 in a row”), the window is **fixed**: one item in on the right, one out on the left, every step.',
-      ),
-    },
-    'stock-idea': {
-      section: STOCK,
-      read: md(
-        'If you sell on a given day, the best day to buy is the **cheapest day before it**. So while you walk the prices, you only need to remember the lowest price so far — a running minimum:',
-        '',
-        py(
-          'prices = [7, 2, 9, 4]',
-          'cheapest, mins = float("inf"), []',
-          'for p in prices:',
-          '    cheapest = min(cheapest, p)',
-          '    mins.append(cheapest)',
-          'print(mins)                # [7, 2, 2, 2]',
-        ),
-        '',
-        'Each day, “today’s price − the cheapest so far” is the best profit for selling today. Keep the biggest one.',
+        'A window has a **fixed** size when the question names the length (“every k days”); otherwise it grows and shrinks. Shrinking is only safe when removing an item always moves you **towards** the rule: with positive numbers, removing one lowers the sum. What does removing a **negative** number do?',
       ),
     },
     'replace-valid': {
       section: REPLACE,
       read: md(
-        'To make every letter in a window the same with the fewest changes, **keep the most common letter and change the others**. So the number of changes is the window length minus the count of its most common letter:',
+        'Keep the most common letter and change the others. So the changes a window needs are:',
         '',
         py(
-          'from collections import Counter',
-          'w = "ABBB"',
-          'top = Counter(w).most_common(1)[0][1]',
-          'print(top, len(w) - top)   # 3 1',
+          'window = "ABBB"',
+          'print(len(window) - max(window.count(c) for c in window))  # 1',
         ),
         '',
-        'Compare that number with `k`, the changes you are allowed.',
-      ),
-    },
-    'perm-size': {
-      section: PERM,
-      read: md(
-        'A **permutation** uses the same letters the same number of times, only in another order. So two strings are permutations of each other when their letter counts match:',
-        '',
-        py(
-          'def counts(s):',
-          '    c = [0] * 26',
-          '    for ch in s:',
-          '        c[ord(ch) - ord("a")] += 1',
-          '    return c',
-          '',
-          'print(counts("abc") == counts("cab"))  # True',
-        ),
-        '',
-        'Ask two things: how many letters does **every** permutation of `s1` have? And when a window moves one step, how many counts change?',
+        'The window is valid when that number is at most `k`.',
       ),
     },
     'minwin-shrink': {
       section: MINWIN,
       read: md(
-        'A window is **valid** when it contains every character `t` needs. You want the **shortest** valid window.',
-        '',
-        'A short window cannot become valid by losing characters, so first it must grow. But once it is valid, its left end may hold characters it does not need. Ask: after a window becomes valid, could a shorter window that starts further right also be valid? And when is the only moment you see each of those shorter windows?',
-      ),
-    },
-    'deque-indexes': {
-      section: DEQUE,
-      read: md(
-        'A window of size `k` that ends at position `i` covers positions `i − k + 1 … i`. To know whether an item is still inside, you need its **position**, not only its value.',
-        '',
-        'Values alone are not enough when they repeat:',
-        '',
-        py(
-          'nums = [9, 1, 9]',
-          'print(nums.index(9))       # 0',
-        ),
-        '',
-        '`index()` only finds the first 9. If the deque held just the value 9, could you tell whether it is the old one (maybe gone) or the new one?',
+        'For the **shortest** window the order is the reverse of “longest”: first grow until the window has everything, then shrink as long as it still has everything. Which state must the window be in before `l` may move?',
       ),
     },
     'deque-pop': {
       section: DEQUE,
       read: md(
-        'A [[monotonic queue]] keeps its values in **decreasing** order from front to back. The front is the maximum of the window.',
-        '',
-        'Think of a team where the strongest player plays. A new player joins who is **stronger and younger** than some players already there. Those older, weaker players can never be the strongest again: the new one beats them and stays longer. So they can leave now — from the back, where the weakest are:',
-        '',
-        py(
-          'from collections import deque',
-          'q = deque([8, 2])',
-          'while q and q[-1] < 5:',
-          '    q.pop()',
-          'q.append(5)',
-          'print(q)                   # deque([8, 5])',
-        ),
-      ),
-    },
-    'sw-vs-tp': {
-      section: WINDOW,
-      read: md(
-        'Draw where the pointers go on a list of 5 items:',
-        '',
-        py(
-          'print([(l, 4 - l) for l in range(3)])  # [(0, 4), (1, 3), (2, 2)]',
-          'print([(l, l + 2) for l in range(3)])  # [(0, 2), (1, 3), (2, 4)]',
-        ),
-        '',
-        'The first line is opposite-end [[two pointers]]; the second is a [[sliding window]] of size 3. In each one, which way does each pointer move, and what is the “answer” — two items, or everything between them?',
+        'The deque keeps values **decreasing** from front to back. A value that is smaller than a newer one, and leaves the window earlier, can never be the maximum again. Which values does the new one make useless?',
       ),
     },
     'sw-rule': {
       section: WINDOW,
       read: md(
-        'Before writing a variable window, write its rule as **one line you could test**, for example `zeros <= 1` (“at most one zero inside”). Then decide two updates:',
-        '',
-        '- When `s[r]` **comes in**, what changes? (`zeros += 1` if it is a 0)',
-        '- When `s[l]` **goes out**, what changes? (`zeros -= 1` if it was a 0)',
-        '',
-        'With those three lines, the template is the same every time: grow, shrink while the rule is broken, update the answer.',
-      ),
-    },
-    'sw-jump': {
-      section: WINDOW,
-      read: md(
-        'Instead of moving `l` one step at a time, you can store the **last index** of every character and jump `l` straight past the repeat:',
-        '',
-        py(
-          'last = {}',
-          'for i, ch in enumerate("abba"):',
-          '    last[ch] = i',
-          'print(last)                # {\'a\': 3, \'b\': 2}',
-        ),
-        '',
-        'But the dict remembers characters from **before** the window too. `l` must only ever move right. If `l` is already 3 and `last["a"]` is 1, where would `l = last["a"] + 1` put it?',
-      ),
-    },
-    'max-sum-k': {
-      section: WINDOW,
-      read: md(
-        'Summing every window from scratch works, but costs O(k) per window:',
-        '',
-        py(
-          'nums, k = [1, 2, 3, 4], 2',
-          'print([sum(nums[i:i + k]) for i in range(len(nums) - k + 1)])  # [3, 5, 7]',
-        ),
-        '',
-        'Each window differs from the one before by **one number in and one number out**. Use that to update the sum in O(1). And since numbers may be negative, start the best answer from the first window, not from 0.',
+        'Every variable window is built around one **rule** that says when the window is valid, for example “no letter twice” or “sum at most k”. The rule decides when `l` moves and what the answer is.',
       ),
     },
     'two-distinct': {
       section: WINDOW,
       read: md(
-        'Keep a dict of **counts** for the window. `len(counts)` is the number of different characters — but only if a character whose count drops to 0 is deleted:',
+        'Count the letters in the window with a dict. The number of **different** letters is the number of keys, as long as you delete a key when its count reaches 0:',
         '',
         py(
           'counts = {"a": 1, "b": 2}',
           'counts["a"] -= 1',
-          'print(len(counts))         # 2',
-          'del counts["a"]',
+          'if counts["a"] == 0:',
+          '    del counts["a"]',
           'print(len(counts))         # 1',
         ),
-        '',
-        'The rule for this window is `len(counts) <= 2`.',
       ),
     },
     'window-template': {
       section: WINDOW,
       read: md(
-        'A clear template answer has five parts, in this order:',
-        '',
-        '1. **The window**: `[l, r]` over a contiguous part, and what you store about it (a set or a dict).',
-        '2. **The rule**: when is the window valid?',
-        '3. **Grow**: move `r`, add `s[r]`.',
-        '4. **Shrink**: while invalid, remove `s[l]`, move `l`.',
-        '5. **Cost**: count total pointer moves over the whole run ([[amortized]]), plus the memory of what you store.',
-        '',
-        'An extra point for a strong answer: an improvement, and the trap it brings.',
-      ),
-    },
-    'min-window-explain': {
-      section: MINWIN,
-      read: md(
-        'Before the steps, say **what you count**. `t` can repeat letters, so you need a count per letter, not a set:',
-        '',
-        py(
-          'from collections import Counter',
-          'need = Counter("aab")',
-          'print(need, len("aab"))    # Counter({\'a\': 2, \'b\': 1}) 3',
-        ),
-        '',
-        'A second number, “how many characters are still missing”, tells you in O(1) whether the window is valid — no need to compare whole dicts. Then explain when you grow, when you shrink, when you save, and the cost.',
+        'Explain the template in three steps: what you add on the right, the rule that makes `l` move, and when you update the answer. Finish with the cost: how many times can each pointer move?',
       ),
     },
   },

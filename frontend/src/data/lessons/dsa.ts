@@ -24,9 +24,9 @@ export const DSA_LESSONS: Lesson[] = [
         type: 'text',
         md: md(
           '## The core move: trade memory for time',
-          'A [[brute force]] answer usually compares every pair — two loops inside each other, **O(n²)**. If you can ask the question as *“have I already seen what I need?”*, a [[hash map]] (dict) or set answers it in **O(1)**. Then one pass is enough: **O(n) time, but O(n) memory**. This is a [[trade-off]]: you pay with memory to save time.',
+          '[[brute force]] compares every pair: **O(n²)**. Ask instead *“have I already seen what I need?”*: a [[hash map]] (dict) or set answers in **O(1)**, so one pass is enough: **O(n) time, O(n) memory**. That is the [[trade-off]].',
           '',
-          'The real skill is choosing **what to use as the key**:',
+          'The skill is choosing **the key**:',
           '',
           '| Question | Key | Example |',
           '| --- | --- | --- |',
@@ -37,34 +37,15 @@ export const DSA_LESSONS: Lesson[] = [
         ),
       },
       {
-        type: 'callout',
-        tone: 'compare',
-        md: 'The idea does not depend on the language: Java uses `HashSet<Integer>` / `HashMap<Integer, Integer>`, C++ `unordered_set` / `unordered_map`, JavaScript `Set` / `Map`. The Big O is the same everywhere; what changes is the amount of code — Java needs the types and boxing (`int` → `Integer`), Python and JavaScript do not.',
-      },
-      {
         type: 'visual',
         visual: 'two-sum',
         caption: 'The complement key in action: one pass, one dict.',
       },
       {
-        type: 'diagram',
-        caption: 'How to pick the approach for an array question.',
-        mermaid: `flowchart TD
-  Q["Array / string question"] --> P{"Comparing pairs or<br/>looking something up?"}
-  P -- yes --> H["Hash map / set: O(n)"]
-  P -- no --> S{"Needs 'everything except i'<br/>or running totals?"}
-  S -- yes --> X["Prefix / suffix pass: O(n)"]
-  S -- no --> O{"Order matters / sorted input?"}
-  O -- yes --> T["Sort or two pointers: O(n log n)"]
-  O -- no --> B["Brute force first, then optimise"]`,
-      },
-      {
         type: 'text',
         md: md(
           '## Canonical keys: grouping things that “look the same”',
-          '[[anagram|Anagrams]] have the same letters, so give each of them the same **key**: its sorted letters (`"eat" → "aet"`), or a tuple of 26 letter counts. Then group with a `defaultdict(list)`.',
-          '',
-          'Sorting each word costs O(k log k). Counting its letters costs O(k). With n words, that is O(n·k log k) or O(n·k).',
+          '[[anagram|Anagrams]] share one key: the sorted letters (`"eat" → "aet"`, O(k log k)) or a tuple of 26 letter counts (O(k)). Group with a `defaultdict(list)`.',
         ),
       },
       {
@@ -87,7 +68,7 @@ print(list(groups.values()))           # [['eat', 'tea', 'ate'], ['tan', 'nat'],
         type: 'text',
         md: md(
           '## Bucket sort: top-k in O(n)',
-          'Sorting the counts costs O(n log n). But a count can never be bigger than n. So make a list of **buckets, one for each count**: `buckets[c]` holds every value that appears `c` times. Walk the buckets from high to low and you get the most frequent values first — O(n) in total. This is [[bucket sort]].',
+          'A count can never be bigger than n, so make **one bucket per count**: `buckets[c]` holds every value seen `c` times. Walk the buckets from high to low: the most frequent come first, O(n) in total. This is [[bucket sort]].',
         ),
       },
       {
@@ -102,22 +83,10 @@ for value, count in Counter(nums).items():
 print(buckets)                         # [[], [3], [2], [1], [], [], []]`,
       },
       {
-        type: 'visual',
-        visual: 'bucket-sort',
-        caption: 'Counts become bucket indexes; walk from the top for the k most frequent.',
-      },
-      {
         type: 'text',
         md: md(
           '## Prefix and suffix passes',
-          '“Product of everything except index i”, without division: the answer is *(product of everything left of i) × (product of everything right of i)*. One pass from left to right collects the left products (the [[prefix]]). One pass from right to left multiplies in the right products (the [[suffix]]). O(n) time, and O(1) extra memory apart from the output.',
-          '',
-          '| i | 0 | 1 | 2 | 3 |',
-          '| --- | --- | --- | --- | --- |',
-          '| nums | 1 | 2 | 3 | 4 |',
-          '| left product | 1 | 1 | 2 | 6 |',
-          '| right product | 24 | 12 | 4 | 1 |',
-          '| answer | 24 | 12 | 8 | 6 |',
+          '“Product of everything except index i”, no division: *(product left of i) × (product right of i)*. A left-to-right pass collects the [[prefix]] products, a right-to-left pass multiplies in the [[suffix]] products. O(n) time, O(1) extra memory besides the output.',
         ),
       },
       {
@@ -127,8 +96,13 @@ print(buckets)                         # [[], [3], [2], [1], [], [], []]`,
       },
       {
         type: 'callout',
+        tone: 'compare',
+        md: 'Java: `HashSet` / `HashMap`, C++: `unordered_set` / `unordered_map`, JavaScript: `Set` / `Map`. Same Big O everywhere; Java just needs the types and boxing (`int` → `Integer`).',
+      },
+      {
+        type: 'callout',
         tone: 'interview',
-        md: 'Say the trade-off before you code: *“Brute force is O(n²). With a hash map it is O(n) time and O(n) memory.”* Then expect the next question: “Can you use less memory?” The answer is usually: sort first.',
+        md: 'Say the trade-off before coding: *“Brute force is O(n²). With a hash map it is O(n) time and O(n) memory.”* Expect “Can you use less memory?”: usually, sort first.',
       },
       {
         type: 'exercise',
@@ -152,59 +126,6 @@ def group_anagrams(strs):
     for w in strs:
         groups["".join(sorted(w))].append(w)
     return list(groups.values())`,
-      },
-      {
-        type: 'exercise',
-        id: 'top-k-bucket',
-        title: 'Top K Frequent Elements — in O(n)',
-        prompt: 'Return the `k` most frequent values (any order) **without sorting the counts** — use bucket sort.',
-        starter: `def top_k_frequent(nums, k):
-    # your code here
-    pass`,
-        tests: `assert sorted(top_k_frequent([1, 1, 1, 2, 2, 3], 2)) == [1, 2]
-assert top_k_frequent([1], 1) == [1]
-assert sorted(top_k_frequent([4, 4, 5, 5, 5, 6], 2)) == [4, 5]`,
-        hint: 'Buckets indexed by count, then walk from the highest count down until you have k values.',
-        solution: `from collections import Counter
-
-def top_k_frequent(nums, k):
-    buckets = [[] for _ in range(len(nums) + 1)]
-    for value, count in Counter(nums).items():
-        buckets[count].append(value)
-    out = []
-    for count in range(len(buckets) - 1, 0, -1):
-        for value in buckets[count]:
-            out.append(value)
-            if len(out) == k:
-                return out
-    return out`,
-      },
-      {
-        type: 'exercise',
-        id: 'encode-decode',
-        title: 'Encode and Decode Strings',
-        prompt: 'Turn a list of strings into one string, and back again. The strings can contain **any** character, also `#` and digits, so a simple [[delimiter|separator]] does not work. Put the **length in front** of each string: `"4#lint"`.',
-        starter: `def encode(strs):
-    # your code here
-    pass
-
-def decode(s):
-    # your code here
-    pass`,
-        tests: `for case in [["lint", "code", "love", "you"], ["we", "say", ":", "yes"], ["", "#", "12#ab", ""], []]:
-    assert decode(encode(case)) == case, case`,
-        hint: 'Encode each word as `f"{len(w)}#{w}"`. To decode, read digits up to `#`, then take exactly that many characters.',
-        solution: `def encode(strs):
-    return "".join(f"{len(w)}#{w}" for w in strs)
-
-def decode(s):
-    out, i = [], 0
-    while i < len(s):
-        j = s.index("#", i)
-        length = int(s[i:j])
-        out.append(s[j + 1 : j + 1 + length])
-        i = j + 1 + length
-    return out`,
       },
       {
         type: 'exercise',
@@ -233,47 +154,6 @@ assert product_except_self([2, 3]) == [3, 2]`,
       },
       {
         type: 'exercise',
-        id: 'valid-sudoku',
-        title: 'Valid Sudoku',
-        prompt: 'A 9×9 board (`"."` = empty) is valid if no digit repeats in any row, column or 3×3 box. Do it in one pass with sets.',
-        starter: `def is_valid_sudoku(board):
-    # your code here
-    pass`,
-        tests: `good = [
-    ["5","3",".",".","7",".",".",".","."],
-    ["6",".",".","1","9","5",".",".","."],
-    [".","9","8",".",".",".",".","6","."],
-    ["8",".",".",".","6",".",".",".","3"],
-    ["4",".",".","8",".","3",".",".","1"],
-    ["7",".",".",".","2",".",".",".","6"],
-    [".","6",".",".",".",".","2","8","."],
-    [".",".",".","4","1","9",".",".","5"],
-    [".",".",".",".","8",".",".","7","9"],
-]
-bad = [row[:] for row in good]
-bad[0][0] = "8"
-assert is_valid_sudoku(good) is True
-assert is_valid_sudoku(bad) is False`,
-        hint: 'Keep a set per row, per column and per box. The box index is `(r // 3, c // 3)`.',
-        solution: `from collections import defaultdict
-
-def is_valid_sudoku(board):
-    rows, cols, boxes = defaultdict(set), defaultdict(set), defaultdict(set)
-    for r in range(9):
-        for c in range(9):
-            v = board[r][c]
-            if v == ".":
-                continue
-            box = (r // 3, c // 3)
-            if v in rows[r] or v in cols[c] or v in boxes[box]:
-                return False
-            rows[r].add(v)
-            cols[c].add(v)
-            boxes[box].add(v)
-    return True`,
-      },
-      {
-        type: 'exercise',
         id: 'longest-consecutive',
         title: 'Longest Consecutive Sequence',
         prompt: 'Return the length of the longest run of consecutive integers (in any order in the input) in **O(n)**.',
@@ -298,9 +178,8 @@ assert longest_consecutive([]) == 0`,
       {
         type: 'quiz',
         items: [
-          { question: 'Why is Longest Consecutive Sequence O(n) even with a `while` inside the `for`?', answer: 'Counting only starts at the first number of each run, so every number is visited by the inner loop at most once overall.' },
-          { question: 'Why does a plain separator break Encode/Decode?', answer: 'The separator can appear inside a string. A length prefix tells the decoder exactly how many characters to take.' },
-          { question: 'Group Anagrams: sorted-word key or count key?', answer: 'Sorted key costs O(k log k) per word, count key O(k). Both are fine; mention the trade-off.' },
+          { question: 'Why is Longest Consecutive Sequence O(n) even with a `while` inside the `for`?', answer: 'The `while` only runs from the start of a run (`x - 1` not in the set), so every number is counted once in total.' },
+          { question: 'Group Anagrams: sorted-word key or count key?', answer: 'Sorted letters cost O(k log k) per word, 26 counts cost O(k). Both work; counts are faster for long words.' },
         ],
       },
     ],
@@ -522,25 +401,20 @@ assert max_area([1, 2, 1]) == 2`,
         type: 'text',
         md: md(
           '## A window that moves',
-          'Many questions ask about the best [[subarray]] or substring: the longest, the shortest, the one with the biggest sum. Checking every start and end is O(n²) or worse. A [[sliding window]] keeps one window `[l, r]` and reuses the work:',
+          'For the best [[subarray]] or substring (longest, shortest, biggest sum), checking every start and end is O(n²). A [[sliding window]] keeps one window `[l, r]` and reuses the work:',
           '',
-          '1. Move `r` one step to the right and **add** `s[r]` to the window.',
+          '1. Move `r` right and **add** `s[r]`.',
           '2. While the window breaks the rule, **remove** `s[l]` and move `l` right.',
           '3. The window is valid again: update the answer.',
           '',
-          '`r` moves n times and `l` moves at most n times, so the total is **O(n)**, even with a `while` inside the `for`.',
+          '`r` moves n times and `l` at most n times: **O(n)**, even with a `while` inside the `for`.',
           '',
-          '| Window type | Rule | Problems |',
+          '| Window | Rule | Problems |',
           '| --- | --- | --- |',
-          '| Variable size, longest | grow; shrink only when invalid | Longest Substring Without Repeating, Character Replacement |',
-          '| Variable size, shortest | grow until valid; then shrink while still valid | Minimum Window Substring |',
+          '| Variable, longest | grow; shrink only when invalid | Longest Substring Without Repeating, Character Replacement |',
+          '| Variable, shortest | grow until valid, then shrink while still valid | Minimum Window Substring |',
           '| Fixed size k | add one on the right, remove one on the left | Permutation in String, Sliding Window Maximum |',
         ),
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'For the monotonic-queue version, Java uses `ArrayDeque` (`pollFirst` / `pollLast`) and C++ `std::deque`. JavaScript has no deque: people use an array plus a moving `head` index, because `shift()` costs O(n).',
       },
       {
         type: 'visual',
@@ -573,23 +447,23 @@ for s in ["abcabcbb", "bbbbb", "pwwkew", ""]:
         type: 'text',
         md: md(
           '## Best Time to Buy and Sell Stock',
-          'Buy on one day, sell on a later day. Keep the **cheapest price so far** (the left side of the window). For every day, the best profit if you sell today is `price - cheapest`. One pass, O(1) memory.',
+          'Keep the **cheapest price so far**. Selling today earns `price - cheapest`. One pass, O(1) memory.',
           '',
           '## Longest Repeating Character Replacement',
-          'You may change at most `k` characters. A window is valid when `window length - count of its most common letter <= k`: you change everything except the most common letter. Keep 26 counts and the highest count seen.',
+          'You may change at most `k` letters. A window is valid when `length - count of its most common letter <= k`. Keep 26 counts and the highest count seen.',
           '',
           '## Permutation in String: a fixed-size window',
-          'Is some permutation of `s1` inside `s2`? Slide a window of length `len(s1)` over `s2` and compare its 26 letter counts with those of `s1`. Adding one letter and removing one keeps each step O(1) (26 counts).',
+          'Slide a window of length `len(s1)` over `s2` and compare its 26 letter counts with those of `s1`. Each step adds one letter and removes one.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## Minimum Window Substring: grow, then shrink',
-          'Find the shortest part of `s` that contains every character of `t` (with counts). Count what you **need**. Move `r` until the window has everything (`have == need`), then move `l` as far as possible while it still has everything, saving the shortest window. Repeat.',
+          'Count what you **need** from `t`. Move `r` until the window has everything, then move `l` as far as it can while it still has everything, saving the shortest. Repeat.',
           '',
           '## Sliding Window Maximum: a monotonic queue',
-          'The maximum of every window of size k. Keep a [[deque]] of **indexes** whose values are **decreasing**. A new value removes all smaller values from the back (they can never be a maximum again). The front is the maximum; drop it when it falls out of the window. Each index goes in and out once: O(n). This is a [[monotonic queue]].',
+          'Keep a [[deque]] of **indexes** whose values are **decreasing**. A new value pops every smaller value from the back (they can never win again). The front is the maximum; drop it when it leaves the window. Each index goes in and out once: O(n). This is a [[monotonic queue]].',
         ),
       },
       {
@@ -614,29 +488,13 @@ print(window_max([1, 3, -1, -3, 5, 3, 6, 7], 3))   # [3, 3, 5, 5, 6, 7]`,
       },
       {
         type: 'callout',
-        tone: 'interview',
-        md: 'Signals for a sliding window: “**contiguous** subarray / substring”, “longest / shortest / at most k”. Say the rule that makes a window valid, then explain why it is O(n): every index enters the window once and leaves it once. If numbers can be **negative** and you need an exact sum, a window does not work — use prefix sums + a hash map (Subarray Sum Equals K).',
+        tone: 'compare',
+        md: 'Java uses `ArrayDeque` (`pollFirst` / `pollLast`) and C++ `std::deque` for the monotonic queue. JavaScript has no deque: use an array plus a moving `head` index, because `shift()` is O(n).',
       },
       {
-        type: 'exercise',
-        id: 'max-profit',
-        title: 'Best Time to Buy and Sell Stock',
-        prompt: 'Return the biggest profit from buying on one day and selling on a **later** day, or `0` if you cannot make a profit.',
-        starter: `def max_profit(prices):
-    # your code here
-    pass`,
-        tests: `assert max_profit([7, 1, 5, 3, 6, 4]) == 5
-assert max_profit([7, 6, 4, 3, 1]) == 0
-assert max_profit([2, 4, 1]) == 2
-assert max_profit([5]) == 0`,
-        hint: 'Keep `cheapest` so far. For each price: `best = max(best, price - cheapest)`, then update `cheapest`.',
-        solution: `def max_profit(prices):
-    cheapest = float("inf")
-    best = 0
-    for price in prices:
-        best = max(best, price - cheapest)
-        cheapest = min(cheapest, price)
-    return best`,
+        type: 'callout',
+        tone: 'interview',
+        md: 'Signals: “**contiguous** subarray / substring”, “longest / shortest / at most k”. State the rule that makes a window valid, then why it is O(n): each index enters once and leaves once. With **negative** numbers and an exact sum, a window fails: use prefix sums + a hash map.',
       },
       {
         type: 'exercise',
@@ -689,34 +547,6 @@ assert character_replacement("ABCDE", 1) == 2`,
       },
       {
         type: 'exercise',
-        id: 'check-inclusion',
-        title: 'Permutation in String',
-        prompt: 'Return `True` if some permutation of `s1` is a substring of `s2` (lowercase letters). Use a fixed-size window with 26 counts.',
-        starter: `def check_inclusion(s1, s2):
-    # your code here
-    pass`,
-        tests: `assert check_inclusion("ab", "eidbaooo") is True
-assert check_inclusion("ab", "eidboaoo") is False
-assert check_inclusion("adc", "dcda") is True
-assert check_inclusion("abc", "ab") is False`,
-        hint: 'Build counts for `s1` and for the first `len(s1)` letters of `s2`. Then slide: add `s2[r]`, remove `s2[r - len(s1)]`, compare the two lists.',
-        solution: `def check_inclusion(s1, s2):
-    k = len(s1)
-    if k > len(s2):
-        return False
-    need, window = [0] * 26, [0] * 26
-    for ch in s1:
-        need[ord(ch) - ord("a")] += 1
-    for i, ch in enumerate(s2):
-        window[ord(ch) - ord("a")] += 1
-        if i >= k:
-            window[ord(s2[i - k]) - ord("a")] -= 1
-        if window == need:
-            return True
-    return False`,
-      },
-      {
-        type: 'exercise',
         id: 'min-window',
         title: 'Minimum Window Substring',
         prompt: 'Return the shortest substring of `s` that contains every character of `t` (with counts), or `""` if there is none.',
@@ -749,39 +579,9 @@ assert min_window("aa", "aa") == "aa"`,
     return "" if best[1] == float("inf") else s[best[0] : best[1] + 1]`,
       },
       {
-        type: 'exercise',
-        id: 'max-sliding-window',
-        title: 'Sliding Window Maximum',
-        prompt: 'Return the maximum of every window of size `k`, in O(n). Use a deque of indexes with decreasing values.',
-        starter: `from collections import deque
-
-def max_sliding_window(nums, k):
-    # your code here
-    pass`,
-        tests: `assert max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3) == [3, 3, 5, 5, 6, 7]
-assert max_sliding_window([1], 1) == [1]
-assert max_sliding_window([9, 8, 7, 6], 2) == [9, 8, 7]
-assert max_sliding_window([1, 2, 3, 4], 4) == [4]`,
-        hint: 'Pop from the back while the back value is smaller than the new one; append the index; pop the front if it left the window; from `i >= k - 1` record `nums[q[0]]`.',
-        solution: `from collections import deque
-
-def max_sliding_window(nums, k):
-    q, out = deque(), []
-    for i, x in enumerate(nums):
-        while q and nums[q[-1]] < x:
-            q.pop()
-        q.append(i)
-        if q[0] <= i - k:
-            q.popleft()
-        if i >= k - 1:
-            out.append(nums[q[0]])
-    return out`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'Why is a sliding window O(n) with a `while` inside a `for`?', answer: 'Each index enters the window once (r) and leaves at most once (l), so all steps together are at most 2n.' },
-          { question: 'When does a sliding window NOT work for “subarray with sum k”?', answer: 'When numbers can be negative: shrinking no longer always lowers the sum. Use prefix sums with a hash map instead.' },
           { question: 'Why keep indexes, not values, in the monotonic deque?', answer: 'You must know when the front has left the window (`index <= i - k`).' },
         ],
       },
@@ -811,18 +611,16 @@ def max_sliding_window(nums, k):
         type: 'text',
         md: md(
           '## Last in, first out',
-          'A [[stack]] is a pile of plates: you put a plate on **top** and you take from the **top**. The last item in is the first item out — [[lifo|LIFO]].',
-          '',
-          'In Python a plain `list` is a perfect stack, because both operations work at the **end** of the list:',
+          'A [[stack]] is a pile of plates: you add on **top** and take from the **top** ([[lifo|LIFO]]). A Python `list` is a perfect stack because both operations work at the end:',
           '',
           '| Stack word | Python | Cost |',
           '| --- | --- | --- |',
           '| push | `stack.append(x)` | O(1) [[amortized]] |',
           '| pop | `stack.pop()` | O(1) |',
-          '| peek (look at the top) | `stack[-1]` | O(1) |',
+          '| peek | `stack[-1]` | O(1) |',
           '| is empty? | `not stack` | O(1) |',
           '',
-          'Never use `pop(0)` for a stack: it removes the **first** item and shifts all the others, O(n). If you need both ends, use a `deque`.',
+          'Never `pop(0)`: it shifts every other item, O(n). For both ends use a `deque`.',
         ),
       },
       {
@@ -838,22 +636,12 @@ print(stack[-1])                # search    (peek: look, do not remove)
 print(len(stack), bool(stack))  # 2 True`,
       },
       {
-        type: 'callout',
-        tone: 'compare',
-        md: '**Java** has an old `Stack` class, but the docs tell you to use `ArrayDeque` (`push`, `pop`, `peek`) instead. **C++** has `std::stack` on top of a `vector` or `deque`. **JavaScript** arrays have `push` / `pop` at the end, like Python — and `shift()` at the front is O(n), like `pop(0)`. **Go** has no stack type: you append to a slice and cut the last item with `s = s[:len(s)-1]`.',
-      },
-      {
         type: 'text',
         md: md(
           '## When to think “stack”',
-          'Use a stack when something is **opened** now and **closed** later, and the most recent open thing must be closed first:',
+          'Something is **opened** now and **closed** later, and the most recent one closes first: brackets, the [[call stack]] of functions, undo (Ctrl+Z), browser Back. Also “for each item, the **next greater / smaller** one”: items wait on the stack until a bigger one arrives.',
           '',
-          '- brackets: `(` waits for `)`;',
-          '- function calls: the [[call stack]] — the last function called returns first;',
-          '- undo: Ctrl+Z removes your **last** change;',
-          '- “next greater / warmer / taller” questions: items wait on the stack until a bigger one arrives.',
-          '',
-          'Any [[recursion]] can be rewritten as a loop with your own stack. That is how you avoid `RecursionError` on very deep input.',
+          'Any [[recursion]] can become a loop with your own stack, which avoids `RecursionError` on very deep input.',
         ),
       },
       {
@@ -892,9 +680,7 @@ print(is_valid("([]{})"))
         type: 'text',
         md: md(
           '## Min Stack: remember the minimum at every level',
-          'LeetCode asks for a stack with `push`, `pop`, `top` and `get_min`, **all O(1)**. Scanning for the minimum is O(n). The trick: store, next to each value, the smallest value **at that moment**. When you pop, the old minimum is back automatically.',
-          '',
-          'The problem is written as a small **class**. A class is a recipe for objects that keep their own data: `__init__` runs when you create one, and `self.items` is a list that belongs to that object. Every method gets `self` as its first argument.',
+          '`push`, `pop`, `top` and `get_min`, all **O(1)**. Store each value together with the smallest value **at that moment**; after a pop the old minimum is back by itself. (In the class below, `__init__` runs when the object is made and `self.items` is its own list.)',
         ),
       },
       {
@@ -930,7 +716,9 @@ print(s.top())       # 7`,
         type: 'text',
         md: md(
           '## Reverse Polish Notation: numbers wait for their operator',
-          'In RPN the operator comes **after** its two numbers: `3 4 +` means 3 + 4. Push numbers. When an operator comes, pop two numbers, compute, and push the result. The **first** pop is the **right** operand: for `a b -` you pop `b`, then `a`, and compute `a - b`.',
+          '`3 4 +` means 3 + 4. Push numbers; for an operator pop two, compute, push the result. The **first** pop is the **right** operand: for `a b -` compute `a - b`.',
+          '',
+          'Division must round **towards zero**. Python’s `//` rounds down (`-7 // 2` is `-4`), so use `int(a / b)` (`-3`).',
         ),
       },
       {
@@ -959,19 +747,12 @@ print(eval_rpn(["4", "13", "5", "/", "+"]))  # 6
 print(-7 // 2, int(-7 / 2))                  # -4 -3`,
       },
       {
-        type: 'callout',
-        tone: 'warning',
-        md: 'LeetCode says division “truncates toward zero”. Python’s `//` rounds **down**: `-7 // 2` is `-4`, but the expected answer is `-3`. Use `int(a / b)`. Java and C already round towards zero, so this trap is Python-only.',
-      },
-      {
         type: 'text',
         md: md(
           '## Monotonic stack: wait for something bigger',
-          'Daily Temperatures: for each day, how many days until a warmer one? Checking every later day is O(n²).',
+          'Daily Temperatures: how many days until a warmer one? Keep a stack of **indexes** still waiting; their temperatures go **down** from bottom to top (a [[monotonic stack]]). A warmer day `i` pops every colder waiting day `j` and writes `i - j`, then waits itself.',
           '',
-          'Keep a stack of **indexes** of days that are still waiting. Their temperatures go **down** from bottom to top — a [[monotonic stack]]. When a warmer day `i` arrives, it is the answer for every waiting day that is colder: pop them and write `i - j`. Then push `i`, because it now waits too.',
-          '',
-          'Each index is pushed once and popped at most once, so the `while` inside the `for` costs O(n) **in total**, the same argument as the sliding window.',
+          'Each index is pushed once and popped at most once: O(n) in total, even with a `while` inside the `for`.',
         ),
       },
       {
@@ -1004,7 +785,10 @@ print(daily_temperatures([73, 74, 75, 71, 69, 72, 76, 73]))
         type: 'text',
         md: md(
           '## Car Fleet: sort first, then stack the arrival times',
-          'Cars drive to `target`; a fast car that catches a slower one ahead must slow down and they become one **fleet**. Sort cars by position, **closest to the target first**. Compute each car’s arrival time `(target - p) / speed`. If a car would arrive **later** than the fleet in front, it can never catch it: it starts a new fleet (push its time). Otherwise it joins that fleet (do nothing).',
+          'Sort cars **closest to the target first** and compute each arrival time `(target - p) / speed`. A car that arrives **later** than the fleet ahead can never catch it: push a new fleet. Otherwise it joins that fleet.',
+          '',
+          '## Largest Rectangle in Histogram (hard)',
+          'Keep `(start, height)` on an increasing stack. A lower bar pops every taller one and measures `height * (i - start)`; the new bar takes the start of the last popped bar. A `0` at the end pops the rest. O(n).',
         ),
       },
       {
@@ -1020,39 +804,6 @@ print(daily_temperatures([73, 74, 75, 71, 69, 72, 76, 73]))
     return len(stack)
 
 print(car_fleet(12, [10, 8, 0, 5, 3], [2, 4, 1, 1, 3]))   # 3`,
-      },
-      {
-        type: 'text',
-        md: md(
-          '## Generate Parentheses: the stack is hidden in the rule',
-          'Build the string one character at a time. You may add `(` while fewer than `n` are open, and `)` only while `closed < opened` — that is, while there is an unmatched `(` on the “stack”. This is [[recursion]] that tries both choices (later you will call it **backtracking**).',
-        ),
-      },
-      {
-        type: 'code',
-        id: 'generate-parens',
-        code: `def generate(n):
-    out = []
-    def build(s, opened, closed):
-        if len(s) == 2 * n:
-            out.append(s)
-            return
-        if opened < n:
-            build(s + "(", opened + 1, closed)
-        if closed < opened:
-            build(s + ")", opened, closed + 1)
-    build("", 0, 0)
-    return out
-
-print(generate(3))
-# ['((()))', '(()())', '(())()', '()(())', '()()()']`,
-      },
-      {
-        type: 'text',
-        md: md(
-          '## Largest Rectangle in Histogram (hard)',
-          'Keep bars on an increasing stack as `(start index, height)`. When a lower bar arrives, every taller bar on the stack cannot reach further right: pop it and measure `height * (i - start)`. The new bar can reach back to the start of the last popped bar, so it takes that start. A `0` added at the end pops everything that is left. Each bar is pushed and popped once: O(n).',
-        ),
       },
       {
         type: 'code',
@@ -1073,19 +824,13 @@ print(largest_rectangle([2, 1, 5, 6, 2, 3]))   # 10`,
       },
       {
         type: 'callout',
-        tone: 'interview',
-        md: 'Signals for a stack: **brackets** or nested structure, “evaluate an expression”, **undo**, or “for each item, find the **next greater / smaller** one”. Say it out loud: “Each index is pushed once and popped once, so the inner `while` is O(n) in total.” Always check the empty stack before `pop()` or `stack[-1]`.',
+        tone: 'compare',
+        md: '**Java**: use `ArrayDeque` (`push`, `pop`, `peek`), not the old `Stack` class. **C++**: `std::stack`. **JavaScript**: array `push` / `pop`, and `shift()` is O(n) like `pop(0)`. **Go**: append to a slice and cut with `s = s[:len(s)-1]`.',
       },
       {
-        type: 'text',
-        md: md(
-          '## Where you meet stacks at work',
-          '- The [[call stack]] in every error trace: the last line is the function that failed, the lines above are who called it.',
-          '- Parsers for JSON, HTML and code check that every `{`, `<div>` and `(` is closed.',
-          '- Undo / redo in editors: two stacks.',
-          '- Browser history: Back and Forward are two stacks.',
-          '- Turning deep recursion (for example walking a huge folder tree) into a loop with an explicit stack.',
-        ),
+        type: 'callout',
+        tone: 'interview',
+        md: 'Signals: brackets or nesting, “evaluate an expression”, undo, “next greater / smaller”. Say: “Each index is pushed once and popped once, so the inner `while` is O(n) in total.” Check for an empty stack before `pop()` or `stack[-1]`.',
       },
       {
         type: 'exercise',
@@ -1164,38 +909,6 @@ assert s.get_min() == -2`,
       },
       {
         type: 'exercise',
-        id: 'eval-rpn',
-        title: 'Evaluate Reverse Polish Notation',
-        prompt: 'Evaluate `tokens` in RPN with `+ - * /`. Division rounds **towards zero**. Numbers can be negative, like `"-3"`.',
-        starter: `def eval_rpn(tokens):
-    # your code here
-    pass`,
-        tests: `assert eval_rpn(["2", "1", "+", "3", "*"]) == 9
-assert eval_rpn(["4", "13", "5", "/", "+"]) == 6
-assert eval_rpn(["10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"]) == 22
-assert eval_rpn(["7", "-2", "/"]) == -3
-assert eval_rpn(["5", "8", "-"]) == -3`,
-        hint: 'Pop `b` first, then `a`. Use `int(a / b)` for division. Check operators with a set so `"-11"` is read as a number.',
-        solution: `def eval_rpn(tokens):
-    stack = []
-    for t in tokens:
-        if t in {"+", "-", "*", "/"}:
-            b = stack.pop()
-            a = stack.pop()
-            if t == "+":
-                stack.append(a + b)
-            elif t == "-":
-                stack.append(a - b)
-            elif t == "*":
-                stack.append(a * b)
-            else:
-                stack.append(int(a / b))
-        else:
-            stack.append(int(t))
-    return stack[0]`,
-      },
-      {
-        type: 'exercise',
         id: 'daily-temperatures',
         title: 'Daily Temperatures',
         prompt: 'For each day, return how many days you wait for a **warmer** temperature (0 if never). O(n) with a monotonic stack.',
@@ -1220,9 +933,8 @@ assert daily_temperatures([50, 50, 50]) == [0, 0, 0]`,
       {
         type: 'quiz',
         items: [
-          { question: 'Why is `list` a good stack but `pop(0)` a bad one?', answer: '`append` and `pop()` work at the end: O(1). `pop(0)` removes the first item and shifts the rest: O(n).' },
-          { question: 'Why must the stack be empty at the end of Valid Parentheses?', answer: 'A bracket left on the stack was opened but never closed, like `"(("`.' },
-          { question: 'Why is Daily Temperatures O(n) with a `while` inside the `for`?', answer: 'Each index is pushed once and popped at most once, so all inner steps together are at most n.' },
+          { question: 'Why must the stack be empty at the end of Valid Parentheses?', answer: 'An opener left on the stack was never closed, like in `"(("`.' },
+          { question: 'Why is Daily Temperatures O(n) with a `while` inside the `for`?', answer: 'Each index is pushed once and popped at most once, so all pops together are at most n.' },
         ],
       },
     ],
@@ -1252,9 +964,7 @@ assert daily_temperatures([50, 50, 50]) == [0, 0, 0]`,
         type: 'text',
         md: md(
           '## Halve it, again and again',
-          'Guess a number between 1 and 100: if each answer is “higher” or “lower”, you never need more than 7 guesses. That is [[binary search]]: look at the **middle**, decide which half cannot contain the answer, and throw it away.',
-          '',
-          'Each step halves the range, so n items need about log₂ n steps — [[logarithm|O(log n)]]. That number grows very slowly:',
+          '[[binary search]]: look at the **middle**, decide which half cannot hold the answer, throw it away. Each step halves the range, so n items need about log₂ n steps: [[logarithm|O(log n)]].',
         ),
       },
       {
@@ -1301,15 +1011,10 @@ print(binary_search([1, 3, 5, 7, 9, 11, 13], 11))
 # 5`,
       },
       {
-        type: 'callout',
-        tone: 'compare',
-        md: 'In **Java, C and C++**, `(lo + hi) / 2` can [[overflow]] when both are close to 2³¹ — this bug sat in Java’s own `Arrays.binarySearch` for nine years. They write `lo + (hi - lo) / 2`. Python ints never overflow, so `(lo + hi) // 2` is safe. Libraries: Python `bisect`, Java `Arrays.binarySearch` (returns `-(insertion point) - 1` when not found), C++ `std::lower_bound` / `upper_bound`, Go `sort.Search`.',
-      },
-      {
         type: 'text',
         md: md(
           '## Lower bound: the first position that fits',
-          'Many problems do not ask “is it there?” but “**where is the first** item ≥ target?” — the place you would insert it. Use a half-open range `[lo, hi)` with `hi = len(nums)`, because “after the last item” is a valid answer. When `nums[mid]` fits, `mid` **might be** the answer, so keep it: `hi = mid` (no `- 1`). The loop stops when `lo == hi`.',
+          '“Where is the **first** item ≥ target?” (where you would insert it). Use `[lo, hi)` with `hi = len(nums)`, because “after the last item” is a valid answer. When `nums[mid]` fits it **might be** the answer, so keep it: `hi = mid`. Stop when `lo == hi`.',
         ),
       },
       {
@@ -1336,9 +1041,9 @@ print(bisect_left(nums, 3), bisect_right(nums, 3))   # 1 4`,
         type: 'text',
         md: md(
           '## Binary search on the answer',
-          'Koko eats bananas at speed `k` per hour; can she finish all piles in `h` hours? If speed `k` works, **every bigger speed works too**. So the answers look like `no, no, no, yes, yes, yes` — and you can binary search for the first “yes”, without any sorted array in the input.',
+          'Koko eats at speed `k`. If speed `k` works, **every bigger speed works too**: the answers look like `no, no, yes, yes`. Binary search for the first “yes”, with no sorted array in the input.',
           '',
-          'The recipe: (1) find the smallest and largest possible answer, (2) write `works(x)`, (3) lower-bound search for the first `x` that works. The cost is O(log(range) × cost of `works`).',
+          'Recipe: (1) smallest and largest possible answer, (2) `works(x)`, (3) lower-bound search for the first `x` that works. Cost: O(log(range) × cost of `works`).',
         ),
       },
       {
@@ -1365,7 +1070,13 @@ print(min_speed([3, 6, 7, 11], 8))                                       # 4`,
         type: 'text',
         md: md(
           '## Rotated sorted arrays',
-          '`[4, 5, 6, 7, 0, 1, 2]` is a sorted array turned around. Compare `nums[mid]` with `nums[hi]`: if `nums[mid] > nums[hi]`, the “drop” (and the minimum) is to the right of `mid`; otherwise `mid..hi` is sorted and the minimum is at `mid` or to its left. For **Search in Rotated Sorted Array**, first find which half is sorted, then check if the target is inside that half.',
+          '`[4, 5, 6, 7, 0, 1, 2]`. If `nums[mid] > nums[hi]`, the drop (and the minimum) is right of `mid`; otherwise `mid..hi` is sorted. To search a target, find the sorted half first, then check if the target lies inside it.',
+          '',
+          '## A 2-D matrix is a 1-D array in disguise',
+          'When each row starts after the previous one ends, search indexes `0 … rows*cols - 1` and turn index `i` into a cell with `divmod(i, cols)`.',
+          '',
+          '## Time Based Key-Value Store',
+          'Timestamps only grow, so each key’s list of `(timestamp, value)` is already sorted. The last value with timestamp ≤ t is at `bisect_right(times, t) - 1`.',
         ),
       },
       {
@@ -1384,76 +1095,14 @@ print(min_speed([3, 6, 7, 11], 8))                                       # 4`,
 print(find_min([4, 5, 6, 7, 0, 1, 2]), find_min([1, 2, 3]))   # 0 1`,
       },
       {
-        type: 'text',
-        md: md(
-          '## A 2-D matrix is a 1-D array in disguise',
-          'In Search a 2D Matrix every row starts after the previous row ends, so the whole matrix is one sorted list of `rows × cols` items. Search indexes `0 … rows*cols - 1` and turn each index into a cell with `divmod(i, cols)`.',
-        ),
-      },
-      {
-        type: 'code',
-        id: 'matrix-index',
-        code: `matrix = [[1, 3, 5], [7, 9, 11], [13, 15, 17]]
-cols = len(matrix[0])
-for i in [0, 4, 8]:
-    r, c = divmod(i, cols)
-    print(i, (r, c), matrix[r][c])
-# 0 (0, 0) 1
-# 4 (1, 1) 9
-# 8 (2, 2) 17`,
-      },
-      {
-        type: 'text',
-        md: md(
-          '## Time Based Key-Value Store',
-          'Each key keeps a list of `(timestamp, value)` pairs. Timestamps only grow, so the list is already sorted. `get(key, t)` wants the last value with timestamp ≤ t: that is `bisect_right(times, t) - 1`.',
-        ),
+        type: 'callout',
+        tone: 'compare',
+        md: 'In **Java, C and C++** `(lo + hi) / 2` can [[overflow]], so they write `lo + (hi - lo) / 2`; Python ints never overflow. Libraries: Python `bisect`, Java `Arrays.binarySearch`, C++ `std::lower_bound`, Go `sort.Search`.',
       },
       {
         type: 'callout',
         tone: 'interview',
-        md: 'Signals: **sorted** input, “find the first / last …”, or “find the **minimum** value that is big enough” (speed, capacity, days). Say the [[invariant]] out loud: “the answer is always inside `[lo, hi]`”. Test the edge cases on purpose: an empty list, one item, the target smaller than everything and bigger than everything.',
-      },
-      {
-        type: 'callout',
-        tone: 'warning',
-        md: 'The classic infinite loop: `while lo < hi` with `lo = mid` (not `mid + 1`). When `hi = lo + 1`, `mid` equals `lo` and nothing moves. Rule: if one side keeps `mid`, the other side must move past it.',
-      },
-      {
-        type: 'text',
-        md: md(
-          '## Where you meet it at work',
-          '- **Database indexes** (B-trees) find a row among millions in a few page reads — a wide version of the same idea.',
-          '- `git bisect` finds the commit that broke a test: good, good, … bad, bad.',
-          '- Finding the largest batch size or the smallest server count that meets a deadline.',
-          '- Looking up a value by time in sorted logs or price history.',
-        ),
-      },
-      {
-        type: 'exercise',
-        id: 'binary-search',
-        title: 'Binary Search',
-        prompt: '`nums` is sorted with no duplicates. Return the index of `target`, or -1. O(log n).',
-        starter: `def search(nums, target):
-    # your code here
-    pass`,
-        tests: `assert search([-1, 0, 3, 5, 9, 12], 9) == 4
-assert search([-1, 0, 3, 5, 9, 12], 2) == -1
-assert search([5], 5) == 0
-assert search([], 1) == -1
-assert search([1, 3], 3) == 1`,
-        hint: '`lo, hi = 0, len(nums) - 1`, loop while `lo <= hi`, move to `mid + 1` or `mid - 1`.',
-        solution: `def search(nums, target):
-    lo, hi = 0, len(nums) - 1
-    while lo <= hi:
-        mid = (lo + hi) // 2
-        if nums[mid] == target:
-            return mid
-        if nums[mid] < target:
-            lo = mid + 1
-        else:
-            hi = mid - 1
-    return -1`,
+        md: 'Signals: **sorted** input, “first / last …”, or “the **minimum** value that is big enough” (speed, capacity, days). Say the [[invariant]]: “the answer is always inside `[lo, hi]`”. Classic bug: `while lo < hi` with `lo = mid` loops forever; if one side keeps `mid`, the other must move past it.',
       },
       {
         type: 'exercise',
@@ -1538,9 +1187,8 @@ assert search_rotated([5, 1, 3], 5) == 0`,
       {
         type: 'quiz',
         items: [
-          { question: 'How many steps does binary search need for one billion sorted items?', answer: 'About 30, because 2³⁰ is about one billion.' },
-          { question: 'When can you binary search without a sorted array?', answer: 'When the answers are monotonic: if x works, every bigger x works too (Koko, capacity, days). Search for the first x that works.' },
-          { question: 'Why `hi = mid` in a lower bound, but `hi = mid - 1` in the basic search?', answer: 'In a lower bound, mid might be the answer, so it must stay in the range. In the basic search mid was already checked.' },
+          { question: 'When can you binary search without a sorted array?', answer: 'When the answers are monotonic: once `x` works, every bigger `x` works (no, no, yes, yes).' },
+          { question: 'Why `hi = mid` in a lower bound, but `hi = mid - 1` in the basic search?', answer: 'In a lower bound `mid` might be the answer, so it stays; in the basic search `mid` was already checked and can leave.' },
         ],
       },
     ],
@@ -1570,16 +1218,15 @@ assert search_rotated([5, 1, 3], 5) == 0`,
         type: 'text',
         md: md(
           '## Nodes and arrows',
-          'A [[linked list]] is a chain of [[node|nodes]]. Each node holds a value and a [[reference]] to the next node; the last one points to `None`. You only keep the first node, the **head**.',
+          'A [[linked list]] is a chain of [[node|nodes]]: each holds a value and a [[reference]] to the next; the last points to `None`. You keep only the first node, the **head**.',
           '',
           '| Operation | Python `list` (array) | Linked list |',
           '| --- | --- | --- |',
-          '| read item `i` | O(1) | O(n) — walk from the head |',
+          '| read item `i` | O(1) | O(n), walk from the head |',
           '| add / remove at the front | O(n) | O(1) |',
-          '| add / remove next to a node you already hold | O(n) | O(1) |',
-          '| memory | values side by side | one extra reference per node |',
+          '| add / remove next to a node you hold | O(n) | O(1) |',
           '',
-          'LeetCode gives you nodes as a small class. `ListNode(v, head)` makes a new node that points to the old head — adding at the front in O(1).',
+          '`ListNode(v, head)` makes a new node pointing to the old head: add at the front in O(1).',
         ),
       },
       {
@@ -1609,11 +1256,6 @@ print(head.val, head.next.val, head.next.next.next)   # 1 2 None
 print(to_list(head))                                  # [1, 2, 3]
 head = ListNode(0, head)        # add at the front: O(1)
 print(to_list(head))                                  # [0, 1, 2, 3]`,
-      },
-      {
-        type: 'callout',
-        tone: 'compare',
-        md: 'In **C** a node is a `struct` with a pointer, and you must `free` every node yourself — forget one and you leak memory. **Java** has `java.util.LinkedList` (a [[doubly linked list]]), but `ArrayList` is faster for almost everything because the values sit together in memory and the CPU cache loves that. Python has no linked list class; `collections.deque` is built from linked blocks. In real code you rarely write a linked list — but databases, operating systems and caches use them inside.',
       },
       {
         type: 'text',
@@ -1702,12 +1344,11 @@ print(to_list(merge(build([1, 4, 5]), build([2, 3, 6, 7]))))   # [1, 2, 3, 4, 5,
         type: 'text',
         md: md(
           '## Fast and slow pointers',
-          'Move `slow` one step and `fast` two steps at a time.',
+          'Move `slow` one step and `fast` two. When `fast` reaches the end, `slow` is in the **middle**. With a **cycle**, `fast` never reaches the end and catches `slow` from behind: [[floyd cycle detection|Floyd’s tortoise and hare]], O(n) time, O(1) memory.',
           '',
-          '- When `fast` reaches the end, `slow` is in the **middle**.',
-          '- If the list has a **cycle**, `fast` never reaches the end — it goes round and catches up with `slow` from behind. That is [[floyd cycle detection|Floyd’s tortoise and hare]]: O(n) time, O(1) memory (a set of seen nodes would cost O(n) memory).',
+          'A **gap** works the same way: to remove the n-th node from the end, move one pointer n steps ahead, then move both until the first hits the end.',
           '',
-          'A **gap** works the same way: to remove the n-th node from the end, move one pointer n steps ahead, then move both until the first one hits the end.',
+          'Compare nodes with `is`, not `==`, and check `fast and fast.next` before `fast.next.next`.',
         ),
       },
       {
@@ -1744,20 +1385,10 @@ loop.next.next.next.next = loop.next      # 4 points back to 2
 print(has_cycle(loop), has_cycle(build([1, 2, 3])))                 # True False`,
       },
       {
-        type: 'callout',
-        tone: 'warning',
-        md: 'Use `is` to compare nodes, not `==`: two different nodes can hold the same value. And check `fast and fast.next` before `fast.next.next`, or a list with an even length crashes with `AttributeError: \'NoneType\' object has no attribute \'next\'`.',
-      },
-      {
         type: 'text',
         md: md(
           '## LRU Cache: a dict plus a doubly linked list',
-          'An [[lru cache|LRU cache]] keeps the most recently used items and, when it is full, throws out the one used **longest ago**. Both `get` and `put` must be O(1):',
-          '',
-          '- a **dict** finds the node for a key in O(1);',
-          '- a [[doubly linked list]] keeps the order of use: move a node to the front in O(1) (it knows its `prev` and `next`), and remove the last node in O(1).',
-          '',
-          'Python’s `OrderedDict` is exactly this pair. In an interview, build it yourself first; then mention the shortcut.',
+          'An [[lru cache|LRU cache]] throws out the item used **longest ago** when it is full; `get` and `put` must be O(1). A **dict** finds the node for a key; a [[doubly linked list]] keeps the order of use, so a node moves to the front and the last node is removed in O(1). Python’s `OrderedDict` is exactly this pair.',
         ),
       },
       {
@@ -1774,18 +1405,13 @@ print(list(cache))              # ['c', 'a']`,
       },
       {
         type: 'callout',
-        tone: 'interview',
-        md: 'Draw the boxes and arrows before you code, and say which arrow changes first. Check the edge cases out loud: an empty list, one node, two nodes, and removing the **head**. Mention the cost: most linked-list answers are O(n) time and O(1) extra memory.',
+        tone: 'compare',
+        md: 'In **C** a node is a `struct` with a pointer, and you must `free` every node yourself. **Java** has `LinkedList`, but `ArrayList` is faster for almost everything: its values sit together in memory, which the CPU cache loves. Python has no linked list class; `collections.deque` is built from linked blocks.',
       },
       {
-        type: 'text',
-        md: md(
-          '## Where you meet linked lists at work',
-          '- Caches: the LRU list in Redis, in web frameworks and in your browser.',
-          '- `collections.deque` and many queues are linked blocks, so both ends are O(1).',
-          '- Operating systems keep free memory pages and waiting processes in linked lists.',
-          '- Git history: each commit points to its parent — a linked list (a graph, when branches merge).',
-        ),
+        type: 'callout',
+        tone: 'interview',
+        md: 'Draw boxes and arrows first and say which arrow changes first. Check out loud: an empty list, one node, two nodes, removing the **head**. Most answers are O(n) time and O(1) extra memory.',
       },
       {
         type: 'exercise',
@@ -1906,55 +1532,10 @@ def has_cycle(head):
     return False`,
       },
       {
-        type: 'exercise',
-        id: 'remove-nth',
-        title: 'Remove Nth Node From End',
-        prompt: 'Remove the `n`-th node from the **end** and return the head, in one pass. `n` is always valid.',
-        starter: `class ListNode:
-    def __init__(self, val, next=None):
-        self.val, self.next = val, next
-
-def remove_nth_from_end(head, n):
-    # your code here
-    pass`,
-        tests: `def build(values):
-    head = None
-    for v in reversed(values):
-        head = ListNode(v, head)
-    return head
-
-def to_list(head):
-    out = []
-    while head:
-        out.append(head.val)
-        head = head.next
-    return out
-
-assert to_list(remove_nth_from_end(build([1, 2, 3, 4, 5]), 2)) == [1, 2, 3, 5]
-assert to_list(remove_nth_from_end(build([1]), 1)) == []
-assert to_list(remove_nth_from_end(build([1, 2]), 2)) == [2]
-assert to_list(remove_nth_from_end(build([1, 2]), 1)) == [1]`,
-        hint: 'Dummy node in front. Move `fast` n steps ahead of `slow` (both start at dummy), then move both until `fast.next` is None. Now `slow.next` is the node to remove.',
-        solution: `class ListNode:
-    def __init__(self, val, next=None):
-        self.val, self.next = val, next
-
-def remove_nth_from_end(head, n):
-    dummy = ListNode(0, head)
-    slow = fast = dummy
-    for _ in range(n):
-        fast = fast.next
-    while fast.next:
-        slow, fast = slow.next, fast.next
-    slow.next = slow.next.next
-    return dummy.next`,
-      },
-      {
         type: 'quiz',
         items: [
-          { question: 'What do you do first in each step of reversing a list, and why?', answer: 'Save `cur.next`. After you point `cur.next` backwards, the rest of the list would be lost.' },
-          { question: 'Why use a dummy node?', answer: 'The head may change or the result may be empty. With a fake first node there is no special case; return `dummy.next`.' },
-          { question: 'Why does an LRU cache need a doubly linked list, not a singly linked one?', answer: 'To remove a node from the middle in O(1) you need its previous node; each node keeps `prev` as well as `next`.' },
+          { question: 'What do you do first in each step of reversing a list, and why?', answer: 'Save `cur.next`: once `cur.next` points back to `prev`, the rest of the list would be lost.' },
+          { question: 'Why does an LRU cache need a doubly linked list, not a singly linked one?', answer: 'To remove a node from the middle in O(1) you need its `prev` node, which only a doubly linked list keeps.' },
         ],
       },
     ],
@@ -1983,9 +1564,9 @@ def remove_nth_from_end(head, n):
         type: 'text',
         md: md(
           '## Words first',
-          'A [[binary tree]] is made of nodes; each node has a value and at most two children, `left` and `right`. The top node is the **root**; a node with no children is a [[leaf]]. The [[tree height|height]] (or depth) is the number of nodes on the longest path from the root down to a leaf.',
+          'A [[binary tree]] node has a value and at most two children, `left` and `right`. The top node is the **root**; a node with no children is a [[leaf]]; the [[tree height|height]] is the number of nodes on the longest path from the root down.',
           '',
-          'The key idea: **every child is the root of a smaller tree**. So a tree question can almost always be answered as “answer for the left subtree + answer for the right subtree + this node” — [[recursion]] with the base case `node is None`.',
+          'Key idea: **every child is the root of a smaller tree**. So most answers are “left subtree + right subtree + this node”: [[recursion]] with the base case `node is None`.',
         ),
       },
       {
@@ -2061,9 +1642,7 @@ print(postorder(root, []))   # [1, 3, 2, 7, 6, 4]`,
         type: 'text',
         md: md(
           '## Breadth-first search (BFS): level by level',
-          '[[bfs|BFS]] visits the root, then all nodes one level down, then the next level. It uses a **queue** (`collections.deque`, O(1) `popleft`). To group nodes by level, read `len(queue)` at the start of each round: exactly that many nodes belong to the current level.',
-          '',
-          'BFS is the natural choice for “level”, “closest”, “minimum depth” or “right side view” questions: it reaches the nearest nodes first.',
+          '[[bfs|BFS]] visits the root, then each level in turn, with a **queue** (`collections.deque`, O(1) `popleft`). To group by level, read `len(queue)` at the start of each round. Use it for “level”, “closest”, “minimum depth”, “right side view”.',
         ),
       },
       {
@@ -2099,23 +1678,20 @@ print(level_order(root))   # [[4], [2, 6], [1, 3, 7]]`,
           '## DFS or BFS?',
           '| | DFS (recursion or a stack) | BFS (a queue) |',
           '| --- | --- | --- |',
-          '| memory | O(height) — small for a balanced tree | O(width) — the widest level can be n / 2 nodes |',
-          '| good for | paths, subtree answers, BST order | levels, the nearest node, the shortest path |',
-          '| risk | very deep trees hit Python’s recursion limit (~1,000) | none from depth |',
+          '| memory | O(height) | O(width), up to n / 2 |',
+          '| good for | paths, subtree answers, BST order | levels, the nearest node |',
+          '| risk | Python’s recursion limit (~1,000) | none from depth |',
           '',
-          'Both visit every node once: **O(n) time**. For a very deep tree, write DFS with your own stack (the Stack lesson): push `right`, then `left`, so `left` is popped first.',
+          'Both are **O(n) time**. For a very deep tree, write DFS with your own stack: push `right`, then `left`.',
         ),
       },
       {
         type: 'text',
         md: md(
           '## Binary search trees',
-          'A [[binary search tree|BST]] adds one rule: **everything** in the left subtree is smaller than the node, **everything** in the right subtree is bigger. Then a search goes left or right at each node — binary search on a tree, O(height).',
+          'A [[binary search tree|BST]]: **everything** on the left is smaller, **everything** on the right is bigger. Search goes left or right at each node: O(height), so O(log n) when balanced but O(n) when values were inserted in order (the tree becomes a line).',
           '',
-          '- Balanced (height ≈ log n): search, insert and delete are O(log n).',
-          '- Unbalanced — for example inserting 1, 2, 3, 4, … in order — the tree becomes a line: O(n). Real libraries use self-balancing trees (red-black, AVL, B-trees).',
-          '',
-          'To **validate** a BST it is not enough to compare a node with its two children: pass down the allowed range `(low, high)` instead.',
+          'To **validate** a BST, comparing a node with its children is not enough: pass the allowed range `(low, high)` down.',
         ),
       },
       {
@@ -2142,7 +1718,7 @@ print(is_bst(root), is_bst(bad))   # True False`,
         type: 'text',
         md: md(
           '## Return one thing, remember another',
-          'Diameter of a Binary Tree: the longest path between any two nodes (counted in edges). The path through a node is `height(left) + height(right)`. So the recursive function **returns** the height (what the parent needs) and **updates** the best diameter on the side (with `nonlocal`). This “return X, record Y” shape solves many hard tree problems, like Binary Tree Maximum Path Sum.',
+          'Diameter of a Binary Tree: the longest path through a node is `height(left) + height(right)`. The function **returns** the height (what the parent needs) and **records** the best diameter on the side (`nonlocal`). The same shape solves Binary Tree Maximum Path Sum.',
         ),
       },
       {
@@ -2171,62 +1747,12 @@ print(diameter(root))   # 4  (1 → 2 → 4 → 6 → 7)`,
       {
         type: 'callout',
         tone: 'compare',
-        md: '**Java** has `TreeMap` / `TreeSet` and **C++** has `std::map` / `std::set`: balanced BSTs (red-black trees) with sorted keys and O(log n) operations. **Python has none** in the standard library — `dict` is a hash table with no order by key. In Python you use `sorted()`, `bisect` on a sorted list, or the third-party `sortedcontainers`. Recursion limits differ too: Java and C++ usually allow thousands of nested calls, Python stops at about 1,000.',
+        md: '**Java** `TreeMap` / `TreeSet` and **C++** `std::map` / `std::set` are balanced BSTs with sorted keys and O(log n) operations. **Python has none**: `dict` is a hash table. Use `sorted()`, `bisect`, or the third-party `sortedcontainers`.',
       },
       {
         type: 'callout',
         tone: 'interview',
-        md: 'Say the plan in one sentence: “I solve it for the left and right subtrees, then combine at this node; base case: an empty tree.” Then state the cost: **O(n) time**, **O(h) memory** for the recursion (h = height: log n if balanced, n in the worst case). Always try the empty tree and a single node.',
-      },
-      {
-        type: 'text',
-        md: md(
-          '## Where you meet trees at work',
-          '- The file system: folders inside folders. Deleting a folder is a post-order walk.',
-          '- The HTML DOM and JSON documents are trees; React walks them to render a page.',
-          '- Database indexes are B-trees; a query planner reads the tree, not the whole table.',
-          '- Org charts, category menus, comment threads.',
-        ),
-      },
-      {
-        type: 'exercise',
-        id: 'max-depth-ex',
-        title: 'Maximum Depth of Binary Tree',
-        prompt: 'Return the number of nodes on the longest path from the root down to a leaf. An empty tree has depth 0.',
-        starter: `class TreeNode:
-    def __init__(self, val, left=None, right=None):
-        self.val, self.left, self.right = val, left, right
-
-def max_depth(root):
-    # your code here
-    pass`,
-        tests: `def build(values):
-    if not values:
-        return None
-    nodes = [None if v is None else TreeNode(v) for v in values]
-    kids = nodes[::-1]
-    root = kids.pop()
-    for node in nodes:
-        if node:
-            if kids:
-                node.left = kids.pop()
-            if kids:
-                node.right = kids.pop()
-    return root
-
-assert max_depth(build([3, 9, 20, None, None, 15, 7])) == 3
-assert max_depth(build([1, None, 2])) == 2
-assert max_depth(build([])) == 0
-assert max_depth(build([1, 2, None, 3, None, 4])) == 4`,
-        hint: 'Base case: `None` → 0. Otherwise `1 + max(depth of left, depth of right)`.',
-        solution: `class TreeNode:
-    def __init__(self, val, left=None, right=None):
-        self.val, self.left, self.right = val, left, right
-
-def max_depth(root):
-    if root is None:
-        return 0
-    return 1 + max(max_depth(root.left), max_depth(root.right))`,
+        md: 'Say: “I solve it for the left and right subtrees, then combine at this node; base case: an empty tree.” Cost: **O(n) time**, **O(h) memory** (h = log n if balanced, n in the worst case). Try the empty tree and a single node.',
       },
       {
         type: 'exercise',
@@ -2370,8 +1896,7 @@ def is_valid_bst(root, low=float("-inf"), high=float("inf")):
         type: 'quiz',
         items: [
           { question: 'Which traversal gives the values of a BST in sorted order?', answer: 'In-order: left, node, right.' },
-          { question: 'When is BFS a better choice than DFS?', answer: 'For levels or the nearest / shallowest node: BFS reaches them first. DFS is better for paths and subtree answers, and uses less memory on wide trees.' },
-          { question: 'Why can a BST become slow?', answer: 'If values are inserted in sorted order it turns into a line: height n, so search is O(n). Balanced trees keep the height near log n.' },
+          { question: 'Why can a BST become slow?', answer: 'Inserting values in sorted order makes it a line, so a search walks O(n) nodes. Balanced trees fix that.' },
         ],
       },
     ],

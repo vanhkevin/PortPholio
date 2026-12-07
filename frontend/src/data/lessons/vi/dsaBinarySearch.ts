@@ -10,10 +10,8 @@ export const DSA_BINARY_SEARCH_VI: LessonVi = {
     {
       type: 'text',
       md: md(
-        '## Chia đôi, lặp đi lặp lại',
-        'Đoán một số từ 1 đến 100: nếu mỗi câu trả lời là “cao hơn” hoặc “thấp hơn”, bạn không bao giờ cần quá 7 lần đoán. Đó là [[binary search]]: nhìn vào **giữa**, quyết định nửa nào không thể chứa đáp án, và bỏ nó đi.',
-        '',
-        'Mỗi bước chia đôi khoảng tìm kiếm, nên n phần tử cần khoảng log₂ n bước: [[logarithm|O(log n)]]. Con số đó tăng rất chậm:',
+        '## Chia đôi, rồi lại chia đôi',
+        '[[binary search]]: nhìn vào **giữa**, quyết định nửa nào không thể chứa đáp án, rồi bỏ nó đi. Mỗi bước chia đôi khoảng, nên n phần tử cần khoảng log₂ n bước: [[logarithm|O(log n)]].',
       ),
     },
     { type: 'code', caption: 'Số bước trong trường hợp xấu nhất với n phần tử đã sắp xếp.' },
@@ -28,14 +26,10 @@ export const DSA_BINARY_SEARCH_VI: LessonVi = {
     },
     { type: 'code', caption: 'Tìm 11 trong 7 số: 2 bước.' },
     {
-      type: 'callout',
-      md: 'Trong **Java, C và C++**, `(lo + hi) / 2` có thể [[overflow]] khi cả hai gần 2³¹: lỗi này nằm trong chính `Arrays.binarySearch` của Java suốt chín năm. Họ viết `lo + (hi - lo) / 2`. Số nguyên Python không bao giờ overflow, nên `(lo + hi) // 2` an toàn. Thư viện: Python `bisect`, Java `Arrays.binarySearch` (trả về `-(insertion point) - 1` khi không tìm thấy), C++ `std::lower_bound` / `upper_bound`, Go `sort.Search`.',
-    },
-    {
       type: 'text',
       md: md(
         '## Lower bound: vị trí đầu tiên phù hợp',
-        'Nhiều bài không hỏi “nó có ở đó không?” mà hỏi “**đâu là phần tử đầu tiên** ≥ target?”, tức là chỗ bạn sẽ chèn nó vào. Dùng khoảng nửa mở `[lo, hi)` với `hi = len(nums)`, vì “sau phần tử cuối” cũng là một đáp án hợp lệ. Khi `nums[mid]` phù hợp, `mid` **có thể** là đáp án, nên giữ nó lại: `hi = mid` (không có `- 1`). Vòng lặp dừng khi `lo == hi`.',
+        '“Phần tử **đầu tiên** ≥ target nằm ở đâu?” (chỗ bạn sẽ chèn nó vào). Dùng `[lo, hi)` với `hi = len(nums)`, vì “sau phần tử cuối” là một đáp án hợp lệ. Khi `nums[mid]` phù hợp, nó **có thể** là đáp án, nên giữ nó: `hi = mid`. Dừng khi `lo == hi`.',
       ),
     },
     { type: 'code', caption: 'Lower bound tự viết, và cùng thứ đó từ thư viện chuẩn.' },
@@ -43,9 +37,9 @@ export const DSA_BINARY_SEARCH_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Binary search trên đáp án',
-        'Koko ăn chuối với tốc độ `k` quả mỗi giờ; cô ấy có ăn hết mọi đống trong `h` giờ không? Nếu tốc độ `k` được, thì **mọi tốc độ lớn hơn cũng được**. Vậy các đáp án trông như `không, không, không, có, có, có`, và bạn có thể binary search tìm “có” đầu tiên, mà input không hề có mảng đã sắp xếp nào.',
+        'Koko ăn với tốc độ `k`. Nếu tốc độ `k` được, **mọi tốc độ lớn hơn cũng được**: các đáp án có dạng `không, không, có, có`. Binary search để tìm “có” đầu tiên, mà input không cần mảng nào đã sắp xếp.',
         '',
-        'Công thức: (1) tìm đáp án nhỏ nhất và lớn nhất có thể, (2) viết `works(x)`, (3) tìm kiểu lower bound cho `x` đầu tiên thỏa mãn. Chi phí là O(log(khoảng) × chi phí của `works`).',
+        'Công thức: (1) đáp án nhỏ nhất và lớn nhất có thể, (2) `works(x)`, (3) tìm lower bound cho `x` đầu tiên chạy được. Chi phí: O(log(khoảng) × chi phí của `works`).',
       ),
     },
     { type: 'code', caption: '`(p + k - 1) // k` là phần nguyên trên của p / k mà không cần số thực.' },
@@ -53,48 +47,23 @@ export const DSA_BINARY_SEARCH_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Mảng đã sắp xếp bị xoay',
-        '`[4, 5, 6, 7, 0, 1, 2]` là một mảng đã sắp xếp bị xoay vòng. So `nums[mid]` với `nums[hi]`: nếu `nums[mid] > nums[hi]`, “điểm tụt” (và giá trị nhỏ nhất) nằm bên phải `mid`; nếu không thì `mid..hi` đã sắp xếp và giá trị nhỏ nhất ở `mid` hoặc bên trái nó. Với **Search in Rotated Sorted Array**, trước tiên tìm nửa nào đã sắp xếp, rồi kiểm tra target có nằm trong nửa đó không.',
-      ),
-    },
-    { type: 'code' },
-    {
-      type: 'text',
-      md: md(
+        '`[4, 5, 6, 7, 0, 1, 2]`. Nếu `nums[mid] > nums[hi]`, chỗ tụt (và giá trị nhỏ nhất) nằm bên phải `mid`; ngược lại `mid..hi` đã sắp xếp. Để tìm một target, tìm nửa đã sắp xếp trước, rồi kiểm tra target có nằm trong nửa đó không.',
+        '',
         '## Ma trận 2 chiều là mảng 1 chiều trá hình',
-        'Trong Search a 2D Matrix mỗi hàng bắt đầu sau khi hàng trước kết thúc, nên cả ma trận là một list đã sắp xếp gồm `rows × cols` phần tử. Tìm trên các index `0 … rows*cols - 1` và đổi mỗi index thành một ô bằng `divmod(i, cols)`.',
+        'Khi mỗi hàng bắt đầu sau khi hàng trước kết thúc, tìm trên các index `0 … rows*cols - 1` và đổi index `i` thành ô bằng `divmod(i, cols)`.',
+        '',
+        '## Time Based Key-Value Store',
+        'Timestamp chỉ tăng, nên list `(timestamp, value)` của mỗi key vốn đã sắp xếp. Giá trị cuối cùng có timestamp ≤ t nằm ở `bisect_right(times, t) - 1`.',
       ),
     },
     { type: 'code' },
     {
-      type: 'text',
-      md: md(
-        '## Time Based Key-Value Store',
-        'Mỗi key giữ một list các cặp `(timestamp, value)`. Timestamp chỉ tăng, nên list vốn đã sắp xếp. `get(key, t)` cần giá trị cuối cùng có timestamp ≤ t: đó là `bisect_right(times, t) - 1`.',
-      ),
+      type: 'callout',
+      md: 'Trong **Java, C và C++** `(lo + hi) / 2` có thể bị [[overflow]], nên họ viết `lo + (hi - lo) / 2`; số nguyên của Python không bao giờ overflow. Thư viện: Python `bisect`, Java `Arrays.binarySearch`, C++ `std::lower_bound`, Go `sort.Search`.',
     },
     {
       type: 'callout',
-      md: 'Dấu hiệu: input **đã sắp xếp**, “tìm phần tử đầu tiên / cuối cùng …”, hoặc “tìm giá trị **nhỏ nhất** vẫn đủ lớn” (tốc độ, sức chứa, số ngày). Nói [[invariant]] ra: “đáp án luôn nằm trong `[lo, hi]`”. Cố tình test các edge case: list rỗng, một phần tử, target nhỏ hơn mọi thứ và lớn hơn mọi thứ.',
-    },
-    {
-      type: 'callout',
-      md: 'Vòng lặp vô hạn kinh điển: `while lo < hi` với `lo = mid` (không phải `mid + 1`). Khi `hi = lo + 1`, `mid` bằng `lo` và không gì di chuyển. Quy tắc: nếu một phía giữ `mid`, phía kia phải đi qua nó.',
-    },
-    {
-      type: 'text',
-      md: md(
-        '## Bạn gặp nó ở đâu khi đi làm',
-        '- **Index của database** (B-tree) tìm một dòng trong hàng triệu dòng chỉ bằng vài lần đọc page: một phiên bản rộng hơn của cùng ý tưởng.',
-        '- `git bisect` tìm commit làm hỏng một test: tốt, tốt, … hỏng, hỏng.',
-        '- Tìm batch size lớn nhất hoặc số server nhỏ nhất vẫn kịp deadline.',
-        '- Tra cứu một giá trị theo thời gian trong log hoặc lịch sử giá đã sắp xếp.',
-      ),
-    },
-    {
-      type: 'exercise',
-      title: 'Binary Search',
-      prompt: '`nums` đã sắp xếp và không có phần tử trùng. Trả về index của `target`, hoặc -1. O(log n).',
-      hint: '`lo, hi = 0, len(nums) - 1`, lặp khi `lo <= hi`, chuyển tới `mid + 1` hoặc `mid - 1`.',
+      md: 'Dấu hiệu: input **đã sắp xếp**, “phần tử đầu tiên / cuối cùng …”, hoặc “giá trị **nhỏ nhất** vẫn đủ lớn” (tốc độ, sức chứa, số ngày). Nói [[invariant]]: “đáp án luôn nằm trong `[lo, hi]`”. Bug kinh điển: `while lo < hi` với `lo = mid` chạy mãi; nếu một phía giữ `mid`, phía kia phải đi qua nó.',
     },
     {
       type: 'exercise',
@@ -117,9 +86,8 @@ export const DSA_BINARY_SEARCH_VI: LessonVi = {
     {
       type: 'quiz',
       items: [
-        { question: 'Binary search cần bao nhiêu bước cho một tỷ phần tử đã sắp xếp?', answer: 'Khoảng 30, vì 2³⁰ xấp xỉ một tỷ.' },
-        { question: 'Khi nào bạn binary search được mà không cần mảng đã sắp xếp?', answer: 'Khi đáp án có tính đơn điệu: nếu x được thì mọi x lớn hơn cũng được (Koko, sức chứa, số ngày). Tìm x đầu tiên thỏa mãn.' },
-        { question: 'Vì sao `hi = mid` trong lower bound, nhưng `hi = mid - 1` trong bản tìm kiếm cơ bản?', answer: 'Trong lower bound, mid có thể là đáp án, nên nó phải ở lại trong khoảng. Trong bản cơ bản mid đã được kiểm tra rồi.' },
+        { question: 'Khi nào bạn binary search được mà không cần mảng đã sắp xếp?', answer: 'Khi các đáp án đơn điệu: khi `x` đã được thì mọi `x` lớn hơn cũng được (không, không, có, có).' },
+        { question: 'Vì sao `hi = mid` trong lower bound, nhưng `hi = mid - 1` trong search cơ bản?', answer: 'Trong lower bound `mid` có thể là đáp án, nên nó ở lại; trong search cơ bản `mid` đã được kiểm tra và có thể rời đi.' },
       ],
     },
   ],

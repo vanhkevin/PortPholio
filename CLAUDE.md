@@ -69,9 +69,11 @@ App học tập cá nhân (PWA), người dùng học hằng ngày trên iPhone 
 ### Bài học (`frontend/src/data/lessons/`)
 Mỗi bài mới phải có đủ:
 - Bài học (`python.ts`, `pythonSyntax.ts`, `dsa.ts`, `cs.ts`), `videos` (YouTube id đã kiểm tra qua oEmbed).
-- Test trong `tests/`: phần trắc nghiệm ~12 concept, **mỗi concept ≥ 2 câu** (câu thứ hai trong
-  `tests/variants.ts` hoặc file variants của bài; làm lại thì đổi câu ở concept làm sai) + 2 bài code
-  + 2–3 câu phỏng vấn. Task "Lesson:" bị khóa cho tới khi qua test.
+- Bài viết gọn kiểu w3schools (12/2026, đã áp dụng cho cả khóa DSA): mỗi mục 2–3 câu + 1 ví dụ, tối đa ~3 bài tập,
+  quiz cuối bài 2 câu. Giữ nguyên `## heading` mà primer trỏ tới và id bài.
+- Test trong `tests/`: phần trắc nghiệm 6 concept, **mỗi concept 2 câu** (câu thứ hai trong
+  `tests/variants.ts` hoặc file variants của bài; làm lại thì đổi câu ở concept làm sai) + 1 bài code
+  + 1 câu phỏng vấn; primer 1–3 dòng. (Bài cũ chưa rút gọn còn ~12 concept.) Task "Lesson:" bị khóa cho tới khi qua test.
 - Nguồn cho từng concept/bài trong `tests/sources.ts`.
 - "Learn first" cho từng concept, bài code và câu phỏng vấn trong `tests/primers.ts` (cả bài phỏng vấn thử, key
   `mock-<ngày>`, phải ghi `lessonId`): giải thích ý cần để trả lời bằng chữ đơn giản + một ví dụ nhỏ, **không lộ đáp án**
