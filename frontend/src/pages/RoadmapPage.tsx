@@ -507,7 +507,7 @@ export default function RoadmapPage() {
         className={cn(
           'mx-auto',
           isDesktop
-            ? cn('grid max-w-[1440px] gap-10 px-8 pt-6 pb-16', showSidePanel ? 'grid-cols-[220px_minmax(0,1fr)_minmax(320px,400px)]' : 'grid-cols-[220px_minmax(0,1fr)]')
+            ? cn('grid max-w-[1440px] gap-10 px-8 pt-6 pb-16', showSidePanel ? 'grid-cols-[220px_minmax(0,7fr)_minmax(300px,3fr)]' : 'grid-cols-[220px_minmax(0,1fr)]')
             : 'max-w-3xl px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+6rem)]'
         )}
       >
