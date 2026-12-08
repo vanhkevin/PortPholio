@@ -39,6 +39,7 @@ interface TodayViewProps {
   today: string
   doneIds: Set<string>
   isOwner: boolean
+  isSignedIn: boolean
   notes: RoadmapNote[]
   isNotesReady: boolean
   resources: RoadmapResource[]
@@ -80,6 +81,7 @@ export function TodayView({
   today,
   doneIds,
   isOwner,
+  isSignedIn,
   notes,
   isNotesReady,
   resources,
@@ -380,7 +382,7 @@ export function TodayView({
             </motion.section>
           )}
 
-          {isDesktop || !hasNotes ? null : isOwner ? (
+          {isDesktop || !hasNotes ? null : isSignedIn ? (
             <>
               <motion.section variants={section} layout="position">
                 <SectionTitle>{tr('Notes')}</SectionTitle>

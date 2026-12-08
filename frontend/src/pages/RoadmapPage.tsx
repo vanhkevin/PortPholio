@@ -85,8 +85,9 @@ export default function RoadmapPage() {
   // Owner-only tracks, loaded from the database (their content is not in the app's code).
   const privateTracks = usePrivateTracks(isOwner)
   const { data: rows = [], isError } = useRoadmapProgress()
-  const notesQuery = useRoadmapNotes(isOwner)
-  const resourcesQuery = useRoadmapResources(isOwner)
+  const isSignedIn = Boolean(session)
+  const notesQuery = useRoadmapNotes(isSignedIn)
+  const resourcesQuery = useRoadmapResources(isSignedIn)
   const toggle = useToggleTask()
   const reviewsQuery = useRoadmapReviews(isOwner)
   const scheduleReviews = useScheduleReviews()
@@ -571,6 +572,7 @@ export default function RoadmapPage() {
             today={today}
             doneIds={doneIds}
             isOwner={isOwner}
+            isSignedIn={isSignedIn}
             notes={notesQuery.data ?? []}
             isNotesReady={notesQuery.isSuccess}
             resources={resourcesQuery.data ?? []}
@@ -650,7 +652,7 @@ export default function RoadmapPage() {
         )}
         {tab === 'notes' && (
           <NotesView
-            isOwner={isOwner}
+            isSignedIn={isSignedIn}
             isLoading={notesQuery.isLoading || resourcesQuery.isLoading}
             notes={notesQuery.data ?? []}
             resources={resourcesQuery.data ?? []}
@@ -668,7 +670,7 @@ export default function RoadmapPage() {
             <SidePanel
               day={selectedDay}
               hasNotes={isPlanTrack(selectedDay.track)}
-              isOwner={isOwner}
+              isSignedIn={isSignedIn}
               notes={notesQuery.data ?? []}
               isNotesReady={notesQuery.isSuccess}
               resources={resourcesQuery.data ?? []}

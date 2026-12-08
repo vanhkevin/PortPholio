@@ -45,8 +45,8 @@ export const VI: Record<string, string> = {
   // Account
   'Could not start Google sign-in.': 'Không mở được đăng nhập Google.',
   'Signed in as': 'Đang đăng nhập bằng',
-  'Your lesson progress and test answers are saved to this account. Only the owner can edit the study plan, notes and files.':
-    'Tiến độ bài học và đáp án test được lưu vào tài khoản này. Chỉ chủ app mới sửa được lộ trình, ghi chú và file.',
+  'Your lesson progress, test answers, notes and files are saved to this account. Only the owner can edit the study plan.':
+    'Tiến độ bài học, đáp án test, ghi chú và file được lưu vào tài khoản này. Chỉ chủ app mới sửa được lộ trình.',
   'Tick tasks, write notes and attach files.': 'Tick task, viết ghi chú và đính kèm file.',
   'Continue with Google': 'Tiếp tục với Google',
   'Daily reminder': 'Nhắc học hằng ngày',

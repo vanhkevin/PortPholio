@@ -64,8 +64,12 @@ interface UploadFileInput {
 
 async function uploadFile({ day, file }: UploadFileInput) {
   const client = getClient()
+  const { data: auth } = await client.auth.getSession()
+  const userId = auth.session?.user.id
+  if (!userId) throw new Error('Sign in to upload files')
   const safeName = file.name.replace(/[^\w.-]+/g, '_')
-  const path = `${day}/${crypto.randomUUID()}-${safeName}`
+  // Storage policy: each account writes only inside its own "<user id>/" folder.
+  const path = `${userId}/${day}/${crypto.randomUUID()}-${safeName}`
   const { error: uploadError } = await client.storage
     .from(BUCKET)
     .upload(path, file, { contentType: file.type || 'application/octet-stream' })

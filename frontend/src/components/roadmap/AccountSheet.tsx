@@ -61,7 +61,7 @@ export function AccountSheet({ isOpen, session, isOwner, onClose, onSignIn, onSi
               <>
                 <p className="text-sm text-muted-foreground">{tr('Signed in as')}</p>
                 <p className="font-semibold">{session.user.email}</p>
-                {!isOwner && <p className="mt-2 text-sm text-muted-foreground">{tr('Your lesson progress and test answers are saved to this account. Only the owner can edit the study plan, notes and files.')}</p>}
+                {!isOwner && <p className="mt-2 text-sm text-muted-foreground">{tr('Your lesson progress, test answers, notes and files are saved to this account. Only the owner can edit the study plan.')}</p>}
                 {isOwner && <ReminderToggle />}
                 <button
                   type="button"

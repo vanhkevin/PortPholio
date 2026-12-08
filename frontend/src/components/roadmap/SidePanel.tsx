@@ -19,7 +19,7 @@ interface SidePanelProps {
   day: StudyDay
   // Notes and files are saved under a calendar date of the main plan; private tracks have none.
   hasNotes: boolean
-  isOwner: boolean
+  isSignedIn: boolean
   notes: RoadmapNote[]
   isNotesReady: boolean
   resources: RoadmapResource[]
@@ -34,11 +34,11 @@ function Title({ children }: { children: string }) {
 }
 
 // Desktop right column: notes, resources and a Python scratchpad next to whatever you are reading.
-export function SidePanel({ day, hasNotes, isOwner, notes, isNotesReady, resources, savedCode, isCodeReady, onSaveCode, onRequestSignIn }: SidePanelProps) {
+export function SidePanel({ day, hasNotes, isSignedIn, notes, isNotesReady, resources, savedCode, isCodeReady, onSaveCode, onRequestSignIn }: SidePanelProps) {
   const tasks = day.tasks
   const suggestedTopics = [...new Set(tasks.map((t): NoteTopic => t.kind))]
 
-  if (!isOwner) {
+  if (!isSignedIn) {
     return (
       <motion.button
         {...appear()}

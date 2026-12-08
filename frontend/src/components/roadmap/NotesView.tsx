@@ -10,7 +10,7 @@ import type { RoadmapResource } from '@/hooks/useRoadmapResources'
 import { tr } from '@/lib/i18n'
 
 interface NotesViewProps {
-  isOwner: boolean
+  isSignedIn: boolean
   isLoading: boolean
   notes: RoadmapNote[]
   resources: RoadmapResource[]
@@ -18,11 +18,11 @@ interface NotesViewProps {
   onRequestSignIn: () => void
 }
 
-export function NotesView({ isOwner, isLoading, notes, resources, onOpenDay, onRequestSignIn }: NotesViewProps) {
+export function NotesView({ isSignedIn, isLoading, notes, resources, onOpenDay, onRequestSignIn }: NotesViewProps) {
   const [query, setQuery] = useState('')
   const [topic, setTopic] = useState<NoteTopic | 'all'>('all')
 
-  if (!isOwner) {
+  if (!isSignedIn) {
     return (
       <motion.button
         {...appear()}

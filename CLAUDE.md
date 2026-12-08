@@ -155,6 +155,8 @@ Mỗi bài mới phải có đủ:
   `scroll-behavior: smooth`, nên nhảy trang phải dùng `jumpTo` (instant); đừng gọi `window.scrollTo` cạnh `navigate` (màn hình cũ bị giật).
 
 ### Dữ liệu và đồng bộ giữa các máy
+- Mọi tài khoản đã đăng nhập có ghi chú, file, scratchpad, tiến độ bài học riêng (`user_id`, migration 011, 014; file ở
+  `roadmap-files/<user id>/...`). Chỉ owner mới tick task lộ trình, có track riêng, nhắc học, lịch ôn task (`roadmap_reviews`).
 - Đọc Supabase qua `fetchAllRows` (vượt giới hạn 1.000 dòng, cần `order` ổn định).
 - `lib/queryPersistence.ts` lưu bản sao dữ liệu học vào localStorage để mở nhanh và dùng offline.
   Bản sao khôi phục có `updatedAt: 0` (luôn cũ). Các query được lưu phải `refetchOnMount: 'always'`,
