@@ -17,15 +17,14 @@ mọi lưu ý cần giữ lâu dài phải nằm ở đây.
 - Không hỏi các secret (service role key, VAPID private key, CRON_SECRET); người dùng tự thêm.
 
 ## Deploy
-- Push lên `main` = Vercel tự deploy frontend (https://port-pholio-frontend.vercel.app).
+- Push lên `main` = Cloudflare Workers tự build và deploy (Worker `portpholio`, https://portpholio.vanhkevin.workers.dev, cấu hình `wrangler.jsonc`). Không dùng Vercel nữa.
 - GitHub Actions (`ci.yml`, `deploy.yml`) chỉ chạy tay (`workflow_dispatch`): tài khoản GitHub bị khóa
   billing và người dùng muốn mọi thứ miễn phí. Không bật lại chạy theo push, không thêm dịch vụ trả phí.
 - Commit message: Conventional Commits, tiếng Anh, ghi rõ triệu chứng, nguyên nhân, cách sửa, cách kiểm chứng.
 - Thông báo đẩy do Cloudflare Worker gửi (`frontend/worker/index.ts`, cron trong `wrangler.jsonc`): 20:00 nhắc học, mỗi phút
   "Knowledge reminders" (1 mục glossary theo area và giờ đã chọn). Cài đặt ở bảng 1 dòng `notification_settings` (migration 013);
-  hai loại dùng chung push subscription của thiết bị, chỉ hủy khi cả hai tắt (`ReminderToggle.tsx`). `api/remind.ts` + Vercel cron còn chạy song song.
-  Khóa VAPID: bản Cloudflare (build + secret Worker) dùng cặp `BAeOErzN…` như `frontend/.env`; bản Vercel dùng cặp khác (`BNj-9BXj…`).
-  Thiết bị đăng ký ở domain nào chỉ nhận được push ký bằng cặp của domain đó (sai cặp: FCM 403, Apple 400 VapidPkHashMismatch).
+  hai loại dùng chung push subscription của thiết bị, chỉ hủy khi cả hai tắt (`ReminderToggle.tsx`).
+  Khóa VAPID: build và secret Worker dùng cặp `BAeOErzN…` như `frontend/.env`. Push ký sai cặp bị từ chối (FCM 403, Apple 400 VapidPkHashMismatch).
   Bật thông báo từ `portpholio.vanhkevin.workers.dev`. Ngôn ngữ thông báo lấy theo EN/VI lúc lưu cài đặt gần nhất.
   Bấm thông báo kiến thức mở `/roadmap/term/<từ>` (`useSavedView.ts`): bài có `[[từ]]` (`getTermPlace`), không có thì bài đầu tiên nhắc
   tới từ đó (`getTermMention`), không có nữa thì mở ô tìm kiếm với từ đó (`state.searchFor` → `SearchDialog initialQuery`).
