@@ -139,14 +139,14 @@ export const getStudyDayOfTask = (taskId: string): StudyDay | undefined => BY_TA
 export const getWeekDays = (week: RoadmapWeek): StudyDay[] => STUDY_DAYS.filter((d) => d.week.id === week.id)
 
 /*
-  Big Tech is studied as three courses. The whole plan (STUDY_DAYS, MAIN_TRACK) stays underneath: its
+  Big Tech is studied as four courses. The whole plan (STUDY_DAYS, MAIN_TRACK) stays underneath: its
   calendar dates, task ids, notes and the Topics and Progress pages. Each course takes its own tasks
   from every day of the plan, in order, and numbers its days from 1. A day of the plan can so become
   Day 3 of Python and Day 1 of DSA; notes stay on the plan's dates and show on both.
 */
-export const PLAN_TRACKS = ['python', 'dsa', 'systems'] as const
+export const PLAN_TRACKS = ['python', 'dsa', 'systems', 'ai'] as const
 export type PlanTrack = (typeof PLAN_TRACKS)[number]
-export const PLAN_TRACK_NAMES: Record<PlanTrack, string> = { python: 'Python', dsa: 'DSA', systems: 'Systems' }
+export const PLAN_TRACK_NAMES: Record<PlanTrack, string> = { python: 'Python', dsa: 'DSA', systems: 'Systems', ai: 'AI' }
 export const isPlanTrack = (track: string): track is PlanTrack => (PLAN_TRACKS as readonly string[]).includes(track)
 
 // Reviews and checkpoints about systems go with System Design; other reviews, mock interviews and career
@@ -156,7 +156,8 @@ const SYSTEMS_REVIEW = /system design|URL|thread|load balancer|\bCS\b/i
 
 function getKindTrack(task: RoadmapTask): PlanTrack {
   if (task.kind === 'python') return 'python'
-  if (task.kind === 'sd' || task.kind === 'cs' || task.kind === 'ai') return 'systems'
+  if (task.kind === 'ai') return 'ai'
+  if (task.kind === 'sd' || task.kind === 'cs') return 'systems'
   if (task.kind === 'review' && !task.isWeekTest && SYSTEMS_REVIEW.test(task.title)) return 'systems'
   return 'dsa'
 }

@@ -175,7 +175,8 @@ const PLAN_LESSON_IDS = new Set(getTrackDays(MAIN_TRACK).flatMap((d) => d.tasks.
 const EXTRA_REFERENCES: Record<PlanTrack, Array<Record<string, TaskReference>>> = {
   python: [PYTHON_REFERENCES],
   dsa: [CATEGORY_REFERENCES, CAREER_REFERENCES],
-  systems: [CS_REFERENCES, SD_REFERENCES, AI_REFERENCES],
+  systems: [CS_REFERENCES, SD_REFERENCES],
+  ai: [AI_REFERENCES],
 }
 
 function courseEntries(course: string): SearchEntry[] {

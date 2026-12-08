@@ -40,7 +40,7 @@ interface CoursesViewProps {
   // The saved answers have loaded.
   isAnswersReady: boolean
   onOpenLesson: (lessonId: string, anchor?: string) => void
-  // The whole Big Tech plan, shown in each of its three courses.
+  // The whole Big Tech plan, shown in each of its four courses.
   topics: ReactNode
   schedule: ReactNode
 }

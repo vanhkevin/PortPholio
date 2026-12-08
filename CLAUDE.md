@@ -133,7 +133,7 @@ Mỗi bài mới phải có đủ:
   qua từng thẻ không đọc được chứ không xóa cả bộ.
 - Key lưu đáp án của test luôn bắt đầu bằng id của test (`<id>:test:…`). Đừng đặt tên biến cục bộ là `id`
   trong `LessonTestCard` (12–16/11/2026 lỗi này làm đáp án lưu sai key; có đọc bù key cũ).
-- Ba tab: **Study** (id `today`), **Courses**, **Notes**; 4 khóa trong `data/courses.ts`. Link cũ `/roadmap/plan…`, `/roadmap/library…` tự chuyển.
+- Ba tab: **Study** (id `today`), **Courses**, **Notes**; các khóa trong `data/courses.ts`. Link cũ `/roadmap/plan…`, `/roadmap/library…` tự chuyển.
 - Tìm kiếm (`lib/searchIndex.ts`, `SearchDialog`) đọc mọi Day của mọi khóa, xếp theo khóa → Day; từ, hàm Python, thẻ lý thuyết hiện ngay
   thành câu trả lời. **Không đưa đáp án, giải thích, lời giải, gợi ý, flag vào chỉ mục.** Block bài mới phải thêm vào `lessonEntries`.
   Đọc được câu hỏi: `getQueryTokens` (`lib/normalize.ts`) bỏ từ để hỏi ("what is", "là gì"); chữ 1 ký tự chỉ khớp nguyên từ ("o" trong
@@ -141,9 +141,9 @@ Mỗi bài mới phải có đủ:
 - **Weak spots** (`lib/weakSpots.ts`, Courses → khóa → Weak spots): ý sai lấy từ flashcard (level < 2) và lần làm gần nhất của bài test; luyện ở đây
   không đẩy sớm thẻ chưa tới hạn (`practiceCard`). **Module test** của khóa riêng (`lib/moduleTests.ts`, id `module-<khóa>-<module>`): 15 câu trộn, ở Day cuối
   module, không khóa gì. Id câu hỏi chỉ duy nhất trong một bài: test trộn nhiều bài phải truyền `keyOf={getMixedKey}` cho `ChoiceTest`.
-- **Big Tech = 3 khóa** `python` / `dsa` (DSA & Interviews) / `systems` (System Design) (`PLAN_TRACKS` trong `studyDays.ts`). Lộ trình gốc
+- **Big Tech = 4 khóa** `python` / `dsa` (DSA & Interviews) / `systems` (System Design) / `ai` (AI Engineering, từ 12/2026) (`PLAN_TRACKS` trong `studyDays.ts`). Lộ trình gốc
   (`STUDY_DAYS`, `MAIN_TRACK='bigtech'`) vẫn nằm bên dưới: ngày lịch, id task, ghi chú, trang Topics/Progress. Mỗi khóa lấy task của mình từ
-  từng Day gốc và đánh số lại từ Day 1 (`getPlanTrack`: python → python; cs/sd/ai → systems; còn lại, mock interview → dsa; week quiz → khóa
+  từng Day gốc và đánh số lại từ Day 1 (`getPlanTrack`: python → python; cs/sd → systems; ai → ai; còn lại, mock interview → dsa; week quiz → khóa
   có nhiều bài học nhất trong tuần). Day gốc → Day khóa: `getPlanDay` / `formatPlanDay`; task → `getPlanDayOfTask`. URL không có khóa
   (`/roadmap/today`) mở khóa của việc kế tiếp trong lộ trình; link cũ `/roadmap/day/<n>` là số Day gốc. Chọn Day phải kèm `track`.
 - **Read the code** (bài NeetCode): đề viết lại bằng lời mình (không chép đề LeetCode) + ví dụ + ý tưởng + Big O + lời giải cơ bản

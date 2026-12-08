@@ -708,7 +708,9 @@ export const VI: Record<string, string> = {
   'Algorithms with NeetCode 150, from arrays to dynamic programming, plus week tests, mock interviews and applications.':
     'Thuật toán với NeetCode 150, từ Array tới Dynamic Programming, kèm bài kiểm tra tuần, mock interview và ứng tuyển.',
   'System Design': 'System Design',
-  'Networks and operating systems, system design and AI engineering.': 'Mạng máy tính và hệ điều hành, System Design và AI engineering.',
+  'Networks and operating systems, then system design.': 'Mạng máy tính và hệ điều hành, rồi tới System Design.',
+  'AI Engineering': 'AI Engineering',
+  'LLM APIs, RAG, evals and agents, then one real AI project with evals and numbers.': 'LLM API, RAG, eval và agent, rồi một dự án AI thật có eval và số liệu.',
   'Data structures and algorithms': 'Cấu trúc dữ liệu và giải thuật',
   'The patterns behind most interview problems, in NeetCode 150 order. Each lesson ends with a test; the problems are in Today.':
     'Các pattern đứng sau hầu hết bài phỏng vấn, theo thứ tự NeetCode 150. Mỗi bài kết thúc bằng một bài test; bài tập nằm ở tab Hôm nay.',

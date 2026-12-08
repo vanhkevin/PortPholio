@@ -70,7 +70,7 @@ function parseView(pathname: string, last: RoadmapView): RoadmapView {
   if (tab === 'track' && arg && TRACK_RE.test(arg)) return { ...last, tab: 'today', track: arg, day: sub === 'day' ? toDayNumber(n) : null }
   if (tab === 'day') return { ...last, tab: 'today', track: MAIN_TRACK, day: toDayNumber(arg) }
   if (tab === 'today') return { ...last, tab, track: MAIN_TRACK, day: arg && DATE_RE.test(arg) ? getStudyDayByDate(arg).number : null }
-  // Big Tech became three courses; its old pages open DSA & Interviews.
+  // Big Tech became separate courses; its old pages open DSA & Interviews.
   if (tab === 'courses') return { ...last, tab, course: arg === MAIN_TRACK ? 'dsa' : arg && TRACK_RE.test(arg) ? arg : null, courseMode: isCourseMode(sub) ? sub : 'map' }
   // Old tabs: Plan became pages of the Big Tech course, Library became the search.
   if (tab === 'plan') return { ...last, tab: 'courses', course: 'dsa', courseMode: arg === 'schedule' ? 'schedule' : 'topics' }
