@@ -89,7 +89,9 @@ self.addEventListener('fetch', (event) => {
         (cached) =>
           cached ??
           fetch(request).then((response) => {
-            if (response.ok) {
+            // A missing old file comes back as the app's index.html (200): never keep that as a script.
+            const isHtml = (response.headers.get('content-type') || '').includes('text/html')
+            if (response.ok && !isHtml) {
               const copy = response.clone()
               caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy))
             }

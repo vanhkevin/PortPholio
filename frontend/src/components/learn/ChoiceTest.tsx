@@ -1,9 +1,10 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { z } from 'zod'
 import { AnimatePresence, motion, useDragControls, type PanInfo } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Clock, Layers, RotateCcw, Trophy } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { QuestionCard } from '@/components/learn/QuestionCard'
+import { ConfirmDialog } from '@/components/roadmap/ConfirmDialog'
 import { useReviewDeck } from '@/components/learn/ReviewDeckContext'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { EASE_OUT } from '@/lib/motion'
@@ -251,9 +252,11 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
   }
 
   const answeredCount = answers.filter((a) => a !== null).length
+  const closeRestart = useCallback(() => setIsConfirmingRestart(false), [])
 
   function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    if (isSubmitted || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return
+    // The confirm dialog sits inside this element: its Enter belongs to its own buttons.
+    if (isConfirmingRestart || isSubmitted || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return
     const digit = Number(e.key)
     if (Number.isInteger(digit) && digit >= 1 && digit <= attempt.orders[current].length) {
       choose(attempt.orders[current][digit - 1])
@@ -428,32 +431,34 @@ export function ChoiceTest({ questions, sampleSize, isPassed, onPass, savedState
         </button>
       </div>
 
-      {isConfirmingRestart ? (
-        <div role="alert" className="mt-4 rounded-xl border border-border bg-foreground/[0.03] p-3 text-sm">
-          <p>
-            {answeredCount === 1 ? tr('Start over with new questions? Your {0} answer in this attempt will be dropped.', 1) : tr('Start over with new questions? Your {0} answers in this attempt will be dropped.', answeredCount)}
+      <div className="mt-3 flex justify-center">
+        <button
+          type="button"
+          onClick={() => setIsConfirmingRestart(true)}
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
+        >
+          <RotateCcw className="h-3.5 w-3.5" /> {tr('New questions')}
+        </button>
+      </div>
+      <ConfirmDialog
+        isOpen={isConfirmingRestart}
+        tone="neutral"
+        icon={<RotateCcw className="h-5 w-5" />}
+        title={tr('Get new questions?')}
+        description={
+          <>
+            {answeredCount === 0
+              ? tr('A new set of questions replaces this one.')
+              : answeredCount === 1
+                ? tr('Start over with new questions? Your {0} answer in this attempt will be dropped.', 1)
+                : tr('Start over with new questions? Your {0} answers in this attempt will be dropped.', answeredCount)}
             {isPassed ? tr(' Your pass stays.') : ''}
-          </p>
-          <div className="mt-3 flex gap-2">
-            <button type="button" onClick={restart} className="rounded-full bg-foreground px-4 py-1.5 text-sm font-semibold text-background hover:bg-foreground/85 transition-colors">
-              {tr('Start over')}
-            </button>
-            <button type="button" onClick={() => setIsConfirmingRestart(false)} className="rounded-full px-4 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors">
-              {tr('Keep going')}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="mt-3 flex justify-center">
-          <button
-            type="button"
-            onClick={() => (answeredCount === 0 ? restart() : setIsConfirmingRestart(true))}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
-          >
-            <RotateCcw className="h-3.5 w-3.5" /> {tr('New questions')}
-          </button>
-        </div>
-      )}
+          </>
+        }
+        confirmLabel={tr('Start over')}
+        onConfirm={restart}
+        onCancel={closeRestart}
+      />
     </div>
   )
 }

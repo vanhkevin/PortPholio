@@ -11,7 +11,11 @@ import { getLang } from '@/lib/lang'
 
 // In Vietnamese, the translated lessons go into the lesson data before any roadmap module reads it.
 const RoadmapPage = lazy(async () => {
-  if (getLang() === 'vi') (await import('@/data/lessons/vi')).applyVietnameseLessons()
+  if (getLang() === 'vi') {
+    // Task ids come from the English lesson titles: build the plan before the titles are translated.
+    await import('@/data/roadmap/plan')
+    ;(await import('@/data/lessons/vi')).applyVietnameseLessons()
+  }
   return import('@/pages/RoadmapPage')
 })
 const JourneyPage = lazy(() => import('@/pages/JourneyPage'))

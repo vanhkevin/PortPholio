@@ -1,6 +1,8 @@
 import { useEffect, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Trash2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { tr } from '@/lib/i18n'
 
 interface ConfirmDialogProps {
@@ -9,11 +11,14 @@ interface ConfirmDialogProps {
   description: ReactNode
   confirmLabel: string
   isPending?: boolean
+  // 'danger' (default) is for deleting; 'neutral' for actions that only reset something.
+  tone?: 'danger' | 'neutral'
+  icon?: ReactNode
   onConfirm: () => void
   onCancel: () => void
 }
 
-export function ConfirmDialog({ isOpen, title, description, confirmLabel, isPending = false, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ isOpen, title, description, confirmLabel, isPending = false, tone = 'danger', icon, onConfirm, onCancel }: ConfirmDialogProps) {
   useEffect(() => {
     if (!isOpen) return
     const onKey = (e: KeyboardEvent) => {
@@ -23,7 +28,8 @@ export function ConfirmDialog({ isOpen, title, description, confirmLabel, isPend
     return () => window.removeEventListener('keydown', onKey)
   }, [isOpen, onCancel])
 
-  return (
+  // Rendered on <body>: a transformed parent (animated card) would otherwise pin the fixed overlay to itself.
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center">
@@ -44,8 +50,8 @@ export function ConfirmDialog({ isOpen, title, description, confirmLabel, isPend
             exit={{ opacity: 0, y: 40, scale: 0.98 }}
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-hard/10 text-hard">
-              <Trash2 className="h-5 w-5" />
+            <div className={cn('flex h-12 w-12 items-center justify-center rounded-full', tone === 'danger' ? 'bg-hard/10 text-hard' : 'bg-foreground/[0.06] text-foreground')}>
+              {icon ?? <Trash2 className="h-5 w-5" />}
             </div>
             <h2 id="confirm-title" className="mt-4 font-display text-xl font-bold">
               {title}
@@ -65,7 +71,10 @@ export function ConfirmDialog({ isOpen, title, description, confirmLabel, isPend
                 onClick={onConfirm}
                 disabled={isPending}
                 autoFocus
-                className="flex-1 rounded-2xl bg-hard py-3 text-sm font-semibold text-white hover:bg-hard/85 transition-colors disabled:opacity-60"
+                className={cn(
+                  'flex-1 rounded-2xl py-3 text-sm font-semibold transition-colors disabled:opacity-60',
+                  tone === 'danger' ? 'bg-hard text-white hover:bg-hard/85' : 'bg-foreground text-background hover:bg-foreground/85'
+                )}
               >
                 {isPending ? tr('Deleting…') : confirmLabel}
               </button>
@@ -73,6 +82,7 @@ export function ConfirmDialog({ isOpen, title, description, confirmLabel, isPend
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   )
 }

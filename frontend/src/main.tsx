@@ -19,6 +19,17 @@ const queryClient = new QueryClient({
 restoreQueryCache(queryClient)
 persistQueryCache(queryClient)
 
+// After a deploy, a tab opened on the old build still asks for its old chunks (a lesson's diagrams), which no
+// longer exist: the import fails and the whole page went black. Reload once to get the new build; the URL keeps
+// the screen. The time guard stops a reload loop if the chunk is missing for another reason.
+window.addEventListener('vite:preloadError', (event) => {
+  const lastReload = Number(sessionStorage.getItem('chunk-reload-at') ?? 0)
+  if (Date.now() - lastReload < 10_000) return
+  sessionStorage.setItem('chunk-reload-at', String(Date.now()))
+  event.preventDefault()
+  window.location.reload()
+})
+
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register('/sw.js')
