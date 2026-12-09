@@ -1,4 +1,4 @@
-import { LESSON_TESTS, getTestItemIds, isLessonTestPassed } from '@/data/lessons'
+import { LESSON_TESTS, getRequiredItemIds, isLessonTestPassed } from '@/data/lessons'
 import { MOCK_TESTS, type MockTest } from '@/data/lessons/mockTests'
 import type { ChoiceQuestion, LessonTest } from '@/data/lessons/types'
 import { PHASES, WEEKS } from '@/data/roadmap/plan'
@@ -51,7 +51,7 @@ export function getDayMockTest(testDay: string): DayMockTest | null {
 }
 
 export function isMockPassed(day: DayMockTest, passed: Set<string>): boolean {
-  return getTestItemIds(day.test).every((item) => passed.has(`${day.id}:${item}`))
+  return getRequiredItemIds(day.test).every((item) => passed.has(`${day.id}:${item}`))
 }
 
 export function isWeekTestPassed(testDay: string, passed: Set<string>): boolean {

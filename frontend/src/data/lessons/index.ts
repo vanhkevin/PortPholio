@@ -114,11 +114,17 @@ export function getTestItemIds(test: LessonTest): string[] {
   return [...(test.choice.length > 0 ? ['test:choice'] : []), ...test.code.map((q) => `test:code:${q.id}`), ...test.explain.map((q) => `test:explain:${q.id}`), ...(test.missions ?? []).map((m) => missionItemId(m.id))]
 }
 
+// Passing the quiz passes the test; coding, interview and boss parts are optional practice.
+// A test without a quiz needs every part.
+export function getRequiredItemIds(test: LessonTest): string[] {
+  return test.choice.length > 0 ? ['test:choice'] : getTestItemIds(test)
+}
+
 // `passed` holds "lessonId:itemId" keys. Lessons without a test count as passed.
 export function isLessonTestPassed(lessonId: string, passed: Set<string>): boolean {
   const test = LESSON_TESTS[lessonId]
   if (!test) return true
-  return getTestItemIds(test).every((id) => passed.has(`${lessonId}:${id}`))
+  return getRequiredItemIds(test).every((id) => passed.has(`${lessonId}:${id}`))
 }
 
 const TERM_RE = /\[\[([^\]|\n]+)(?:\|[^\]\n]+)?\]\]/g

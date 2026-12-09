@@ -44,9 +44,9 @@ export function SidePanel({ day, hasNotes, isSignedIn, notes, isNotesReady, reso
         {...appear()}
         type="button"
         onClick={onRequestSignIn}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-6 text-sm text-muted-foreground hover:text-foreground hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground hover:text-foreground hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
       >
-        <Lock className="h-4 w-4" /> {tr('Sign in for notes and the scratchpad')}
+        <Lock className="h-4 w-4" /> {tr('Sign in to save progress, notes and answers')}
       </motion.button>
     )
   }

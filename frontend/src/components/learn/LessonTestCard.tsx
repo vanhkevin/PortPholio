@@ -10,7 +10,7 @@ import { MissionCard } from '@/components/learn/MissionCard'
 import { Reveal } from '@/components/learn/Reveal'
 import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import { EASE_OUT } from '@/lib/motion'
-import { getConceptCount, getPassMark, getTestItemIds, missionItemId } from '@/data/lessons'
+import { getConceptCount, getPassMark, getRequiredItemIds, missionItemId } from '@/data/lessons'
 import type { LessonTest } from '@/data/lessons/types'
 import { TestTimer } from '@/components/learn/TestTimer'
 import { useReviewDeck } from '@/components/learn/ReviewDeckContext'
@@ -40,7 +40,9 @@ interface LessonTestCardProps {
   canSave: boolean
   passed: Set<string>
   savedCode: Map<string, string>
-  isOpenByDefault: boolean
+  isOpenByDefault?: boolean
+  // Shown inside a lesson task: no header or frame of its own, always open.
+  isEmbedded?: boolean
   onSaveCode: (key: string, code: string) => void
   onPassed: (itemId: string) => void
 }
@@ -50,16 +52,14 @@ const partVariants = {
   center: { opacity: 1, x: 0, transition: { duration: 0.26, ease: EASE_OUT } },
 }
 
-export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, passed, savedCode, isOpenByDefault, onSaveCode, onPassed }: LessonTestCardProps) {
+export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, passed, savedCode, isOpenByDefault = false, isEmbedded = false, onSaveCode, onPassed }: LessonTestCardProps) {
   const has = (itemId: string) => passed.has(`${id}:${itemId}`)
   const deck = useReviewDeck()
   // 12–16 Nov 2026 a bug saved lesson-test answers under `code:test:<item>` / `explain:test:explain:<item>`
   // instead of `<lesson id>:test:…`. Item ids are unique across lessons, so those answers are still found.
   const getSaved = (key: string, legacyKey: string) => savedCode.get(key) ?? (id.startsWith('mock-') ? undefined : savedCode.get(legacyKey))
   const questionCount = Math.min(quizSize ?? Infinity, getConceptCount(test.choice))
-  const itemIds = getTestItemIds(test)
-  const doneCount = itemIds.filter(has).length
-  const isAllDone = doneCount === itemIds.length
+  const isAllDone = getRequiredItemIds(test).every(has)
   const missions = test.missions ?? []
   const pass = (itemId: string) => {
     if (canSave && !has(itemId)) onPassed(itemId)
@@ -72,7 +72,7 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
       icon: ListChecks,
       done: has('test:choice') ? 1 : 0,
       total: 1,
-      note: tr('{0} questions, one at a time. You see why right after each answer — read it even when you are right. You need {1} correct. Wrong answers go to your flashcards.', questionCount, getPassMark(questionCount)),
+      note: tr('{0} questions. Get {1} right to pass. Wrong answers go to your flashcards.', questionCount, getPassMark(questionCount)),
     },
     {
       id: 'code',
@@ -101,6 +101,8 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
   ]
   const parts = allParts.filter((p) => (p.id === 'choice' ? test.choice.length > 0 : p.total > 0))
   const isPartDone = (part: PartInfo) => part.done === part.total
+  // With a quiz, the other parts are optional practice.
+  const isOptional = (part: PartInfo) => part.id !== 'choice' && test.choice.length > 0
 
   const [isOpen, setIsOpen] = useState(isOpenByDefault)
   // Open on the first part that is not finished yet.
@@ -250,6 +252,143 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
     }
   }
 
+  const body = (
+    <>
+      {minutes && (
+        <TestTimer
+          minutes={minutes}
+          savedStart={savedCode.get(`${id}:timer`)}
+          onStart={(startedAt) => {
+            if (canSave) onSaveCode(`${id}:timer`, startedAt)
+          }}
+        />
+      )}
+      <div
+        role="tablist"
+        aria-label={tr('Test parts')}
+        className={cn('grid gap-1 rounded-2xl bg-foreground/[0.05] p-1', parts.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : parts.length === 3 ? 'grid-cols-3' : parts.length === 2 ? 'grid-cols-2' : 'grid-cols-1')}
+      >
+        {parts.map((part, i) => {
+          const isActive = part.id === activeId
+          const isDone = isPartDone(part)
+          return (
+            <button
+              key={part.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => selectPart(part.id)}
+              className={cn(
+                'relative rounded-xl px-2 py-2 text-left transition-colors',
+                !isActive && 'hover:bg-foreground/[0.05]'
+              )}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId={`test-tab-${id}`}
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-xl bg-background shadow-sm ring-1 ring-border"
+                />
+              )}
+              <span className="relative flex items-center gap-1.5">
+                <span
+                  className={cn(
+                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
+                    isDone ? 'bg-emerald-500 text-white' : isActive ? 'bg-violet-500 text-white' : 'bg-foreground/10 text-muted-foreground'
+                  )}
+                >
+                  {isDone ? <CircleCheck className="h-3.5 w-3.5" /> : i + 1}
+                </span>
+                <span className={cn('truncate text-xs font-semibold sm:text-sm', !isActive && 'text-muted-foreground')}>{tr(part.label)}</span>
+              </span>
+              <span className="relative mt-0.5 block truncate pl-[26px] text-[11px] text-muted-foreground">
+                {part.id === 'choice' ? (isDone ? tr('passed') : tr('{0} Qs', questionCount)) : isOptional(part) && !isDone ? tr('optional') : tr('{0}/{1} done', part.done, part.total)}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* All parts stay mounted, so switching tabs keeps unsaved answers (e.g. when signed out). */}
+      <div className="overflow-hidden">
+        {parts.map((part, i) => {
+          const isActive = part.id === activeId
+          const following = parts[i + 1]
+          return (
+            <motion.section
+              key={part.id}
+              role="tabpanel"
+              hidden={!isActive}
+              custom={direction}
+              variants={partVariants}
+              initial={false}
+              animate={isActive ? 'center' : 'enter'}
+              className="pt-4"
+            >
+              <h4 className="flex items-center gap-2 font-display text-lg font-bold">
+                <part.icon className="h-5 w-5 text-violet-500" />
+                {tr('Part')}{' '}{i + 1} · {part.label}
+              </h4>
+              <p className="mt-1 mb-4 text-xs leading-relaxed text-muted-foreground">
+                {isOptional(part) && <span className="font-semibold text-foreground">{tr('Optional practice. The quiz alone passes the test.')}{' '}</span>}
+                {part.note}
+              </p>
+              {renderPart(part.id)}
+
+              {following && (
+                <div className="mt-5 flex justify-end border-t border-border/60 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => selectPart(following.id)}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors',
+                      isPartDone(part)
+                        ? 'bg-violet-600 text-white hover:bg-violet-600/85'
+                        : 'border border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground'
+                    )}
+                  >
+                    {tr('Part')}{' '}{i + 2}: {following.label} <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+            </motion.section>
+          )
+        })}
+      </div>
+
+      <details className="group mt-5 text-xs leading-relaxed text-muted-foreground">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full px-2 py-1 -mx-2 hover:text-foreground transition-colors [&::-webkit-details-marker]:hidden">
+          <Info className="h-3.5 w-3.5" /> {tr('Where this test comes from')}
+          <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="mt-2 rounded-xl bg-foreground/[0.04] px-3.5 py-3">
+          <p>
+            {tr('The questions, explanations and model answers were written for this app by Claude (Anthropic’s AI), using the references below. They are not copied from a question bank.')}
+            {missions.length === 0 && tr(' Every “What does this print?” answer and every coding test was checked by running real Python.')} {tr('Each explanation links the exact page behind it.')}
+          </p>
+          {test.sources && test.sources.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {test.sources.map((s) => (
+                <li key={s.url}>
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-0.5 underline decoration-foreground/20 underline-offset-2 hover:text-foreground transition-colors"
+                  >
+                    {s.label} <ArrowUpRight className="h-3 w-3" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </details>
+    </>
+  )
+
+  if (isEmbedded) return <div className="pt-3">{body}</div>
+
   return (
     <div
       className={cn(
@@ -280,7 +419,7 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
             ]
               .filter(Boolean)
               .join(' · ')}
-            {canSave && ` · ${isAllDone ? tr('passed') : tr('{0}/{1} parts done', parts.filter(isPartDone).length, parts.length)}`}
+            {canSave && isAllDone && ` · ${tr('passed')}`}
           </span>
         </span>
         <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
@@ -297,132 +436,7 @@ export function LessonTestCard({ id, title, test, quizSize, minutes, canSave, pa
             transition={{ duration: 0.3, ease: EASE_OUT }}
             className="overflow-hidden"
           >
-            <div className="px-4 pb-5">
-              {minutes && (
-                <TestTimer
-                  minutes={minutes}
-                  savedStart={savedCode.get(`${id}:timer`)}
-                  onStart={(startedAt) => {
-                    if (canSave) onSaveCode(`${id}:timer`, startedAt)
-                  }}
-                />
-              )}
-              <div
-                role="tablist"
-                aria-label={tr('Test parts')}
-                className={cn('grid gap-1 rounded-2xl bg-foreground/[0.05] p-1', parts.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : parts.length === 3 ? 'grid-cols-3' : parts.length === 2 ? 'grid-cols-2' : 'grid-cols-1')}
-              >
-                {parts.map((part, i) => {
-                  const isActive = part.id === activeId
-                  const isDone = isPartDone(part)
-                  return (
-                    <button
-                      key={part.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => selectPart(part.id)}
-                      className={cn(
-                        'relative rounded-xl px-2 py-2 text-left transition-colors',
-                        !isActive && 'hover:bg-foreground/[0.05]'
-                      )}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId={`test-tab-${id}`}
-                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                          className="absolute inset-0 rounded-xl bg-background shadow-sm ring-1 ring-border"
-                        />
-                      )}
-                      <span className="relative flex items-center gap-1.5">
-                        <span
-                          className={cn(
-                            'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
-                            isDone ? 'bg-emerald-500 text-white' : isActive ? 'bg-violet-500 text-white' : 'bg-foreground/10 text-muted-foreground'
-                          )}
-                        >
-                          {isDone ? <CircleCheck className="h-3.5 w-3.5" /> : i + 1}
-                        </span>
-                        <span className={cn('truncate text-xs font-semibold sm:text-sm', !isActive && 'text-muted-foreground')}>{tr(part.label)}</span>
-                      </span>
-                      <span className="relative mt-0.5 block truncate pl-[26px] text-[11px] text-muted-foreground">
-                        {part.id === 'choice' ? (isDone ? tr('passed') : tr('{0} Qs', questionCount)) : tr('{0}/{1} done', part.done, part.total)}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-
-              {/* All parts stay mounted, so switching tabs keeps unsaved answers (e.g. when signed out). */}
-              <div className="overflow-hidden">
-                {parts.map((part, i) => {
-                  const isActive = part.id === activeId
-                  const following = parts[i + 1]
-                  return (
-                    <motion.section
-                      key={part.id}
-                      role="tabpanel"
-                      hidden={!isActive}
-                      custom={direction}
-                      variants={partVariants}
-                      initial={false}
-                      animate={isActive ? 'center' : 'enter'}
-                      className="pt-4"
-                    >
-                      <h4 className="flex items-center gap-2 font-display text-lg font-bold">
-                        <part.icon className="h-5 w-5 text-violet-500" />
-                        {tr('Part')}{' '}{i + 1} · {part.label}
-                      </h4>
-                      <p className="mt-1 mb-4 text-xs leading-relaxed text-muted-foreground">{part.note}</p>
-                      {renderPart(part.id)}
-
-                      {following && (
-                        <div className="mt-5 flex justify-end border-t border-border/60 pt-4">
-                          <button
-                            type="button"
-                            onClick={() => selectPart(following.id)}
-                            className={cn(
-                              'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors',
-                              isPartDone(part)
-                                ? 'bg-violet-600 text-white hover:bg-violet-600/85'
-                                : 'border border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground'
-                            )}
-                          >
-                            {tr('Part')}{' '}{i + 2}: {following.label} <ArrowRight className="h-4 w-4" />
-                          </button>
-                        </div>
-                      )}
-                    </motion.section>
-                  )
-                })}
-              </div>
-
-              <div className="mt-6 rounded-xl bg-foreground/[0.04] px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
-                <p className="mb-1 flex items-center gap-1.5 font-semibold text-foreground">
-                  <Info className="h-3.5 w-3.5" /> {tr('Where this test comes from')}
-                </p>
-                <p>
-                  {tr('The questions, explanations and model answers were written for this app by Claude (Anthropic’s AI), using the references below — they are not copied from a question bank.')}
-                  {missions.length === 0 && tr(' Every “What does this print?” answer and every coding test was checked by running real Python.')} {tr('Each explanation links the exact page behind it.')}
-                </p>
-                {test.sources && test.sources.length > 0 && (
-                  <ul className="mt-2 space-y-1">
-                    {test.sources.map((s) => (
-                      <li key={s.url}>
-                        <a
-                          href={s.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-0.5 underline decoration-foreground/20 underline-offset-2 hover:text-foreground transition-colors"
-                        >
-                          {s.label} <ArrowUpRight className="h-3 w-3" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
+            <div className="px-4 pb-5">{body}</div>
           </motion.div>
         )}
       </AnimatePresence>

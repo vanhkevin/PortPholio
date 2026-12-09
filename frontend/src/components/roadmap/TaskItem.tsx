@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, ArrowUpRight, BookOpen, CalendarClock, Code2, GraduationCap, Lock, RotateCcw } from 'lucide-react'
+import { Check, ArrowUpRight, BookOpen, CalendarClock, ChevronDown, CircleCheck, ClipboardCheck, Code2, GraduationCap, Lock, RotateCcw } from 'lucide-react'
 import { CodeReadingCard } from '@/components/roadmap/CodeReadingCard'
 import { TheoryCard } from '@/components/roadmap/TheoryCard'
 import { hasCodeReading } from '@/data/codeReading'
+import { LESSON_BY_ID } from '@/data/lessons'
+import { isLessonTask } from '@/lib/testGate'
 import { cn } from '@/lib/utils'
 import { EASE_OUT, SPRING, listItem } from '@/lib/motion'
 import { TOPICS } from '@/data/roadmap/topics'
@@ -27,16 +29,24 @@ interface TaskItemProps {
   onOpenLesson?: (task: RoadmapTask) => void
   // Lesson / week-test tasks stay locked until their in-app test is passed.
   isLocked?: boolean
+  // The lesson's test, opened in place under the task.
+  test?: ReactNode
+  // e.g. "Quiz · 6 questions"
+  testMeta?: string
+  isTestPassed?: boolean
+  isTestOpen?: boolean
+  onToggleTest?: () => void
 }
 
-export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isReviewScheduled = false, onToggleReview, onOpenLesson, isLocked = false }: TaskItemProps) {
+export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isReviewScheduled = false, onToggleReview, onOpenLesson, isLocked = false, test, testMeta, isTestPassed = false, isTestOpen = false, onToggleTest }: TaskItemProps) {
   const showLock = isLocked && !isDone
+  const lessonTitle = isLessonTask(task) && task.lessonId ? LESSON_BY_ID.get(task.lessonId)?.title : undefined
   const [isTheoryOpen, setIsTheoryOpen] = useState(false)
   const [isReadingOpen, setIsReadingOpen] = useState(false)
   const readingSlug = hasCodeReading(task.category) ? task.problemSlug : undefined
 
   return (
-    <motion.li variants={listItem} className="flex items-start gap-3 py-3">
+    <motion.li variants={listItem} id={task.lessonId && test ? `test-${task.lessonId}` : undefined} className="flex scroll-mt-24 items-start gap-3 py-3.5">
       <motion.button
         type="button"
         role="checkbox"
@@ -72,21 +82,29 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
       </motion.button>
 
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            {tr(TOPICS[task.kind].label)}
-          </span>
-          {task.difficulty && (
-            <span className={cn('text-[10px] font-semibold uppercase tracking-widest', DIFFICULTY_CLASS[task.difficulty])}>
-              {task.difficulty}
+        {!lessonTitle && (
+          <div className="mb-0.5 flex flex-wrap items-center gap-x-2">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              {tr(TOPICS[task.kind].label)}
             </span>
-          )}
-        </div>
-        <p className={cn('text-[15px] leading-snug mt-0.5 transition-colors duration-300', isDone && 'text-muted-foreground line-through decoration-foreground/30')}>
-          {tr(task.title)}
+            {task.difficulty && (
+              <span className={cn('text-[10px] font-semibold uppercase tracking-widest', DIFFICULTY_CLASS[task.difficulty])}>
+                {task.difficulty}
+              </span>
+            )}
+          </div>
+        )}
+        <p className={cn('text-[15px] font-medium leading-snug transition-colors duration-300', isDone && 'text-muted-foreground line-through decoration-foreground/30')}>
+          {lessonTitle ?? tr(task.title)}
         </p>
-        {showLock && <p className="mt-0.5 text-xs text-muted-foreground">{task.isWeekTest ? tr('Pass the week test below to tick this.') : tr('Pass the day test below to tick this.')}</p>}
-        {(task.links.length > 0 || (task.lessonId && onOpenLesson)) && (
+        {testMeta && (
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+            {isTestPassed && <CircleCheck className="h-3.5 w-3.5 text-emerald-500" />}
+            {testMeta}
+          </p>
+        )}
+        {showLock && task.isWeekTest && <p className="mt-0.5 text-xs text-muted-foreground">{tr('Pass the week test below to tick this.')}</p>}
+        {(task.links.length > 0 || (task.lessonId && onOpenLesson) || test) && (
           <div className="flex flex-wrap gap-2 mt-2">
             {task.lessonId && onOpenLesson && (
               <button
@@ -96,6 +114,23 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
               >
                 <GraduationCap className="h-3.5 w-3.5" />
                 {tr('Open lesson')}
+              </button>
+            )}
+            {test && onToggleTest && (
+              <button
+                type="button"
+                onClick={onToggleTest}
+                aria-expanded={isTestOpen}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                  isTestOpen
+                    ? 'bg-violet-500/20 text-violet-700 dark:text-violet-300'
+                    : 'bg-violet-500/10 text-violet-700 dark:text-violet-300 hover:bg-violet-500/20'
+                )}
+              >
+                <ClipboardCheck className="h-3.5 w-3.5" />
+                {isTestOpen ? tr('Hide test') : isTestPassed ? tr('Retake test') : tr('Take test')}
+                <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', isTestOpen && 'rotate-180')} />
               </button>
             )}
             {task.links.map((l) => (
@@ -158,6 +193,19 @@ export function TaskItem({ task, isDone, onToggle, showTheoryToggle = true, isRe
             )}
           </div>
         )}
+        <AnimatePresence initial={false}>
+          {isTestOpen && test && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.28, ease: EASE_OUT }}
+              className="overflow-hidden"
+            >
+              {test}
+            </motion.div>
+          )}
+        </AnimatePresence>
         <AnimatePresence initial={false}>
           {isReadingOpen && readingSlug && task.category && (
             <motion.div

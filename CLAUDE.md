@@ -117,13 +117,15 @@ Mỗi bài mới phải có đủ:
   ghi chú/file (cột `day` là DATE). Không dùng tên khách hay số liệu thật trong nội dung.
 - **Nhiệm vụ (mission) và soi lỗi (spot)** cho track riêng, vd an ninh mạng (`private-tracks/security/`): khối `mission` là mục tiêu mô phỏng
   viết bằng dữ liệu (`lib/missionEngine.ts`: luật đầu tiên khớp sẽ trả lời; `needs`/`id` = bước; `foul` = ra ngoài scope, trừ điểm), không gửi gì ra mạng.
-  `missions` trong test = Boss, bắt buộc để pass. `walkthrough` phải ra flag, `build-private-track.ts` chơi thử để kiểm tra. Tên công ty hư cấu, host
+  `missions` trong test = Boss (không bắt buộc nếu test có quiz). `walkthrough` phải ra flag, `build-private-track.ts` chơi thử để kiểm tra. Tên công ty hư cấu, host
   `.example`, IP 203.0.113.x/198.51.100.x. Điểm lưu ở roadmap_code (`<bài>:<mission>`), cấp bậc tính ở `lib/agentRank.ts`. Push app trước, dán SQL sau.
   Mission terminal có `files` thì chạy bằng `lib/miniShell.ts` (ls, find, grep, cut, sort, uniq… và pipe; chỉ đọc): viết bài theo hành vi bash thật,
   đáp án dùng luật `submit …` để không dò được flag bằng `grep -r`. Track riêng dùng được block `code`/`exercise` và test `code` (Python chạy thật khi build).
+- Pass test = pass quiz (`getRequiredItemIds`); Coding/Interview/Boss là luyện thêm, chỉ bắt buộc khi test không có quiz. Áp dụng cả bài thi tuần/tháng.
+  Test nằm ngay dưới task bài học ở trang Study (nút Take test, `#test-<lesson id>` mở và cuộn tới).
 - Test đã pass thì luôn tính là pass; làm lại thoải mái (kết quả mỗi lần + điểm cao nhất lưu trong `choice-state`).
 - URL giữ màn hình đang mở (`hooks/useSavedView.ts` → `useRoadmapRoute`): `/roadmap/today` (Day hiện tại),
-  `/roadmap/day/<n>` (`#test` = cuộn tới bài test), link cũ `/roadmap/today/<ngày>` tự chuyển sang Day chứa ngày đó,
+  `/roadmap/day/<n>` (`#test` = cuộn tới bài test tuần), link cũ `/roadmap/today/<ngày>` tự chuyển sang Day chứa ngày đó,
   `/roadmap/courses[/<khóa>[/topics|schedule]]`, `/roadmap/notes`, `/roadmap/learn/<id>[#<mục>]`.
   `/roadmap` (start_url của PWA) mở lại tab lần trước, Today luôn mở Day hiện tại. Đổi Day/chế độ/topic dùng `replace`,
   đổi tab thì thêm vào lịch sử. Màn hình mới phải có path, không giữ trạng thái chỉ trong state.

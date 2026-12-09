@@ -207,10 +207,12 @@ export default function RoadmapPage() {
     toggle.mutate({ taskId, isDone }, { onError: (err) => setToast(tr('Save failed: {0}', err.message)) })
   }
 
-  // Opens the study day of a task at its test section (/roadmap/day/<n>#test).
+  // Opens the study day of a task at its test: the lesson's own test (#test-<lesson id>) or the week test (#test).
   function goToTest(taskId: string) {
     const day = getPlanDayOfTask(taskId) ?? getStudyDayOfTask(taskId)
-    if (day) goTo({ tab: 'today', track: day.track, day: day.number }, { hash: 'test' })
+    const task = TASK_BY_ID.get(taskId)
+    const lessonId = task && !task.isWeekTest ? task.lessonId : undefined
+    if (day) goTo({ tab: 'today', track: day.track, day: day.number }, { hash: lessonId ? `test-${lessonId}` : 'test' })
   }
 
   function handleTestPassed(lessonId: string, itemId: string) {
@@ -220,7 +222,7 @@ export default function RoadmapPage() {
         onError: (err) => setToast(tr('Could not save: {0}', err.message)),
         onSuccess: () => {
           if (lessonId === WEEK_TEST_LESSON) {
-            setToast(tr('Week test passed — you can tick it now'))
+            setToast(tr('Week test passed. You can tick it now'))
             return
           }
           if (isModuleTestId(lessonId)) {
@@ -230,10 +232,10 @@ export default function RoadmapPage() {
           const next = new Set(passedItems).add(`${lessonId}:${itemId}`)
           const mock = lessonId.startsWith('mock-') ? getDayMockTest(lessonId.slice(5)) : null
           if (mock) {
-            setToast(isMockPassed(mock, next) ? tr('Test passed — you can tick it now') : tr('Part passed'))
+            setToast(isMockPassed(mock, next) ? tr('Test passed. You can tick it now') : tr('Part passed'))
             return
           }
-          setToast(isLessonTestPassed(lessonId, next) ? tr('Test passed — you can tick the lesson now') : tr('Part passed'))
+          setToast(isLessonTestPassed(lessonId, next) ? tr('Test passed. You can tick the lesson now') : tr('Part passed'))
         },
       }
     )
@@ -310,7 +312,7 @@ export default function RoadmapPage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  // A section in the URL: /roadmap/learn/<id>#<section> or /roadmap/day/<n>#test.
+  // A section in the URL: /roadmap/learn/<id>#<section>, /roadmap/day/<n>#test or #test-<lesson id>.
   const hash = decodeURIComponent(location.hash.slice(1))
   const isTodayView = tab === 'today' && !lesson
   useEffect(() => {
@@ -319,8 +321,8 @@ export default function RoadmapPage() {
       setPendingAnchor(hash)
       return
     }
-    if (!isTodayView || (hash !== 'test' && hash !== 'module-test')) return
-    const id = hash === 'test' ? 'day-test' : 'module-test'
+    if (!isTodayView || (hash !== 'test' && hash !== 'module-test' && !hash.startsWith('test-'))) return
+    const id = hash === 'test' ? 'day-test' : hash
     const timer = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 450)
     return () => clearTimeout(timer)
   }, [location.key, hash, lesson, isTodayView])
@@ -566,7 +568,7 @@ export default function RoadmapPage() {
             day={selectedDay}
             currentDay={currentDay}
             courses={courses}
-            onOpenSearch={() => setIsSearchOpen(true)}
+            focusTestId={hash.startsWith('test-') ? hash.slice(5) : null}
             onOpenModuleTest={(day) => openModuleTest(selectedDay.track, day)}
             onSelectTrack={(id: string) => studyCourse(id, null)}
             today={today}
