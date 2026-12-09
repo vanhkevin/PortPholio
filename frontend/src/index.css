@@ -156,3 +156,11 @@
 .markdown .hljs-meta, .markdown .hljs-variable { color: #ef4444; }
 .markdown .contains-task-list { list-style: none; padding-left: 0.25em; }
 .markdown hr { border-color: var(--border); margin: 1.2em 0; }
+
+/* Scrolls with wheel, touch and keyboard, but shows no scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

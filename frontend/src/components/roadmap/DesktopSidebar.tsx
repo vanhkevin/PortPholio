@@ -29,7 +29,7 @@ interface DesktopSidebarProps {
 
 export function DesktopSidebar({ tab, courses, selectedDay, currentDay, doneIds, onChangeTab, onOpenDay, onSelectCourse, passed, onOpenTest }: DesktopSidebarProps) {
   return (
-    <nav className="flex max-h-[calc(100dvh-9rem)] flex-col gap-6 overflow-y-auto overscroll-contain [scrollbar-width:thin]" aria-label={tr('Roadmap')}>
+    <nav className="flex max-h-[calc(100dvh-9rem)] flex-col gap-6 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar" aria-label={tr('Roadmap')}>
       <ul className="flex flex-col gap-1">
         {NAV.map(({ id, label, icon: Icon }) => (
           <li key={id}>
@@ -82,7 +82,7 @@ export function DesktopSidebar({ tab, courses, selectedDay, currentDay, doneIds,
           and the whole sidebar scrolls on short screens instead. */}
       <section className="flex max-h-[min(28rem,70dvh)] shrink-0 flex-col">
         <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Course map')}</p>
-        <div data-course-map-scroll className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 [scrollbar-width:thin]">
+        <div data-course-map-scroll className="-mx-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-1 no-scrollbar">
           <CourseMap key={selectedDay.track} selectedDay={selectedDay} currentDay={currentDay} doneIds={doneIds} isSelectionShown={tab === 'today'} onSelect={onOpenDay} passed={passed} onOpenTest={onOpenTest} />
         </div>
       </section>

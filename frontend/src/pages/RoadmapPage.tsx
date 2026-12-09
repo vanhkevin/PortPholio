@@ -667,7 +667,7 @@ export default function RoadmapPage() {
           </AnimatePresence>
         </main>
         {showSidePanel && (
-          <aside className="sticky top-32 self-start max-h-[calc(100dvh-9rem)] overflow-y-auto pb-8 pr-1 [scrollbar-width:thin]">
+          <aside className="sticky top-32 self-start max-h-[calc(100dvh-9rem)] overflow-y-auto overflow-x-hidden pb-8 no-scrollbar">
             {lesson && <LessonOutlinePanel lesson={lesson} passed={passedItems} isTestPassed={isLessonTestPassed(lesson.id, passedItems)} />}
             <SidePanel
               day={selectedDay}
