@@ -8,26 +8,18 @@ function GithubIcon({ className }: { className?: string }) {
   )
 }
 
-function LinkedinIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-    </svg>
-  )
-}
-
 const experience = [
   {
-    role: 'Chief Technology Officer (CTO)',
+    role: 'Full Stack Product Engineer',
     company: 'NullifyMatter',
     period: '2024 – Present',
     location: 'Singapore / Remote',
     bullets: [
-      'Lead full-stack development and product architecture for NullifyMatter and its client products',
+      'Build full-stack products for NullifyMatter and its clients, from database design to UI',
       'Built and shipped nullifymatter.com.sg, gatewayoftalent.com and client.gatewayofasia.com to production',
       'Designed Postgres schemas and row level security policies for client data across many companies',
       'Built Supabase Edge Functions for PDF documents, email notifications, payments and scheduled jobs',
-      'Ship fast with Lovable and Claude Code, with AI agents in the daily development process',
+      'Ship fast with Lovable and Claude Code, using AI agents in my daily development work',
     ],
   },
   {
@@ -153,7 +145,7 @@ export default function ResumePage() {
                 Hoang Cao Viet Anh
               </h1>
               <p style={{ margin: '4px 0 2px', fontSize: '14px', color: '#555', fontWeight: 500 }}>
-                Full Stack Product Engineer · CTO at NullifyMatter
+                Full Stack Product Engineer
               </p>
               <p style={{ margin: '0 0 10px', fontSize: '12.5px', color: '#888' }}>
                 Mentored by Dũng:{' '}
@@ -188,11 +180,8 @@ export default function ResumePage() {
             <a href="https://client.gatewayofasia.com" style={{ color: '#111', textDecoration: 'none' }}>
               client.gatewayofasia.com
             </a>
-            <a href="https://github.com" style={{ color: '#111', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <GithubIcon className="h-3.5 w-3.5" /> github.com/vieta-nh
-            </a>
-            <a href="https://linkedin.com" style={{ color: '#111', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <LinkedinIcon className="h-3.5 w-3.5" /> linkedin.com/in/vieta-nh
+            <a href="https://github.com/vanhkevin" style={{ color: '#111', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <GithubIcon className="h-3.5 w-3.5" /> github.com/vanhkevin
             </a>
           </div>
         </header>
@@ -202,8 +191,8 @@ export default function ResumePage() {
         {/* ── Summary ── */}
         <Section title="Summary">
           <p style={{ color: '#333', margin: 0 }}>
-            Full stack product engineer and CTO at NullifyMatter, a Singapore-based tech company. I build
-            RegTech and corporate services products with React, TypeScript and Supabase:{' '}
+            Full stack product engineer building RegTech and corporate services products with React,
+            TypeScript and Supabase at NullifyMatter, a Singapore-based tech company:{' '}
             <strong>client.gatewayofasia.com</strong> (corporate secretarial and tax portal),{' '}
             <strong>gatewayoftalent.com</strong> (work pass and payroll with CPF) and{' '}
             <strong>nullifymatter.com.sg</strong>. I own the full product lifecycle: architecture, database
@@ -288,7 +277,7 @@ export default function ResumePage() {
             <a href="mailto:dungcaond@gmail.com" style={{ color: '#444', textDecoration: 'none' }}>
               dungcaond@gmail.com
             </a>
-            ), whose guidance has been essential to my growth as a developer and technical leader.
+            ), whose guidance has been essential to my growth as a developer.
           </p>
         </Section>
       </div>

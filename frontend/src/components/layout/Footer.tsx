@@ -39,12 +39,11 @@ export function Footer() {
       {/* Bottom bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 md:px-10 py-5 border-t border-border">
         <p className="text-xs text-muted-foreground text-center sm:text-left uppercase tracking-widest">
-          © {new Date().getFullYear()} Hoang Cao Viet Anh · CTO @ NullifyMatter
+          © {new Date().getFullYear()} Hoang Cao Viet Anh
         </p>
         <div className="flex items-center gap-6">
           {[
-            { label: 'GitHub', href: 'https://github.com', external: true },
-            { label: 'LinkedIn', href: 'https://linkedin.com', external: true },
+            { label: 'GitHub', href: 'https://github.com/vanhkevin', external: true },
             { label: 'Email', href: 'mailto:vanhleg2301@gmail.com', external: false },
           ].map((link) => (
             <a

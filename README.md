@@ -1,6 +1,6 @@
 # PortPholio
 
-Personal portfolio & resume SPA for **Hoang Cao Viet Anh** — CTO of NullifyMatter.
+Personal portfolio & resume SPA for **Hoang Cao Viet Anh** — full stack product engineer.
 
 ## Tech Stack
 
@@ -76,4 +76,4 @@ Push to `main` triggers the GitHub Actions workflow (`.github/workflows/deploy.y
 
 ---
 
-Built with ❤️ by [Hoang Cao Viet Anh](https://github.com/vanhleg2301)
+Built with ❤️ by [Hoang Cao Viet Anh](https://github.com/vanhkevin)

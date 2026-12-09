@@ -37,8 +37,7 @@ const contacts = [
 ]
 
 const links = [
-  { label: 'LinkedIn', href: 'https://linkedin.com' },
-  { label: 'GitHub', href: 'https://github.com' },
+  { label: 'GitHub', href: 'https://github.com/vanhkevin' },
 ]
 
 function HireModal({ open, onClose }: { open: boolean; onClose: () => void }) {

@@ -47,7 +47,7 @@ function Section({
 // ── Marquee band ──────────────────────────
 const marqueeItems = [
   'Full Stack Product Engineer',
-  'CTO at NullifyMatter',
+  'Building at NullifyMatter',
   'React · TypeScript',
   'Supabase · PostgreSQL',
   'RegTech & Corporate Services',
@@ -110,7 +110,7 @@ const projects = [
 
 const stats = [
   { value: '4+', label: 'Products Shipped' },
-  { value: '1+', label: 'Year as CTO' },
+  { value: '2+', label: 'Years building products' },
   { value: '2', label: 'Countries' },
   { value: '20+', label: 'Technologies' },
 ]
@@ -209,15 +209,7 @@ export default function HomePage() {
           className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 pb-14"
         >
           <p className="text-sm md:text-base font-medium text-muted-foreground max-w-xs leading-relaxed">
-            Full Stack Product Engineer · CTO at{' '}
-            <a
-              href="https://nullifymatter.com.sg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground hover:opacity-60 transition-opacity"
-            >
-              NullifyMatter
-            </a>
+            Full Stack Product Engineer · Ha Noi City
           </p>
 
           <div className="flex items-center gap-3 flex-wrap">
@@ -324,7 +316,9 @@ export default function HomePage() {
             {/* Bio */}
             <motion.div variants={fadeUp} className="md:col-span-2 space-y-5">
               <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                I'm a Full Stack Product Engineer and CTO at{' '}
+                I'm a Full Stack Product Engineer. I build complete products for corporate services
+                firms in Singapore and Malaysia: corporate secretarial and tax portals, work pass and
+                payroll systems with CPF and automated compliance reminders. I build them at{' '}
                 <a
                   href="https://nullifymatter.com.sg"
                   target="_blank"
@@ -333,9 +327,7 @@ export default function HomePage() {
                 >
                   NullifyMatter
                 </a>
-                , a Singapore-based tech company. I build complete products for corporate services
-                firms in Singapore and Malaysia: corporate secretarial and tax portals, work pass and
-                payroll systems with CPF and automated compliance reminders.
+                , a Singapore-based tech company.
               </p>
               <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
                 I own the whole path from the Postgres schema and row level security to edge functions
@@ -440,20 +432,12 @@ export default function HomePage() {
 
             <div className="flex items-center gap-5">
               <a
-                href="https://github.com"
+                href="https://github.com/vanhkevin"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
               >
                 GitHub <ArrowUpRight className="h-3 w-3" />
-              </a>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-              >
-                LinkedIn <ArrowUpRight className="h-3 w-3" />
               </a>
             </div>
           </motion.div>
