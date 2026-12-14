@@ -31,8 +31,10 @@ import { CoursesView } from '@/components/roadmap/CoursesView'
 import { NotesView } from '@/components/roadmap/NotesView'
 import { PlanView } from '@/components/roadmap/PlanView'
 import { TodayView } from '@/components/roadmap/TodayView'
+import { StudyTimeCard } from '@/components/roadmap/StudyTimeCard'
 import { NEETCODE_150_TOTAL } from '@/data/roadmap/neetcode'
 import { useOwnerSession } from '@/hooks/useOwnerSession'
+import { useStudyTime, useStudyTimeTracking } from '@/hooks/useStudyTime'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useRoadmapRoute } from '@/hooks/useSavedView'
 import { useScrollMemory } from '@/hooks/useScrollMemory'
@@ -115,6 +117,8 @@ export default function RoadmapPage() {
   const navigate = useNavigate()
   // Lesson progress and answers are saved per account; tasks, notes and files stay owner-only.
   const userId = session?.user.id
+  useStudyTimeTracking(isSessionReady ? userId : undefined)
+  const studyTime = useStudyTime(userId)
   const canSaveAnswers = Boolean(userId)
   const lessonProgress = useLessonProgress(userId)
   const savedCodeQuery = useSavedCode(userId)
@@ -563,6 +567,9 @@ export default function RoadmapPage() {
             ) : (
               <motion.div key={tab}>
         {tab === 'today' && isTrackLoading && <div className="h-64 rounded-2xl bg-foreground/[0.04] animate-pulse" />}
+        {tab === 'today' && (
+          <StudyTimeCard days={studyTime.days} today={today} isSignedIn={isSignedIn} onRequestSignIn={() => setIsAccountOpen(true)} />
+        )}
         {tab === 'today' && !isTrackLoading && (
           <TodayView
             day={selectedDay}

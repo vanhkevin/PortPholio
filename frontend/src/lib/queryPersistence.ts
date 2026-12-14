@@ -7,7 +7,7 @@ import type { Query, QueryClient } from '@tanstack/react-query'
 // Not persisted: uploaded resources (their signed URLs expire) and anything outside the list.
 
 const STORAGE_KEY = 'roadmap:query-cache:v1'
-const PERSISTED_KEYS = new Set(['roadmap-progress', 'roadmap-sessions', 'roadmap-lesson-progress', 'roadmap-code', 'roadmap-notes', 'roadmap-reviews'])
+const PERSISTED_KEYS = new Set(['roadmap-progress', 'roadmap-sessions', 'roadmap-lesson-progress', 'roadmap-code', 'roadmap-notes', 'roadmap-reviews', 'roadmap-activity'])
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14
 const MAX_CHARS = 2_000_000
 const SAVE_DELAY_MS = 800
