@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronDown, ClipboardCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EASE_OUT } from '@/lib/motion'
-import { ProgressBar } from '@/components/roadmap/ProgressBar'
 import { getModuleTest, isModuleTestPassed } from '@/lib/moduleTests'
 import { PHASES } from '@/data/roadmap/plan'
 import { formatDayRange, isPlanTrack, getDayState, getModuleTitle, getTrackModules, type DayState, type StudyDay } from '@/data/roadmap/studyDays'
@@ -33,17 +32,20 @@ interface CourseMapProps {
   onOpenTest: (day: number) => void
 }
 
-// Every week (main plan) or module (private track) with its days; the module of the selected day
-// starts open, the others fold so the whole course fits on one screen.
+// Every week (main plan) or module (private track) with its days, all open; each one folds on tap.
 export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, onSelect, passed, onOpenTest }: CourseMapProps) {
   const track = selectedDay.track
   const modules = getTrackModules(track)
   const isMain = isPlanTrack(track)
-  const [openIds, setOpenIds] = useState(() => new Set([selectedDay.week.id]))
+  const [closedIds, setClosedIds] = useState<Set<string>>(() => new Set())
   const [lastWeekId, setLastWeekId] = useState(selectedDay.week.id)
   if (selectedDay.week.id !== lastWeekId) {
     setLastWeekId(selectedDay.week.id)
-    setOpenIds((ids) => new Set(ids).add(selectedDay.week.id))
+    if (closedIds.has(selectedDay.week.id)) {
+      const next = new Set(closedIds)
+      next.delete(selectedDay.week.id)
+      setClosedIds(next)
+    }
   }
   const selectedRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -56,7 +58,7 @@ export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, 
   }, [selectedDay.number])
 
   const toggle = (id: string) =>
-    setOpenIds((ids) => {
+    setClosedIds((ids) => {
       const next = new Set(ids)
       if (next.has(id)) next.delete(id)
       else next.add(id)
@@ -67,7 +69,7 @@ export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, 
     <ol className="flex flex-col gap-1">
       {modules.map((module, index) => {
         const { week, days } = module
-        const isOpen = openIds.has(week.id)
+        const isOpen = !closedIds.has(week.id)
         const doneDays = days.filter((d) => getDayState(d, doneIds) === 'done').length
         const isComplete = doneDays === days.length
         const hasCurrent = days.some((d) => d.number === currentDay.number)
@@ -77,7 +79,7 @@ export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, 
         return (
           <li key={week.id}>
             {phase && (
-              <p className={cn('px-3 pb-1 text-[10px] font-mono uppercase tracking-widest text-muted-foreground', index > 0 && 'pt-4')}>
+              <p className={cn('px-3 pb-1 text-[10px] font-mono uppercase tracking-widest text-muted-foreground', index > 0 && 'mt-3 border-t border-border/60 pt-4')}>
                 {phase.label ? tr(phase.label) : tr('Phase {0}', phase.number)} · {tr(phase.title)}
               </p>
             )}
@@ -85,21 +87,30 @@ export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, 
               type="button"
               onClick={() => toggle(week.id)}
               aria-expanded={isOpen}
-              className="flex w-full items-start gap-2 rounded-xl px-3 py-2.5 text-left hover:bg-foreground/[0.05] transition-colors"
+              className="group flex w-full items-center gap-2 rounded-xl px-3 pb-1 pt-2.5 text-left hover:bg-foreground/[0.05] transition-colors"
             >
-              <div className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              <span className="flex min-w-0 flex-1 items-baseline gap-2">
+                <span className={cn('truncate text-sm font-semibold', hasCurrent && 'text-emerald-500')}>
                   {!isMain && tr('Module {0} · ', module.number)}
-                  {formatDayRange(days[0].number, days[days.length - 1].number)}
-                  {hasCurrent && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-label={tr('You are here')} />}
+                  {tr(getModuleTitle(week.label))}
+                  {hasCurrent && <span className="sr-only"> ({tr('You are here')})</span>}
                 </span>
-                <span className="mt-0.5 block text-sm font-semibold leading-snug">{tr(getModuleTitle(week.label))}</span>
-                <ProgressBar percent={Math.round((doneDays / days.length) * 100)} className="mt-1.5" />
-              </div>
-              <span className="flex shrink-0 items-center gap-1 pt-3 font-mono text-[11px] text-muted-foreground">
-                {isComplete ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : `${doneDays}/${days.length}`}
-                <ChevronDown className={cn('h-4 w-4 transition-transform duration-200', isOpen && 'rotate-180')} />
+                {isMain && (
+                  <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                    {formatDayRange(days[0].number, days[days.length - 1].number)}
+                  </span>
+                )}
               </span>
+              <span
+                className={cn(
+                  'flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-[10px]',
+                  isComplete ? 'bg-emerald-500/10 text-emerald-500' : 'text-muted-foreground'
+                )}
+              >
+                {isComplete && <Check className="h-3 w-3" />}
+                {doneDays}/{days.length}
+              </span>
+              <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200', !isOpen && '-rotate-90')} />
             </button>
             <AnimatePresence initial={false}>
               {isOpen && (
@@ -110,7 +121,7 @@ export function CourseMap({ selectedDay, currentDay, doneIds, isSelectionShown, 
                   transition={{ duration: 0.25, ease: EASE_OUT }}
                   className="overflow-hidden"
                 >
-                  {week.goal && <p className="px-3 pb-1.5 text-xs leading-relaxed text-muted-foreground">{tr(week.goal)}</p>}
+                  {week.goal && <p className="mx-3 mb-1.5 text-xs leading-relaxed text-muted-foreground line-clamp-2">{tr(week.goal)}</p>}
                   <ul className="flex flex-col gap-0.5 pb-2">
                     {days.map((day) => {
                       const isSelected = isSelectionShown && day.number === selectedDay.number
