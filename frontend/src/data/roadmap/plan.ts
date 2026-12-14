@@ -2,6 +2,7 @@ import { createProblemTask, getCategorySlugs } from './neetcode'
 import { CS_REFERENCES, PYTHON_REFERENCES, SD_REFERENCES } from './references'
 import { getPracticalReference } from './practicalReferences'
 import { AI_LESSONS } from '../lessons/ai'
+import { NN_LESSONS } from '../lessons/nn'
 import { CS_LESSONS } from '../lessons/cs'
 import { DSA_LESSONS } from '../lessons/dsa'
 import { PYTHON_LESSONS } from '../lessons/python'
@@ -705,6 +706,9 @@ const weekSpecs: WeekSpec[] = [
       task('career', 'Reproduce the issue and write a failing test'),
       task('career', 'Fix it and open PR #1'),
       task('career', 'Respond to review comments'),
+      // Appended last, so the PR tasks above keep their dates (and ids).
+      lessonTask(lessonById(NN_LESSONS, 'nn-micrograd'), 'ai'),
+      lessonTask(lessonById(NN_LESSONS, 'nn-bigram'), 'ai'),
     ],
   },
   {

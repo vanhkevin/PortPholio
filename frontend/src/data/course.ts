@@ -199,6 +199,13 @@ export const COURSE: CourseTrack[] = [
         ],
       },
       {
+        title: 'Neural nets from scratch',
+        items: [
+          lesson('nn-micrograd', 'Backpropagation from scratch'),
+          lesson('nn-bigram', 'A language model from counts'),
+        ],
+      },
+      {
         title: '2027 · the AI project',
         items: [
           topic('Pick the problem and write the spec', { match: 'AI project: pick a problem' }),

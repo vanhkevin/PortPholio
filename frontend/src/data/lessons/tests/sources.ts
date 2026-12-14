@@ -15,6 +15,8 @@ const OSTEP = 'https://pages.cs.wisc.edu/~remzi/OSTEP'
 const BBG = 'https://bytebytego.com/courses/system-design-interview'
 const CLAUDE = 'https://docs.claude.com/en/docs'
 const l = (label: string, url: string): TaskLink => ({ label, url })
+const WIKI = 'https://en.wikipedia.org/wiki'
+const KARPATHY = 'https://github.com/karpathy'
 
 const DOCS = {
   arithmetic: l('Python reference: Binary arithmetic operations', `${PY}/reference/expressions.html#binary-arithmetic-operations`),
@@ -511,6 +513,38 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'prompt-injection': l('OWASP Top 10 for LLM applications', 'https://owasp.org/www-project-top-10-for-large-language-model-applications/'),
       'human-approval': l('OWASP Top 10 for LLM applications (excessive agency)', 'https://owasp.org/www-project-top-10-for-large-language-model-applications/'),
       'agent-loop': l('Anthropic: Building effective agents', 'https://www.anthropic.com/engineering/building-effective-agents'),
+    },
+  },
+  'nn-micrograd': {
+    sources: [
+      l('Andrej Karpathy: Building micrograd (video)', 'https://www.youtube.com/watch?v=VMj-3S1tku0'),
+      l('Andrej Karpathy: micrograd', `${KARPATHY}/micrograd`),
+      l('Neural Networks: Zero to Hero', `${KARPATHY}/nn-zero-to-hero`),
+    ],
+    refs: {
+      derivative: l('Wikipedia: Derivative', `${WIKI}/Derivative`),
+      'chain-rule': l('Wikipedia: Chain rule', `${WIKI}/Chain_rule`),
+      'add-mul': l('micrograd: engine.py', `${KARPATHY}/micrograd/blob/master/micrograd/engine.py`),
+      accumulate: l('micrograd: engine.py', `${KARPATHY}/micrograd/blob/master/micrograd/engine.py`),
+      'gradient-descent': l('Wikipedia: Gradient descent', `${WIKI}/Gradient_descent`),
+      'learning-rate': l('Wikipedia: Learning rate', `${WIKI}/Learning_rate`),
+      'nn-value-mul': l('micrograd: engine.py', `${KARPATHY}/micrograd/blob/master/micrograd/engine.py`),
+    },
+  },
+  'nn-bigram': {
+    sources: [
+      l('Andrej Karpathy: Building makemore (video)', 'https://www.youtube.com/watch?v=PaCmpygFfXo'),
+      l('Lecture notebook: makemore part 1 (bigrams)', `${KARPATHY}/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part1_bigrams.ipynb`),
+      l('Andrej Karpathy: makemore', `${KARPATHY}/makemore`),
+    ],
+    refs: {
+      bigram: l('Wikipedia: Bigram', `${WIKI}/Bigram`),
+      'special-token': l('Lecture notebook: makemore part 1 (bigrams)', `${KARPATHY}/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part1_bigrams.ipynb`),
+      normalize: l('Lecture notebook: makemore part 1 (bigrams)', `${KARPATHY}/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part1_bigrams.ipynb`),
+      nll: l('Wikipedia: Cross-entropy', `${WIKI}/Cross-entropy`),
+      smoothing: l('Wikipedia: Additive smoothing', `${WIKI}/Additive_smoothing`),
+      softmax: l('Wikipedia: Softmax function', `${WIKI}/Softmax_function`),
+      'nn-smoothed-nll': l('Lecture notebook: makemore part 1 (bigrams)', `${KARPATHY}/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part1_bigrams.ipynb`),
     },
   },
 }

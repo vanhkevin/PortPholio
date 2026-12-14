@@ -1021,6 +1021,83 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     example: 'A GitHub MCP server lets Claude Desktop and an IDE both read issues, with one piece of code.',
   },
 
+  // Neural nets from scratch (nn.ts)
+  'neural network': {
+    area: 'AI engineering',
+    en: 'a big math function made of simple steps with many adjustable numbers (weights), tuned on examples until its outputs are good',
+    example: 'A spam filter network takes the words of an email as numbers and outputs one number: the chance that it is spam.',
+  },
+  loss: {
+    area: 'AI engineering',
+    en: 'one number that says how wrong the model is on the examples; training tries to make it small',
+    example: 'The model says 0.9 for "spam" but the email is not spam: the loss for that email is high.',
+  },
+  derivative: {
+    area: 'AI engineering',
+    en: 'how fast the output of a function changes when you nudge its input a tiny bit',
+    example: 'For f(x) = x², a nudge of 0.001 at x = 5 moves f by about 0.01, so the derivative there is 10.',
+  },
+  gradient: {
+    area: 'AI engineering',
+    en: 'the derivative of the loss for each weight: it says which way, and how strongly, each weight pushes the loss up',
+    example: 'w.grad = 2.0 means a small increase in w raises the loss about twice as much, so we lower w.',
+  },
+  'chain rule': {
+    area: 'AI engineering',
+    en: 'the rule that the effect through a chain of steps is the effects of the steps multiplied together',
+    example: 'If a doubles e and e triples L, then a changes L six times as much.',
+  },
+  backpropagation: {
+    area: 'AI engineering',
+    en: 'the method that finds every gradient in one backward pass, applying the chain rule from the loss back to the inputs',
+    example: 'PyTorch runs backpropagation when you call `loss.backward()`; afterwards every weight has its `.grad`.',
+  },
+  'activation function': {
+    area: 'AI engineering',
+    en: 'a simple non-linear function applied after each neuron, so the network can learn more than straight lines',
+    example: '`tanh` squeezes any number into −1…1; ReLU keeps positive numbers and turns negatives into 0.',
+  },
+  'gradient descent': {
+    area: 'AI engineering',
+    en: 'training by many small steps: move every weight a little against its gradient, so the loss goes down',
+    example: 'Each step does `w -= 0.01 * w.grad` for all weights; after thousands of steps the loss is low.',
+  },
+  'learning rate': {
+    area: 'AI engineering',
+    en: 'the size of each gradient descent step; too small is slow, too big makes the loss jump or explode',
+    example: 'With a learning rate of 0.001 training takes hours; with 10 the loss turns into `inf` after a few steps.',
+  },
+  bigram: {
+    area: 'AI engineering',
+    en: 'a pair of neighbouring items; a bigram model predicts the next item from only the one before it',
+    example: 'In "emma" the bigrams are e-m, m-m and m-a; after "m" the model has seen "m" once and "a" once.',
+  },
+  'negative log likelihood': {
+    area: 'AI engineering',
+    en: 'the usual loss of a language model: minus the log of the probability it gave to the real next token, averaged; also called cross-entropy',
+    example: 'The model gave the right letter a probability of 0.5, so its loss for that letter is −log(0.5) ≈ 0.69.',
+  },
+  smoothing: {
+    area: 'AI engineering',
+    en: 'adding a small fake count to every possibility, so things never seen in training are unlikely but not impossible',
+    example: 'With add-one smoothing the pair "qz", never seen, still gets a tiny probability instead of 0.',
+  },
+  'one-hot': {
+    area: 'AI engineering',
+    en: 'a list of 0s with a single 1 at the position of the item, the simplest way to feed a category into a network',
+    example: 'With 27 characters, "e" becomes 27 numbers: all 0 except a 1 at position 5.',
+  },
+  logits: {
+    area: 'AI engineering',
+    en: 'the raw scores a model outputs before they are turned into probabilities; they can be any number',
+    example: 'A model outputs the logits [2.0, 1.0, 0.0] for three classes; softmax turns them into [0.67, 0.24, 0.09].',
+  },
+  softmax: {
+    area: 'AI engineering',
+    en: 'turns a list of scores into probabilities: take exp of each score, then divide by the sum',
+    example: 'An LLM runs softmax over its logits for every token in its vocabulary, then samples the next token.',
+  },
+
   // Python internals and other languages
   'machine code': {
     area: 'Python',
