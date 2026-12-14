@@ -203,6 +203,8 @@ export const COURSE: CourseTrack[] = [
         items: [
           lesson('nn-micrograd', 'Backpropagation from scratch'),
           lesson('nn-bigram', 'A language model from counts'),
+          lesson('nn-mlp', 'A neural network with more context'),
+          lesson('nn-training-health', 'Keeping training healthy'),
         ],
       },
       {

@@ -174,3 +174,177 @@ export const NN_BIGRAM_VI: LessonVi = {
     },
   ],
 }
+
+export const NN_MLP_VI: LessonVi = {
+  title: 'Neural network nhìn được xa hơn',
+  summary:
+    'Cho model tên nhớ ba ký tự thay vì một. Mỗi ký tự thành một vector nhỏ học được (embedding), một hidden layer trộn chúng lại, và việc train chạy trên các minibatch ngẫu nhiên với tập train, dev và test tách riêng. Đây là model của Bengio và cộng sự (2003), dựng lại như trong makemore phần 2.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Nhìn xa hơn về phía trước',
+        'Model bigram chỉ thấy một ký tự, nên không thể biết "em" thường đi tiếp thành "ma". Một bảng đếm với ngữ cảnh ba ký tự sẽ cần 27 × 27 × 27 = 19.683 dòng, và phần lớn sẽ trống. Neural network thì chia sẻ điều nó học được giữa các ngữ cảnh giống nhau. Trước hết ta biến mỗi tên thành các ví dụ: ba ký tự gần nhất, rồi ký tự đi tiếp theo. Số ký tự model nhìn vào là [[context window|ngữ cảnh]] của nó.',
+      ),
+    },
+    { type: 'code', caption: 'Một tên cho một ví dụ cho mỗi ký tự, cộng thêm một cho điểm kết thúc. Cửa sổ trượt một bước mỗi lần.' },
+    {
+      type: 'text',
+      md: md(
+        '## Embedding',
+        'Mỗi ký tự có một list số ngắn, gọi là [[embedding]] của nó, lưu thành một dòng của bảng `C`. Ban đầu các số là ngẫu nhiên; train sẽ dịch chúng như mọi weight khác. Những ký tự hành xử giống nhau, như các nguyên âm, sẽ có các dòng gần giống nhau, nên điều model học được về một ký tự giúp cả các ký tự kia. Tra một dòng cũng chính là nhân một vector one-hot với `C`, chỉ nhanh hơn.',
+      ),
+    },
+    { type: 'code', caption: 'Bốn ký tự, mỗi ký tự 2 số. Input của network là ba embedding đặt cạnh nhau.' },
+    {
+      type: 'text',
+      md: md(
+        '## Hidden layer',
+        'Các embedding đã ghép đi vào một [[hidden layer]]: nhiều neuron, mỗi neuron có weight riêng, rồi qua `tanh`. Output layer sau đó biến các giá trị ẩn thành một logit cho mỗi ký tự, softmax biến logits thành xác suất, và loss là negative log likelihood, y như trước. Cả network vẫn chỉ là cộng, nhân và tanh, nên backpropagation train được mọi weight, kể cả bảng `C`.',
+      ),
+    },
+    { type: 'code', caption: 'Một model tí hon: ngữ cảnh 2 ký tự, 2 số cho mỗi ký tự, 2 neuron ẩn, 4 ký tự có thể đi tiếp.' },
+    {
+      type: 'text',
+      md: md(
+        '## Đếm tham số',
+        'Mỗi con số network học được là một tham số (parameter). Biết cách đếm chúng cho bạn biết model lớn cỡ nào và kích thước đó đến từ đâu. Trong makemore phần 2 có 27 ký tự, 10 số cho mỗi embedding, ngữ cảnh 3 ký tự và 200 neuron ẩn.',
+      ),
+    },
+    { type: 'code', caption: 'Layer đầu nhận 3 × 10 = 30 input. Phần lớn tham số nằm ở hai ma trận weight.' },
+    {
+      type: 'text',
+      md: md(
+        '## Minibatch',
+        'Bộ dữ liệu tên cho khoảng 228.000 ví dụ. Chạy hết chúng trước mỗi bước thì rất chậm. Thay vào đó mỗi bước dùng một [[minibatch]] ngẫu nhiên, chẳng hạn 32 ví dụ. Gradient của nó hơi nhiễu, nhưng vẫn chỉ về gần đúng hướng, và bạn chạy được hàng nghìn bước rẻ trong thời gian của vài bước chính xác.',
+      ),
+    },
+    { type: 'code', caption: 'Gradient của loss theo w trong y = 2x: cả bộ dữ liệu ra −1,35, hai batch ngẫu nhiên 32 ví dụ ra gần như vậy.' },
+    {
+      type: 'text',
+      md: md(
+        '## Train, dev và test',
+        'Một network đủ lớn có thể học thuộc các tên trong tập train, đó là [[overfitting]]: training loss thấp nhưng chẳng nói gì về tên mới. Nên hãy chia dữ liệu, thường là 80 / 10 / 10. Train trên phần đầu, dùng [[dev set]] để chọn các thiết lập như kích thước embedding, kích thước hidden layer và learning rate, và chỉ nhìn tập test một lần ở cuối.',
+      ),
+    },
+    { type: 'code', caption: '32.033 tên của makemore, xáo trộn một lần rồi cắt thành ba phần.' },
+    {
+      type: 'callout',
+      md: 'Đọc hai loss cùng nhau. Training loss thấp hơn hẳn dev loss: model đang học thuộc, nên thu nhỏ nó hoặc thêm dữ liệu. Cả hai gần bằng nhau mà vẫn cao: model quá nhỏ để học thêm, nên làm nó lớn hơn. Nếu bạn chọn thiết lập bằng cách nhìn loss của tập **test**, con số đó không còn trung thực nữa.',
+    },
+    {
+      type: 'callout',
+      md: 'Ở ngôn ngữ và thư viện khác: trong PyTorch, tra bảng chỉ một dòng, `C[X]`, cho cả batch một lúc (hoặc `nn.Embedding`), `torch.randint` chọn minibatch, và `F.cross_entropy` làm cả softmax lẫn loss. Bản của Karpathy đạt dev loss khoảng 2,2, so với khoảng 2,45 của bigram đếm. Vòng lặp Python thuần như ở đây cho thấy từng bước, nhưng quá chậm cho 228.000 ví dụ.',
+    },
+    {
+      type: 'callout',
+      md: '“Embedding là gì, và vì sao dùng nó?” Đó là một vector học được cho mỗi token, lưu thành một dòng của một bảng. Nó thay một input one-hot khổng lồ và thưa bằng một input nhỏ và dày, và vì các token giống nhau có vector giống nhau, điều model học về một token cũng áp dụng cho các token kia. LLM bắt đầu đúng bằng bảng này.',
+    },
+    {
+      type: 'exercise',
+      title: 'Dựng bộ dữ liệu',
+      prompt: 'Trả về một list các cặp `(context, next_char)` cho mọi từ trong `words`. Context là `block` ký tự gần nhất dưới dạng chuỗi, ban đầu là `block` dấu chấm; mỗi từ kết thúc bằng `.`.',
+      hint: 'Với mỗi từ đặt `context = "." * block`, lặp qua `w + "."`, thêm cặp vào list, rồi trượt: `context = context[1:] + ch`.',
+    },
+    {
+      type: 'exercise',
+      title: 'Đếm tham số',
+      prompt: 'Trả về số tham số của model trong bài này: một bảng embedding, một hidden layer có weight và bias, và một output layer có weight và bias.',
+      hint: '`C` là vocab × emb, `W1` là (block × emb) × hidden, `b1` là hidden, `W2` là hidden × vocab, `b2` là vocab.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Sao không đếm luôn mọi ngữ cảnh 3 ký tự, như bảng bigram?', answer: 'Bảng sẽ có 19.683 dòng, phần lớn chưa từng gặp. Network có embedding chia sẻ điều nó học giữa các ngữ cảnh giống nhau.' },
+        { question: 'Training loss 1,9, dev loss 2,6. Chuyện gì đang xảy ra?', answer: 'Overfitting: model học thuộc các tên trong tập train. Thu nhỏ model, thêm dữ liệu, hoặc dừng sớm hơn.' },
+      ],
+    },
+  ],
+}
+
+export const NN_TRAINING_HEALTH_VI: LessonVi = {
+  title: 'Giữ cho việc train khỏe mạnh',
+  summary:
+    'Vì sao network sâu hơn hay không chịu train, và các bước kiểm tra bắt lỗi sớm: loss ở bước 0, tanh bị bão hòa, độ lớn của weight ban đầu, batch normalization và gradient check. Cuối bài là ý tưởng WaveNet: mở rộng ngữ cảnh từng bước. Dựa trên makemore phần 3 đến 5.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Kiểm tra loss ở bước 0',
+        'Trước khi train, model chưa biết gì, nên nó phải cho 27 ký tự xác suất gần bằng nhau. Loss khi đó phải gần log(27) ≈ 3,30. Nếu loss đầu tiên cao hơn nhiều, output layer đang sai một cách tự tin, và nghìn bước đầu bị phí chỉ để gỡ lại điều đó. Cách sửa: khởi tạo weight của output layer nhỏ và bias bằng 0.',
+      ),
+    },
+    { type: 'code', caption: 'Logits bằng nhau cho đúng 3,296 như dự đoán. Một logit lớn đặt vào ký tự sai tốn khoảng 10.' },
+    {
+      type: 'text',
+      md: md(
+        '## tanh bị bão hòa',
+        'Khi input của `tanh` lớn, output của nó dính ở −1 hoặc 1. Đạo hàm cục bộ `1 − t²` khi đó gần bằng 0, nên gần như không có gradient chảy ngược qua neuron đó và các weight của nó ngừng học. Một neuron bị kẹt như vậy với mọi ví dụ là một [[dead neuron]].',
+      ),
+    },
+    { type: 'code', caption: 'Tại x = 5, neuron chỉ chuyển tiếp 0,02% gradient.' },
+    {
+      type: 'text',
+      md: md(
+        '## Co lại weight ban đầu',
+        'Một neuron cộng rất nhiều input nhân weight. Với 100 input ngẫu nhiên và weight ngẫu nhiên, tổng trải rộng gấp khoảng 10 lần một input, đẩy tanh vào vùng phẳng. Chia weight ban đầu cho căn bậc hai của số input (fan-in) giữ độ trải gần 1. Đây là cách khởi tạo Kaiming; với `tanh` còn nhân thêm một hệ số nhỏ 5/3.',
+      ),
+    },
+    { type: 'code', caption: 'Độ lệch chuẩn của tổng qua 2.000 lần thử: khoảng 10 khi không co, khoảng 1 khi có co.' },
+    {
+      type: 'text',
+      md: md(
+        '## Batch normalization',
+        'Chỉnh tay mọi độ lớn cho đúng rất mong manh trong network sâu. [[batch normalization|Batch normalization]] làm việc đó ngay khi train: với mỗi neuron, lấy các giá trị của nó trên minibatch, trừ đi mean và chia cho độ lệch chuẩn. Hai số học được, `gamma` và `beta`, sau đó co giãn và dịch kết quả, để network vẫn chọn được độ trải khác nếu cần.',
+      ),
+    },
+    { type: 'code', caption: 'Một neuron trên batch 4 ví dụ. Sau chuẩn hóa: mean 0 và độ trải 1. Số nhỏ 1e-5 để tránh chia cho 0.' },
+    {
+      type: 'callout',
+      md: 'Lúc inference thường chỉ có một ví dụ, nên không có batch nào để lấy trung bình. Vì vậy batch norm giữ một mean và variance chạy dần trong lúc train và dùng chúng về sau; quên chuyển chế độ (`model.eval()` trong PyTorch) là một lỗi kinh điển. Ngoài ra, bias ngay trước batch norm chẳng làm gì: phép trừ mean xóa mất nó.',
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Kiểm tra gradient',
+        'Trong makemore phần 4, Karpathy tự viết tay toàn bộ backward pass, không dùng autograd. Sai một đạo hàm cục bộ là train lặng lẽ tệ đi. [[gradient check|Gradient check]] bắt được lỗi đó: so công thức của bạn với độ dốc tính số. Bản đối xứng, `(f(x + h) − f(x − h)) / 2h`, chính xác hơn nhiều so với cú nhích một phía.',
+      ),
+    },
+    { type: 'code', caption: 'd/dw tanh(w·x) = (1 − t²)·x. Công thức đúng khớp với độ dốc tính số; công thức sai lệch xa.' },
+    {
+      type: 'text',
+      md: md(
+        '## Mở rộng ngữ cảnh từ từ',
+        'Với ngữ cảnh dài hơn, chẳng hạn 8 ký tự, ép hết chúng vào một hidden layer một lúc sẽ làm mất chi tiết. Ý tưởng của WaveNet là gộp các phần cạnh nhau theo từng bước: từng cặp trước, rồi cặp của các cặp. 8 ký tự cần 3 layer (8 → 4 → 2 → 1), và mỗi layer chỉ phải ghép hai mảnh nhỏ.',
+      ),
+    },
+    { type: 'code', caption: 'Các chữ cái đại diện cho embedding của 8 ký tự ngữ cảnh.' },
+    {
+      type: 'callout',
+      md: 'Ở ngôn ngữ và thư viện khác: PyTorch có `torch.nn.init.kaiming_normal_`, `nn.BatchNorm1d` và `torch.autograd.gradcheck`. Transformer chủ yếu dùng LayerNorm thay cho batch norm: nó chuẩn hóa trên các feature của một ví dụ, nên chạy y hệt với batch 1 và không cần trung bình chạy dần. Keras và JAX (Flax) cũng có các layer tương tự.',
+    },
+    {
+      type: 'callout',
+      md: '“Network của bạn không train được. Bạn kiểm tra gì?” Loss ở bước 0 so với log(số lớp). Độ trải của activation và có bao nhiêu tanh nằm ở ±1. Độ lớn của weight ban đầu (fan-in). Gradient, bằng gradient check nếu backward pass tự viết tay. Rồi tới learning rate, và các layer chuẩn hóa cho network sâu.',
+    },
+    {
+      type: 'exercise',
+      title: 'Chuẩn hóa một batch',
+      prompt: 'Trả về các giá trị của `batch` sau khi trừ mean và chia cho `sqrt(variance + eps)`, mỗi giá trị làm tròn 3 chữ số thập phân. Dùng population variance (chia cho số giá trị).',
+      hint: 'Trước hết là mean, rồi `var = sum((x - mean) ** 2 for x in batch) / len(batch)`, rồi một list comprehension.',
+    },
+    {
+      type: 'exercise',
+      title: 'Gradient check',
+      prompt: 'Trả về `True` nếu công thức `df(x)` khớp với độ dốc tính số đối xứng của `f` tại `x` trong phạm vi `tol`, ngược lại trả về `False`.',
+      hint: '`numeric = (f(x + h) - f(x - h)) / (2 * h)`, rồi so `abs(numeric - df(x))` với `tol`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Một model 27 lớp mới bắt đầu với loss 25. Có ổn không?', answer: 'Không. Nó phải bắt đầu gần log(27) ≈ 3,3. Output layer đang sai một cách tự tin: khởi tạo weight của nó nhỏ và bias bằng 0.' },
+        { question: 'Vì sao một tanh bị kẹt ở 1 thì ngừng học?', answer: 'Đạo hàm cục bộ 1 − t² của nó gần bằng 0, nên gần như không có gradient tới được các weight phía trước.' },
+      ],
+    },
+  ],
+}

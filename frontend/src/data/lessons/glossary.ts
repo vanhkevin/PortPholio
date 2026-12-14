@@ -1097,6 +1097,41 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     en: 'turns a list of scores into probabilities: take exp of each score, then divide by the sum',
     example: 'An LLM runs softmax over its logits for every token in its vocabulary, then samples the next token.',
   },
+  'hidden layer': {
+    area: 'AI engineering',
+    en: 'a row of neurons between the input and the output; each takes a weighted sum of all inputs plus a bias and applies an activation function',
+    example: 'In the name model, 200 hidden neurons read the 30 joined embedding numbers and pass 200 tanh values to the output layer.',
+  },
+  minibatch: {
+    area: 'AI engineering',
+    en: 'a small random sample of the training data used for one training step, giving a cheap but noisy gradient',
+    example: 'Instead of all 228,000 examples, each step uses 32 random ones, so you can take thousands of steps per minute.',
+  },
+  overfitting: {
+    area: 'AI engineering',
+    en: 'a model that memorises its training data instead of learning patterns, so it does much worse on new data',
+    example: 'Training loss 1.9 but dev loss 2.6: the model remembers the training names and is lost on new ones.',
+  },
+  'dev set': {
+    area: 'AI engineering',
+    en: 'a slice of data held out from training and used to choose settings such as model size and learning rate; also called a validation set',
+    example: 'You try hidden sizes 100, 200 and 300 and keep the one with the lowest dev loss; the test set stays untouched.',
+  },
+  'dead neuron': {
+    area: 'AI engineering',
+    en: 'a neuron whose activation is stuck (tanh at −1 or 1, ReLU at 0) for every input, so no gradient flows through it and it never learns',
+    example: 'With starting weights 10 times too big, half the tanh units output ±1 on every name and their weights never change.',
+  },
+  'batch normalization': {
+    area: 'AI engineering',
+    en: 'a layer that normalises each neuron’s values over the minibatch to mean 0 and spread 1, then scales and shifts them with two learned numbers',
+    example: 'Adding batch norm after each linear layer lets a 10-layer network train without hand-tuning every weight scale.',
+  },
+  'gradient check': {
+    area: 'AI engineering',
+    en: 'comparing a gradient formula with a numeric slope from nudging the input, to catch bugs in a backward pass',
+    example: 'Your formula says 0.69 but (f(x + h) − f(x − h)) / 2h says 1.07: the backward pass has a bug.',
+  },
 
   // Python internals and other languages
   'machine code': {

@@ -180,6 +180,138 @@ def smoothed_nll(words, word):
       },
     ],
   },
+  'nn-mlp': {
+    choice: [
+      choice('context', 'With a context of 3 characters, how many training examples does the name "ava" give?',
+        ['4: one for each character and one for the end', '3', '5', '1'],
+        'Each character of "ava." is the target once: "..." → a, "..a" → v, ".av" → a, "ava" → ".".'),
+      choice('embedding', 'What is the table C in this model?',
+        ['A learned table with one short row of numbers per character', 'The counts of every pair', 'A fixed one-hot table that never changes', 'The list of training names'],
+        'C holds one [[embedding]] per character. Its numbers start random and are trained like any other weight.'),
+      choice('hidden-layer', 'The context is 3 characters and each embedding has 10 numbers. How many inputs does the hidden layer get?',
+        ['30', '13', '10', '3'],
+        'The three embeddings are joined side by side: 3 × 10 = 30 numbers.'),
+      choice('param-count', 'The hidden layer has 200 neurons and there are 27 characters. How many weights does W2 have (not counting b2)?',
+        ['5,400', '227', '200', '27'],
+        'W2 connects every hidden neuron to every output logit: 200 × 27.'),
+      choice('minibatch', 'Why train on random minibatches of 32 instead of all 228,000 examples in every step?',
+        ['Each step is far cheaper, and the noisy gradient still points roughly the right way', 'A minibatch gives the exact gradient', 'The full data does not fit in Python lists', 'Minibatches remove the need for a loss'],
+        'A [[minibatch]] gradient is an estimate. Many cheap, slightly noisy steps beat a few exact ones.'),
+      choice('data-split', 'Training loss 2.3 and dev loss 2.3, and both are still high. What should you try first?',
+        ['A bigger model: it is not memorising, it is too small to learn more', 'A smaller model', 'Training on the test set', 'Stopping training now'],
+        'No gap between the losses means no [[overfitting]]. The model lacks capacity, so give it more.'),
+    ],
+    code: [
+      {
+        id: 'nn-mlp-loss',
+        title: 'One forward pass of the MLP',
+        prompt: 'Join the embeddings of the characters in `context` (rows of `C`, in the order of `chars`), apply the hidden layer `tanh(x · W1 + b1)`, then the output layer `h · W2 + b2` to get the logits. Return the negative log likelihood of `target`, rounded to 3 decimals. `W1[i][j]` is the weight from input `i` to hidden neuron `j`; `W2[j][k]` from hidden neuron `j` to logit `k`.',
+        starter: `import math
+
+def mlp_loss(context, target, chars, C, W1, b1, W2, b2):
+    # your code here
+    pass`,
+        tests: `CHARS = ".aem"
+C = [[0.1, -0.4], [0.9, 0.2], [-0.3, 0.8], [0.5, 0.5]]
+W1 = [[0.5, -0.2], [0.3, 0.8], [-0.6, 0.1], [0.2, 0.4]]
+b1 = [0.0, 0.1]
+W2 = [[1.0, -0.5, 0.3, 0.2], [-0.4, 0.6, 0.9, -1.0]]
+b2 = [0.0, 0.0, 0.0, 0.0]
+assert mlp_loss(".e", "m", CHARS, C, W1, b1, W2, b2) == 1.459
+assert mlp_loss("am", ".", CHARS, C, W1, b1, W2, b2) == 1.322
+ZERO = [[0.0] * 4, [0.0] * 4]
+assert mlp_loss("..", "a", CHARS, C, W1, b1, ZERO, b2) == 1.386
+assert mlp_loss("..", "a", CHARS, C, W1, b1, ZERO, [0.0, 5.0, 0.0, 0.0]) == 0.02`,
+        hint: '`x = [v for ch in context for v in C[chars.index(ch)]]`. Then `h[j] = tanh(sum(x[i] * W1[i][j]) + b1[j])` and `logits[k] = sum(h[j] * W2[j][k]) + b2[k]`. Finish with softmax and `-log`.',
+        solution: `import math
+
+def mlp_loss(context, target, chars, C, W1, b1, W2, b2):
+    x = [v for ch in context for v in C[chars.index(ch)]]
+    h = [math.tanh(sum(x[i] * W1[i][j] for i in range(len(x))) + b1[j]) for j in range(len(b1))]
+    logits = [sum(h[j] * W2[j][k] for j in range(len(h))) + b2[k] for k in range(len(b2))]
+    exps = [math.exp(z) for z in logits]
+    return round(-math.log(exps[chars.index(target)] / sum(exps)), 3)`,
+      },
+    ],
+    explain: [
+      {
+        id: 'nn-mlp-explain',
+        question: 'Explain how the MLP language model predicts the next character from the last three, and why it does better than a table of counts.',
+        points: [
+          'Each of the 3 context characters is looked up in a learned embedding table, and the vectors are joined',
+          'A hidden layer (weights, bias, tanh) mixes them, and an output layer gives one logit per character',
+          'Softmax turns the logits into probabilities; training lowers the negative log likelihood with backpropagation on minibatches',
+          'A count table for 3 characters would need 27³ rows, mostly empty',
+          'Similar characters get similar embeddings, so the network generalises to contexts it never saw exactly',
+        ],
+        answer: 'The model takes the last three characters and looks each one up in a learned embedding table, so every character becomes a short vector; the three vectors are joined into one input. A hidden layer with weights, a bias and tanh mixes them, and an output layer gives one logit for each possible next character. Softmax turns the logits into probabilities, and training lowers the negative log likelihood of the real next character with backpropagation and gradient descent on random minibatches. A count table with three characters of context would need 27 cubed, about 20,000 rows, and most would never be seen, so it cannot say anything about new contexts. The network shares what it learns: similar characters end up with similar embeddings, so a context it never saw exactly still gets sensible predictions. That is why it reaches a clearly lower dev loss than the bigram counts.',
+      },
+    ],
+  },
+  'nn-training-health': {
+    choice: [
+      choice('initial-loss', 'A new model chooses among 10 classes and knows nothing yet. About what loss do you expect at step 0?',
+        ['About log(10) ≈ 2.3', 'About 0', 'About 10', 'About 0.1'],
+        'An unsure model gives each class about 1/10, so the loss is −log(1/10) = log(10).'),
+      choice('saturation', PRINT, ['0.01', '0.995', '1.0', '0.0'],
+        'tanh(3) ≈ 0.995, so the local derivative 1 − t² is only about 0.01: very little gradient gets through.',
+        'import math\nt = math.tanh(3.0)\nprint(round(1 - t * t, 3))'),
+      choice('init-scale', 'A neuron has 400 inputs. By what do you divide its random starting weights (before the tanh gain)?',
+        ['20, the square root of 400', '400', '2', 'Nothing: random weights are fine'],
+        'Dividing by the square root of the fan-in keeps the spread of the sum near 1.'),
+      choice('batchnorm', PRINT, ['[-1.0, 0.0, 1.0]', '[1.0, 2.0, 3.0]', '[0.0, 0.0, 0.0]', '[-2.0, 0.0, 2.0]'],
+        '[[batch normalization|Batch normalization]] starts by subtracting the batch mean, here 2.0.',
+        'batch = [1.0, 2.0, 3.0]\nmean = sum(batch) / len(batch)\nprint([x - mean for x in batch])'),
+      choice('gradient-check', 'Your hand-written gradient says 0.69, but the numeric slope says 1.07. What do you conclude?',
+        ['The backward formula has a bug', 'The numeric slope is always wrong', 'The learning rate is too high', 'Everything is fine: they only need the same sign'],
+        'A [[gradient check]] compares the two. A gap this big means a wrong local derivative.'),
+      choice('hierarchy', PRINT, ["['ab', 'cd']", "['abcd']", "['a', 'b', 'c', 'd']", "['ab', 'bc', 'cd']"],
+        'One merge step joins neighbours in pairs, so 4 pieces become 2.',
+        'def merge(parts):\n    return [parts[i] + parts[i + 1] for i in range(0, len(parts), 2)]\n\nprint(merge(list("abcd")))'),
+    ],
+    code: [
+      {
+        id: 'nn-batchnorm-layer',
+        title: 'A batch norm layer',
+        prompt: '`rows` is a minibatch: one list of feature values per example. Normalise every feature (column) over the batch: subtract its mean, divide by `sqrt(variance + eps)` (population variance), then multiply by `gamma[j]` and add `beta[j]`. Return the new rows with every value rounded to 3 decimals.',
+        starter: `import math
+
+def batchnorm(rows, gamma, beta, eps=1e-5):
+    # your code here
+    pass`,
+        tests: `ROWS = [[2.0, 1.0], [4.0, 1.0], [6.0, 1.0], [8.0, 1.0]]
+assert batchnorm(ROWS, [1.0, 1.0], [0.0, 0.0]) == [[-1.342, 0.0], [-0.447, 0.0], [0.447, 0.0], [1.342, 0.0]]
+assert batchnorm(ROWS, [2.0, 1.0], [0.5, 3.0]) == [[-2.183, 3.0], [-0.394, 3.0], [1.394, 3.0], [3.183, 3.0]]
+assert batchnorm([[1.0, 10.0], [3.0, 30.0]], [1.0, 1.0], [0.0, 0.0]) == [[-1.0, -1.0], [1.0, 1.0]]`,
+        hint: 'Work one column at a time: `col = [r[j] for r in rows]`, its mean and variance, then write each normalised value back into a new table of the same shape.',
+        solution: `import math
+
+def batchnorm(rows, gamma, beta, eps=1e-5):
+    out = [[0.0] * len(gamma) for _ in rows]
+    for j in range(len(gamma)):
+        col = [r[j] for r in rows]
+        mean = sum(col) / len(col)
+        var = sum((v - mean) ** 2 for v in col) / len(col)
+        for i, v in enumerate(col):
+            out[i][j] = round(gamma[j] * (v - mean) / math.sqrt(var + eps) + beta[j], 3)
+    return out`,
+      },
+    ],
+    explain: [
+      {
+        id: 'nn-debug-training',
+        question: 'Your new deep network starts with a loss of 20 on a 27-class problem and then barely improves. Walk through what you would check and how you would fix it.',
+        points: [
+          'Compare the first loss with log(27) ≈ 3.3: 20 means the output layer is confidently wrong, so start its weights small and biases at 0',
+          'Look at the hidden activations: many tanh units at ±1 are saturated and pass almost no gradient',
+          'Scale the starting weights by 1 / sqrt(fan-in) (Kaiming, with the tanh gain)',
+          'Add batch normalization (or LayerNorm) so deep layers keep a healthy spread',
+          'If the backward pass is hand written, run a gradient check; then tune the learning rate',
+        ],
+        answer: 'First I compare the starting loss with what an unsure model should give: log 27, about 3.3. A loss of 20 means the output layer is confidently wrong, so I start its weights small and its biases at zero. Next I look at the hidden layers: if many tanh units sit at minus one or one, they are saturated, their local derivative is near zero and almost no gradient flows back, so the early layers hardly learn. The usual cause is starting weights that are too large, so I scale them by one over the square root of the fan-in, Kaiming initialisation, with the 5/3 gain for tanh. In a deep network I add batch normalization, or LayerNorm, so each layer keeps a healthy spread during training. If I wrote the backward pass myself, I run a gradient check against numeric slopes. Only after that do I tune the learning rate.',
+      },
+    ],
+  },
 }
 
 export const NN_VARIANTS: Record<string, ChoiceQuestion[]> = {
@@ -222,5 +354,45 @@ export const NN_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('softmax', 'What does softmax do to a list of logits?',
       ['Takes exp of each one and divides by the sum, giving positive probabilities that add up to 1', 'Keeps the largest and sets the rest to 0', 'Sorts them', 'Takes the log of each one'],
       '[[softmax|Softmax]] turns any real numbers into a probability distribution and keeps their order.'),
+  ],
+  'nn-mlp': [
+    alt('context', PRINT, ['ab', '..', '.a', 'b.'],
+      'The window drops its first character and adds the new one each time.',
+      'context = ".."\nfor ch in "ab":\n    context = context[1:] + ch\nprint(context)'),
+    alt('embedding', 'Why can embeddings help with a context the model never saw?',
+      ['Similar characters get similar vectors, so a new context looks like ones the model knows', 'Embeddings store every context ever seen', 'They make the model ignore the context', 'They replace the loss function'],
+      'Because similar tokens share similar [[embedding|embeddings]], learning transfers between them.'),
+    alt('hidden-layer', 'What does each neuron of the hidden layer compute?',
+      ['A weighted sum of all inputs plus a bias, passed through tanh', 'The count of a character pair', 'The softmax of the inputs', 'The average of the embeddings'],
+      'A [[hidden layer]] is many neurons in parallel, each one the same weighted sum plus tanh.'),
+    alt('param-count', 'In the 11,897-parameter model (27 characters, 10 numbers per embedding, 3 of context, 200 hidden), which part is biggest?',
+      ['W1, the hidden layer weights: 30 × 200 = 6,000', 'C, the embedding table: 270', 'b1: 200', 'b2: 27'],
+      'Weight matrices hold most parameters; biases and the small embedding table are tiny next to them.'),
+    alt('minibatch', 'Compared with the gradient of the whole dataset, the gradient of one minibatch is…',
+      ['A noisy estimate: close, but a little different for every batch', 'Always exactly the same', 'Always zero', 'Always much larger'],
+      'A random [[minibatch]] samples the data, so its gradient wobbles around the full one.'),
+    alt('data-split', 'What is the dev set for?',
+      ['Choosing settings such as hidden size and learning rate, without touching the test set', 'Training the weights', 'Making the training set bigger', 'Nothing: it is a copy of the test set'],
+      'The [[dev set]] guides your choices; the test set stays untouched for one honest final number.'),
+  ],
+  'nn-training-health': [
+    alt('initial-loss', 'The first loss is 27 instead of about 3.3. What is the usual fix?',
+      ['Start the output layer’s weights small and its biases at 0', 'Raise the learning rate', 'Add more training data', 'Train for longer'],
+      'Big starting logits make the model confidently wrong. Small output weights make it start unsure.'),
+    alt('saturation', 'What is a dead neuron?',
+      ['A tanh unit stuck at −1 or 1 for every example, so no gradient flows through it', 'A neuron with a weight of exactly 0', 'A neuron in the output layer', 'A neuron that was deleted'],
+      'A [[dead neuron]] has local derivative about 0 everywhere, so its weights never change.'),
+    alt('init-scale', 'Without scaling, why are the sums of a neuron with many inputs so large?',
+      ['Many random products add up, so the spread grows with the square root of the number of inputs', 'Python adds numbers wrongly', 'tanh makes them larger', 'The biases are too big'],
+      'With 100 inputs the sum spreads about √100 = 10 times wider than one input.'),
+    alt('batchnorm', 'At inference time with one example, what does batch norm use for the mean and variance?',
+      ['The running averages saved during training', 'The values of that one example', 'Always 0 and 1', 'A new random batch'],
+      'One example has no batch to average over, so the layer uses the statistics it kept while training.'),
+    alt('gradient-check', 'Why use (f(x + h) − f(x − h)) / 2h for a gradient check?',
+      ['The centered difference is much more accurate than the one-sided nudge', 'It is the only way that works in Python', 'It avoids calling f', 'It gives the second derivative'],
+      'The centered version cancels most of the error that the one-sided slope has.'),
+    alt('hierarchy', 'If you merge neighbours in pairs, WaveNet style, how many layers does a context of 16 characters need?',
+      ['4', '16', '8', '2'],
+      '16 → 8 → 4 → 2 → 1: four merge steps, log₂(16).'),
   ],
 }

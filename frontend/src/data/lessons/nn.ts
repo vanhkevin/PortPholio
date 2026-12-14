@@ -456,4 +456,425 @@ def avg_nll(word, probs):
       { label: 'Wikipedia: Cross-entropy', url: 'https://en.wikipedia.org/wiki/Cross-entropy' },
     ],
   },
+  {
+    id: 'nn-mlp',
+    title: 'A neural network with more context',
+    summary:
+      'Give the name model a memory of three characters instead of one. Each character becomes a small learned vector (an embedding), a hidden layer mixes them, and training runs on random minibatches with a proper train, dev and test split. This is the model from Bengio et al. (2003), as built in makemore part 2.',
+    minutes: 60,
+    videos: [{ label: 'Andrej Karpathy: Building makemore part 2 (MLP)', url: 'https://www.youtube.com/watch?v=TCH_1BHY58I' }],
+    blocks: [
+      {
+        type: 'text',
+        md: md(
+          '## Looking further back',
+          'The bigram model sees one character, so it cannot know that "em" often goes on to "ma". A count table for three characters of context would need 27 × 27 × 27 = 19,683 rows, and most of them would stay empty. A neural network shares what it learns between similar contexts instead. First we turn every name into examples: the last three characters, then the character that comes next. The number of characters the model looks at is its [[context window|context]].',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-context',
+        caption: 'One name gives one example per character, plus one for the end. The window slides one step each time.',
+        code: `context = "..."
+for ch in "emma" + ".":
+    print(context, "->", ch)
+    context = context[1:] + ch
+# ... -> e
+# ..e -> m
+# .em -> m
+# emm -> a
+# mma -> .`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Embeddings',
+          'Each character gets a short list of numbers, its [[embedding]], stored as one row of a table `C`. At the start the numbers are random; training moves them like any other weight. Characters that behave alike, such as the vowels, end up with similar rows, so what the model learns about one helps the others. Looking up a row is the same as multiplying a one-hot vector by `C`, only faster.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-embed',
+        caption: 'Four characters with 2 numbers each. The input of the network is the three embeddings side by side.',
+        code: `CHARS = ".aem"
+C = [[0.1, -0.4], [0.9, 0.2], [-0.3, 0.8], [0.5, 0.5]]
+
+def embed(ch):
+    return C[CHARS.index(ch)]
+
+print(embed("e"))                       # [-0.3, 0.8]
+one_hot = [1 if c == "e" else 0 for c in CHARS]
+print([sum(o * row[j] for o, row in zip(one_hot, C)) for j in range(2)])   # [-0.3, 0.8]
+print(embed(".") + embed("e") + embed("m"))   # [0.1, -0.4, -0.3, 0.8, 0.5, 0.5]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## The hidden layer',
+          'The joined embeddings go into a [[hidden layer]]: many neurons, each with its own weights, followed by `tanh`. The output layer then turns the hidden values into one logit per character, softmax turns the logits into probabilities, and the loss is the negative log likelihood, exactly as before. The whole network is still just add, multiply and tanh, so backpropagation trains every weight, the table `C` included.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-forward',
+        caption: 'A tiny model: 2 characters of context, 2 numbers per character, 2 hidden neurons, 4 possible next characters.',
+        code: `import math
+
+CHARS = ".aem"
+C = [[0.1, -0.4], [0.9, 0.2], [-0.3, 0.8], [0.5, 0.5]]
+W1 = [[0.5, -0.2], [0.3, 0.8], [-0.6, 0.1], [0.2, 0.4]]   # 4 inputs -> 2 hidden
+b1 = [0.0, 0.1]
+W2 = [[1.0, -0.5, 0.3, 0.2], [-0.4, 0.6, 0.9, -1.0]]      # 2 hidden -> 4 logits
+b2 = [0.0, 0.0, 0.0, 0.0]
+
+def forward(context):
+    x = [v for ch in context for v in C[CHARS.index(ch)]]
+    h = [math.tanh(sum(x[i] * W1[i][j] for i in range(len(x))) + b1[j]) for j in range(len(b1))]
+    logits = [sum(h[j] * W2[j][k] for j in range(len(h))) + b2[k] for k in range(len(b2))]
+    exps = [math.exp(z) for z in logits]
+    return [e / sum(exps) for e in exps]
+
+probs = forward(".e")
+print([round(p, 3) for p in probs])                   # [0.296, 0.209, 0.262, 0.232]
+print(round(-math.log(probs[CHARS.index("m")]), 3))   # 1.459  (the loss if "m" comes next)`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Counting parameters',
+          'Every number the network learns is a parameter. Knowing how to count them tells you how big a model is and where its size comes from. In makemore part 2 there are 27 characters, 10 numbers per embedding, 3 characters of context and 200 hidden neurons.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-params',
+        caption: 'The first layer takes 3 × 10 = 30 inputs. Most parameters sit in the two weight matrices.',
+        code: `vocab, emb, block, hidden = 27, 10, 3, 200
+sizes = {"C": vocab * emb, "W1": block * emb * hidden, "b1": hidden, "W2": hidden * vocab, "b2": vocab}
+print(sizes)                  # {'C': 270, 'W1': 6000, 'b1': 200, 'W2': 5400, 'b2': 27}
+print(sum(sizes.values()))    # 11897`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Minibatches',
+          'The names dataset gives about 228,000 examples. Running all of them before every single step is slow. Instead each step uses a random [[minibatch]] of, say, 32 examples. Its gradient is noisy, but it points roughly the right way, and you can take thousands of cheap steps in the time of a few exact ones.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-minibatch',
+        caption: 'The gradient of the loss for w in y = 2x: the full data says −1.35, two random batches of 32 say about the same.',
+        code: `import random
+
+rng = random.Random(0)
+xs = [rng.uniform(-1, 1) for _ in range(1000)]
+ys = [2 * x for x in xs]
+w = 0.0
+
+def grad(idx):
+    return sum(2 * (w * xs[i] - ys[i]) * xs[i] for i in idx) / len(idx)
+
+print(round(grad(range(1000)), 2))                    # -1.35
+print(round(grad(rng.sample(range(1000), 32)), 2))    # -1.16
+print(round(grad(rng.sample(range(1000), 32)), 2))    # -1.04`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Train, dev and test',
+          'A big enough network can memorise its training names, which is [[overfitting]]: a low training loss that says nothing about new names. So split the data, usually 80 / 10 / 10. Train on the first part, use the [[dev set]] to choose settings such as the embedding size, the hidden size and the learning rate, and look at the test set only once at the end.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-split',
+        caption: 'The 32,033 names of makemore, shuffled once and cut into three parts.',
+        code: `n = 32033
+n1, n2 = int(0.8 * n), int(0.9 * n)
+print(n1, n2 - n1, n - n2)   # 25626 3203 3204`,
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        md: 'Read the two losses together. Training loss far below dev loss: the model memorises, so make it smaller or give it more data. Both about the same and still high: the model is too small to learn more, so make it bigger. If you pick settings by looking at the **test** loss, it stops being an honest measure.',
+      },
+      {
+        type: 'callout',
+        tone: 'compare',
+        md: 'In other languages and libraries: in PyTorch the lookup is one line, `C[X]`, for a whole batch at once (or `nn.Embedding`), `torch.randint` picks the minibatch, and `F.cross_entropy` does softmax plus the loss. Karpathy’s version reaches a dev loss of about 2.2, against about 2.45 for the bigram counts. Plain Python loops, like here, show every step but are far too slow for 228,000 examples.',
+      },
+      {
+        type: 'callout',
+        tone: 'interview',
+        md: '“What is an embedding, and why use one?” It is a learned vector for each token, stored as a row of a table. It replaces a huge sparse one-hot input with a small dense one, and because similar tokens end up with similar vectors, what the model learns about one token carries over to the others. LLMs start with exactly this table.',
+      },
+      {
+        type: 'exercise',
+        id: 'nn-ex-context',
+        title: 'Build the dataset',
+        prompt: 'Return a list of `(context, next_char)` pairs for all `words`. The context is the last `block` characters as a string, starting as `block` dots; every word ends with `.`.',
+        starter: `def build_dataset(words, block):
+    # your code here
+    pass`,
+        tests: `assert build_dataset(["ab"], 2) == [("..", "a"), (".a", "b"), ("ab", ".")]
+assert build_dataset(["a", "b"], 1) == [(".", "a"), ("a", "."), (".", "b"), ("b", ".")]
+assert build_dataset([], 3) == []`,
+        hint: 'For each word set `context = "." * block`, loop over `w + "."`, append the pair, then slide: `context = context[1:] + ch`.',
+        solution: `def build_dataset(words, block):
+    pairs = []
+    for w in words:
+        context = "." * block
+        for ch in w + ".":
+            pairs.append((context, ch))
+            context = context[1:] + ch
+    return pairs`,
+      },
+      {
+        type: 'exercise',
+        id: 'nn-ex-params',
+        title: 'Count the parameters',
+        prompt: 'Return the number of parameters of the model in this lesson: an embedding table, a hidden layer with weights and biases, and an output layer with weights and biases.',
+        starter: `def count_params(vocab, emb, block, hidden):
+    # your code here
+    pass`,
+        tests: `assert count_params(27, 10, 3, 200) == 11897
+assert count_params(27, 2, 3, 100) == 3481
+assert count_params(4, 2, 2, 2) == 30`,
+        hint: '`C` is vocab × emb, `W1` is (block × emb) × hidden, `b1` is hidden, `W2` is hidden × vocab, `b2` is vocab.',
+        solution: `def count_params(vocab, emb, block, hidden):
+    return vocab * emb + block * emb * hidden + hidden + hidden * vocab + vocab`,
+      },
+      {
+        type: 'quiz',
+        items: [
+          { question: 'Why not just count every 3-character context, like the bigram table?', answer: 'The table would have 19,683 rows, most never seen. A network with embeddings shares what it learns between similar contexts.' },
+          { question: 'Training loss 1.9, dev loss 2.6. What is going on?', answer: 'Overfitting: the model memorises the training names. Make it smaller, add data, or stop earlier.' },
+        ],
+      },
+    ],
+    furtherReading: [
+      { label: 'Lecture notebook: makemore part 2 (MLP)', url: `${ZERO_TO_HERO}/blob/master/lectures/makemore/makemore_part2_mlp.ipynb` },
+      { label: 'Bengio et al. (2003): A Neural Probabilistic Language Model', url: 'https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf' },
+      { label: 'Wikipedia: Training, validation and test data sets', url: 'https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets' },
+    ],
+  },
+  {
+    id: 'nn-training-health',
+    title: 'Keeping training healthy',
+    summary:
+      'Why deeper networks often refuse to train, and the checks that catch it early: the loss at step 0, saturated tanh units, the scale of the first weights, batch normalization and gradient checking. Ends with the WaveNet idea of growing the context step by step. Based on makemore parts 3 to 5.',
+    minutes: 60,
+    videos: [
+      { label: 'Andrej Karpathy: Activations, gradients and BatchNorm (makemore part 3)', url: 'https://www.youtube.com/watch?v=P6sfmUTpUmc' },
+      { label: 'Andrej Karpathy: Becoming a backprop ninja (makemore part 4)', url: 'https://www.youtube.com/watch?v=q8SA3rM6ckI' },
+      { label: 'Andrej Karpathy: Building a WaveNet (makemore part 5)', url: 'https://www.youtube.com/watch?v=t3YJ5hKiMQ0' },
+    ],
+    blocks: [
+      {
+        type: 'text',
+        md: md(
+          '## Check the loss at step 0',
+          'Before training, the model knows nothing, so it should give each of the 27 characters about the same probability. Its loss should then be close to log(27) ≈ 3.30. If the first loss is much higher, the output layer is confidently wrong, and the first thousand steps are wasted just undoing that. The fix: start the output weights small and its biases at 0.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-init-loss',
+        caption: 'Equal logits give the expected 3.296. One big logit on a wrong character costs about 10.',
+        code: `import math
+
+def loss(logits, target):
+    exps = [math.exp(z) for z in logits]
+    return round(-math.log(exps[target] / sum(exps)), 3)
+
+print(loss([0.0] * 27, 5))     # 3.296
+sure_and_wrong = [0.0] * 27
+sure_and_wrong[3] = 10.0
+print(loss(sure_and_wrong, 5))   # 10.001`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Saturated tanh',
+          'When the input of `tanh` is large, its output sticks at −1 or 1. Its local derivative, `1 − t²`, is then almost 0, so almost no gradient flows back through that neuron and its weights stop learning. A neuron that is stuck like this for every example is a [[dead neuron]].',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-saturation',
+        caption: 'At x = 5 the neuron passes on 0.02% of the gradient.',
+        code: `import math
+
+for x in [0.5, 2.0, 5.0]:
+    t = math.tanh(x)
+    print(x, round(t, 4), round(1 - t * t, 4))
+# 0.5 0.4621 0.7864
+# 2.0 0.964 0.0707
+# 5.0 0.9999 0.0002`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Scale the first weights',
+          'A neuron adds up many inputs times weights. With 100 random inputs and random weights, the sum spreads about 10 times wider than one input, which pushes tanh into the flat parts. Dividing the starting weights by the square root of the number of inputs (the fan-in) keeps the spread near 1. This is Kaiming initialisation; for `tanh` it also multiplies by a small gain of 5/3.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-init-scale',
+        caption: 'The standard deviation of the sum, over 2,000 tries: about 10 without scaling, about 1 with it.',
+        code: `import math
+import random
+import statistics
+
+rng = random.Random(1)
+fan_in = 100
+
+def preact(scale):
+    xs = [rng.gauss(0, 1) for _ in range(fan_in)]
+    ws = [rng.gauss(0, 1) * scale for _ in range(fan_in)]
+    return sum(x * w for x, w in zip(xs, ws))
+
+print(round(statistics.pstdev([preact(1.0) for _ in range(2000)]), 1))                     # 10.2
+print(round(statistics.pstdev([preact(1 / math.sqrt(fan_in)) for _ in range(2000)]), 1))   # 1.0`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Batch normalization',
+          'Getting every scale right by hand is fragile in a deep network. [[batch normalization|Batch normalization]] does it during training: for each neuron, take its values over the minibatch, subtract their mean and divide by their standard deviation. Two learned numbers, `gamma` and `beta`, then scale and shift the result, so the network can still choose a different spread.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-batchnorm',
+        caption: 'One neuron over a batch of 4. After normalising: mean 0 and spread 1. The small 1e-5 avoids dividing by 0.',
+        code: `import math
+
+batch = [2.0, 4.0, 6.0, 8.0]
+mean = sum(batch) / len(batch)
+var = sum((x - mean) ** 2 for x in batch) / len(batch)
+normed = [(x - mean) / math.sqrt(var + 1e-5) for x in batch]
+print(mean, var)                           # 5.0 5.0
+print([round(v, 3) for v in normed])       # [-1.342, -0.447, 0.447, 1.342]
+
+gamma, beta = 2.0, 0.5
+print([round(gamma * v + beta, 3) for v in normed])   # [-2.183, -0.394, 1.394, 3.183]`,
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        md: 'At inference time there is often only one example, so there is no batch to average over. Batch norm therefore keeps a running mean and variance during training and uses those later; forgetting to switch (`model.eval()` in PyTorch) is a classic bug. Also, a bias right before batch norm does nothing: subtracting the mean removes it.',
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Check your gradients',
+          'In makemore part 4 Karpathy writes the whole backward pass by hand, without autograd. One wrong local derivative and training silently gets worse. A [[gradient check]] catches it: compare your formula with a numeric slope. The centered version, `(f(x + h) − f(x − h)) / 2h`, is much more accurate than the one-sided nudge.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-gradcheck',
+        caption: 'd/dw tanh(w·x) = (1 − t²)·x. The right formula matches the numeric slope; a wrong one is far off.',
+        code: `import math
+
+def f(w, x=1.5):
+    return math.tanh(w * x)
+
+w = 0.4
+t = f(w)
+analytic = (1 - t * t) * 1.5
+h = 1e-6
+numeric = (f(w + h) - f(w - h)) / (2 * h)
+print(round(analytic, 6), round(numeric, 6), abs(analytic - numeric) < 1e-6)   # 1.067367 1.067367 True
+
+wrong = (1 - t) * 1.5
+print(round(wrong, 6))   # 0.694426`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Grow the context slowly',
+          'With a longer context, say 8 characters, squashing all of them into one hidden layer at once loses detail. The WaveNet idea is to merge neighbours in steps: pairs first, then pairs of pairs. 8 characters need 3 layers (8 → 4 → 2 → 1), and each layer only has to combine two small pieces.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-hierarchy',
+        caption: 'The letters stand for the embeddings of 8 context characters.',
+        code: `def merge(parts):
+    return [parts[i] + parts[i + 1] for i in range(0, len(parts), 2)]
+
+level = list("abcdefgh")
+while len(level) > 1:
+    level = merge(level)
+    print(level)
+# ['ab', 'cd', 'ef', 'gh']
+# ['abcd', 'efgh']
+# ['abcdefgh']`,
+      },
+      {
+        type: 'callout',
+        tone: 'compare',
+        md: 'In other languages and libraries: PyTorch has `torch.nn.init.kaiming_normal_`, `nn.BatchNorm1d` and `torch.autograd.gradcheck`. Transformers mostly use LayerNorm instead of batch norm: it normalises over the features of one example, so it works the same with a batch of 1 and needs no running averages. Keras and JAX (Flax) offer the same layers.',
+      },
+      {
+        type: 'callout',
+        tone: 'interview',
+        md: '“Your network will not train. What do you check?” The loss at step 0 against log(number of classes). The spread of activations and how many tanh units sit at ±1. The scale of the first weights (fan-in). Gradients with a gradient check if the backward pass is hand written. Then the learning rate, and normalisation layers for deep networks.',
+      },
+      {
+        type: 'exercise',
+        id: 'nn-ex-normalize',
+        title: 'Normalise a batch',
+        prompt: 'Return the values of `batch` with the mean subtracted and divided by `sqrt(variance + eps)`, each rounded to 3 decimals. Use the population variance (divide by the number of values).',
+        starter: `import math
+
+def normalize(batch, eps=1e-5):
+    # your code here
+    pass`,
+        tests: `assert normalize([2.0, 4.0, 6.0, 8.0]) == [-1.342, -0.447, 0.447, 1.342]
+assert normalize([1.0, 3.0]) == [-1.0, 1.0]
+assert normalize([5.0, 5.0]) == [0.0, 0.0]`,
+        hint: 'First the mean, then `var = sum((x - mean) ** 2 for x in batch) / len(batch)`, then one list comprehension.',
+        solution: `import math
+
+def normalize(batch, eps=1e-5):
+    mean = sum(batch) / len(batch)
+    var = sum((x - mean) ** 2 for x in batch) / len(batch)
+    return [round((x - mean) / math.sqrt(var + eps), 3) for x in batch]`,
+      },
+      {
+        type: 'exercise',
+        id: 'nn-ex-gradcheck',
+        title: 'Gradient check',
+        prompt: 'Return `True` if the formula `df(x)` agrees with the centered numeric slope of `f` at `x` to within `tol`, else `False`.',
+        starter: `def grad_ok(f, df, x, h=1e-5, tol=1e-4):
+    # your code here
+    pass`,
+        tests: `import math
+assert grad_ok(lambda x: x ** 3, lambda x: 3 * x ** 2, 2.0)
+assert not grad_ok(lambda x: x ** 3, lambda x: 2 * x ** 2, 2.0)
+assert grad_ok(math.tanh, lambda x: 1 - math.tanh(x) ** 2, 0.7)`,
+        hint: '`numeric = (f(x + h) - f(x - h)) / (2 * h)`, then compare `abs(numeric - df(x))` with `tol`.',
+        solution: `def grad_ok(f, df, x, h=1e-5, tol=1e-4):
+    numeric = (f(x + h) - f(x - h)) / (2 * h)
+    return abs(numeric - df(x)) < tol`,
+      },
+      {
+        type: 'quiz',
+        items: [
+          { question: 'A fresh 27-class model starts with a loss of 25. Is that fine?', answer: 'No. It should start near log(27) ≈ 3.3. The output layer is confidently wrong: start its weights small and its biases at 0.' },
+          { question: 'Why does a tanh unit stuck at 1 stop learning?', answer: 'Its local derivative 1 − t² is about 0, so almost no gradient reaches the weights before it.' },
+        ],
+      },
+    ],
+    furtherReading: [
+      { label: 'Lecture notebook: makemore part 3 (BatchNorm)', url: `${ZERO_TO_HERO}/blob/master/lectures/makemore/makemore_part3_bn.ipynb` },
+      { label: 'Ioffe and Szegedy (2015): Batch Normalization', url: 'https://arxiv.org/abs/1502.03167' },
+      { label: 'van den Oord et al. (2016): WaveNet', url: 'https://arxiv.org/abs/1609.03499' },
+    ],
+  },
 ]

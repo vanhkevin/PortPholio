@@ -722,6 +722,9 @@ const weekSpecs: WeekSpec[] = [
       task('career', 'Pick the next issue', link('Good First Issue', LINKS.goodFirstIssue)),
       task('career', 'Open PR #2'),
       task('career', 'Follow up on both PRs until merged'),
+      // Appended last, so the PR tasks above keep their dates (and ids).
+      lessonTask(lessonById(NN_LESSONS, 'nn-mlp'), 'ai'),
+      lessonTask(lessonById(NN_LESSONS, 'nn-training-health'), 'ai'),
     ],
     sunday: [askClaude('sd', 'Mock interview: 45-minute system design with Claude')],
   },

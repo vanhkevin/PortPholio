@@ -165,3 +165,171 @@ export const NN_BIGRAM_TEST_VI: TestVi = {
   },
   primers: {},
 }
+
+export const NN_MLP_TEST_VI: TestVi = {
+  choice: {
+    context: {
+      question: 'Với ngữ cảnh 3 ký tự, tên "ava" cho bao nhiêu ví dụ train?',
+      options: ['4: một cho mỗi ký tự và một cho điểm kết thúc', '3', '5', '1'],
+      explain: 'Mỗi ký tự của "ava." làm đích đúng một lần: "..." → a, "..a" → v, ".av" → a, "ava" → ".".',
+    },
+    'context-b': {
+      options: ['ab', '..', '.a', 'b.'],
+      explain: 'Mỗi lần, cửa sổ bỏ ký tự đầu và thêm ký tự mới vào cuối.',
+    },
+    embedding: {
+      question: 'Bảng C trong model này là gì?',
+      options: ['Một bảng học được, mỗi ký tự một dòng số ngắn', 'Số đếm của mọi cặp', 'Một bảng one-hot cố định không bao giờ đổi', 'Danh sách tên dùng để train'],
+      explain: 'C chứa một [[embedding]] cho mỗi ký tự. Các số của nó bắt đầu ngẫu nhiên và được train như mọi weight khác.',
+    },
+    'embedding-b': {
+      question: 'Vì sao embedding giúp được với một ngữ cảnh model chưa từng thấy?',
+      options: ['Các ký tự giống nhau có vector giống nhau, nên ngữ cảnh mới trông giống những cái model đã biết', 'Embedding lưu mọi ngữ cảnh từng gặp', 'Chúng làm model bỏ qua ngữ cảnh', 'Chúng thay thế hàm loss'],
+      explain: 'Vì các token giống nhau có [[embedding]] giống nhau, điều học được truyền từ token này sang token kia.',
+    },
+    'hidden-layer': {
+      question: 'Ngữ cảnh là 3 ký tự và mỗi embedding có 10 số. Hidden layer nhận bao nhiêu input?',
+      options: ['30', '13', '10', '3'],
+      explain: 'Ba embedding được ghép cạnh nhau: 3 × 10 = 30 số.',
+    },
+    'hidden-layer-b': {
+      question: 'Mỗi neuron của hidden layer tính gì?',
+      options: ['Tổng có trọng số của mọi input cộng một bias, rồi qua tanh', 'Số đếm của một cặp ký tự', 'Softmax của các input', 'Trung bình của các embedding'],
+      explain: 'Một [[hidden layer]] là nhiều neuron song song, mỗi neuron cùng một kiểu tổng có trọng số rồi tanh.',
+    },
+    'param-count': {
+      question: 'Hidden layer có 200 neuron và có 27 ký tự. W2 có bao nhiêu weight (không tính b2)?',
+      options: ['5,400', '227', '200', '27'],
+      explain: 'W2 nối mỗi neuron ẩn với mỗi logit output: 200 × 27.',
+    },
+    'param-count-b': {
+      question: 'Trong model 11.897 tham số (27 ký tự, 10 số mỗi embedding, ngữ cảnh 3, 200 neuron ẩn), phần nào lớn nhất?',
+      options: ['W1, weight của hidden layer: 30 × 200 = 6.000', 'C, bảng embedding: 270', 'b1: 200', 'b2: 27'],
+      explain: 'Các ma trận weight chứa phần lớn tham số; bias và bảng embedding nhỏ thì không đáng kể bên cạnh chúng.',
+    },
+    minibatch: {
+      question: 'Vì sao mỗi bước train trên minibatch ngẫu nhiên 32 ví dụ thay vì cả 228.000 ví dụ?',
+      options: ['Mỗi bước rẻ hơn rất nhiều, và gradient hơi nhiễu vẫn chỉ về gần đúng hướng', 'Minibatch cho gradient chính xác tuyệt đối', 'Toàn bộ dữ liệu không vừa trong list Python', 'Minibatch bỏ được nhu cầu có loss'],
+      explain: 'Gradient của một [[minibatch]] là một ước lượng. Nhiều bước rẻ, hơi nhiễu thắng vài bước chính xác.',
+    },
+    'minibatch-b': {
+      question: 'So với gradient của cả bộ dữ liệu, gradient của một minibatch là…',
+      options: ['Một ước lượng hơi nhiễu: gần đúng, nhưng mỗi batch lệch một chút khác nhau', 'Lúc nào cũng y hệt', 'Lúc nào cũng bằng 0', 'Lúc nào cũng lớn hơn nhiều'],
+      explain: 'Một [[minibatch]] ngẫu nhiên lấy mẫu dữ liệu, nên gradient của nó dao động quanh gradient đầy đủ.',
+    },
+    'data-split': {
+      question: 'Training loss 2,3 và dev loss 2,3, cả hai vẫn còn cao. Bạn nên thử gì trước?',
+      options: ['Một model lớn hơn: nó không học thuộc, nó quá nhỏ để học thêm', 'Một model nhỏ hơn', 'Train trên tập test', 'Dừng train ngay'],
+      explain: 'Hai loss không chênh nhau nghĩa là không có [[overfitting]]. Model thiếu sức chứa, nên hãy cho nó lớn hơn.',
+    },
+    'data-split-b': {
+      question: 'Dev set dùng để làm gì?',
+      options: ['Chọn các thiết lập như hidden size và learning rate, mà không đụng tới tập test', 'Train các weight', 'Làm tập train lớn hơn', 'Không làm gì: nó là bản sao của tập test'],
+      explain: '[[dev set|Dev set]] dẫn đường cho các lựa chọn của bạn; tập test để nguyên cho một con số cuối cùng trung thực.',
+    },
+  },
+  code: {
+    'nn-mlp-loss': {
+      title: 'Một lượt forward của MLP',
+      prompt: 'Ghép embedding của các ký tự trong `context` (các dòng của `C`, theo thứ tự của `chars`), áp hidden layer `tanh(x · W1 + b1)`, rồi output layer `h · W2 + b2` để được logits. Trả về negative log likelihood của `target`, làm tròn 3 chữ số thập phân. `W1[i][j]` là weight từ input `i` tới neuron ẩn `j`; `W2[j][k]` từ neuron ẩn `j` tới logit `k`.',
+      hint: '`x = [v for ch in context for v in C[chars.index(ch)]]`. Rồi `h[j] = tanh(sum(x[i] * W1[i][j]) + b1[j])` và `logits[k] = sum(h[j] * W2[j][k]) + b2[k]`. Kết thúc bằng softmax và `-log`.',
+    },
+  },
+  explain: {
+    'nn-mlp-explain': {
+      question: 'Hãy giải thích model ngôn ngữ MLP đoán ký tự tiếp theo từ ba ký tự gần nhất thế nào, và vì sao nó làm tốt hơn một bảng đếm.',
+      points: [
+        'Mỗi ký tự trong 3 ký tự ngữ cảnh được tra trong một bảng embedding học được, và các vector được ghép lại',
+        'Một hidden layer (weight, bias, tanh) trộn chúng, và một output layer cho một logit cho mỗi ký tự',
+        'Softmax biến logits thành xác suất; train hạ negative log likelihood bằng backpropagation trên các minibatch',
+        'Một bảng đếm cho 3 ký tự sẽ cần 27³ dòng, phần lớn trống',
+        'Ký tự giống nhau có embedding giống nhau, nên network khái quát được cho ngữ cảnh chưa từng gặp y hệt',
+      ],
+      answer: 'Model lấy ba ký tự gần nhất và tra từng ký tự trong một bảng embedding học được, nên mỗi ký tự thành một vector ngắn; ba vector được ghép thành một input. Một hidden layer có weight, bias và tanh trộn chúng lại, và một output layer cho một logit cho mỗi ký tự có thể đi tiếp. Softmax biến logits thành xác suất, và việc train hạ negative log likelihood của ký tự tiếp theo thật bằng backpropagation và gradient descent trên các minibatch ngẫu nhiên. Một bảng đếm với ngữ cảnh ba ký tự sẽ cần 27 mũ 3, khoảng 20.000 dòng, và phần lớn không bao giờ gặp, nên nó chẳng nói được gì về ngữ cảnh mới. Network thì chia sẻ điều nó học: các ký tự giống nhau có embedding giống nhau, nên một ngữ cảnh chưa từng gặp y hệt vẫn được đoán hợp lý. Vì thế nó đạt dev loss thấp hơn rõ so với bigram đếm.',
+    },
+  },
+  primers: {},
+}
+
+export const NN_TRAINING_HEALTH_TEST_VI: TestVi = {
+  choice: {
+    'initial-loss': {
+      question: 'Một model mới chọn giữa 10 lớp và chưa biết gì. Ở bước 0 bạn chờ loss khoảng bao nhiêu?',
+      options: ['Khoảng log(10) ≈ 2,3', 'Khoảng 0', 'Khoảng 10', 'Khoảng 0,1'],
+      explain: 'Một model chưa chắc chắn cho mỗi lớp khoảng 1/10, nên loss là −log(1/10) = log(10).',
+    },
+    'initial-loss-b': {
+      question: 'Loss đầu tiên là 27 thay vì khoảng 3,3. Cách sửa thường dùng là gì?',
+      options: ['Khởi tạo weight của output layer nhỏ và bias bằng 0', 'Tăng learning rate', 'Thêm dữ liệu train', 'Train lâu hơn'],
+      explain: 'Logits ban đầu lớn làm model sai một cách tự tin. Weight output nhỏ làm nó bắt đầu ở trạng thái chưa chắc chắn.',
+    },
+    saturation: {
+      options: ['0.01', '0.995', '1.0', '0.0'],
+      explain: 'tanh(3) ≈ 0,995, nên đạo hàm cục bộ 1 − t² chỉ khoảng 0,01: rất ít gradient đi qua được.',
+    },
+    'saturation-b': {
+      question: 'Dead neuron là gì?',
+      options: ['Một tanh bị kẹt ở −1 hoặc 1 với mọi ví dụ, nên không có gradient đi qua nó', 'Một neuron có weight đúng bằng 0', 'Một neuron trong output layer', 'Một neuron đã bị xóa'],
+      explain: 'Một [[dead neuron]] có đạo hàm cục bộ gần 0 ở mọi nơi, nên weight của nó không bao giờ đổi.',
+    },
+    'init-scale': {
+      question: 'Một neuron có 400 input. Bạn chia weight ngẫu nhiên ban đầu của nó cho bao nhiêu (trước hệ số của tanh)?',
+      options: ['20, căn bậc hai của 400', '400', '2', 'Không chia: weight ngẫu nhiên là ổn'],
+      explain: 'Chia cho căn bậc hai của fan-in giữ độ trải của tổng gần 1.',
+    },
+    'init-scale-b': {
+      question: 'Nếu không co lại, vì sao tổng của một neuron nhiều input lại lớn như vậy?',
+      options: ['Nhiều tích ngẫu nhiên cộng dồn, nên độ trải tăng theo căn bậc hai của số input', 'Python cộng số sai', 'tanh làm chúng lớn lên', 'Bias quá lớn'],
+      explain: 'Với 100 input, tổng trải rộng gấp khoảng √100 = 10 lần một input.',
+    },
+    batchnorm: {
+      options: ['[-1.0, 0.0, 1.0]', '[1.0, 2.0, 3.0]', '[0.0, 0.0, 0.0]', '[-2.0, 0.0, 2.0]'],
+      explain: '[[batch normalization|Batch normalization]] bắt đầu bằng việc trừ mean của batch, ở đây là 2.0.',
+    },
+    'batchnorm-b': {
+      question: 'Lúc inference với một ví dụ, batch norm dùng gì làm mean và variance?',
+      options: ['Các trung bình chạy dần đã lưu trong lúc train', 'Giá trị của chính ví dụ đó', 'Luôn là 0 và 1', 'Một batch ngẫu nhiên mới'],
+      explain: 'Một ví dụ thì không có batch để lấy trung bình, nên layer dùng thống kê nó đã giữ khi train.',
+    },
+    'gradient-check': {
+      question: 'Gradient bạn tự viết ra 0,69, nhưng độ dốc tính số ra 1,07. Bạn kết luận gì?',
+      options: ['Công thức backward có lỗi', 'Độ dốc tính số lúc nào cũng sai', 'Learning rate quá cao', 'Mọi thứ ổn: chỉ cần cùng dấu'],
+      explain: '[[gradient check|Gradient check]] so hai con số này. Lệch lớn như vậy nghĩa là có một đạo hàm cục bộ sai.',
+    },
+    'gradient-check-b': {
+      question: 'Vì sao dùng (f(x + h) − f(x − h)) / 2h cho gradient check?',
+      options: ['Hiệu đối xứng chính xác hơn nhiều so với cú nhích một phía', 'Đó là cách duy nhất chạy được trong Python', 'Nó không cần gọi f', 'Nó cho đạo hàm bậc hai'],
+      explain: 'Bản đối xứng triệt tiêu phần lớn sai số mà độ dốc một phía mắc phải.',
+    },
+    hierarchy: {
+      options: ["['ab', 'cd']", "['abcd']", "['a', 'b', 'c', 'd']", "['ab', 'bc', 'cd']"],
+      explain: 'Một bước gộp ghép các phần cạnh nhau thành cặp, nên 4 mảnh thành 2.',
+    },
+    'hierarchy-b': {
+      question: 'Nếu gộp các phần cạnh nhau theo cặp, kiểu WaveNet, ngữ cảnh 16 ký tự cần bao nhiêu layer?',
+      options: ['4', '16', '8', '2'],
+      explain: '16 → 8 → 4 → 2 → 1: bốn bước gộp, log₂(16).',
+    },
+  },
+  code: {
+    'nn-batchnorm-layer': {
+      title: 'Một layer batch norm',
+      prompt: '`rows` là một minibatch: mỗi ví dụ là một list giá trị feature. Chuẩn hóa mỗi feature (cột) trên cả batch: trừ mean của nó, chia cho `sqrt(variance + eps)` (population variance), rồi nhân với `gamma[j]` và cộng `beta[j]`. Trả về các dòng mới, mỗi giá trị làm tròn 3 chữ số thập phân.',
+      hint: 'Làm từng cột một: `col = [r[j] for r in rows]`, tính mean và variance của nó, rồi ghi từng giá trị đã chuẩn hóa vào một bảng mới cùng kích thước.',
+    },
+  },
+  explain: {
+    'nn-debug-training': {
+      question: 'Network sâu mới của bạn bắt đầu với loss 20 trên bài toán 27 lớp rồi gần như không giảm. Hãy nói bạn sẽ kiểm tra gì và sửa thế nào.',
+      points: [
+        'So loss đầu tiên với log(27) ≈ 3,3: 20 nghĩa là output layer đang sai một cách tự tin, nên khởi tạo weight nhỏ và bias bằng 0',
+        'Xem các activation ẩn: nhiều tanh ở ±1 là bị bão hòa và gần như không cho gradient đi qua',
+        'Co weight ban đầu theo 1 / sqrt(fan-in) (Kaiming, kèm hệ số của tanh)',
+        'Thêm batch normalization (hoặc LayerNorm) để các layer sâu giữ độ trải khỏe mạnh',
+        'Nếu backward pass tự viết tay, chạy gradient check; sau đó mới chỉnh learning rate',
+      ],
+      answer: 'Trước hết tôi so loss ban đầu với mức của một model chưa chắc chắn: log 27, khoảng 3,3. Loss 20 nghĩa là output layer đang sai một cách tự tin, nên tôi khởi tạo weight của nó nhỏ và bias bằng 0. Tiếp theo tôi xem các hidden layer: nếu nhiều tanh nằm ở âm một hoặc một, chúng đã bão hòa, đạo hàm cục bộ gần 0 và gần như không có gradient chảy ngược, nên các layer đầu gần như không học. Nguyên nhân thường gặp là weight ban đầu quá lớn, nên tôi co chúng theo một chia căn bậc hai của fan-in, tức khởi tạo Kaiming, kèm hệ số 5/3 cho tanh. Với network sâu tôi thêm batch normalization, hoặc LayerNorm, để mỗi layer giữ độ trải khỏe mạnh khi train. Nếu tôi tự viết backward pass, tôi chạy gradient check so với độ dốc tính số. Chỉ sau đó tôi mới chỉnh learning rate.',
+    },
+  },
+  primers: {},
+}

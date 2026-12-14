@@ -161,4 +161,11 @@ export const GLOSSARY_VI: Record<string, [string, string]> = {
   'one-hot': ['một list toàn số 0 với đúng một số 1 ở vị trí của phần tử, cách đơn giản nhất để đưa một category vào network', 'Với 27 ký tự, "e" thành 27 số: tất cả là 0 trừ một số 1 ở vị trí 5.'],
   logits: ['điểm thô model trả ra trước khi được đổi thành xác suất; có thể là bất kỳ số nào', 'Một model trả ra logits [2.0, 1.0, 0.0] cho ba lớp; softmax biến chúng thành [0,67, 0,24, 0,09].'],
   softmax: ['biến một list điểm thành xác suất: lấy exp của từng điểm rồi chia cho tổng', 'Một LLM chạy softmax trên logits của mọi token trong vocabulary, rồi sample ra token tiếp theo.'],
+  'hidden layer': ['một hàng neuron nằm giữa input và output; mỗi neuron lấy tổng có trọng số của mọi input cộng bias rồi qua activation function', 'Trong model tên, 200 neuron ẩn đọc 30 số embedding đã ghép và đưa 200 giá trị tanh sang output layer.'],
+  minibatch: ['một mẫu ngẫu nhiên nhỏ của dữ liệu train dùng cho một bước train, cho gradient rẻ nhưng hơi nhiễu', 'Thay vì cả 228.000 ví dụ, mỗi bước chỉ dùng 32 ví dụ ngẫu nhiên, nên chạy được hàng nghìn bước mỗi phút.'],
+  overfitting: ['model học thuộc dữ liệu train thay vì học quy luật, nên làm kém hơn hẳn trên dữ liệu mới', 'Training loss 1,9 nhưng dev loss 2,6: model nhớ tên trong tập train và lúng túng với tên mới.'],
+  'dev set': ['một phần dữ liệu tách khỏi tập train, dùng để chọn các thiết lập như kích thước model và learning rate; còn gọi là validation set', 'Bạn thử hidden size 100, 200 và 300 rồi giữ cái có dev loss thấp nhất; tập test vẫn để nguyên.'],
+  'dead neuron': ['neuron có activation bị kẹt (tanh ở −1 hoặc 1, ReLU ở 0) với mọi input, nên không có gradient đi qua và nó không bao giờ học', 'Với weight ban đầu lớn gấp 10 lần, một nửa số tanh luôn ra ±1 với mọi tên và weight của chúng không bao giờ đổi.'],
+  'batch normalization': ['một layer chuẩn hóa giá trị của mỗi neuron trên minibatch về mean 0 và độ trải 1, rồi co giãn và dịch bằng hai số học được', 'Thêm batch norm sau mỗi linear layer giúp network 10 layer train được mà không phải chỉnh tay scale của từng weight.'],
+  'gradient check': ['so công thức gradient với độ dốc tính số bằng cách nhích input, để bắt lỗi trong backward pass', 'Công thức của bạn ra 0,69 nhưng (f(x + h) − f(x − h)) / 2h ra 1,07: backward pass có lỗi.'],
 }

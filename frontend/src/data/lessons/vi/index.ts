@@ -25,7 +25,7 @@ import { DSA_TREES_VI } from './dsaTrees'
 import { DSA_TWO_POINTERS_VI } from './dsaTwoPointers'
 import { SD_BASICS_VI } from './sdBasics'
 import { AI_AGENTS_VI, AI_EVALS_VI, AI_LLM_BASICS_VI, AI_PROMPTS_API_VI, AI_RAG_VI } from './ai'
-import { NN_BIGRAM_VI, NN_MICROGRAD_VI } from './nn'
+import { NN_BIGRAM_VI, NN_MICROGRAD_VI, NN_MLP_VI, NN_TRAINING_HEALTH_VI } from './nn'
 import { NET_HTTP_DNS_TEST_VI } from './tests/netHttpDns'
 import { NET_LATENCY_TCP_TEST_VI } from './tests/netLatencyTcp'
 import { NET_UDP_TLS_TEST_VI } from './tests/netUdpTls'
@@ -39,7 +39,7 @@ import { DSA_STACK_TEST_VI } from './tests/dsaStack'
 import { DSA_TREES_TEST_VI } from './tests/dsaTrees'
 import { SD_BASICS_TEST_VI } from './tests/sdBasics'
 import { AI_AGENTS_TEST_VI, AI_EVALS_TEST_VI, AI_LLM_BASICS_TEST_VI, AI_PROMPTS_API_TEST_VI, AI_RAG_TEST_VI } from './tests/ai'
-import { NN_BIGRAM_TEST_VI, NN_MICROGRAD_TEST_VI } from './tests/nn'
+import { NN_BIGRAM_TEST_VI, NN_MICROGRAD_TEST_VI, NN_MLP_TEST_VI, NN_TRAINING_HEALTH_TEST_VI } from './tests/nn'
 
 // Vietnamese lessons by lesson id. A lesson without an entry stays in English.
 const LESSONS_VI: Record<string, LessonVi> = {
@@ -62,6 +62,8 @@ const LESSONS_VI: Record<string, LessonVi> = {
   'ai-agents': AI_AGENTS_VI,
   'nn-micrograd': NN_MICROGRAD_VI,
   'nn-bigram': NN_BIGRAM_VI,
+  'nn-mlp': NN_MLP_VI,
+  'nn-training-health': NN_TRAINING_HEALTH_VI,
 }
 
 // Vietnamese lesson tests by lesson id. A test without an entry stays in English.
@@ -85,6 +87,8 @@ const TESTS_VI: Record<string, TestVi> = {
   'ai-agents': AI_AGENTS_TEST_VI,
   'nn-micrograd': NN_MICROGRAD_TEST_VI,
   'nn-bigram': NN_BIGRAM_TEST_VI,
+  'nn-mlp': NN_MLP_TEST_VI,
+  'nn-training-health': NN_TRAINING_HEALTH_TEST_VI,
 }
 
 function mergeBlock(block: LessonBlock, vi: BlockVi): LessonBlock | null {

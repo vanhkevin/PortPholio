@@ -547,4 +547,36 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'nn-smoothed-nll': l('Lecture notebook: makemore part 1 (bigrams)', `${KARPATHY}/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part1_bigrams.ipynb`),
     },
   },
+  'nn-mlp': {
+    sources: [
+      l('Andrej Karpathy: Building makemore part 2 (video)', 'https://www.youtube.com/watch?v=TCH_1BHY58I'),
+      l('Lecture notebook: makemore part 2 (MLP)', `${KARPATHY}/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb`),
+      l('Bengio et al. (2003): A Neural Probabilistic Language Model', 'https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf'),
+    ],
+    refs: {
+      context: l('Lecture notebook: makemore part 2 (MLP)', `${KARPATHY}/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb`),
+      embedding: l('Wikipedia: Word embedding', `${WIKI}/Word_embedding`),
+      'hidden-layer': l('Wikipedia: Multilayer perceptron', `${WIKI}/Multilayer_perceptron`),
+      'param-count': l('Lecture notebook: makemore part 2 (MLP)', `${KARPATHY}/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb`),
+      minibatch: l('Wikipedia: Stochastic gradient descent', `${WIKI}/Stochastic_gradient_descent`),
+      'data-split': l('Wikipedia: Training, validation and test data sets', `${WIKI}/Training,_validation,_and_test_data_sets`),
+      'nn-mlp-loss': l('Lecture notebook: makemore part 2 (MLP)', `${KARPATHY}/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb`),
+    },
+  },
+  'nn-training-health': {
+    sources: [
+      l('Andrej Karpathy: makemore part 3, Activations, gradients and BatchNorm (video)', 'https://www.youtube.com/watch?v=P6sfmUTpUmc'),
+      l('Andrej Karpathy: makemore part 4, Becoming a backprop ninja (video)', 'https://www.youtube.com/watch?v=q8SA3rM6ckI'),
+      l('Andrej Karpathy: makemore part 5, Building a WaveNet (video)', 'https://www.youtube.com/watch?v=t3YJ5hKiMQ0'),
+    ],
+    refs: {
+      'initial-loss': l('Lecture notebook: makemore part 3 (BatchNorm)', `${KARPATHY}/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part3_bn.ipynb`),
+      saturation: l('Wikipedia: Vanishing gradient problem', `${WIKI}/Vanishing_gradient_problem`),
+      'init-scale': l('He et al. (2015): Delving Deep into Rectifiers (Kaiming init)', 'https://arxiv.org/abs/1502.01852'),
+      batchnorm: l('Ioffe and Szegedy (2015): Batch Normalization', 'https://arxiv.org/abs/1502.03167'),
+      'gradient-check': l('Lecture notebook: makemore part 4 (backprop)', `${KARPATHY}/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part4_backprop.ipynb`),
+      hierarchy: l('van den Oord et al. (2016): WaveNet', 'https://arxiv.org/abs/1609.03499'),
+      'nn-batchnorm-layer': l('Wikipedia: Batch normalization', `${WIKI}/Batch_normalization`),
+    },
+  },
 }
