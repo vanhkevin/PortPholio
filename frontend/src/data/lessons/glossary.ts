@@ -1132,6 +1132,41 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     en: 'comparing a gradient formula with a numeric slope from nudging the input, to catch bugs in a backward pass',
     example: 'Your formula says 0.69 but (f(x + h) − f(x − h)) / 2h says 1.07: the backward pass has a bug.',
   },
+  'self-attention': {
+    area: 'AI engineering',
+    en: 'a layer where each token scores the other tokens it may see (query · key), turns the scores into weights with softmax and takes the weighted sum of their values',
+    example: 'In "the cat sat because it was tired", attention lets "it" take most of its information from "cat".',
+  },
+  'causal mask': {
+    area: 'AI engineering',
+    en: 'a rule in attention that hides every later position, so a token only uses the tokens before it, just as when the model writes',
+    example: 'When GPT reads "I like green", the token "like" can see "I" but not "green".',
+  },
+  transformer: {
+    area: 'AI engineering',
+    en: 'the network design behind modern LLMs: a stack of blocks, each with self-attention followed by a small MLP, residual connections and normalisation',
+    example: 'GPT-2 small is 12 transformer blocks on top of token and position embeddings.',
+  },
+  'positional embedding': {
+    area: 'AI engineering',
+    en: 'a learned vector for each position that is added to the token embedding, so the model knows the order of the tokens',
+    example: 'Without it, "dog bites man" and "man bites dog" would look the same to attention.',
+  },
+  'residual connection': {
+    area: 'AI engineering',
+    en: 'adding a layer’s input to its output, x + f(x), so gradients flow straight through and very deep networks can train',
+    example: 'Each GPT block computes x = x + attention(x), then x = x + mlp(x).',
+  },
+  'byte pair encoding': {
+    area: 'AI engineering',
+    en: 'BPE: building a tokenizer by starting from bytes and repeatedly merging the most common neighbouring pair into a new token',
+    example: 'After many merges, " the" becomes a single token, while a rare word is split into several pieces.',
+  },
+  'utf-8': {
+    area: 'AI engineering',
+    en: 'the standard way to store text as bytes: English letters take 1 byte, most other letters 2 or 3, emoji 4',
+    example: '"Viet" is 4 bytes, but "Việt" is 6, because "ệ" takes 3.',
+  },
 
   // Python internals and other languages
   'machine code': {

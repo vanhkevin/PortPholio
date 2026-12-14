@@ -735,7 +735,12 @@ const weekSpecs: WeekSpec[] = [
     end: '2027-08-01',
     goal: 'Phase 3 checkpoint: project live, at least 1 PR, half of NeetCode 150 redone.',
     dailyDsa: timedReview,
-    study: [task('review', 'Check the Phase 3 self-check list and close any gaps')],
+    study: [
+      task('review', 'Check the Phase 3 self-check list and close any gaps'),
+      // Appended last, so the review task above keeps its date (and id).
+      lessonTask(lessonById(NN_LESSONS, 'nn-gpt'), 'ai'),
+      lessonTask(lessonById(NN_LESSONS, 'nn-tokenizer'), 'ai'),
+    ],
   },
 
   // Phase 4

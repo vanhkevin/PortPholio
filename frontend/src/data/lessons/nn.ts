@@ -877,4 +877,436 @@ assert grad_ok(math.tanh, lambda x: 1 - math.tanh(x) ** 2, 0.7)`,
       { label: 'van den Oord et al. (2016): WaveNet', url: 'https://arxiv.org/abs/1609.03499' },
     ],
   },
+  {
+    id: 'nn-gpt',
+    title: 'Self-attention and a tiny GPT',
+    summary:
+      'The idea behind every modern LLM. Turn text into token ids, learn to predict the next token at every position, and let each token look back at the earlier ones with self-attention. Then stack attention, a small MLP and residual connections into a transformer block, as in Karpathy’s "Let’s build GPT".',
+    minutes: 65,
+    videos: [{ label: 'Andrej Karpathy: Let’s build GPT from scratch', url: 'https://www.youtube.com/watch?v=kCc8FmEb1nY' }],
+    blocks: [
+      {
+        type: 'text',
+        md: md(
+          '## From names to any text',
+          'GPT does the same job as the name model: predict the next token. Karpathy trains it on the works of Shakespeare, one character per token. First the text needs a vocabulary: every distinct character gets an id, `encode` turns text into ids and `decode` turns ids back into text.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-char-tokens',
+        caption: 'The vocabulary of "hello world" has 8 characters, the space included.',
+        code: `text = "hello world"
+chars = sorted(set(text))
+stoi = {ch: i for i, ch in enumerate(chars)}
+itos = {i: ch for ch, i in stoi.items()}
+encode = lambda s: [stoi[c] for c in s]
+decode = lambda ids: "".join(itos[i] for i in ids)
+
+print(chars)                    # [' ', 'd', 'e', 'h', 'l', 'o', 'r', 'w']
+print(encode("hello"))          # [3, 2, 4, 4, 5]
+print(decode(encode("hello")))  # hello`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Every position is an example',
+          'Training takes random chunks of the text. A chunk of `block_size + 1` tokens holds `block_size` examples: after the first token predict the second, after the first two predict the third, and so on. So the model also learns to start from a very short context, which it needs when it begins to write.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-chunk',
+        caption: 'The chunk is "hello" encoded. y is x moved one step to the left.',
+        code: `chunk = [3, 2, 4, 4, 5]
+x, y = chunk[:-1], chunk[1:]
+for t in range(len(x)):
+    print(x[: t + 1], "->", y[t])
+# [3] -> 2
+# [3, 2] -> 4
+# [3, 2, 4] -> 4
+# [3, 2, 4, 4] -> 5`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Talking to the past',
+          'To predict well, a token needs information from the tokens before it, but never from the ones after it: when the model writes, those do not exist yet. This rule is the [[causal mask]]. The simplest way to share information is an average: each position takes the mean of itself and everything before it.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-causal-avg',
+        caption: 'Position 2 averages 1, 3 and 2; it never sees the 6 that comes later.',
+        code: `vals = [1.0, 3.0, 2.0, 6.0]
+print([sum(vals[: t + 1]) / (t + 1) for t in range(len(vals))])   # [1.0, 2.0, 2.0, 3.0]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Self-attention',
+          'An equal average treats every earlier token the same. [[self-attention|Self-attention]] lets each token choose. Every token makes three vectors: a **query** (what am I looking for?), a **key** (what do I contain?) and a **value** (what do I pass on?). Token `t` scores each earlier token `s` with the dot product of its query and `s`’s key, softmax turns the scores into weights, and the output is the weighted sum of the values.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-attention',
+        caption: 'One head with 2-number vectors. Token 2 matches its own key best, so it gives itself half the weight.',
+        code: `import math
+
+def softmax(zs):
+    m = max(zs)
+    exps = [math.exp(z - m) for z in zs]
+    return [e / sum(exps) for e in exps]
+
+q = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]
+k = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]
+v = [[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]]
+d = 2
+for t in range(3):
+    scores = [sum(a * b for a, b in zip(q[t], k[s])) / math.sqrt(d) for s in range(t + 1)]
+    w = softmax(scores)
+    out = [sum(w[s] * v[s][j] for s in range(t + 1)) for j in range(d)]
+    print(t, [round(x, 2) for x in w], [round(x, 2) for x in out])
+# 0 [1.0] [1.0, 0.0]
+# 1 [0.33, 0.67] [0.33, 0.67]
+# 2 [0.25, 0.25, 0.5] [0.5, 0.5]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Scale the scores',
+          'The scores are divided by the square root of the vector size (the head size). Without that, dot products of longer vectors spread wider, softmax becomes almost one-hot and the gradients nearly vanish, the same problem as a saturated tanh.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-scale',
+        caption: 'The same scores for a head size of 16, without and with scaling.',
+        code: `import math
+
+def softmax(zs):
+    m = max(zs)
+    exps = [math.exp(z - m) for z in zs]
+    return [e / sum(exps) for e in exps]
+
+scores = [2.0, 4.0, 8.0]
+print([round(p, 3) for p in softmax(scores)])                           # [0.002, 0.018, 0.98]
+print([round(p, 3) for p in softmax([s / math.sqrt(16) for s in scores])])   # [0.14, 0.231, 0.629]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Where am I?',
+          'Attention only compares vectors, so on its own it does not know the order of the tokens: "dog bites man" and "man bites dog" would look the same. GPT adds a learned [[positional embedding]] to each token embedding, so the same token at a different place gets a different vector.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-pos',
+        caption: 'Without positions both "a" tokens are identical; adding a position vector tells them apart.',
+        code: `tok = {"a": [1.0, 0.0], "b": [0.0, 1.0]}
+pos = [[0.0, 0.0], [0.1, 0.0], [0.2, 0.0], [0.3, 0.0]]
+seq = "abab"
+
+print(tok[seq[0]] == tok[seq[2]])   # True
+x = [[round(t + p, 1) for t, p in zip(tok[c], pos[i])] for i, c in enumerate(seq)]
+print(x)                            # [[1.0, 0.0], [0.1, 1.0], [1.2, 0.0], [0.3, 1.0]]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## The transformer block',
+          'A [[transformer]] block has two parts. Multi-head attention runs several small heads side by side and joins their outputs: the tokens talk to each other. Then a small MLP runs on each token alone: each token thinks about what it heard. Each part adds its result to its input, `x = x + f(x)`, a [[residual connection]], and LayerNorm keeps the numbers in range, so dozens of blocks can be stacked. GPT is token and position embeddings, a stack of blocks, and one last layer that gives a logit per token. To write, it samples one token, appends it and runs again.',
+        ),
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        md: 'Every token scores every earlier token, so attention costs grow with the **square** of the context length: twice the context, about four times the attention work. That is a big reason why long context windows are slow and expensive.',
+      },
+      {
+        type: 'callout',
+        tone: 'compare',
+        md: 'In other languages and libraries: in PyTorch one head is a few lines: `q @ k.transpose(-2, -1) * head_size**-0.5`, `masked_fill` with a lower-triangular matrix, `F.softmax`, then `@ v`. `F.scaled_dot_product_attention` does it all in one fast kernel. Karpathy’s nanoGPT is a full GPT in about 300 lines. In JavaScript, transformers.js runs trained transformers in the browser.',
+      },
+      {
+        type: 'callout',
+        tone: 'interview',
+        md: '“Explain self-attention.” Each token makes a query, a key and a value. Its query is compared with the keys of the tokens it may see (only earlier ones in a GPT), the scores are scaled by √d and softmaxed, and the output is the weighted sum of their values. So each token gathers information from the most relevant others, and all positions are computed in parallel.',
+      },
+      {
+        type: 'exercise',
+        id: 'nn-ex-prefix-mean',
+        title: 'Causal average',
+        prompt: 'Return a list where position `t` is the mean of `vals[0]` to `vals[t]`, rounded to 3 decimals.',
+        starter: `def prefix_means(vals):
+    # your code here
+    pass`,
+        tests: `assert prefix_means([1.0, 3.0, 2.0, 6.0]) == [1.0, 2.0, 2.0, 3.0]
+assert prefix_means([1.0, 2.0]) == [1.0, 1.5]
+assert prefix_means([]) == []`,
+        hint: 'Keep a running total; at position `t` divide it by `t + 1`.',
+        solution: `def prefix_means(vals):
+    out, total = [], 0.0
+    for t, v in enumerate(vals):
+        total += v
+        out.append(round(total / (t + 1), 3))
+    return out`,
+      },
+      {
+        type: 'exercise',
+        id: 'nn-ex-mask',
+        title: 'Build the causal mask',
+        prompt: 'Return an `n` × `n` list of lists where row `t` has `1` for every position `s <= t` (allowed) and `0` for the later ones (hidden).',
+        starter: `def causal_mask(n):
+    # your code here
+    pass`,
+        tests: `assert causal_mask(3) == [[1, 0, 0], [1, 1, 0], [1, 1, 1]]
+assert causal_mask(1) == [[1]]
+assert causal_mask(0) == []`,
+        hint: 'A nested list comprehension: `1 if s <= t else 0`.',
+        solution: `def causal_mask(n):
+    return [[1 if s <= t else 0 for s in range(n)] for t in range(n)]`,
+      },
+      {
+        type: 'quiz',
+        items: [
+          { question: 'Why does a GPT token never attend to later tokens?', answer: 'When the model writes, later tokens do not exist yet. Training with them visible would teach it to cheat.' },
+          { question: 'What do the query, key and value of a token do?', answer: 'The query asks what to look for, the key says what the token contains, and the value is what it passes on when chosen.' },
+        ],
+      },
+    ],
+    furtherReading: [
+      { label: 'Andrej Karpathy: nanoGPT', url: 'https://github.com/karpathy/nanoGPT' },
+      { label: 'Vaswani et al. (2017): Attention Is All You Need', url: 'https://arxiv.org/abs/1706.03762' },
+      { label: 'Jay Alammar: The Illustrated Transformer', url: 'https://jalammar.github.io/illustrated-transformer/' },
+    ],
+  },
+  {
+    id: 'nn-tokenizer',
+    title: 'How LLM tokenizers work',
+    summary:
+      'Build the byte pair encoding (BPE) tokenizer that GPT models use: start from UTF-8 bytes, merge the most common pair again and again, then encode and decode text. It also explains many odd LLM failures, from counting letters to why some languages cost more tokens.',
+    minutes: 55,
+    videos: [{ label: 'Andrej Karpathy: Let’s build the GPT Tokenizer', url: 'https://www.youtube.com/watch?v=zduSFxRajkE' }],
+    blocks: [
+      {
+        type: 'text',
+        md: md(
+          '## Why not characters or words?',
+          'One token per character makes sequences long, so less text fits in the context. One token per word needs a huge vocabulary and still meets unknown words. LLMs use pieces in between, learned with [[byte pair encoding]]. It starts from the [[utf-8|UTF-8]] bytes of the text: only 256 base tokens, and any text in any language can be written with them.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-utf8',
+        caption: 'English letters take 1 byte each; "ệ" takes 3 and each Japanese character 3.',
+        code: `print(list("hi é".encode("utf-8")))   # [104, 105, 32, 195, 169]
+for w in ["Viet", "Việt", "日本"]:
+    print(len(w), len(w.encode("utf-8")))
+# 4 4
+# 4 6
+# 2 6`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Count the pairs',
+          'BPE looks at every pair of neighbouring tokens and counts how often each one appears. The most common pair is the best candidate for a new token, because merging it shortens the text the most. The example is the one Wikipedia uses.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-pair-counts',
+        caption: '"aa" appears 4 times, because "aaa" holds two overlapping pairs.',
+        code: `from collections import Counter
+
+ids = list("aaabdaaabac".encode("utf-8"))
+print(ids)                       # [97, 97, 97, 98, 100, 97, 97, 97, 98, 97, 99]
+stats = Counter(zip(ids, ids[1:]))
+print(stats.most_common(2))      # [((97, 97), 4), ((97, 98), 2)]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Merge the top pair',
+          'Replace every occurrence of the chosen pair, left to right, with a new id. The first new id is 256, right after the bytes. Each merge adds one token to the vocabulary and makes the sequence shorter.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-merge',
+        caption: 'In "aaa" only the first two "a" merge; the third stays alone.',
+        code: `def merge(ids, pair, new_id):
+    out, i = [], 0
+    while i < len(ids):
+        if i < len(ids) - 1 and (ids[i], ids[i + 1]) == pair:
+            out.append(new_id)
+            i += 2
+        else:
+            out.append(ids[i])
+            i += 1
+    return out
+
+print(merge([97, 97, 97, 98, 100, 97, 97, 97, 98, 97, 99], (97, 97), 256))
+# [256, 97, 98, 100, 256, 97, 98, 97, 99]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Train the tokenizer',
+          'Repeat: count, merge the top pair, record the merge. The ordered list of merges **is** the tokenizer. It is trained once, on a large sample of text, before and separately from the LLM itself.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-train-bpe',
+        caption: 'Three merges turn 11 bytes into 5 tokens. Token 258 stands for "aaab".',
+        code: `from collections import Counter
+
+def merge(ids, pair, new_id):
+    out, i = [], 0
+    while i < len(ids):
+        if i < len(ids) - 1 and (ids[i], ids[i + 1]) == pair:
+            out.append(new_id)
+            i += 2
+        else:
+            out.append(ids[i])
+            i += 1
+    return out
+
+def train(text, num_merges):
+    ids = list(text.encode("utf-8"))
+    merges = {}
+    for k in range(num_merges):
+        stats = Counter(zip(ids, ids[1:]))
+        if not stats:
+            break
+        pair = max(stats, key=stats.get)
+        merges[pair] = 256 + k
+        ids = merge(ids, pair, 256 + k)
+    return merges, ids
+
+merges, ids = train("aaabdaaabac", 3)
+print(merges)    # {(97, 97): 256, (256, 97): 257, (257, 98): 258}
+print(ids)       # [258, 100, 258, 97, 99]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Encode and decode',
+          'To encode new text, turn it into bytes and apply the merges **in the order they were learned**, because later merges are built from earlier ones. To decode, look up the bytes of every token and join them. Not every list of ids is valid UTF-8, for example half of a 2-byte character, so decoding uses `errors="replace"`.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'nn-encode-decode',
+        caption: 'The merges from above. A lone byte 0xE1 is only the start of a character, so it decodes to the replacement mark.',
+        code: `def merge(ids, pair, new_id):
+    out, i = [], 0
+    while i < len(ids):
+        if i < len(ids) - 1 and (ids[i], ids[i + 1]) == pair:
+            out.append(new_id)
+            i += 2
+        else:
+            out.append(ids[i])
+            i += 1
+    return out
+
+merges = {(97, 97): 256, (256, 97): 257, (257, 98): 258}
+
+def encode(text):
+    ids = list(text.encode("utf-8"))
+    for pair, new_id in merges.items():
+        ids = merge(ids, pair, new_id)
+    return ids
+
+def decode(ids):
+    vocab = {i: bytes([i]) for i in range(256)}
+    for (a, b), new_id in merges.items():
+        vocab[new_id] = vocab[a] + vocab[b]
+    return b"".join(vocab[i] for i in ids).decode("utf-8", errors="replace")
+
+print(encode("aaab"))               # [258]
+print(decode(encode("aaabac")))     # aaabac
+print(decode([0xE1]) == "\\ufffd")   # True`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Vocabulary size is a trade-off',
+          'GPT-2 has 50,257 tokens and GPT-4 about 100,000. More merges mean shorter sequences, so more text fits in the context window. But every token needs a row in the embedding table and a logit in the output layer, and rare tokens get little training. Real GPT tokenizers also split the text with a regex first, so merges never join a word with the punctuation or spaces around it.',
+        ),
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        md: 'Many strange LLM failures are tokenizer problems. The model sees "strawberry" as two or three tokens, not ten letters, so counting its r’s is hard. Numbers split into odd pieces, which hurts arithmetic. Languages with fewer merges in the training text, Vietnamese among them, need more tokens for the same meaning, so they cost more and fit less in the context.',
+      },
+      {
+        type: 'callout',
+        tone: 'compare',
+        md: 'In other languages and libraries: OpenAI’s `tiktoken` (written in Rust, used from Python) encodes with the GPT vocabularies; `js-tiktoken` does the same in JavaScript. Llama and many Google models use SentencePiece, which merges Unicode characters and falls back to bytes. Hugging Face `tokenizers`, also in Rust, trains and runs all the common kinds.',
+      },
+      {
+        type: 'callout',
+        tone: 'interview',
+        md: '“Why is an LLM bad at counting the r’s in strawberry?” It never sees letters. The text is split into tokens by BPE, and the model gets one id per token. How a token is spelled is only learned indirectly, so tasks about single letters, reversing words or some arithmetic are harder than they look.',
+      },
+      {
+        type: 'exercise',
+        id: 'nn-ex-pairs',
+        title: 'Count neighbouring pairs',
+        prompt: 'Return a dict that maps each pair of neighbouring ids in `ids` to how often it appears.',
+        starter: `def count_pairs(ids):
+    # your code here
+    pass`,
+        tests: `assert count_pairs([1, 2, 1, 2, 3]) == {(1, 2): 2, (2, 1): 1, (2, 3): 1}
+assert count_pairs([5, 5, 5]) == {(5, 5): 2}
+assert count_pairs([7]) == {}`,
+        hint: 'Loop over `zip(ids, ids[1:])` and use `counts.get(pair, 0) + 1`.',
+        solution: `def count_pairs(ids):
+    counts = {}
+    for pair in zip(ids, ids[1:]):
+        counts[pair] = counts.get(pair, 0) + 1
+    return counts`,
+      },
+      {
+        type: 'exercise',
+        id: 'nn-ex-merge',
+        title: 'Merge a pair',
+        prompt: 'Return a new list where every occurrence of `pair`, scanning left to right without overlaps, is replaced by `new_id`.',
+        starter: `def merge(ids, pair, new_id):
+    # your code here
+    pass`,
+        tests: `assert merge([97, 97, 97, 98], (97, 97), 256) == [256, 97, 98]
+assert merge([1, 2, 1, 2], (1, 2), 9) == [9, 9]
+assert merge([1, 2, 3], (3, 4), 9) == [1, 2, 3]`,
+        hint: 'Walk with an index `i`. If `ids[i]` and `ids[i + 1]` form the pair, append `new_id` and jump by 2, else append `ids[i]` and move by 1.',
+        solution: `def merge(ids, pair, new_id):
+    out, i = [], 0
+    while i < len(ids):
+        if i < len(ids) - 1 and (ids[i], ids[i + 1]) == pair:
+            out.append(new_id)
+            i += 2
+        else:
+            out.append(ids[i])
+            i += 1
+    return out`,
+      },
+      {
+        type: 'quiz',
+        items: [
+          { question: 'Why do GPT tokenizers start from bytes and not from a list of words?', answer: 'Any text in any language is a list of bytes 0–255, so no input is ever unknown.' },
+          { question: 'Why must merges be applied in the order they were learned?', answer: 'Later merges are built from tokens made by earlier ones, like 257 = 256 + "a".' },
+        ],
+      },
+    ],
+    furtherReading: [
+      { label: 'Andrej Karpathy: minbpe (code and lecture notes)', url: 'https://github.com/karpathy/minbpe' },
+      { label: 'Sennrich et al. (2015): BPE for neural machine translation', url: 'https://arxiv.org/abs/1508.07909' },
+      { label: 'OpenAI: tiktoken', url: 'https://github.com/openai/tiktoken' },
+    ],
+  },
 ]

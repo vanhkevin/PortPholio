@@ -348,3 +348,183 @@ export const NN_TRAINING_HEALTH_VI: LessonVi = {
     },
   ],
 }
+
+export const NN_GPT_VI: LessonVi = {
+  title: 'Self-attention và một GPT tí hon',
+  summary:
+    'Ý tưởng đứng sau mọi LLM hiện đại. Biến chữ thành id token, học đoán token tiếp theo ở mọi vị trí, và cho mỗi token nhìn lại các token trước nó bằng self-attention. Rồi xếp attention, một MLP nhỏ và residual connection thành một transformer block, như trong video "Let’s build GPT" của Karpathy.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Từ tên người tới mọi loại văn bản',
+        'GPT làm đúng việc của model tên: đoán token tiếp theo. Karpathy train nó trên các tác phẩm của Shakespeare, mỗi ký tự một token. Trước hết văn bản cần một bộ từ vựng: mỗi ký tự khác nhau có một id, `encode` biến chữ thành id và `decode` biến id ngược lại thành chữ.',
+      ),
+    },
+    { type: 'code', caption: 'Bộ từ vựng của "hello world" có 8 ký tự, tính cả dấu cách.' },
+    {
+      type: 'text',
+      md: md(
+        '## Mỗi vị trí là một ví dụ',
+        'Khi train, ta lấy các đoạn ngẫu nhiên của văn bản. Một đoạn `block_size + 1` token chứa `block_size` ví dụ: sau token đầu đoán token thứ hai, sau hai token đầu đoán token thứ ba, và cứ thế. Nhờ vậy model cũng học cách bắt đầu từ một ngữ cảnh rất ngắn, điều nó cần khi bắt đầu viết.',
+      ),
+    },
+    { type: 'code', caption: 'Đoạn này là "hello" đã encode. y là x dịch sang trái một bước.' },
+    {
+      type: 'text',
+      md: md(
+        '## Trò chuyện với quá khứ',
+        'Để đoán tốt, một token cần thông tin từ các token đứng trước nó, nhưng không bao giờ từ các token phía sau: khi model viết, những token đó chưa tồn tại. Luật này là [[causal mask]]. Cách đơn giản nhất để chia sẻ thông tin là lấy trung bình: mỗi vị trí lấy trung bình của chính nó và mọi thứ trước nó.',
+      ),
+    },
+    { type: 'code', caption: 'Vị trí 2 lấy trung bình của 1, 3 và 2; nó không bao giờ thấy số 6 đến sau.' },
+    {
+      type: 'text',
+      md: md(
+        '## Self-attention',
+        'Trung bình đều coi mọi token trước như nhau. [[self-attention|Self-attention]] cho mỗi token tự chọn. Mỗi token tạo ba vector: **query** (mình đang tìm gì?), **key** (mình chứa gì?) và **value** (mình chuyển đi cái gì?). Token `t` chấm điểm mỗi token `s` đứng trước bằng tích vô hướng của query của nó với key của `s`, softmax biến điểm thành trọng số, và output là tổng có trọng số của các value.',
+      ),
+    },
+    { type: 'code', caption: 'Một head với vector 2 số. Token 2 khớp với key của chính nó nhất, nên nó tự lấy nửa trọng số.' },
+    {
+      type: 'text',
+      md: md(
+        '## Co nhỏ điểm số',
+        'Điểm số được chia cho căn bậc hai của độ dài vector (head size). Nếu không, tích vô hướng của vector dài hơn trải rộng hơn, softmax gần như thành one-hot và gradient gần như biến mất, y như vấn đề tanh bị bão hòa.',
+      ),
+    },
+    { type: 'code', caption: 'Cùng các điểm số với head size 16, không co và có co.' },
+    {
+      type: 'text',
+      md: md(
+        '## Mình đang ở đâu?',
+        'Attention chỉ so sánh các vector, nên tự nó không biết thứ tự các token: "dog bites man" và "man bites dog" trông như nhau. GPT cộng một [[positional embedding]] học được vào mỗi token embedding, để cùng một token ở vị trí khác có vector khác.',
+      ),
+    },
+    { type: 'code', caption: 'Không có vị trí, hai token "a" giống hệt nhau; cộng thêm vector vị trí thì phân biệt được.' },
+    {
+      type: 'text',
+      md: md(
+        '## Transformer block',
+        'Một [[transformer]] block có hai phần. Multi-head attention chạy vài head nhỏ song song rồi ghép output lại: các token trò chuyện với nhau. Sau đó một MLP nhỏ chạy trên từng token riêng: mỗi token suy nghĩ về điều nó vừa nghe. Mỗi phần cộng kết quả vào input của nó, `x = x + f(x)`, gọi là [[residual connection]], và LayerNorm giữ các con số trong tầm, nên xếp chồng được hàng chục block. GPT gồm token embedding và position embedding, một chồng block, và một layer cuối cho mỗi token một logit. Để viết, nó sample một token, nối vào rồi chạy lại.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: 'Mỗi token chấm điểm mọi token đứng trước, nên chi phí attention tăng theo **bình phương** độ dài ngữ cảnh: ngữ cảnh gấp đôi, công việc attention gấp khoảng bốn. Đó là một lý do lớn khiến context window dài vừa chậm vừa đắt.',
+    },
+    {
+      type: 'callout',
+      md: 'Ở ngôn ngữ và thư viện khác: trong PyTorch một head chỉ vài dòng: `q @ k.transpose(-2, -1) * head_size**-0.5`, `masked_fill` với một ma trận tam giác dưới, `F.softmax`, rồi `@ v`. `F.scaled_dot_product_attention` làm tất cả trong một kernel nhanh. nanoGPT của Karpathy là một GPT đầy đủ trong khoảng 300 dòng. Với JavaScript, transformers.js chạy transformer đã train ngay trên trình duyệt.',
+    },
+    {
+      type: 'callout',
+      md: '“Hãy giải thích self-attention.” Mỗi token tạo một query, một key và một value. Query của nó được so với key của các token nó được nhìn (trong GPT chỉ các token trước), điểm số được chia cho √d rồi qua softmax, và output là tổng có trọng số của các value. Nhờ đó mỗi token gom thông tin từ những token liên quan nhất, và mọi vị trí được tính song song.',
+    },
+    {
+      type: 'exercise',
+      title: 'Trung bình nhân quả',
+      prompt: 'Trả về một list trong đó vị trí `t` là trung bình của `vals[0]` tới `vals[t]`, làm tròn 3 chữ số thập phân.',
+      hint: 'Giữ một tổng chạy dần; ở vị trí `t` chia nó cho `t + 1`.',
+    },
+    {
+      type: 'exercise',
+      title: 'Dựng causal mask',
+      prompt: 'Trả về một list các list kích thước `n` × `n`, trong đó dòng `t` có `1` cho mọi vị trí `s <= t` (được nhìn) và `0` cho các vị trí sau (bị che).',
+      hint: 'Một list comprehension lồng nhau: `1 if s <= t else 0`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Vì sao một token GPT không bao giờ attend tới các token phía sau?', answer: 'Khi model viết, các token phía sau chưa tồn tại. Train mà cho nhìn thấy chúng thì model học cách ăn gian.' },
+        { question: 'Query, key và value của một token làm gì?', answer: 'Query hỏi cần tìm gì, key nói token chứa gì, còn value là thứ nó chuyển đi khi được chọn.' },
+      ],
+    },
+  ],
+}
+
+export const NN_TOKENIZER_VI: LessonVi = {
+  title: 'Tokenizer của LLM hoạt động thế nào',
+  summary:
+    'Tự dựng tokenizer byte pair encoding (BPE) mà các model GPT dùng: bắt đầu từ byte UTF-8, gộp cặp phổ biến nhất hết lần này tới lần khác, rồi encode và decode văn bản. Bài này cũng giải thích nhiều lỗi lạ của LLM, từ đếm chữ cái tới việc vì sao một số ngôn ngữ tốn nhiều token hơn.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Sao không dùng ký tự hay từ?',
+        'Mỗi ký tự một token thì chuỗi rất dài, nên ít chữ vừa ngữ cảnh hơn. Mỗi từ một token thì cần bộ từ vựng khổng lồ mà vẫn gặp từ lạ. LLM dùng các mảnh ở giữa, học bằng [[byte pair encoding]]. Nó bắt đầu từ các byte [[utf-8|UTF-8]] của văn bản: chỉ 256 token gốc, và mọi văn bản ở mọi ngôn ngữ đều viết được bằng chúng.',
+      ),
+    },
+    { type: 'code', caption: 'Chữ tiếng Anh tốn 1 byte mỗi chữ; "ệ" tốn 3 và mỗi chữ tiếng Nhật 3.' },
+    {
+      type: 'text',
+      md: md(
+        '## Đếm các cặp',
+        'BPE nhìn mọi cặp token đứng cạnh nhau và đếm xem mỗi cặp xuất hiện bao nhiêu lần. Cặp phổ biến nhất là ứng viên tốt nhất cho một token mới, vì gộp nó làm văn bản ngắn đi nhiều nhất. Ví dụ dưới đây là ví dụ Wikipedia dùng.',
+      ),
+    },
+    { type: 'code', caption: '"aa" xuất hiện 4 lần, vì "aaa" chứa hai cặp chồng lên nhau.' },
+    {
+      type: 'text',
+      md: md(
+        '## Gộp cặp đứng đầu',
+        'Thay mọi lần xuất hiện của cặp đã chọn, từ trái sang phải, bằng một id mới. Id mới đầu tiên là 256, ngay sau các byte. Mỗi lần gộp thêm một token vào bộ từ vựng và làm chuỗi ngắn đi.',
+      ),
+    },
+    { type: 'code', caption: 'Trong "aaa" chỉ hai chữ "a" đầu được gộp; chữ thứ ba đứng riêng.' },
+    {
+      type: 'text',
+      md: md(
+        '## Train tokenizer',
+        'Lặp lại: đếm, gộp cặp đứng đầu, ghi lại lần gộp. Danh sách các lần gộp theo thứ tự **chính là** tokenizer. Nó được train một lần, trên một lượng lớn văn bản, trước và tách riêng khỏi chính LLM.',
+      ),
+    },
+    { type: 'code', caption: 'Ba lần gộp biến 11 byte thành 5 token. Token 258 đại diện cho "aaab".' },
+    {
+      type: 'text',
+      md: md(
+        '## Encode và decode',
+        'Để encode văn bản mới, đổi nó thành byte rồi áp các lần gộp **theo đúng thứ tự đã học**, vì các lần gộp sau được dựng từ các lần trước. Để decode, tra byte của từng token rồi nối lại. Không phải list id nào cũng là UTF-8 hợp lệ, chẳng hạn một nửa của ký tự 2 byte, nên decode dùng `errors="replace"`.',
+      ),
+    },
+    { type: 'code', caption: 'Dùng các lần gộp ở trên. Một byte 0xE1 đứng riêng chỉ là phần đầu của một ký tự, nên nó decode thành dấu thay thế.' },
+    {
+      type: 'text',
+      md: md(
+        '## Kích thước bộ từ vựng là một sự đánh đổi',
+        'GPT-2 có 50.257 token và GPT-4 khoảng 100.000. Gộp nhiều hơn thì chuỗi ngắn hơn, nên nhiều chữ vừa context window hơn. Nhưng mỗi token cần một dòng trong bảng embedding và một logit ở output layer, và token hiếm thì ít được train. Tokenizer GPT thật còn tách văn bản bằng một regex trước, để không bao giờ gộp một từ với dấu câu hay dấu cách quanh nó.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: 'Nhiều lỗi lạ của LLM thật ra là lỗi tokenizer. Model thấy "strawberry" là hai hoặc ba token, không phải mười chữ cái, nên đếm số chữ r rất khó. Con số bị tách thành các mảnh kỳ quặc, làm hại phép tính. Những ngôn ngữ có ít lần gộp trong văn bản train, trong đó có tiếng Việt, cần nhiều token hơn cho cùng một ý, nên tốn tiền hơn và vừa ngữ cảnh ít hơn.',
+    },
+    {
+      type: 'callout',
+      md: 'Ở ngôn ngữ và thư viện khác: `tiktoken` của OpenAI (viết bằng Rust, dùng từ Python) encode bằng các bộ từ vựng GPT; `js-tiktoken` làm việc tương tự bằng JavaScript. Llama và nhiều model của Google dùng SentencePiece, gộp ký tự Unicode và lùi về byte khi cần. `tokenizers` của Hugging Face, cũng viết bằng Rust, train và chạy được mọi loại phổ biến.',
+    },
+    {
+      type: 'callout',
+      md: '“Vì sao LLM đếm sai số chữ r trong strawberry?” Nó không bao giờ thấy chữ cái. Văn bản được BPE tách thành token, và model nhận một id cho mỗi token. Cách đánh vần bên trong một token chỉ được học gián tiếp, nên các việc với từng chữ cái, đảo ngược một từ hay một số phép tính khó hơn vẻ ngoài.',
+    },
+    {
+      type: 'exercise',
+      title: 'Đếm các cặp đứng cạnh nhau',
+      prompt: 'Trả về một dict ánh xạ mỗi cặp id đứng cạnh nhau trong `ids` tới số lần nó xuất hiện.',
+      hint: 'Lặp qua `zip(ids, ids[1:])` và dùng `counts.get(pair, 0) + 1`.',
+    },
+    {
+      type: 'exercise',
+      title: 'Gộp một cặp',
+      prompt: 'Trả về một list mới trong đó mọi lần xuất hiện của `pair`, quét từ trái sang phải và không chồng nhau, được thay bằng `new_id`.',
+      hint: 'Đi bằng một chỉ số `i`. Nếu `ids[i]` và `ids[i + 1]` tạo thành cặp, thêm `new_id` và nhảy 2 bước, ngược lại thêm `ids[i]` và đi 1 bước.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Vì sao tokenizer GPT bắt đầu từ byte mà không từ một danh sách từ?', answer: 'Mọi văn bản ở mọi ngôn ngữ đều là một list byte 0–255, nên không input nào là lạ cả.' },
+        { question: 'Vì sao phải áp các lần gộp theo đúng thứ tự đã học?', answer: 'Các lần gộp sau được dựng từ token mà các lần trước tạo ra, như 257 = 256 + "a".' },
+      ],
+    },
+  ],
+}

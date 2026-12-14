@@ -579,4 +579,36 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'nn-batchnorm-layer': l('Wikipedia: Batch normalization', `${WIKI}/Batch_normalization`),
     },
   },
+  'nn-gpt': {
+    sources: [
+      l('Andrej Karpathy: Let’s build GPT from scratch (video)', 'https://www.youtube.com/watch?v=kCc8FmEb1nY'),
+      l('Andrej Karpathy: ng-video-lecture (the code from the video)', `${KARPATHY}/ng-video-lecture`),
+      l('Andrej Karpathy: nanoGPT', `${KARPATHY}/nanoGPT`),
+    ],
+    refs: {
+      'next-token': l('Andrej Karpathy: ng-video-lecture', `${KARPATHY}/ng-video-lecture`),
+      'causal-mask': l('Vaswani et al. (2017): Attention Is All You Need', 'https://arxiv.org/abs/1706.03762'),
+      attention: l('Wikipedia: Attention (machine learning)', `${WIKI}/Attention_(machine_learning)`),
+      'attention-scale': l('Vaswani et al. (2017): Attention Is All You Need', 'https://arxiv.org/abs/1706.03762'),
+      positional: l('Jay Alammar: The Illustrated Transformer', 'https://jalammar.github.io/illustrated-transformer/'),
+      'transformer-block': l('Wikipedia: Transformer (deep learning architecture)', `${WIKI}/Transformer_(deep_learning_architecture)`),
+      'nn-causal-attention': l('Andrej Karpathy: nanoGPT', `${KARPATHY}/nanoGPT`),
+    },
+  },
+  'nn-tokenizer': {
+    sources: [
+      l('Andrej Karpathy: Let’s build the GPT Tokenizer (video)', 'https://www.youtube.com/watch?v=zduSFxRajkE'),
+      l('Andrej Karpathy: minbpe', `${KARPATHY}/minbpe`),
+      l('minbpe: lecture notes', `${KARPATHY}/minbpe/blob/master/lecture.md`),
+    ],
+    refs: {
+      utf8: l('Wikipedia: UTF-8', `${WIKI}/UTF-8`),
+      'pair-count': l('Wikipedia: Byte pair encoding', `${WIKI}/Byte_pair_encoding`),
+      'bpe-merge': l('Wikipedia: Byte pair encoding', `${WIKI}/Byte_pair_encoding`),
+      'encode-order': l('Andrej Karpathy: minbpe', `${KARPATHY}/minbpe`),
+      'vocab-size': l('minbpe: lecture notes', `${KARPATHY}/minbpe/blob/master/lecture.md`),
+      'token-quirks': l('minbpe: lecture notes', `${KARPATHY}/minbpe/blob/master/lecture.md`),
+      'nn-bpe-train': l('Sennrich et al. (2015): BPE for neural machine translation', 'https://arxiv.org/abs/1508.07909'),
+    },
+  },
 }

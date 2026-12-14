@@ -333,3 +333,170 @@ export const NN_TRAINING_HEALTH_TEST_VI: TestVi = {
   },
   primers: {},
 }
+
+export const NN_GPT_TEST_VI: TestVi = {
+  choice: {
+    'next-token': {
+      question: 'Một đoạn 9 token được chia thành x (8 token đầu) và y (8 token cuối). Nó chứa bao nhiêu ví dụ train?',
+      options: ['8: một cho mỗi độ dài ngữ cảnh từ 1 tới 8', '1', '9', '64'],
+      explain: 'Vị trí t của x đoán y[t] từ x[0..t], nên 8 vị trí cho 8 ví dụ.',
+    },
+    'next-token-b': {
+      options: ['4 4', '5 4', '4 2', '5 2'],
+      explain: 'x bỏ token cuối còn y bỏ token đầu, nên cả hai có 4 token và y[1] là token thứ ba của đoạn.',
+    },
+    'causal-mask': {
+      question: 'Vì sao một token GPT không được nhìn các token phía sau nó?',
+      options: ['Khi model viết, các token sau chưa tồn tại, nên train không được cho nó ăn gian', 'Sẽ tốn quá nhiều bộ nhớ', 'Token phía sau lúc nào cũng là padding', 'Softmax chỉ chạy trên token phía trước'],
+      explain: '[[causal mask]] làm cho việc train khớp với lúc sinh chữ, khi chỉ biết quá khứ.',
+    },
+    'causal-mask-b': {
+      options: ['[2.0, 3.0, 4.0]', '[4.0, 4.0, 4.0]', '[2.0, 4.0, 6.0]', '[6.0, 5.0, 4.0]'],
+      explain: 'Mỗi vị trí chỉ lấy trung bình của chính nó và các vị trí trước nó.',
+    },
+    attention: {
+      question: 'Trong self-attention, điều gì quyết định token t lấy bao nhiêu từ một token s đứng trước?',
+      options: ['Tích vô hướng của query của t với key của s, sau khi co nhỏ và qua softmax', 's đứng gần t bao nhiêu trong văn bản', 'Value của t', 'Một phần bằng nhau cố định cho mọi token đứng trước'],
+      explain: 'Trong [[self-attention]], điểm query–key được softmax đổi thành trọng số, quyết định cách trộn các value.',
+    },
+    'attention-b': {
+      question: 'Value vector của một token chứa gì?',
+      options: ['Thứ token đó chuyển đi cho các token attend tới nó', 'Thứ token đó đang tìm', 'Vị trí của token', 'Xác suất của token tiếp theo'],
+      explain: 'Query và key quyết định trọng số; value là thứ thật sự được trộn.',
+    },
+    'attention-scale': {
+      question: 'Vì sao điểm attention được chia cho √(head size)?',
+      options: ['Nếu không, chúng trải rộng hơn khi head lớn lên, softmax gần như one-hot và gradient gần như biến mất', 'Để code chạy nhanh hơn', 'Để mọi điểm đều dương', 'Để các trọng số cộng lại bằng 1'],
+      explain: 'Co nhỏ giữ softmax mềm lúc đầu train, giống như giữ tanh ra khỏi vùng phẳng.',
+    },
+    'attention-scale-b': {
+      options: ['[0.25, 0.25, 0.25, 0.25]', '[1.0, 0.0, 0.0, 0.0]', '[0.0, 0.0, 0.0, 0.0]', '[0.4, 0.3, 0.2, 0.1]'],
+      explain: 'Điểm bằng nhau cho trọng số bằng nhau. Điểm nhỏ, gần nhau giữ softmax mềm.',
+    },
+    positional: {
+      question: 'Không có position embedding, self-attention biết gì về thứ tự các token?',
+      options: ['Không gì cả: nó chỉ so các vector, nên coi các token như một tập hợp', 'Biết hết: thứ tự có sẵn trong attention', 'Chỉ biết token nào đứng đầu', 'Chỉ biết token nào đứng cuối'],
+      explain: 'Một [[positional embedding]] được cộng vào mỗi token để thứ tự hiện ra.',
+    },
+    'positional-b': {
+      question: 'GPT cho model biết vị trí của mỗi token bằng cách nào?',
+      options: ['Cộng một position embedding học được vào mỗi token embedding', 'Sắp xếp các token', 'Viết số thứ tự vào văn bản', 'Attention đã tự biết'],
+      explain: 'Một bảng vector học được, mỗi vị trí một vector, được cộng vào trước block đầu tiên.',
+    },
+    'transformer-block': {
+      question: 'Một residual connection tính gì?',
+      options: ['x + f(x): output của layer được cộng vào input của nó', 'Chỉ f(x)', 'x × f(x)', 'Trung bình của x trên cả batch'],
+      explain: '[[residual connection|Residual connection]] cho gradient một đường thẳng xuyên qua chồng block sâu.',
+    },
+    'transformer-block-b': {
+      question: 'Gấp đôi độ dài ngữ cảnh thì công việc attention lớn lên khoảng bao nhiêu?',
+      options: ['Khoảng 4 lần: mỗi token chấm điểm mọi token đứng trước', 'Khoảng 2 lần', 'Như cũ', 'Khoảng 8 lần'],
+      explain: 'Attention so mọi cặp vị trí, nên chi phí tăng theo bình phương độ dài.',
+    },
+  },
+  code: {
+    'nn-causal-attention': {
+      title: 'Một head causal self-attention',
+      prompt: '`q`, `k` và `v` chứa một vector cho mỗi token. Với mỗi vị trí `t`, chấm điểm mọi vị trí `s <= t` bằng `dot(q[t], k[s]) / sqrt(d)` (d = độ dài một query), softmax các điểm, và trả về tổng có trọng số của `v[s]`. Trả về một vector output cho mỗi token, mỗi số làm tròn 2 chữ số thập phân.',
+      hint: 'Với mỗi `t`: `scores = [dot(q[t], k[s]) / math.sqrt(d) for s in range(t + 1)]`, rồi softmax (trừ max trước khi `exp`), rồi cộng `w[s] * v[s][j]` cho từng thành phần `j`.',
+    },
+  },
+  explain: {
+    'nn-attention-explain': {
+      question: 'Hãy giải thích self-attention hoạt động thế nào trong GPT và transformer block thêm gì xung quanh nó.',
+      points: [
+        'Mỗi token tạo một query, một key và một value',
+        'Một token chấm điểm các token nó được nhìn (chỉ các token trước, causal mask) bằng query · key, chia cho √d',
+        'Softmax biến điểm thành trọng số, và output là tổng có trọng số của các value',
+        'Position embedding được cộng vào vì attention tự nó không biết thứ tự',
+        'Một block = multi-head attention (token trò chuyện) + một MLP trên từng token (token suy nghĩ), mỗi phần có residual connection và LayerNorm',
+      ],
+      answer: 'Mỗi token được biến thành ba vector: query nói nó đang tìm gì, key nói nó chứa gì, và value là thứ nó chuyển đi. Một token so query của mình với key của các token nó được phép nhìn, mà trong GPT chỉ là các token đứng trước, do causal mask. Các tích vô hướng được chia cho căn bậc hai của head size để softmax còn mềm, softmax đổi chúng thành trọng số, và output là tổng có trọng số của các value. Vì attention chỉ so các vector, một position embedding được cộng vào mỗi token để biết thứ tự. Một transformer block chạy vài head như vậy song song rồi ghép lại, để các token trao đổi thông tin, rồi một MLP nhỏ trên từng token xử lý điều nó gom được. Cả hai phần được bọc trong residual connection, x cộng f của x, cùng LayerNorm, giúp chồng block sâu vẫn train được.',
+    },
+  },
+  primers: {},
+}
+
+export const NN_TOKENIZER_TEST_VI: TestVi = {
+  choice: {
+    utf8: {
+      options: ['2', '1', '4', '8'],
+      explain: 'Trong [[utf-8|UTF-8]], chữ ngoài bảng chữ tiếng Anh cơ bản tốn 2 tới 4 byte; "é" tốn 2.',
+    },
+    'utf8-b': {
+      question: 'Vì sao tokenizer GPT bắt đầu từ byte UTF-8?',
+      options: ['Mọi văn bản ở mọi ngôn ngữ thành các số từ 0 tới 255, nên không có gì là lạ', 'Byte lúc nào cũng ngắn hơn ký tự', 'Chỉ tiếng Anh mới tokenize được', 'Nó bỏ dấu câu'],
+      explain: 'Với 256 token byte làm gốc, cả emoji lẫn chữ viết hiếm đều encode được.',
+    },
+    'pair-count': {
+      options: ['[((1, 2), 2)]', '[((2, 1), 1)]', '[((1, 2), 1)]', '[((2, 3), 2)]'],
+      explain: 'Cặp (1, 2) xuất hiện hai lần; mọi cặp khác một lần.',
+    },
+    'pair-count-b': {
+      question: 'Khi train, BPE chọn lần gộp tiếp theo thế nào?',
+      options: ['Cặp token đứng cạnh nhau xuất hiện nhiều nhất', 'Từ dài nhất', 'Một cặp ngẫu nhiên', 'Cặp có id nhỏ nhất'],
+      explain: 'Gộp cặp phổ biến nhất làm văn bản ngắn đi nhiều nhất.',
+    },
+    'bpe-merge': {
+      question: 'Bạn gộp cặp (97, 97) thành 256 trong list [97, 97, 97]. Bạn được gì?',
+      options: ['[256, 97]', '[256, 256]', '[97, 256]', '[256]'],
+      explain: 'Gộp quét từ trái sang phải, không chồng nhau: hai số đầu thành 256, số thứ ba giữ nguyên.',
+    },
+    'bpe-merge-b': {
+      question: 'Mỗi lần gộp khi train làm gì với bộ từ vựng?',
+      options: ['Thêm một token mới', 'Bớt một token', 'Gấp đôi nó', 'Không làm gì'],
+      explain: 'Mỗi lần gộp tạo một id mới, bắt đầu từ 256.',
+    },
+    'encode-order': {
+      question: 'Khi encode văn bản mới, các lần gộp được áp theo thứ tự nào?',
+      options: ['Theo thứ tự đã học, vì các lần gộp sau được dựng từ các lần trước', 'Token dài nhất trước', 'Thứ tự ngẫu nhiên', 'Thứ tự không quan trọng'],
+      explain: 'Một lần gộp như (256, 97) → 257 chỉ xảy ra được sau khi đã có 256.',
+    },
+    'encode-order-b': {
+      question: 'Vì sao decode dùng errors="replace"?',
+      options: ['Một số list id không phải UTF-8 hợp lệ, chẳng hạn một nửa của ký tự nhiều byte', 'Để sửa lỗi chính tả', 'Để bỏ dấu cách', 'Decode không bao giờ lỗi'],
+      explain: 'Một chuỗi token sample ra có thể dừng giữa một ký tự; replace tránh bị crash.',
+    },
+    'vocab-size': {
+      question: 'Bộ từ vựng lớn hơn (gộp nhiều hơn) cho bạn lợi gì?',
+      options: ['Chuỗi token ngắn hơn, nên nhiều chữ vừa ngữ cảnh hơn', 'Model nhỏ hơn', 'Đánh vần từng chữ cái tốt hơn', 'Không cần embedding'],
+      explain: 'Mỗi lần gộp ghép các mảnh thành một token, nên cùng văn bản cần ít token hơn.',
+    },
+    'vocab-size-b': {
+      question: 'Bộ từ vựng lớn hơn phải trả giá gì?',
+      options: ['Bảng embedding và output layer lớn hơn, và token hiếm ít được train', 'Chuỗi dài hơn', 'Không encode được văn bản mới', 'Không tốn gì cả'],
+      explain: 'Mỗi token cần một dòng riêng trong bảng embedding và một logit riêng.',
+    },
+    'token-quirks': {
+      question: 'Vì sao LLM hay đếm sai số chữ cái trong "strawberry"?',
+      options: ['Nó thấy vài token, không thấy từng chữ cái riêng', 'Nó hoàn toàn không biết đếm', 'Từ đó quá dài so với ngữ cảnh', 'Chữ cái bị xóa trước khi train'],
+      explain: 'Sau [[byte pair encoding]], model nhận một id cho mỗi token, và cách đánh vần bên trong token bị giấu đi.',
+    },
+    'token-quirks-b': {
+      question: 'Vì sao văn bản tiếng Việt thường cần nhiều token hơn tiếng Anh cho cùng một ý?',
+      options: ['Chữ của nó tốn nhiều byte UTF-8 hơn và tokenizer học ít lần gộp cho nó hơn', 'Từ tiếng Việt lúc nào cũng dài hơn', 'Tokenizer bỏ qua tiếng Việt', 'Tiếng Anh không dùng token'],
+      explain: 'Ít lần gộp đã học nghĩa là nhiều token nhỏ hơn cho cùng một văn bản.',
+    },
+  },
+  code: {
+    'nn-bpe-train': {
+      title: 'Train một tokenizer BPE',
+      prompt: 'Bắt đầu từ các byte UTF-8 của `text`. Lặp `num_merges` lần (dừng sớm nếu hết cặp): tìm cặp đứng cạnh nhau phổ biến nhất (nếu hòa, lấy cặp gặp trước), cho nó id tiếp theo từ 256 trở lên, và gộp nó ở mọi chỗ. Trả về `(merges, ids)`: dict từ cặp tới id mới, theo thứ tự đã học, và các id cuối cùng.',
+      hint: '`stats = Counter(zip(ids, ids[1:]))`, `pair = max(stats, key=stats.get)` (max giữ cặp đầu tiên khi hòa). Viết một hàm phụ `merge` quét bằng chỉ số và nhảy 2 bước khi khớp.',
+    },
+  },
+  explain: {
+    'nn-tokenizer-explain': {
+      question: 'Hãy giải thích byte pair encoding dựng tokenizer cho LLM thế nào, và nêu hai vấn đề LLM gặp vì tokenization.',
+      points: [
+        'Bắt đầu từ byte UTF-8 của một lượng lớn văn bản train: 256 token gốc phủ mọi ngôn ngữ',
+        'Đếm các cặp đứng cạnh nhau, gộp cặp phổ biến nhất thành token mới, ghi lại lần gộp, và lặp tới khi bộ từ vựng đủ lớn',
+        'Encode áp các lần gộp theo thứ tự đã học; decode đổi token ngược lại thành byte',
+        'Kích thước bộ từ vựng đánh đổi giữa chuỗi ngắn hơn và bảng embedding cùng output layer lớn hơn',
+        'Vấn đề: việc ở mức chữ cái (đếm, đánh vần, đảo ngược), số bị tách lạ làm hại phép tính, ngôn ngữ ít dữ liệu tốn nhiều token và tiền hơn',
+      ],
+      answer: 'Byte pair encoding bắt đầu từ các byte UTF-8 của một lượng lớn văn bản, nên có 256 token gốc và mọi ngôn ngữ đều viết được. Nó đếm mọi cặp token đứng cạnh nhau, gộp cặp phổ biến nhất thành một token mới, ghi lại lần gộp đó, và lặp lại tới khi bộ từ vựng đạt kích thước mong muốn, chẳng hạn khoảng 50.000 với GPT-2. Danh sách các lần gộp theo thứ tự chính là tokenizer: encode đổi văn bản thành byte rồi áp các lần gộp theo đúng thứ tự đó, còn decode tra byte của từng token rồi nối lại. Bộ từ vựng lớn hơn làm chuỗi ngắn hơn, nên nhiều chữ vừa ngữ cảnh hơn, nhưng cần bảng embedding và output layer lớn hơn. Tokenization gây ra vấn đề thật. Model thấy token chứ không thấy chữ cái, nên đếm số chữ r trong strawberry hay đảo ngược một từ là khó. Con số bị tách thành các mảnh không đều, làm hại phép tính. Và những ngôn ngữ hiếm trong dữ liệu train của tokenizer, như tiếng Việt, cần nhiều token hơn, nên tốn tiền hơn và vừa ngữ cảnh ít hơn.',
+    },
+  },
+  primers: {},
+}

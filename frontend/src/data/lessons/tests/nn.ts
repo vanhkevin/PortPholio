@@ -312,6 +312,150 @@ def batchnorm(rows, gamma, beta, eps=1e-5):
       },
     ],
   },
+  'nn-gpt': {
+    choice: [
+      choice('next-token', 'A chunk of 9 tokens is split into x (the first 8) and y (the last 8). How many training examples does it hold?',
+        ['8: one for each context length from 1 to 8', '1', '9', '64'],
+        'Position t of x predicts y[t] from x[0..t], so 8 positions give 8 examples.'),
+      choice('causal-mask', 'Why can a GPT token not look at the tokens after it?',
+        ['When the model writes, later tokens do not exist yet, so training must not let it cheat', 'It would use too much memory', 'Later tokens are always padding', 'Softmax only works on earlier tokens'],
+        'The [[causal mask]] makes training match generation, where only the past is known.'),
+      choice('attention', 'In self-attention, what decides how much token t takes from an earlier token s?',
+        ['The dot product of t’s query with s’s key, after scaling and softmax', 'How close s is to t in the text', 'The value of t', 'A fixed equal share for every earlier token'],
+        'In [[self-attention]] the query–key scores, turned into weights by softmax, choose the mix of values.'),
+      choice('attention-scale', 'Why are attention scores divided by √(head size)?',
+        ['Without it they spread wider as the head grows, softmax turns almost one-hot and gradients nearly vanish', 'To make the code faster', 'To keep all scores positive', 'To make the weights add up to 1'],
+        'Scaling keeps softmax soft at the start of training, like keeping tanh out of its flat parts.'),
+      choice('positional', 'Without position embeddings, what does self-attention know about the order of the tokens?',
+        ['Nothing: it only compares vectors, so it treats the tokens like a set', 'Everything: order is built into attention', 'Only which token is first', 'Only which token is last'],
+        'A [[positional embedding]] is added to each token so that order becomes visible.'),
+      choice('transformer-block', 'What does a residual connection compute?',
+        ['x + f(x): the layer’s output is added to its input', 'f(x) alone', 'x × f(x)', 'The average of x over the batch'],
+        'A [[residual connection]] gives the gradient a straight path through deep stacks of blocks.'),
+    ],
+    code: [
+      {
+        id: 'nn-causal-attention',
+        title: 'One head of causal self-attention',
+        prompt: '`q`, `k` and `v` hold one vector per token. For each position `t`, score every position `s <= t` with `dot(q[t], k[s]) / sqrt(d)` (d = length of a query), softmax the scores, and return the weighted sum of `v[s]`. Return one output vector per token, each number rounded to 2 decimals.',
+        starter: `import math
+
+def causal_attention(q, k, v):
+    # your code here
+    pass`,
+        tests: `Q = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]
+V = [[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]]
+assert causal_attention(Q, Q, V) == [[1.0, 0.0], [0.33, 0.67], [0.5, 0.5]]
+assert causal_attention([[0.0], [0.0]], [[0.0], [0.0]], [[2.0], [4.0]]) == [[2.0], [3.0]]
+assert causal_attention([[3.0], [3.0]], [[0.0], [2.0]], [[1.0], [0.0]]) == [[1.0], [0.0]]`,
+        hint: 'For each `t`: `scores = [dot(q[t], k[s]) / math.sqrt(d) for s in range(t + 1)]`, then softmax (subtract the max before `exp`), then sum `w[s] * v[s][j]` for every component `j`.',
+        solution: `import math
+
+def causal_attention(q, k, v):
+    d = len(q[0])
+    out = []
+    for t in range(len(q)):
+        scores = [sum(a * b for a, b in zip(q[t], k[s])) / math.sqrt(d) for s in range(t + 1)]
+        m = max(scores)
+        exps = [math.exp(z - m) for z in scores]
+        w = [e / sum(exps) for e in exps]
+        out.append([round(sum(w[s] * v[s][j] for s in range(t + 1)), 2) for j in range(len(v[0]))])
+    return out`,
+      },
+    ],
+    explain: [
+      {
+        id: 'nn-attention-explain',
+        question: 'Explain how self-attention works in a GPT and what a transformer block adds around it.',
+        points: [
+          'Each token makes a query, a key and a value',
+          'A token scores the tokens it may see (only earlier ones, the causal mask) with query · key, scaled by √d',
+          'Softmax turns the scores into weights, and the output is the weighted sum of the values',
+          'Position embeddings are added because attention alone does not know the order',
+          'A block = multi-head attention (tokens talk) + an MLP per token (tokens think), each with a residual connection and LayerNorm',
+        ],
+        answer: 'Each token is turned into three vectors: a query that says what it is looking for, a key that says what it contains, and a value that it passes on. A token compares its query with the keys of the tokens it is allowed to see, which in a GPT are only the earlier ones, because of the causal mask. The dot products are divided by the square root of the head size so softmax stays soft, softmax turns them into weights, and the output is the weighted sum of the values. Since attention only compares vectors, a position embedding is added to every token so the order is known. A transformer block runs several such heads in parallel and joins them, so tokens exchange information, and then a small MLP on each token processes what it gathered. Both parts are wrapped in residual connections, x plus f of x, with LayerNorm, which keeps deep stacks of blocks trainable.',
+      },
+    ],
+  },
+  'nn-tokenizer': {
+    choice: [
+      choice('utf8', PRINT, ['2', '1', '4', '8'],
+        'In [[utf-8|UTF-8]], letters outside basic English take 2 to 4 bytes; "é" takes 2.',
+        'print(len("é".encode("utf-8")))'),
+      choice('pair-count', PRINT, ['[((1, 2), 2)]', '[((2, 1), 1)]', '[((1, 2), 1)]', '[((2, 3), 2)]'],
+        'The pair (1, 2) appears twice; every other pair once.',
+        'from collections import Counter\n\nids = [1, 2, 1, 2, 3]\nprint(Counter(zip(ids, ids[1:])).most_common(1))'),
+      choice('bpe-merge', 'You merge the pair (97, 97) into 256 in the list [97, 97, 97]. What do you get?',
+        ['[256, 97]', '[256, 256]', '[97, 256]', '[256]'],
+        'Merging scans left to right without overlap: the first two become 256, the third stays.'),
+      choice('encode-order', 'When you encode new text, in what order are the merges applied?',
+        ['In the order they were learned, because later merges are built from earlier ones', 'Longest token first', 'In random order', 'The order does not matter'],
+        'A merge like (256, 97) → 257 can only happen after 256 exists.'),
+      choice('vocab-size', 'What do you gain from a bigger vocabulary (more merges)?',
+        ['Shorter token sequences, so more text fits in the context', 'A smaller model', 'Better spelling of single letters', 'No need for embeddings'],
+        'Each merge joins pieces into one token, so the same text needs fewer tokens.'),
+      choice('token-quirks', 'Why does an LLM often miscount the letters in "strawberry"?',
+        ['It sees a few tokens, not the separate letters', 'It cannot count at all', 'The word is too long for the context', 'Letters are removed before training'],
+        'After [[byte pair encoding]] the model gets one id per token, and the spelling inside a token is hidden.'),
+    ],
+    code: [
+      {
+        id: 'nn-bpe-train',
+        title: 'Train a BPE tokenizer',
+        prompt: 'Start from the UTF-8 bytes of `text`. Repeat `num_merges` times (stop early if no pairs are left): find the most common neighbouring pair (on a tie, the one seen first), give it the next id from 256 up, and merge it everywhere. Return `(merges, ids)`: the dict from pair to new id, in learned order, and the final ids.',
+        starter: `from collections import Counter
+
+def train_bpe(text, num_merges):
+    # your code here
+    pass`,
+        tests: `assert train_bpe("aaabdaaabac", 3) == ({(97, 97): 256, (256, 97): 257, (257, 98): 258}, [258, 100, 258, 97, 99])
+assert train_bpe("abab", 5) == ({(97, 98): 256, (256, 256): 257}, [257])
+assert train_bpe("", 2) == ({}, [])
+merges, ids = train_bpe("hello hello", 2)
+assert ids == [257, 108, 111, 32, 257, 108, 111]`,
+        hint: '`stats = Counter(zip(ids, ids[1:]))`, `pair = max(stats, key=stats.get)` (max keeps the first one on a tie). Write a `merge` helper that scans with an index and jumps by 2 after a match.',
+        solution: `from collections import Counter
+
+def merge(ids, pair, new_id):
+    out, i = [], 0
+    while i < len(ids):
+        if i < len(ids) - 1 and (ids[i], ids[i + 1]) == pair:
+            out.append(new_id)
+            i += 2
+        else:
+            out.append(ids[i])
+            i += 1
+    return out
+
+def train_bpe(text, num_merges):
+    ids = list(text.encode("utf-8"))
+    merges = {}
+    for k in range(num_merges):
+        stats = Counter(zip(ids, ids[1:]))
+        if not stats:
+            break
+        pair = max(stats, key=stats.get)
+        merges[pair] = 256 + k
+        ids = merge(ids, pair, 256 + k)
+    return merges, ids`,
+      },
+    ],
+    explain: [
+      {
+        id: 'nn-tokenizer-explain',
+        question: 'Explain how byte pair encoding builds an LLM tokenizer, and give two problems LLMs have because of tokenization.',
+        points: [
+          'Start from the UTF-8 bytes of a large training text: 256 base tokens cover any language',
+          'Count neighbouring pairs, merge the most common one into a new token, record the merge, and repeat until the vocabulary is big enough',
+          'Encoding applies the merges in learned order; decoding maps tokens back to bytes',
+          'Vocabulary size trades shorter sequences against a bigger embedding table and output layer',
+          'Problems: letter-level tasks (counting, spelling, reversing), odd number splits in arithmetic, more tokens and cost for under-represented languages',
+        ],
+        answer: 'Byte pair encoding starts from the UTF-8 bytes of a large sample of text, so there are 256 base tokens and any language can be written. It counts every pair of neighbouring tokens, merges the most common pair into a new token, records that merge, and repeats until the vocabulary has the size it wants, for example about 50,000 for GPT-2. The ordered list of merges is the tokenizer: encoding turns text into bytes and applies the merges in the same order, and decoding looks up the bytes of each token and joins them. A bigger vocabulary makes sequences shorter, so more text fits in the context, but needs a larger embedding table and output layer. Tokenization causes real problems. The model sees tokens, not letters, so counting the r’s in strawberry or reversing a word is hard. Numbers split into uneven pieces, which hurts arithmetic. And languages that were rare in the tokenizer’s training text, like Vietnamese, need more tokens, so they cost more and fit less in the context.',
+      },
+    ],
+  },
 }
 
 export const NN_VARIANTS: Record<string, ChoiceQuestion[]> = {
@@ -394,5 +538,45 @@ export const NN_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('hierarchy', 'If you merge neighbours in pairs, WaveNet style, how many layers does a context of 16 characters need?',
       ['4', '16', '8', '2'],
       '16 → 8 → 4 → 2 → 1: four merge steps, log₂(16).'),
+  ],
+  'nn-gpt': [
+    alt('next-token', PRINT, ['4 4', '5 4', '4 2', '5 2'],
+      'x drops the last token and y drops the first, so both have 4 tokens and y[1] is the third token of the chunk.',
+      'chunk = [3, 2, 4, 4, 5]\nx, y = chunk[:-1], chunk[1:]\nprint(len(x), y[1])'),
+    alt('causal-mask', PRINT, ['[2.0, 3.0, 4.0]', '[4.0, 4.0, 4.0]', '[2.0, 4.0, 6.0]', '[6.0, 5.0, 4.0]'],
+      'Each position averages only itself and the positions before it.',
+      'vals = [2.0, 4.0, 6.0]\nprint([sum(vals[: t + 1]) / (t + 1) for t in range(3)])'),
+    alt('attention', 'What does the value vector of a token hold?',
+      ['What the token passes on to the tokens that attend to it', 'What the token is looking for', 'The position of the token', 'The probability of the next token'],
+      'Queries and keys decide the weights; values are what actually gets mixed.'),
+    alt('attention-scale', PRINT, ['[0.25, 0.25, 0.25, 0.25]', '[1.0, 0.0, 0.0, 0.0]', '[0.0, 0.0, 0.0, 0.0]', '[0.4, 0.3, 0.2, 0.1]'],
+      'Equal scores give equal weights. Small, similar scores keep softmax soft.',
+      'import math\n\ndef softmax(zs):\n    exps = [math.exp(z) for z in zs]\n    return [e / sum(exps) for e in exps]\n\nprint([round(p, 2) for p in softmax([0.0, 0.0, 0.0, 0.0])])'),
+    alt('positional', 'How does GPT give the model the position of each token?',
+      ['It adds a learned position embedding to each token embedding', 'It sorts the tokens', 'It writes the position number into the text', 'Attention already knows it'],
+      'A table of learned vectors, one per position, is added before the first block.'),
+    alt('transformer-block', 'Doubling the context length makes the attention work about how much bigger?',
+      ['About 4 times: every token scores every earlier token', 'About 2 times', 'The same', 'About 8 times'],
+      'Attention compares all pairs of positions, so its cost grows with the square of the length.'),
+  ],
+  'nn-tokenizer': [
+    alt('utf8', 'Why do GPT tokenizers start from UTF-8 bytes?',
+      ['Any text in any language becomes numbers from 0 to 255, so nothing is ever unknown', 'Bytes are always shorter than characters', 'Only English can be tokenized', 'It removes punctuation'],
+      'With 256 byte tokens as the base, even emoji and rare scripts can be encoded.'),
+    alt('pair-count', 'How does BPE pick the next merge while training?',
+      ['The pair of neighbouring tokens that appears most often', 'The longest word', 'A random pair', 'The pair with the smallest ids'],
+      'Merging the most common pair shortens the text the most.'),
+    alt('bpe-merge', 'What does each merge during training do to the vocabulary?',
+      ['Adds one new token', 'Removes one token', 'Doubles it', 'Nothing'],
+      'Every merge creates one new id, starting at 256.'),
+    alt('encode-order', 'Why does decoding use errors="replace"?',
+      ['Some id lists are not valid UTF-8, for example half of a multi-byte character', 'To fix spelling mistakes', 'To remove spaces', 'Decoding never fails'],
+      'A sampled token sequence can end in the middle of a character; replace avoids a crash.'),
+    alt('vocab-size', 'What does a bigger vocabulary cost?',
+      ['A bigger embedding table and output layer, and rare tokens get little training', 'Longer sequences', 'It cannot encode new text', 'Nothing at all'],
+      'Every token needs its own row in the embedding table and its own logit.'),
+    alt('token-quirks', 'Why does Vietnamese text often need more tokens than English for the same meaning?',
+      ['Its letters take more UTF-8 bytes and the tokenizer learned fewer merges for it', 'Vietnamese words are always longer', 'Tokenizers skip Vietnamese', 'English uses no tokens'],
+      'Fewer learned merges means more, smaller tokens for the same text.'),
   ],
 }

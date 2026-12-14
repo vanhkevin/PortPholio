@@ -205,6 +205,8 @@ export const COURSE: CourseTrack[] = [
           lesson('nn-bigram', 'A language model from counts'),
           lesson('nn-mlp', 'A neural network with more context'),
           lesson('nn-training-health', 'Keeping training healthy'),
+          lesson('nn-gpt', 'Self-attention and a tiny GPT'),
+          lesson('nn-tokenizer', 'How LLM tokenizers work'),
         ],
       },
       {
