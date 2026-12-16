@@ -136,7 +136,9 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
   return (
     <div>
       <h1 className="font-display text-2xl font-bold">{tr('Courses')}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{tr('Pick a course and continue where you stopped.')}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{tr('Open a branch to see its lessons, or pick a course below and continue by day.')}</p>
+      <div className="mt-5">{topics}</div>
+      <h2 className="mt-10 border-b border-border pb-3 font-display text-xl font-bold">{tr('Study by day')}</h2>
       <ul className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-2">
         {courses.map((course) => {
           const current = getCurrentDay(doneIds, course.days)

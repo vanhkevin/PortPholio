@@ -67,7 +67,8 @@ export const VI: Record<string, string> = {
 
   // Courses
   'All courses': 'Tất cả khóa học',
-  'Pick a course and continue where you stopped.': 'Chọn một khóa học và học tiếp từ chỗ bạn dừng.',
+  'Open a branch to see its lessons, or pick a course below and continue by day.': 'Mở một nhánh để xem các bài, hoặc chọn một khóa bên dưới để học tiếp theo Day.',
+  'Study by day': 'Học theo Day',
   'Course pages': 'Các trang của khóa học',
   'Continue: Day {0}': 'Học tiếp: Day {0}',
   '{0} week': '{0} tuần',
