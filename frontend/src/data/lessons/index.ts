@@ -235,6 +235,7 @@ export interface OutlineItem {
 
 // DOM ids used by LessonView, so the menu and search can jump to a block.
 export const blockAnchor = (index: number) => `lesson-block-${index}`
+export const CHALLENGE_ANCHOR = 'lesson-challenge'
 export const LESSON_ANCHORS = { words: 'lesson-words', reading: 'lesson-reading', finish: 'lesson-finish' } as const
 
 // A text block can hold several "## " sections. The first part keeps the block's own anchor, so

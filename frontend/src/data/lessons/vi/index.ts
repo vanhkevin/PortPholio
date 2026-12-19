@@ -24,6 +24,8 @@ import { DSA_STACK_VI } from './dsaStack'
 import { DSA_TREES_VI } from './dsaTrees'
 import { DSA_TWO_POINTERS_VI } from './dsaTwoPointers'
 import { SD_BASICS_VI } from './sdBasics'
+import { CHALLENGES } from '../challenges'
+import { CHALLENGES_VI } from './challenges'
 import { AI_AGENTS_VI, AI_EVALS_VI, AI_LLM_BASICS_VI, AI_PROMPTS_API_VI, AI_RAG_VI } from './ai'
 import { NN_BIGRAM_VI, NN_MICROGRAD_VI, NN_GPT_VI, NN_MLP_VI, NN_TOKENIZER_VI, NN_TRAINING_HEALTH_VI } from './nn'
 import { NET_HTTP_DNS_TEST_VI } from './tests/netHttpDns'
@@ -227,6 +229,12 @@ export function applyVietnameseLessons(): string[] {
   for (const [day, vi] of Object.entries(MOCK_TESTS_VI)) {
     const mock = MOCK_TESTS[day]
     if (!mock || !applyVietnameseMock(mock, vi)) skipped.push(`mock ${day}`)
+  }
+  for (const [id, vi] of Object.entries(CHALLENGES_VI)) {
+    const challenge = CHALLENGES[id]
+    const matches = challenge?.kind === 'guess' ? 'options' in vi && vi.options.length === challenge.options.length : challenge?.kind === 'code' && 'prompt' in vi
+    if (matches) Object.assign(challenge, vi)
+    else skipped.push(`${id} (challenge)`)
   }
   if (skipped.length > 0 && import.meta.env?.DEV) console.warn('Vietnamese lessons and tests that no longer match their English version (shown in English):', skipped)
   return skipped

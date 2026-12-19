@@ -1,8 +1,9 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock, Info, Languages, Lightbulb, PlayCircle, Search, Shuffle, Target, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock, Info, Languages, Lightbulb, PlayCircle, Search, Shuffle, Target, TriangleAlert, Zap, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { AgentBadge } from '@/components/learn/AgentBadge'
+import { ChallengeCard } from '@/components/learn/ChallengeCard'
 import { CodeCell } from '@/components/learn/CodeCell'
 import { InlineText } from '@/components/learn/InlineText'
 import { MissionCard } from '@/components/learn/MissionCard'
@@ -12,11 +13,12 @@ import { MermaidDiagram } from '@/components/learn/MermaidDiagram'
 import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import { QuizItem } from '@/components/roadmap/TheoryCard'
 import { listContainer, listItem } from '@/lib/motion'
-import { LESSONS, LESSON_ANCHORS, LESSON_TESTS, blockAnchor, getExerciseIds, getLessonTerms, sectionAnchor, splitTextSections } from '@/data/lessons'
+import { CHALLENGE_ANCHOR, LESSONS, LESSON_ANCHORS, LESSON_TESTS, blockAnchor, getExerciseIds, getLessonTerms, sectionAnchor, splitTextSections } from '@/data/lessons'
 import { LessonTestCard } from '@/components/learn/LessonTestCard'
-import { LessonOutlineSheet } from '@/components/learn/LessonOutline'
+import { LessonOutlineSheet, scrollToAnchor } from '@/components/learn/LessonOutline'
 import { LessonFind, type LessonFindRequest } from '@/components/learn/LessonFind'
 import { GLOSSARY } from '@/data/lessons/glossary'
+import { challengeCodeKey, type ChallengeGate } from '@/hooks/useChallengeGate'
 import type { CalloutTone, Lesson, LessonBlock } from '@/data/lessons/types'
 import { tr, trNodes } from '@/lib/i18n'
 
@@ -51,6 +53,8 @@ interface LessonViewProps {
   isDesktop: boolean
   isTestPassed: boolean
   onOpenLesson: (lessonId: string) => void
+  // The problem to try before reading; the lesson stays closed while its status is 'locked'.
+  gate: ChallengeGate
 }
 
 export function LessonView({
@@ -70,6 +74,7 @@ export function LessonView({
   isDesktop,
   isTestPassed,
   onOpenLesson,
+  gate,
 }: LessonViewProps) {
   const position = LESSONS.findIndex((l) => l.id === lesson.id)
   const previous = position > 0 ? LESSONS[position - 1] : null
@@ -87,6 +92,8 @@ export function LessonView({
     setOpenedFor(activeRequest.id)
     setIsFindOpen(true)
   }
+
+  const isClosed = gate.status === 'locked' || gate.status === 'loading'
 
   function renderBlock(block: LessonBlock, index: number) {
     switch (block.type) {
@@ -233,14 +240,14 @@ export function LessonView({
           >
             <ArrowLeft className="h-4 w-4" /> {tr('Back')}
           </button>
-          <button
+          {!isClosed && <button
             type="button"
             data-find-skip
             onClick={() => setIsFindOpen(true)}
             className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
           >
             <Search className="h-4 w-4" /> {tr('Find in lesson')}
-          </button>
+          </button>}
         </div>
         <p className="mt-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
           {tr('Lesson')} <span>·</span> <Clock className="h-3.5 w-3.5" /> {tr('{0} min', lesson.minutes)}
@@ -251,14 +258,34 @@ export function LessonView({
           )}
         </p>
         <h1 className="mt-1 font-display text-3xl font-bold leading-tight">{lesson.title}</h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{lesson.summary}</p>
-        <p className="mt-3 text-xs text-muted-foreground">
-          {trNodes('Words with a {0} are technical terms — hover over one (or tap it on a phone) to see what it means. Tapping also adds it to your flashcards.', <span className="underline decoration-sky-500/70 decoration-dotted decoration-2 underline-offset-4">{tr('dotted line')}</span>)}
-        </p>
         {hasMissions && <AgentBadge passed={passed} savedCode={savedCode} />}
       </motion.div>
 
-      {lesson.videos && lesson.videos.length > 0 && (
+      {gate.status === 'loading' && <div className="mt-6 h-64 animate-pulse rounded-2xl bg-foreground/[0.04]" />}
+      {gate.challenge && gate.status !== 'loading' && (
+        <ChallengeCard
+          key={lesson.id}
+          lessonId={lesson.id}
+          challenge={gate.challenge}
+          isLocked={gate.status === 'locked'}
+          result={gate.result}
+          onResult={gate.onResult}
+          savedCode={savedCode.get(challengeCodeKey(lesson.id))}
+          onSaveCode={canSave ? (code) => onSaveCode(challengeCodeKey(lesson.id), code) : undefined}
+        />
+      )}
+
+      {/* Below the challenge, so answering it does not move the card. */}
+      {!isClosed && (
+        <motion.div variants={listItem} className="mt-4">
+          <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{lesson.summary}</p>
+          <p className="mt-3 text-xs text-muted-foreground">
+            {trNodes('Words with a {0} are technical terms — hover over one (or tap it on a phone) to see what it means. Tapping also adds it to your flashcards.', <span className="underline decoration-sky-500/70 decoration-dotted decoration-2 underline-offset-4">{tr('dotted line')}</span>)}
+          </p>
+        </motion.div>
+      )}
+
+      {!isClosed && lesson.videos && lesson.videos.length > 0 && (
         <motion.div variants={listItem} className="mt-6">
           <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
             <PlayCircle className="h-3.5 w-3.5" /> {tr('Best videos')}
@@ -279,13 +306,13 @@ export function LessonView({
         </motion.div>
       )}
 
-      {lesson.blocks.map((block, i) => (
+      {!isClosed && lesson.blocks.map((block, i) => (
         <motion.div key={i} id={blockAnchor(i)} variants={listItem} className="mt-6 scroll-mt-32">
           {renderBlock(block, i)}
         </motion.div>
       ))}
 
-      {terms.length > 0 && (
+      {!isClosed && terms.length > 0 && (
         <motion.section id={LESSON_ANCHORS.words} variants={listItem} className="mt-10 scroll-mt-32 border-t border-border pt-6">
           <p className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
             <Languages className="h-3.5 w-3.5" /> {tr('Words in this lesson')}
@@ -307,7 +334,7 @@ export function LessonView({
         </motion.section>
       )}
 
-      <motion.footer id={LESSON_ANCHORS.reading} variants={listItem} className="mt-10 scroll-mt-32 border-t border-border pt-6">
+      {!isClosed && <motion.footer id={LESSON_ANCHORS.reading} variants={listItem} className="mt-10 scroll-mt-32 border-t border-border pt-6">
         <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Further reading')}</p>
         <div className="flex flex-wrap gap-2">
           {lesson.furtherReading.map((l) => (
@@ -331,6 +358,15 @@ export function LessonView({
           {tr('Videos are made by their creators and only linked here.')}
         </p>
 
+        {gate.challenge?.kind === 'code' && gate.result === 'stuck' && (
+          <button
+            type="button"
+            onClick={() => scrollToAnchor(CHALLENGE_ANCHOR)}
+            className="mt-6 flex w-full items-center gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/[0.05] px-4 py-3 text-left text-sm font-semibold hover:bg-amber-500/10 transition-colors"
+          >
+            <Zap className="h-4 w-4 shrink-0 text-amber-500" /> {tr('Try the challenge again with what you know now')}
+          </button>
+        )}
         <div id={LESSON_ANCHORS.finish} className="scroll-mt-32" />
         {LESSON_TESTS[lesson.id] && (
           <div className="mt-8">
@@ -397,8 +433,8 @@ export function LessonView({
             )}
           </nav>
         )}
-      </motion.footer>
-      {!isDesktop && <LessonOutlineSheet lesson={lesson} passed={passed} isTestPassed={isTestPassed} />}
+      </motion.footer>}
+      {!isDesktop && !isClosed && <LessonOutlineSheet lesson={lesson} passed={passed} isTestPassed={isTestPassed} />}
     </motion.article>
   )
 }

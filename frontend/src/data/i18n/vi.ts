@@ -69,6 +69,15 @@ export const VI: Record<string, string> = {
   'All courses': 'Tất cả khóa học',
   'Open a branch to see its lessons, or pick a course below and continue by day.': 'Mở một nhánh để xem các bài, hoặc chọn một khóa bên dưới để học tiếp theo Day.',
   'Study by day': 'Học theo Day',
+  'Challenge first': 'Thử thách trước',
+  'Try it for 5 to 10 minutes with what you already know. A slow answer is fine. The lesson opens when you submit a working answer or say you are stuck.':
+    'Thử 5 tới 10 phút với những gì bạn đã biết. Code chậm cũng không sao. Bài học mở ra khi bạn Submit đúng hoặc báo là bí.',
+  'Make your best guess before you read. A wrong guess is fine: it shows you what to look for.':
+    'Hãy đoán trước khi đọc. Đoán sai cũng không sao: nhờ vậy bạn biết cần tìm gì trong bài.',
+  'I’m stuck, show the lesson': 'Tôi bí rồi, mở bài học',
+  'No idea, show the lesson': 'Tôi chưa biết, mở bài học',
+  'While you read:': 'Khi đọc bài:',
+  'Try the challenge again with what you know now': 'Thử lại thử thách với những gì bạn vừa học',
   '{0}/{1} lessons': '{0}/{1} bài',
   '{0} topic': '{0} chủ đề',
   '{0} topics': '{0} chủ đề',

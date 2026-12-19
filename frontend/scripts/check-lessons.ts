@@ -17,6 +17,9 @@ import { TEST_PRIMERS } from '../src/data/lessons/tests/primers'
 import type { Primer } from '../src/data/lessons/types'
 import { GLOSSARY } from '../src/data/lessons/glossary'
 import { PYTHON_REFERENCE } from '../src/data/reference/python'
+import { CHALLENGES } from '../src/data/lessons/challenges'
+import { CHALLENGES_VI } from '../src/data/lessons/vi/challenges'
+import { PRINT } from '../src/data/lessons/tests/helpers'
 import { MOCK_TESTS } from '../src/data/lessons/mockTests'
 import { applyVietnameseLessons } from '../src/data/lessons/vi'
 
@@ -85,6 +88,23 @@ for (const lesson of LESSONS) {
   for (const q of test.explain) checkTerms(`${lesson.id}/${q.id}`, `${q.question}\n${q.answer}`)
   console.log(`checked ${lesson.id}: ${concepts.size} concepts / ${test.choice.length} quiz, ${test.code.length} coding, ${test.explain.length} interview`)
 }
+
+// "Challenge first": every lesson has one; it is solvable, not solved by its starter, and printed answers are real.
+for (const lesson of LESSONS) if (!CHALLENGES[lesson.id]) fail(`${lesson.id}: no challenge`)
+for (const [id, c] of Object.entries(CHALLENGES)) {
+  if (!LESSONS.some((l) => l.id === id)) fail(`challenge ${id}: no lesson with this id`)
+  if (c.kind === 'code') {
+    if (!run(`${c.solution}\n${c.tests}`).ok) fail(`challenge ${id}: solution fails its tests`)
+    if (run(`${c.starter}\n${c.tests}`).ok) fail(`challenge ${id}: starter passes its tests`)
+    continue
+  }
+  if (new Set(c.options).size !== c.options.length) fail(`challenge ${id}: duplicate options`)
+  if (c.question === PRINT) {
+    const { out } = run(c.code ?? '')
+    if (out !== c.options[0]) fail(`challenge ${id}: prints ${JSON.stringify(out)}, answer says ${JSON.stringify(c.options[0])}`)
+  }
+}
+console.log(`checked ${Object.keys(CHALLENGES).length} challenges`)
 
 // Week and month mock interviews: every coding task is solvable and not solved by its starter.
 for (const [day, mock] of Object.entries(MOCK_TESTS)) {
@@ -163,6 +183,7 @@ let viCount = 0
 for (const lesson of LESSONS) {
   if (JSON.stringify(lesson) === englishLessons.get(lesson.id)) continue
   viCount++
+  if (!CHALLENGES_VI[lesson.id]) fail(`vi/${lesson.id}: the challenge is not translated`)
   for (const b of lesson.blocks) {
     if (b.type === 'text' || b.type === 'callout') checkTerms(`vi/${lesson.id}`, b.md)
     if (b.type === 'exercise') checkTerms(`vi/${lesson.id}/${b.id}`, b.prompt)

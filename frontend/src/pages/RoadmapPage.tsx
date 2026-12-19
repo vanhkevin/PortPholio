@@ -34,6 +34,7 @@ import { TodayView } from '@/components/roadmap/TodayView'
 import { StudyTimeCard } from '@/components/roadmap/StudyTimeCard'
 import { NEETCODE_150_TOTAL } from '@/data/roadmap/neetcode'
 import { useOwnerSession } from '@/hooks/useOwnerSession'
+import { useChallengeGate } from '@/hooks/useChallengeGate'
 import { useStudyTime, useStudyTimeTracking } from '@/hooks/useStudyTime'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useRoadmapRoute } from '@/hooks/useSavedView'
@@ -381,6 +382,16 @@ export default function RoadmapPage() {
     else navigate(viewPath)
   }
 
+  const challengeGate = useChallengeGate({
+    lessonId: lesson?.id,
+    passed: passedItems,
+    savedCode,
+    isSettled: isSessionReady && (isAnswersReady || isAnswersFailed),
+    hasTarget: Boolean(lesson) && (hash !== '' || pendingAnchor !== null || lessonFind?.lessonId === lesson?.id),
+    onSave: canSaveAnswers ? handleSaveCode : undefined,
+  })
+  const isLessonClosed = challengeGate.status === 'locked' || challengeGate.status === 'loading'
+
   function handleSaveCode(key: string, code: string) {
     saveCode.mutate({ key, code }, { onError: (err) => setToast(tr('Could not save code: {0}', err.message)) })
   }
@@ -558,6 +569,7 @@ export default function RoadmapPage() {
                   isDesktop={isDesktop}
                   isTestPassed={isLessonTestPassed(lesson.id, passedItems)}
                   onOpenLesson={(id) => openLessonById(id)}
+                  gate={challengeGate}
                   onPassed={(itemId) => {
                     markPassed.mutate({ lessonId: lesson.id, itemId })
                     setToast(tr('Exercise passed'))
@@ -675,7 +687,7 @@ export default function RoadmapPage() {
         </main>
         {showSidePanel && (
           <aside className="sticky top-32 self-start max-h-[calc(100dvh-9rem)] overflow-y-auto overflow-x-hidden pb-8 no-scrollbar">
-            {lesson && <LessonOutlinePanel lesson={lesson} passed={passedItems} isTestPassed={isLessonTestPassed(lesson.id, passedItems)} />}
+            {lesson && !isLessonClosed && <LessonOutlinePanel lesson={lesson} passed={passedItems} isTestPassed={isLessonTestPassed(lesson.id, passedItems)} />}
             <SidePanel
               day={selectedDay}
               hasNotes={isPlanTrack(selectedDay.track)}

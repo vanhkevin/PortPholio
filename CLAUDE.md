@@ -78,6 +78,10 @@ Mỗi bài mới phải có đủ:
   `tests/variants.ts` hoặc file variants của bài; làm lại thì đổi câu ở concept làm sai) + 1 bài code
   + 1 câu phỏng vấn; primer 1–3 dòng. (Bài cũ chưa rút gọn còn ~12 concept.) Task "Lesson:" bị khóa cho tới khi qua test.
 - Nguồn cho từng concept/bài trong `tests/sources.ts`.
+- **Challenge first** (12/2026): mỗi bài có một thử thách ngắn trong `challenges.ts` (bản Việt ở `vi/challenges.ts` cho bài có bản Việt),
+  kiểu `guess` (đoán, đáp án đúng đứng đầu) hoặc `code`. Làm được bằng kiến thức có trước bài, không nhắc tên kỹ thuật của bài; `lookFor` = điều cần tìm khi đọc.
+  Bài bị đóng cho tới khi trả lời hoặc bấm "I’m stuck" (`hooks/useChallengeGate.ts`); bài đã có tiến độ, link có `#mục` và kết quả tìm kiếm thì mở thẳng.
+  Kết quả lưu ở roadmap_code key `<bài>:challenge`, code ở `<bài>:challenge-code`. Không đưa thử thách vào chỉ mục tìm kiếm.
 - "Learn first" cho từng concept, bài code và câu phỏng vấn trong `tests/primers.ts` (cả bài phỏng vấn thử, key
   `mock-<ngày>`, phải ghi `lessonId`): giải thích ý cần để trả lời bằng chữ đơn giản + một ví dụ nhỏ, **không lộ đáp án**
   của cả hai câu cùng concept, và `section` = tên một mục trong mục lục bài. Ví dụ Python ghi output bằng `# comment`
