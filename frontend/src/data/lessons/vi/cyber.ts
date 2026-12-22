@@ -938,3 +938,516 @@ export const CYBER_NETWORK_DEFENSE_VI: LessonVi = {
     },
   ],
 }
+
+export const CYBER_LEAST_PRIVILEGE_VI: LessonVi = {
+  title: 'Least privilege và IAM',
+  summary:
+    'Trên cloud, kẻ tấn công hiếm khi phá xuyên qua mạng: họ đánh cắp một key rồi đăng nhập. Học cách IAM quyết định ai được làm gì, một policy được đánh giá thế nào, vì sao role với credential ngắn hạn tốt hơn key dùng lâu dài, và cách giữ quyền truy cập luôn nhỏ theo thời gian.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Danh tính là vành đai mới',
+        '[[iam|IAM]] (identity and access management) trả lời hai câu hỏi cho mỗi request: **bạn là ai** (authentication) và **bạn có được làm việc này không** (authorization). Mỗi người, mỗi service và mỗi máy có danh tính riêng. Trên cloud, một danh tính bị đánh cắp thường là tất cả những gì kẻ tấn công cần, nên quy tắc từ bài đầu tiên quan trọng nhất ở đây: [[least privilege]], chỉ cấp đúng quyền công việc cần.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Policy: ai được làm gì, trên resource nào',
+        '[[iam policy|IAM policy]] là một danh sách câu lệnh. Mỗi câu có **effect** (Allow hoặc Deny), **action** như `s3:GetObject` và **resource** như các file trong `reports/`. AWS theo hai quy tắc: mọi thứ **mặc định bị từ chối** (implicit deny), và **Deny tường minh luôn thắng** mọi Allow. Google Cloud và Azure cũng mặc định từ chối như vậy.',
+      ),
+    },
+    { type: 'code', caption: 'Một bộ kiểm tra policy tí hon. fnmatch so một cái tên với một mẫu, trong đó * khớp với mọi thứ.' },
+    {
+      type: 'text',
+      md: md(
+        '## Role và credential ngắn hạn',
+        'Một access key dùng lâu dài (trên AWS bắt đầu bằng `AKIA`) chạy được cho tới khi có người xóa nó, nên một key bỏ quên trên laptop hay bị push lên git là nguyên nhân hay gặp của các vụ lộ dữ liệu trên cloud. Hãy dùng [[temporary credentials|credential tạm thời]]: một service nhận một **role** và được cấp credential có hạn, thường trong vòng một giờ (AWS STS, Google service account impersonation, Azure managed identity). Trên server hay function của cloud, nền tảng tự đưa credential cho bạn, nên không có key nào để lộ. Con người đăng nhập qua single sign-on có MFA thay vì có key riêng.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Thiết kế quyền hẹp',
+        'Bắt đầu từ công việc: những action nào, trên resource nào. Tránh `"Action": "*"` và `"Resource": "*"`. Cấp quyền cho role và nhóm, không cho từng người ([[rbac|RBAC]], role-based access control): khi ai đó đổi nhóm, bạn chuyển họ giữa các nhóm thay vì sửa mười policy. Tách production sang tài khoản riêng với development, để một sai sót ở dev không chạm được dữ liệu khách hàng.',
+      ),
+    },
+    { type: 'code', caption: 'Bước review đầu tiên: liệt kê mọi Allow dùng action wildcard hoặc phủ mọi resource.' },
+    {
+      type: 'text',
+      md: md(
+        '## Review quyền theo thời gian',
+        'Quyền chỉ tăng lên nếu không ai gỡ bớt: người ta đổi việc mà vẫn giữ quyền cũ, key thử nghiệm không bao giờ bị xóa. Hiện tượng này gọi là privilege creep. Hãy review quyền theo lịch, gỡ những role và key không dùng nhiều tháng (AWS cho biết key hay quyền được dùng lần cuối khi nào, và IAM Access Analyzer gợi ý policy hẹp hơn), và cảnh báo mỗi lần tài khoản root được dùng. Với việc admin hiếm khi làm, cấp quyền **just-in-time**: có duyệt, có ghi log và tự gỡ sau vài giờ.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: '**AWS** viết policy bằng JSON với action như `s3:GetObject` và resource ARN. **Google Cloud** gắn một role (ví dụ `roles/storage.objectViewer`) cho một principal trên project hay bucket. **Azure** dùng role assignment ở một scope (subscription, resource group, resource). **Kubernetes** có RBAC riêng với đối tượng Role và RoleBinding. Tên gọi khác nhau, nhưng tất cả đều mặc định từ chối và cấp quyền qua role.',
+    },
+    {
+      type: 'callout',
+      md: '“Một lập trình viên xin quyền admin trên production để debug một lỗi. Bạn làm gì?” Không cấp admin vĩnh viễn. Tìm xem họ thật sự cần gì, thường là quyền chỉ đọc log và metric. Nếu thật sự cần sửa gì đó, cấp quyền có thời hạn qua một bước duyệt, ghi log mọi thứ họ làm, và tự động gỡ quyền sau đó.',
+    },
+    {
+      type: 'exercise',
+      title: 'Đánh giá một policy',
+      prompt: 'Mỗi câu lệnh là `(effect, action_pattern, resource_pattern)`. Trả về `True` chỉ khi có câu Allow khớp cả `action` lẫn `resource` và **không** có câu Deny nào khớp. Dùng `fnmatch` cho các mẫu.',
+      hint: 'Viết một hàm kiểm tra nhỏ `matches(s)`, rồi trả về `any(Allow khớp) and not any(Deny khớp)`.',
+    },
+    {
+      type: 'exercise',
+      title: 'Tìm key cần gỡ',
+      prompt: 'Mỗi key là một dict có `id` và `last_used_days` (số ngày từ lần dùng cuối, hoặc `None` nếu chưa từng dùng). Trả về các id đã sắp xếp của key chưa từng dùng hoặc không dùng quá `max_days` ngày.',
+      hint: 'Kiểm tra `k["last_used_days"] is None` trước, để không bao giờ so `None` với một số.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Một policy cho phép s3:* trên backups/* và một câu khác từ chối s3:DeleteObject trên backups/*. Role đó xóa được bản backup không?', answer: 'Không. Deny tường minh luôn thắng Allow.' },
+        { question: 'Vì sao credential tạm thời từ một role an toàn hơn access key trong file cấu hình?', answer: 'Chúng tự hết hạn, thường trong vòng một giờ, và nền tảng tự đưa cho bạn, nên không có key dùng lâu dài nào để lộ hay bị bỏ quên.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_SECRETS_SUPPLY_CHAIN_VI: LessonVi = {
+  title: 'Secret và chuỗi cung ứng phần mềm',
+  summary:
+    'Hai lối vào lặng lẽ: một secret bỏ quên trong code, và một package bạn đã tin. Học secret nên nằm ở đâu, key bị lộ được tìm ra thế nào và phải làm gì trước tiên, và kẻ tấn công đầu độc dependency ra sao qua package bị chiếm, tên giống nhau và phiên bản không ghim.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Secret không thuộc về code',
+        'API key, mật khẩu database và key ký là **secret**. Một khi đã commit vào git, chúng nằm trong lịch sử mãi mãi, mọi bản sao repo đều có, và bot quét các repo công khai tìm key chỉ trong vài phút. Giữ secret ngoài code: nền tảng truyền chúng vào bằng biến môi trường, hoặc app đọc chúng lúc khởi động từ một [[secrets manager]] (AWS Secrets Manager, Google Secret Manager, HashiCorp Vault), nơi còn kiểm soát ai được đọc và ghi log mỗi lần đọc.',
+      ),
+    },
+    { type: 'code', caption: 'Code chỉ gọi tên secret; giá trị đến từ môi trường. Dòng đầu tiên đóng vai nền tảng. Đừng bao giờ ghi log phần chứa mật khẩu.' },
+    {
+      type: 'text',
+      md: md(
+        '## Tìm secret bị lộ',
+        'Các công cụ [[secret scanning]] (gitleaks, trufflehog, GitHub secret scanning) tìm các định dạng key đã biết trong code và lịch sử. Ví dụ, một AWS access key id có 20 ký tự và bắt đầu bằng `AKIA`. Khi một secret bị lộ, **thu hồi và thay nó trước**, rồi xem log nó đã được dùng chưa, và chỉ sau đó mới dọn lịch sử. Xóa commit không giúp được gì: key có thể đã bị chép.',
+      ),
+    },
+    { type: 'code', caption: 'Một bộ quét rất nhỏ. Công cụ thật dùng biểu thức chính quy cho hàng trăm định dạng key; AKIAIOSFODNN7EXAMPLE là key ví dụ trong tài liệu AWS.' },
+    {
+      type: 'text',
+      md: md(
+        '## Dependency chạy như chính code của bạn',
+        'Một app bình thường kéo về hàng trăm package, và mỗi cái chạy với quyền của app. [[supply chain attack|Tấn công chuỗi cung ứng]] nhắm vào sự tin tưởng đó: kẻ tấn công chiếm tài khoản maintainer và đăng một phiên bản xấu (package npm event-stream năm 2018), bỏ nhiều năm lấy lòng tin trong một dự án rồi giấu backdoor (xz utils, CVE-2024-3094), hoặc đăng một package có tên lệch một lỗi gõ so với package phổ biến ([[typosquatting]]). OWASP Top 10:2025 xếp mục này là A03, Software Supply Chain Failures.',
+      ),
+    },
+    { type: 'code', caption: 'difflib.get_close_matches tìm những cái tên gần như giống nhau. Registry và công cụ quét dùng kiểm tra kiểu này để đánh dấu tên giả.' },
+    {
+      type: 'text',
+      md: md(
+        '## Phòng thủ cho dependency',
+        'Ghim đúng phiên bản trong [[lock file]] (`package-lock.json`, `poetry.lock`, `uv.lock`) và cài từ nó trong CI (`npm ci`), tốt nhất kèm hash để file bị đổi sẽ bị từ chối (`pip install --require-hashes`). Review một package mới trước khi thêm: ai maintain nó, bao nhiêu người dùng, nó chạy gì lúc cài. Quét lỗ hổng đã biết (Dependabot, `npm audit`, `pip-audit`) và giữ một [[sbom|SBOM]], danh sách mọi thành phần bạn phát hành, để trả lời được “chúng ta có bị ảnh hưởng không?” trong vài phút khi CVE lớn tiếp theo xuất hiện.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: '**Go** mặc định kiểm tra mọi module với hash trong `go.sum`. **Rust** có `Cargo.lock` và **JavaScript** có `package-lock.json` (cài đúng y bằng `npm ci`). **Python** không có một chuẩn duy nhất: `pip` cần `--require-hashes` với file requirements đã ghim, còn Poetry và uv tự viết lock file. **Java** với Maven mặc định không có lock file; Gradle khóa được phiên bản nếu bạn bật lên.',
+    },
+    {
+      type: 'callout',
+      md: '“Một lập trình viên đã push một AWS key lên repo GitHub công khai mười phút trước. Bạn làm gì?” Thu hồi key ngay và cấp key mới cho app. Xem CloudTrail mọi thứ key đó đã làm kể từ lúc push. Sau đó xóa nó khỏi lịch sử, thêm secret scanning cho repo và cho pre-commit, và hỏi vì sao app lại dùng key lâu dài thay vì một role.',
+    },
+    {
+      type: 'exercise',
+      title: 'Che secret trước khi ghi log',
+      prompt: 'Trả về secret với mọi ký tự trừ 4 ký tự cuối được thay bằng `*`. Nếu secret có từ 4 ký tự trở xuống, trả về `"****"` để secret ngắn được che hoàn toàn.',
+      hint: '`"*" * (len(secret) - 4) + secret[-4:]`, sau bước kiểm tra secret ngắn.',
+    },
+    {
+      type: 'exercise',
+      title: 'Tìm requirement chưa ghim',
+      prompt: 'Cho các dòng của một file `requirements.txt`, trả về các dòng (đã strip) **không** ghim đúng phiên bản bằng `==`. Bỏ qua dòng trống và dòng comment bắt đầu bằng `#`.',
+      hint: 'Strip từng dòng trước, rồi bỏ qua nó nếu trống hoặc bắt đầu bằng `#`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Một mật khẩu bị commit rồi được xóa ở commit kế tiếp. Giờ đã an toàn chưa?', answer: 'Chưa. Nó vẫn nằm trong lịch sử git và trong mọi bản clone. Đổi mật khẩu trước, rồi mới dọn lịch sử.' },
+        { question: 'Lock file bảo vệ bạn khỏi điều gì?', answer: 'Khỏi việc nhận một phiên bản khác với bản bạn đã test, ví dụ một bản phát hành mới độc hại, vì mỗi lần cài đều dùng đúng phiên bản đã ghim (và hash, nếu có ghi).' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_LOGGING_DETECTION_VI: LessonVi = {
+  title: 'Logging và phát hiện tấn công',
+  summary:
+    'Nhiều vụ xâm nhập chỉ bị phát hiện sau nhiều tuần, thường bởi người ngoài công ty. Học những sự kiện bảo mật cần ghi log và những dữ liệu không bao giờ được ghi, cách viết dòng log máy tìm kiếm được, SIEM biến log thành cảnh báo ra sao, và cách giữ cảnh báo hữu ích.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Không thấy thì không phòng thủ được',
+        'Phòng ngừa luôn thủng ở đâu đó, nên bạn còn cần **nhận ra**. Ghi log những sự kiện quan trọng cho bảo mật: đăng nhập (thành công và thất bại), đổi mật khẩu và MFA, đổi quyền và role, thao tác admin, bị từ chối truy cập, dữ liệu vào không qua được kiểm tra, và việc dùng hay tạo key. OWASP Top 10:2025 xếp việc thiếu log và cảnh báo là A09, Security Logging and Alerting Failures.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Một dòng log tốt có gì',
+        'Mỗi sự kiện trả lời **khi nào** (timestamp UTC), **ai** (user id, IP nguồn), **cái gì** (sự kiện và kết quả) và **ở đâu** (service, request id). Viết dưới dạng JSON có cấu trúc để công cụ tìm và đếm được. Không bao giờ ghi log mật khẩu, session id, access token, số thẻ đầy đủ hay secret; hãy che chúng đi. Coi giá trị từ người dùng là dữ liệu, để một ký tự xuống dòng trong username không giả được một dòng log thứ hai.',
+      ),
+    },
+    { type: 'code', caption: 'Một sự kiện, một object JSON mỗi dòng. Các trường có tên cố định, nên truy vấn kiểu event=login AND success=false chạy được.' },
+    {
+      type: 'text',
+      md: md(
+        '## Từ log tới cảnh báo',
+        '[[siem|SIEM]] (Splunk, Elastic Security, Microsoft Sentinel, Google Security Operations) gom log từ server, tài khoản cloud, app và laptop về một chỗ và chạy **luật phát hiện** trên đó: năm lần đăng nhập sai của một người dùng trong năm phút, đăng nhập từ một quốc gia mới, tài khoản root của cloud được dùng, một người tải nhiều file gấp trăm lần bình thường. Mỗi lần khớp trở thành một cảnh báo để một người xem.',
+      ),
+    },
+    { type: 'code', caption: 'Một luật phát hiện trong vài dòng: báo động khi một người dùng sai năm lần trong vòng năm phút.' },
+    {
+      type: 'text',
+      md: md(
+        '## Tín hiệu, nhiễu và false positive',
+        'Luật cũng có thể khớp với những thứ xấu đã biết, gọi là [[indicator of compromise|indicator of compromise]] (IoC): một IP, một tên miền hay một hash file đã thấy trong một cuộc tấn công. [[false positive|False positive]] là cảnh báo về thứ vô hại, như một người dùng quên mật khẩu. Quá nhiều false positive gây ra [[alert fatigue]]: người ta thôi đọc cảnh báo và bỏ lỡ cái thật. Tinh chỉnh luật bằng dữ liệu thật, gán mức nghiêm trọng cho mỗi cảnh báo, và kèm bối cảnh (ai, cái gì, link tới log) để kiểm tra được trong vài phút.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Giữ log an toàn và đủ lâu',
+        'Kẻ tấn công hay xóa log để che dấu vết, nên hãy gửi log ngay sang một hệ thống riêng mà app server không sửa được, với kho chỉ ghi thêm hoặc ghi một lần ([[audit log]]). Giữ log đủ lâu để điều tra: sự cố thường bị phát hiện sau nhiều tháng, và một số luật đặt thời hạn tối thiểu. Đồng bộ đồng hồ bằng NTP và dùng UTC ở mọi nơi, để sự kiện từ các server khác nhau khớp với nhau.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: '**Python** có module `logging`; các thư viện như structlog hay python-json-logger viết ra JSON. **Go** có `log/slog` trong thư viện chuẩn (Go 1.21). App **Java** thường dùng SLF4J với Logback, còn app **Node.js** dùng pino hoặc winston. Trên cloud, nhà cung cấp ghi log lời gọi API cho bạn: **AWS CloudTrail**, **Google Cloud Audit Logs**, **Azure Activity Log**.',
+    },
+    {
+      type: 'callout',
+      md: '“Bạn sẽ ghi log gì cho một endpoint đăng nhập?” Thời gian UTC, user id hoặc username đã thử, IP nguồn, user agent, thành công hay thất bại kèm mã lý do, có dùng MFA không, và request id. Không bao giờ ghi mật khẩu, kể cả mật khẩu sai, và không bao giờ ghi session token. Rồi thêm luật: nhiều lần sai cho một người dùng, nhiều người dùng từ một IP, và đăng nhập thành công ngay sau nhiều lần sai.',
+    },
+    {
+      type: 'exercise',
+      title: 'Che dữ liệu trong một dòng log',
+      prompt: 'Trả về một dict **mới** có cùng các key với `entry`, trong đó giá trị của mọi key thuộc `SENSITIVE` được thay bằng `"[REDACTED]"`. Không được sửa chính `entry`.',
+      hint: 'Một dict comprehension: `{k: ("[REDACTED]" if k in SENSITIVE else v) for k, v in entry.items()}`.',
+    },
+    {
+      type: 'exercise',
+      title: 'Người dùng đăng nhập sai nhiều lần',
+      prompt: 'Mỗi sự kiện là `(user, success)`. Trả về danh sách đã sắp xếp những người dùng có tổng cộng ít nhất `limit` lần đăng nhập thất bại.',
+      hint: 'Đếm số lần sai theo người dùng bằng `collections.Counter`, rồi giữ những người có số đếm `>= limit`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Vì sao gửi log sang một hệ thống riêng thay vì chỉ giữ trên app server?', answer: 'Kẻ tấn công chiếm được server có thể xóa hoặc sửa log trên máy. Một kho riêng, chỉ ghi thêm giữ lại bằng chứng.' },
+        { question: 'SIEM gửi 500 cảnh báo mỗi ngày và nhóm bỏ qua phần lớn. Vấn đề là gì và bạn làm gì?', answer: 'Alert fatigue do quá nhiều false positive. Tinh chỉnh hoặc gỡ các luật gây nhiễu, thêm mức nghiêm trọng và bối cảnh, và chỉ giữ những cảnh báo cần có người xử lý.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_INCIDENT_RESPONSE_VI: LessonVi = {
+  title: 'Ứng phó sự cố',
+  summary:
+    'Sự cố rồi sẽ xảy ra; điều quan trọng là bạn nhận ra nhanh thế nào và ứng phó bình tĩnh ra sao. Học vòng đời ứng phó sự cố, những gì cần chuẩn bị trước khi có chuyện, vì sao phải ngăn chặn trước khi dọn dẹp, cách dựng timeline, và cách một blameless postmortem ngăn cùng sự cố lặp lại.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Một kế hoạch có trước sự cố',
+        '[[incident response|Ứng phó sự cố]] là những gì một nhóm làm từ lúc có gì đó trông bất thường cho tới khi nó được sửa và hiểu rõ. Kế hoạch được viết **trước** sự cố, vì lúc 2 giờ sáng không ai nghĩ được sáng suốt. NIST SP 800-61 mô tả bốn giai đoạn: chuẩn bị; phát hiện và phân tích; ngăn chặn, loại bỏ và khôi phục; và hoạt động sau sự cố. Bản Revision 3 (2025) gắn cùng công việc đó với các function của NIST CSF 2.0, nhưng bốn giai đoạn vẫn là cách phần lớn các nhóm giải thích nó.',
+      ),
+    },
+    {
+      type: 'diagram',
+      caption: 'Vòng đời ứng phó sự cố. Bài học rút ra quay lại phần chuẩn bị.',
+      mermaid: `flowchart TD
+  P["Chuẩn bị: con người, runbook, log, backup"] --> D["Phát hiện và phân tích: có thật không, nặng thế nào, từ khi nào"]
+  D --> C["Ngăn chặn: chặn lây lan"]
+  C --> E["Loại bỏ: gỡ nguyên nhân"]
+  E --> R["Khôi phục: chạy lại và theo dõi sát"]
+  R --> L["Sau sự cố: blameless postmortem"]
+  L --> P`,
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Chuẩn bị',
+        'Quyết định ai trực, ai dẫn dắt một sự cố và ai có quyền ra quyết định lớn như tắt một dịch vụ. Thống nhất một kênh liên lạc vẫn dùng được nếu email hay chat bị xâm nhập. Viết các [[runbook]] ngắn cho những tình huống hay gặp (lộ key, bị chiếm tài khoản, ransomware), bảo đảm log bạn sẽ cần đã được thu thập sẵn, thử khôi phục backup, và giữ liên hệ của bộ phận pháp lý, truyền thông và nhà cung cấp cloud.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Phát hiện và phân tích',
+        'Trước tiên xác nhận cảnh báo là thật và gán mức nghiêm trọng. Rồi tìm **phạm vi**: những hệ thống nào, tài khoản nào, dữ liệu nào, và từ khi nào. Ghi mọi thứ vào timeline trong lúc làm. Giữ bằng chứng: chụp snapshot đĩa và bộ nhớ, sao log trước khi thay đổi bất cứ gì, vì xóa sạch một máy cũng xóa luôn dấu vết cho thấy kẻ tấn công vào bằng cách nào.',
+      ),
+    },
+    { type: 'code', caption: 'Sự kiện từ nhiều nguồn log, được sắp thành một timeline. Thời gian ISO 8601 theo UTC sắp xếp đúng khi so như chuỗi bình thường.' },
+    {
+      type: 'text',
+      md: md(
+        '## Ngăn chặn, loại bỏ, khôi phục',
+        '[[containment|Ngăn chặn]] đi trước, để thiệt hại không lớn thêm: cô lập máy bị nhiễm khỏi mạng, khóa tài khoản bị đánh cắp, thu hồi key và session, chặn IP của kẻ tấn công. Sau đó **loại bỏ**: gỡ malware hay backdoor và bịt lỗ hổng đã cho họ vào. Rồi **khôi phục**: chạy lại từ backup sạch, đưa dịch vụ trở lại từng bước và theo dõi sát. Nếu bạn dọn dẹp trước khi biết họ vào bằng cách nào, họ chỉ việc quay lại đúng đường đó.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Sau sự cố',
+        'Viết một [[blameless postmortem]]: chuyện gì đã xảy ra, timeline, nguyên nhân gốc, điều gì làm tốt, và các việc cần làm có người phụ trách và hạn chót. Đổ lỗi cho hệ thống, không cho con người; nếu sai sót bị phạt, người ta sẽ giấu và sự cố sau bị phát hiện muộn hơn. Một số luật đặt hạn chót để báo cho bên khác: theo GDPR, vụ lộ dữ liệu cá nhân phải được báo cho cơ quan quản lý trong vòng 72 giờ kể từ khi biết, nếu khả thi.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: '**NIST SP 800-61** chia công việc thành bốn giai đoạn. **SANS** dạy sáu bước, PICERL: Preparation, Identification, Containment, Eradication, Recovery, Lessons learned. Cả hai mô tả cùng một công việc. Nhiều công ty còn mượn các vai trò từ quản lý sự cố của SRE: **incident commander** ra quyết định, **communications lead** cập nhật cho mọi người, và những người làm phần kỹ thuật.',
+    },
+    {
+      type: 'callout',
+      md: '“Lúc 2 giờ sáng một cảnh báo nói một server production đang gửi rất nhiều traffic tới một IP lạ. Hãy trình bày cách bạn xử lý.” Xác nhận trong flow log, tuyên bố sự cố và bắt đầu timeline. Ngăn chặn: cô lập server (một security group chặn mọi thứ trừ quyền truy cập của bạn), nhưng để nó chạy và chụp snapshot đĩa và bộ nhớ làm bằng chứng. Thu hồi mọi credential server đó có. Tìm xem họ vào bằng cách nào và đã chạm vào những gì khác, rồi dựng lại từ image sạch, vá lỗi và viết postmortem.',
+    },
+    {
+      type: 'exercise',
+      title: 'Xếp hạng một sự cố',
+      prompt: 'Một sự cố là dict có `data_exposed` (bool), `systems` (int) và `customer_facing` (bool). Trả về `"SEV1"` nếu dữ liệu bị lộ hoặc có từ 10 hệ thống bị ảnh hưởng trở lên, nếu không thì `"SEV2"` khi nó ảnh hưởng trực tiếp tới khách hàng, còn lại là `"SEV3"`.',
+      hint: 'Kiểm tra các luật từ nghiêm trọng nhất tới nhẹ nhất, và trả về ngay khi một luật khớp.',
+    },
+    {
+      type: 'exercise',
+      title: 'Tìm các host bị ảnh hưởng',
+      prompt: 'Mỗi sự kiện là `(host, destination)`. Trả về danh sách đã sắp xếp các host (không trùng) đã liên lạc với bất kỳ đích nào trong `bad`, tức các indicator of compromise từ cuộc điều tra.',
+      hint: 'Một set comprehension bỏ trùng; `sorted` biến nó thành list.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Vì sao không xóa sạch và cài lại một server bị hack ngay lập tức?', answer: 'Bạn sẽ phá hủy bằng chứng cho thấy kẻ tấn công vào bằng cách nào và đã làm gì. Hãy ngăn chặn, chụp snapshot, rồi mới dựng lại.' },
+        { question: 'Điều gì làm một postmortem “blameless”, và vì sao nó quan trọng?', answer: 'Nó tìm nguyên nhân trong hệ thống và quy trình, không trong con người. Nhờ đó người ta báo sai sót sớm thay vì giấu đi.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_SOCIAL_ENGINEERING_VI: LessonVi = {
+  title: 'Phishing và social engineering',
+  summary:
+    'Đường dễ nhất để vào một công ty thường là một con người, không phải một server. Học cách phishing và pretexting dùng sự gấp gáp và lòng tin, cách đọc tên miền thật của một link, tên miền giả và email “CEO” giả hoạt động thế nào, và những lớp phòng thủ thật sự chặn được chúng.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Hack con người thay vì máy tính',
+        '[[social engineering|Social engineering]] lừa một người đưa cho kẻ tấn công thứ họ muốn: mật khẩu, mã MFA, một khoản thanh toán, một cú bấm vào file. Nó hoạt động bằng cách đánh vào những cảm xúc rất bình thường: **gấp gáp** (“tài khoản của bạn sẽ bị đóng sau 1 giờ”), **quyền lực** (“tôi là CEO”), **sợ hãi**, **muốn giúp đỡ** và **tò mò**. Báo cáo vi phạm dữ liệu hằng năm của Verizon thấy yếu tố con người, như một sai sót hay một người bị lừa, trong phần lớn các vụ vi phạm.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Phishing và họ hàng của nó',
+        '[[phishing|Phishing]] là tin nhắn giả khiến bạn bấm, đăng nhập hay mở một file. Nó đến qua email, qua SMS (smishing) và qua điện thoại (vishing). [[spear phishing|Spear phishing]] nhắm vào một người với chi tiết đã tìm hiểu, như tên dự án thật và một đồng nghiệp thật. Dấu hiệu cảnh báo: thúc ép làm ngay, yêu cầu bỏ qua quy trình bình thường, file đính kèm bất ngờ, và một link có tên miền thật không phải tên bạn mong đợi.',
+      ),
+    },
+    { type: 'code', caption: 'Đọc tên miền từ bên phải. bank.example.evil.example thuộc về evil.example, phần đầu viết gì cũng vậy.' },
+    {
+      type: 'text',
+      md: md(
+        '## Tên miền giả',
+        'Kẻ tấn công đăng ký [[lookalike domain|tên miền giả]]: `bank-example.com`, `rn` thay cho `m`, hoặc chữ từ bảng chữ cái khác trông y hệt. Chữ `а` Cyrillic trông giống hệt chữ `a` Latin, nhưng là một ký tự khác, nên tên miền cũng khác. Ở bên dưới, những tên như vậy được lưu dưới dạng punycode, bắt đầu bằng `xn--`, và trình duyệt hiện dạng đó khi một tên trộn nhiều bảng chữ cái. Một mánh khác: trong `https://bank.example@evil.example/`, mọi thứ trước `@` chỉ là tên người dùng, còn host thật là evil.example.',
+      ),
+    },
+    { type: 'code', caption: 'chr(0x430) là chữ а Cyrillic. Nó trông giống chữ a Latin, nhưng tên miền không giống nhau.' },
+    {
+      type: 'text',
+      md: md(
+        '## Sếp giả và nhà cung cấp giả',
+        'Trong [[business email compromise]] (BEC), một email có vẻ đến từ CEO, luật sư hay nhà cung cấp đòi thanh toán gấp hoặc đổi số tài khoản ngân hàng. Thường không có link hay malware nào, nên bộ lọc bỏ sót, và FBI xếp nó vào nhóm tội phạm internet gây thiệt hại lớn nhất. **Pretexting** là phiên bản qua điện thoại: một người gọi giả làm IT hỗ trợ và xin mã MFA của bạn. Cách phòng thủ là một quy trình: xác nhận qua một kênh thứ hai bạn đã biết, ví dụ gọi số đã có trong hồ sơ, không bao giờ dùng số trong tin nhắn.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Những lớp phòng thủ hiệu quả',
+        'Kỹ thuật: công bố **SPF**, **DKIM** và **DMARC** cho tên miền của bạn để server khác từ chối được thư giả danh bạn, đánh dấu thư từ bên ngoài công ty, và quét link và file đính kèm. Mạnh nhất là **MFA chống phishing** ([[passkey|passkey]] hoặc khóa bảo mật): key gắn với tên miền thật, nên trang giả không lấy được gì để dùng lại. Con người: đào tạo ngắn, đều đặn với ví dụ thật và một nút “Báo phishing” chỉ một cú bấm. Không bao giờ phạt người báo, kể cả khi họ đã lỡ bấm.',
+      ),
+    },
+    { type: 'code', caption: 'Bản ghi DMARC là một bản ghi DNS TXT gồm các cặp tag=value. p là chính sách: none (chỉ báo cáo), quarantine hoặc reject.' },
+    {
+      type: 'callout',
+      md: 'Không phải MFA nào cũng chặn được phishing. **Mã SMS** có thể bị gõ vào trang giả hoặc bị đánh cắp bằng cách đổi SIM. **Ứng dụng TOTP** tốt hơn, nhưng trang giả vẫn có thể xin mã và dùng ngay. **Duyệt qua thông báo đẩy** có thể bị đánh bại bằng cách gửi thật nhiều yêu cầu tới khi người dùng mệt mỏi bấm “Approve” (MFA fatigue); so khớp số giúp ích. **Passkey và khóa bảo mật** (FIDO2/WebAuthn) tự kiểm tra tên miền, nên hoàn toàn không dùng được trên trang giả.',
+    },
+    {
+      type: 'callout',
+      md: '“Bạn bảo vệ nhóm tài chính khỏi email giả ‘chúng tôi đã đổi tài khoản ngân hàng’ thế nào?” Một luật quy trình: chỉ đổi thông tin ngân hàng sau khi gọi lại số đã có trong hồ sơ, và khoản thanh toán lớn cần người duyệt thứ hai. Hỗ trợ kỹ thuật: DMARC cho tên miền của mình, dải “External” trên thư từ bên ngoài, và cảnh báo về tên miền giả. Và đào tạo cho thấy đúng kiểu lừa này.',
+    },
+    {
+      type: 'exercise',
+      title: 'Link này có phải của mình không?',
+      prompt: 'Trả về `True` nếu host của `url` đúng bằng `domain` hoặc là subdomain của nó (kết thúc bằng `"." + domain`). Dùng `urlparse(url).hostname`.',
+      hint: 'Chỉ kiểm tra `host.endswith(domain)` là chưa đủ: `evilshop.example` cũng kết thúc bằng `shop.example`. Hãy kiểm tra cả dấu chấm.',
+    },
+    {
+      type: 'exercise',
+      title: 'Chấm điểm một email đáng ngờ',
+      prompt: 'Một email là dict có `sender_domain`, `reply_to_domain` và `subject`. Cộng 2 điểm nếu tên miền người gửi không thuộc `TRUSTED`, 2 điểm nếu tên miền reply-to khác tên miền người gửi, và 1 điểm cho mỗi từ trong `URGENT` xuất hiện trong tiêu đề (không phân biệt hoa thường). Trả về số điểm.',
+      hint: 'Chuyển tiêu đề sang chữ thường một lần, rồi `sum(1 for word in URGENT if word in subject)`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'https://bank.example.secure-login.example/ thuộc về trang nào?', answer: 'secure-login.example. Tên miền được đọc từ bên phải; bank.example chỉ là tên subdomain do kẻ tấn công chọn.' },
+        { question: 'Vì sao passkey chặn được phishing còn mã SMS thì không?', answer: 'Passkey gắn với tên miền thật và trình duyệt sẽ không dùng nó trên trang giả. Mã SMS chỉ là chữ mà người dùng có thể gõ vào bất kỳ trang nào.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_MALWARE_VI: LessonVi = {
+  title: 'Malware và cách nó lây lan',
+  summary:
+    'Malware là phần mềm làm ra để gây hại. Học các loại chính và cách mỗi loại lây lan, các bước một cuộc tấn công đi qua sau khi vào được, ransomware ngày nay hoạt động thế nào, và bên phòng thủ tìm malware ra sao qua dấu vân tay và qua hành vi của nó.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Các loại malware',
+        '[[malware|Malware]] là mọi phần mềm làm ra để gây hại. Theo **cách lây lan**: virus bám vào file và cần ai đó chạy chúng; [[worm]] tự lan qua mạng (WannaCry năm 2017 dùng một lỗi SMB của Windows tên là EternalBlue); [[trojan]] giả làm thứ hữu ích, như một app crack hay một hóa đơn giả. Theo **việc nó làm**: [[ransomware]] khóa file, infostealer lấy mật khẩu và cookie trình duyệt, bot tham gia botnet, cryptominer dùng CPU của bạn, và rootkit giấu tất cả những thứ đó.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Nó vào bằng cách nào, và chuyện gì xảy ra sau đó',
+        'Những lối vào hay gặp: link và file đính kèm phishing, một dịch vụ hướng ra internet chưa được vá (VPN, mail server, web app), mật khẩu bị đánh cắp của dịch vụ truy cập từ xa, và package xấu hay phần mềm lậu. Vào được chỉ là bước đầu. Tiếp theo malware bảo đảm nó sống sót qua lần khởi động lại (**persistence**), lấy thêm quyền, **lan ngang** (lateral movement) sang máy khác, liên lạc với chủ của nó và cuối cùng làm việc của mình. MITRE ATT&CK liệt kê các bước này là tactic, kèm kỹ thuật thật cho từng bước.',
+      ),
+    },
+    {
+      type: 'diagram',
+      caption: 'Con đường thường gặp của một cuộc tấn công. Bên phòng thủ có thể chặn ở mọi mũi tên, không chỉ ở mũi tên đầu tiên.',
+      mermaid: `flowchart TD
+  A["Initial access: phishing, dịch vụ chưa vá, mật khẩu bị đánh cắp"] --> B["Execution: malware chạy"]
+  B --> C["Persistence: tự chạy lại sau khi khởi động lại"]
+  C --> D["Lateral movement: lan sang máy khác"]
+  D --> E["Command and control: nhận lệnh từ kẻ tấn công"]
+  E --> F["Impact: đánh cắp dữ liệu, mã hóa file"]`,
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Ransomware ngày nay',
+        '[[ransomware|Ransomware]] mã hóa file và đòi tiền để đổi lấy key. Các băng nhóm hiện đại **đánh cắp** dữ liệu trước, rồi mới mã hóa, và đe dọa công bố nếu bạn không trả (double extortion), nên chỉ có backup thì chưa giải quyết hết. Những lớp phòng thủ chính là những thứ từ các bài trước: vá nhanh hệ thống hướng ra internet, MFA cho mọi truy cập từ xa, least privilege, phân vùng mạng để một laptop không chạm được mọi server, và backup offline hoặc không sửa được, đã được thử khôi phục.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Gọi về nhà',
+        'Máy bị nhiễm liên lạc với một server [[command and control]] (C2) để nhận lệnh, thường qua HTTPS hoặc DNS để lẫn vào traffic bình thường. Nhiều loại làm việc này theo bộ hẹn giờ, ví dụ mỗi 60 giây, gọi là **beaconing**. Con người duyệt web không đều đặn; một kết nối tới cùng một địa chỉ lạ mỗi phút, cả ngày lẫn đêm, là tín hiệu mạnh ngay cả khi nội dung đã được mã hóa.',
+      ),
+    },
+    { type: 'code', caption: 'Khoảng cách giữa các kết nối từ một host tới một địa chỉ. Khoảng cách gần như bằng nhau trông giống bộ hẹn giờ, không giống con người.' },
+    {
+      type: 'text',
+      md: md(
+        '## Tìm malware: dấu vân tay và hành vi',
+        'Antivirus cổ điển dùng **signature**: hash hoặc mẫu byte của malware đã biết. Nó nhanh và chính xác, nhưng chỉ đổi một byte là ra hash mới, nên biến thể mới lọt qua. [[edr|EDR]] (endpoint detection and response) theo dõi **hành vi** thay vào đó: Word khởi động PowerShell, một tiến trình đổi tên hàng nghìn file trong một phút, một chương trình mới được đặt chạy lúc khởi động. Nó còn ngắt được một máy khỏi mạng chỉ bằng một cú bấm. Phần lớn các nhóm dùng cả hai, cộng với tra hash trong các dịch vụ threat intelligence.',
+      ),
+    },
+    { type: 'code', caption: 'Một bước kiểm tra signature bằng SHA-256 từ bài hashing. invoice2.exe là cùng malware đó với một byte bị đổi, và bước kiểm tra bỏ sót nó.' },
+    {
+      type: 'callout',
+      md: '**Windows** là mục tiêu chính trên máy tính để bàn; nó có sẵn Microsoft Defender, và các công ty thêm EDR và Sysmon để có log chi tiết. **macOS** kiểm tra app bằng Gatekeeper và notarization và có signature XProtect. Server **Linux** ít bị malware qua email hơn nhưng bị tấn công nhiều hơn qua dịch vụ mở ra ngoài, thường để cài cryptominer; auditd và agent EDR theo dõi chúng. **Điện thoại** hạn chế thiệt hại bằng kho ứng dụng và sandbox, nên tấn công ở đó dựa vào app giả và phishing.',
+    },
+    {
+      type: 'callout',
+      md: '“EDR báo một laptop đang đổi tên hàng nghìn file thành .locked. Bạn làm gì trước tiên?” Cô lập nó khỏi mạng ngay (EDR isolation, hoặc rút dây mạng), nhưng đừng tắt máy nếu tránh được, vì bộ nhớ chứa bằng chứng và đôi khi cả key. Khóa tài khoản và session của người dùng, xem nó ghi được vào những thư mục chia sẻ nào, tìm cùng hành vi trên các máy khác, rồi làm theo kế hoạch ứng phó sự cố.',
+    },
+    {
+      type: 'exercise',
+      title: 'Phát hiện một beacon',
+      prompt: 'Trả về `True` nếu `times` (số giây đã sắp xếp) có ít nhất 4 kết nối và khoảng cách lớn nhất trừ khoảng cách nhỏ nhất không quá `tolerance`. Nếu không thì trả về `False`.',
+      hint: 'Kiểm tra độ dài trước, rồi tạo các khoảng cách bằng `zip(times, times[1:])`.',
+    },
+    {
+      type: 'exercise',
+      title: 'Đối chiếu file với hash đã biết',
+      prompt: '`files` ánh xạ tên file sang bytes của nó. Trả về tên đã sắp xếp của các file có SHA-256 hex digest nằm trong `bad_hashes`.',
+      hint: '`hashlib.sha256(data).hexdigest()` cho chuỗi hex để tra.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Worm và trojan khác nhau thế nào?', answer: 'Worm tự lan qua mạng. Trojan không tự lan; nó lừa một người tự chạy nó bằng cách trông có vẻ hữu ích.' },
+        { question: 'Vì sao signature dạng hash không đủ để bắt malware mới?', answer: 'Đổi dù chỉ một byte cũng cho một hash hoàn toàn khác, nên biến thể mới hay được đóng gói lại sẽ bị bỏ sót. Cần thêm phát hiện theo hành vi (EDR).' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_PASSWORD_ATTACKS_VI: LessonVi = {
+  title: 'Brute force, password spraying và credential stuffing',
+  summary:
+    'Ba cách kẻ tấn công đoán đường vào tài khoản, và vì sao mỗi cách trông khác nhau trong log. Học vì sao spraying và stuffing vượt qua được cơ chế khóa đơn giản, cách đối chiếu mật khẩu với danh sách bị lộ mà không gửi nó đi đâu, và những lớp phòng thủ chặn được cả ba.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Ba cách đoán',
+        '[[brute-force attack|Tấn công brute force]] thử nhiều mật khẩu trên **một** tài khoản. [[password spraying|Password spraying]] làm ngược lại: thử một hai mật khẩu phổ biến, như `Winter2026!`, trên **nhiều** tài khoản, để không tài khoản nào bị sai đủ nhiều mà bị khóa. [[credential stuffing|Credential stuffing]] thử các cặp tên đăng nhập và mật khẩu bị lộ từ **trang khác**, vì nhiều người dùng lại mật khẩu. (Bẻ hash bị đánh cắp offline là bài mật khẩu; ở đây kẻ tấn công đoán qua trang đăng nhập của bạn.)',
+      ),
+    },
+    { type: 'code', caption: 'Có bao nhiêu mật khẩu với một bảng ký tự và độ dài cho trước. Khi online, server quyết định tốc độ, nên chỉ mật khẩu ngắn hoặc phổ biến mới thua brute force thuần.' },
+    {
+      type: 'text',
+      md: md(
+        '## Vì sao spraying và stuffing hiệu quả',
+        'Khóa sau 5 lần sai chặn được brute force đơn giản, nhưng spraying chỉ thử một hai lần mỗi tài khoản. Trong 10.000 nhân viên, sẽ có vài người chọn `Winter2026!`. Stuffing thậm chí không đoán: cặp đó đã đúng ở một nơi khác. Chỉ một phần nhỏ các cặp bị lộ dùng được trên trang của bạn, nhưng kẻ tấn công thử hàng triệu cặp bằng bot rải trên hàng nghìn địa chỉ IP, nên phần nhỏ đó vẫn là rất nhiều tài khoản.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Mỗi kiểu tấn công để lại dấu vết khác nhau',
+        'Trong log đăng nhập: **brute force** là nhiều lần sai cho một người dùng. **Spraying** là các lần sai rải trên nhiều người dùng, thường từ một hay vài IP, với cùng vài mật khẩu. **Stuffing** là traffic đăng nhập tăng vọt từ nhiều IP trên nhiều username, tỷ lệ thất bại rất cao, và nhiều username không tồn tại. Biết hình dạng giúp bạn biết nên viết luật nào.',
+      ),
+    },
+    { type: 'code', caption: 'Đếm mỗi IP đã sai với bao nhiêu người dùng khác nhau. Một IP sai với nhiều người dùng trông giống spraying.' },
+    {
+      type: 'text',
+      md: md(
+        '## Phòng thủ hiệu quả với cả ba',
+        '**MFA** là lớp phòng thủ đơn lẻ tốt nhất, hơn hẳn mọi thứ khác: mật khẩu đúng không còn đủ nữa. Đối chiếu mật khẩu mới với danh sách mật khẩu bị lộ và phổ biến, như NIST SP 800-63B yêu cầu. [[rate limiting|Rate limit]] theo tài khoản và theo IP, và thêm độ trễ tăng dần hoặc CAPTCHA sau các lần sai. Cẩn thận với [[account lockout|khóa tài khoản]] cứng: kẻ tấn công có thể cố tình khóa mọi người dùng, nên hãy dùng khóa ngắn, tăng dần. Hiện cùng một thông báo cho “không có người dùng này” và “sai mật khẩu”, và báo cho người dùng khi có đăng nhập từ thiết bị mới.',
+      ),
+    },
+    { type: 'code', caption: 'Range API của Pwned Passwords dùng k-anonymity: bạn chỉ gửi 5 ký tự đầu của hash SHA-1 và so phần còn lại trên server của chính mình.' },
+    {
+      type: 'callout',
+      md: '**ASP.NET Core Identity** có sẵn cơ chế khóa (mặc định 5 lần sai khóa tài khoản 5 phút). **Django** đối chiếu mật khẩu mới với danh sách mật khẩu phổ biến bằng `CommonPasswordValidator`, và các add-on như django-axes thêm cơ chế khóa. **Spring Security** để việc khóa cho bạn tự làm. Các dịch vụ đăng nhập có sẵn như Auth0, Okta và Microsoft Entra ID thêm kiểm tra mật khẩu bị lộ và phát hiện bot cho bạn.',
+    },
+    {
+      type: 'callout',
+      md: '“Số lần đăng nhập sai tăng từ 200 lên 200.000 mỗi giờ, từ 50.000 IP và 30.000 username. Chuyện gì đang xảy ra?” Credential stuffing: nhiều IP, nhiều người dùng và tỷ lệ thất bại cao. Bật bảo vệ chống bot hoặc CAPTCHA cho trang đăng nhập, rate limit theo IP và theo tài khoản, yêu cầu MFA hoặc đặt lại mật khẩu cho những tài khoản đã đăng nhập thành công trong lúc bị tấn công, và kiểm tra các lần đăng nhập thành công đó có bị lạm dụng không.',
+    },
+    {
+      type: 'exercise',
+      title: 'Độ trễ tăng dần',
+      prompt: 'Trả về số giây người dùng phải chờ sau `failures` lần đăng nhập sai: `0` nếu ít hơn 3 lần, ngược lại là `2 ** (failures - 3)`, nhưng không bao giờ quá `300`.',
+      hint: '`min(2 ** (failures - 3), 300)` sau bước kiểm tra đầu tiên.',
+    },
+    {
+      type: 'exercise',
+      title: 'Đọc câu trả lời của range API',
+      prompt: 'API Pwned Passwords trả lời một prefix bằng các dòng dạng `"SUFFIX:COUNT"`. Cho một mật khẩu và các dòng đó, trả về số lần mật khẩu đã xuất hiện trong các vụ lộ dữ liệu, hoặc `0` nếu suffix của nó không có trong danh sách. Dùng SHA-1 hex digest viết hoa.',
+      hint: 'Tách mỗi dòng một lần bằng `line.split(":")` và so phần đầu với `digest[5:]`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Các lần sai đến từ một IP trên 3.000 người dùng khác nhau, mỗi người một lần. Đó là kiểu tấn công nào, và vì sao khóa sau 5 lần không chặn được?', answer: 'Password spraying. Mỗi tài khoản chỉ thấy một lần sai, nên cơ chế khóa theo tài khoản không bao giờ kích hoạt; bạn cần giới hạn theo IP và phát hiện trên nhiều tài khoản.' },
+        { question: 'Vì sao khóa tài khoản cứng có thể nguy hiểm?', answer: 'Kẻ tấn công có thể cố tình đăng nhập sai với mọi username và khóa tất cả người dùng thật, đó là một kiểu từ chối dịch vụ.' },
+      ],
+    },
+  ],
+}

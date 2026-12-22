@@ -1475,4 +1475,174 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     en: 'distributed denial of service: many machines flood a service with traffic so real users cannot use it',
     example: 'A botnet sends millions of requests per second; a CDN in front absorbs most of them.',
   },
+  iam: {
+    area: 'Security',
+    en: 'identity and access management: the system that decides who each person or service is and what they are allowed to do',
+    example: 'AWS IAM lets the report job read the reports bucket and nothing else.',
+  },
+  'iam policy': {
+    area: 'Security',
+    en: 'a list of statements (Allow or Deny, an action, a resource) that says what an identity may do',
+    example: 'Allow s3:GetObject on reports/* lets a role read report files but not delete them.',
+  },
+  'temporary credentials': {
+    area: 'Security',
+    en: 'access keys that expire on their own after a short time, usually given out when a service takes on a role',
+    example: 'A Lambda function gets credentials that expire within an hour, so there is no long-lived key to leak.',
+  },
+  rbac: {
+    area: 'Security',
+    en: 'role-based access control: permissions are given to roles, and people or services get roles',
+    example: 'Everyone in the “support” group can read tickets; moving someone to another team means changing one group.',
+  },
+  'secrets manager': {
+    area: 'Security',
+    en: 'a service that stores secrets like passwords and API keys, controls who can read them and logs every read',
+    example: 'The app reads the database password from AWS Secrets Manager at start-up instead of from the code.',
+  },
+  'secret scanning': {
+    area: 'Security',
+    en: 'automatically searching code and its history for keys, passwords and tokens',
+    example: 'GitHub warns that a commit contains a string that looks like an AWS access key.',
+  },
+  'supply chain attack': {
+    area: 'Security',
+    en: 'an attack through software or services you depend on, instead of attacking you directly',
+    example: 'A hijacked npm package steals environment variables from every app that installs the new version.',
+  },
+  typosquatting: {
+    area: 'Security',
+    en: 'publishing a malicious package or domain whose name is one typo away from a popular one',
+    example: '`pip install reqeusts` installs an attacker’s package instead of requests.',
+  },
+  'lock file': {
+    area: 'Security',
+    en: 'a file that records the exact version (and often hash) of every dependency, so installs are repeatable',
+    example: '`npm ci` installs exactly what package-lock.json lists, nothing newer.',
+  },
+  sbom: {
+    area: 'Security',
+    en: 'software bill of materials: a list of every component and version inside a piece of software',
+    example: 'When a new CVE in a logging library appears, the SBOM shows in minutes which services include it.',
+  },
+  siem: {
+    area: 'Security',
+    en: 'security information and event management: a system that collects logs from everywhere and runs detection rules on them',
+    example: 'The SIEM raises an alert when one user fails to log in five times in five minutes.',
+  },
+  'indicator of compromise': {
+    area: 'Security',
+    en: 'a sign seen in a known attack, such as an IP address, domain or file hash, that defenders can search for',
+    example: 'The IP 198.51.100.23 from the incident report is searched in all firewall logs.',
+  },
+  'false positive': {
+    area: 'Security',
+    en: 'an alert about something that turns out to be harmless',
+    example: 'A user who forgot their password triggers the brute force rule.',
+  },
+  'alert fatigue': {
+    area: 'Security',
+    en: 'when a team gets so many alerts, mostly harmless, that they start ignoring them',
+    example: 'With 500 alerts a day, the one real intrusion alert is closed without being read.',
+  },
+  'audit log': {
+    area: 'Security',
+    en: 'a record of who did what and when, kept where the people being recorded cannot change it',
+    example: 'CloudTrail writes every AWS API call to a bucket that the app accounts cannot delete from.',
+  },
+  'incident response': {
+    area: 'Security',
+    en: 'the planned work of noticing, containing, fixing and learning from a security incident',
+    example: 'The on-call engineer follows the leaked-key runbook: revoke, check the logs, rotate, write the postmortem.',
+  },
+  runbook: {
+    area: 'Security',
+    en: 'short, step-by-step instructions for a known situation, written before it happens',
+    example: 'The ransomware runbook starts with “isolate the machine with the EDR, do not switch it off”.',
+  },
+  containment: {
+    area: 'Security',
+    en: 'the incident step that stops the damage from spreading, before the cause is removed',
+    example: 'Isolating an infected laptop and disabling the stolen account are containment.',
+  },
+  'blameless postmortem': {
+    area: 'Security',
+    en: 'a written review after an incident that looks for causes in systems and processes, not in people',
+    example: 'The postmortem asks why one engineer could delete production data, not who pressed the button.',
+  },
+  'social engineering': {
+    area: 'Security',
+    en: 'tricking a person, instead of a computer, into giving access, information or money',
+    example: 'A caller pretending to be IT support asks an employee for their MFA code.',
+  },
+  phishing: {
+    area: 'Security',
+    en: 'a fake message that tries to make you click a link, log in on a fake page or open a file',
+    example: 'An email “from the bank” links to bank-example.com, which copies the real login page.',
+  },
+  'spear phishing': {
+    area: 'Security',
+    en: 'phishing aimed at one person, using researched details to look real',
+    example: 'An email to the finance lead names a real supplier and a real invoice number.',
+  },
+  'lookalike domain': {
+    area: 'Security',
+    en: 'a domain made to look like a real one, with a small change or letters from another alphabet',
+    example: 'bank-example.com, or bаnk.example with a Cyrillic а, instead of bank.example.',
+  },
+  'business email compromise': {
+    area: 'Security',
+    en: 'a scam where an email pretending to be a boss or supplier asks for a payment or new bank details',
+    example: 'A fake “CEO” asks the accountant to pay an urgent invoice to a new account today.',
+  },
+  malware: {
+    area: 'Security',
+    en: 'any software made to harm, such as viruses, worms, trojans and ransomware',
+    example: 'An attachment installs an infostealer that sends saved browser passwords to the attacker.',
+  },
+  worm: {
+    area: 'Security',
+    en: 'malware that spreads by itself from machine to machine over the network',
+    example: 'WannaCry spread to unpatched Windows machines through the SMB service in 2017.',
+  },
+  trojan: {
+    area: 'Security',
+    en: 'malware that pretends to be useful software so people install it themselves',
+    example: 'A free “PDF converter” also installs a remote access tool.',
+  },
+  ransomware: {
+    area: 'Security',
+    en: 'malware that encrypts files and demands payment, often after stealing the data too',
+    example: 'Every file on the shared drive is renamed to .locked and a ransom note appears.',
+  },
+  'command and control': {
+    area: 'Security',
+    en: 'the server malware contacts to get orders and send stolen data, often called C2',
+    example: 'An infected laptop asks 198.51.100.9 for new instructions every 60 seconds.',
+  },
+  edr: {
+    area: 'Security',
+    en: 'endpoint detection and response: software on each computer that watches behavior and can isolate the machine',
+    example: 'EDR stops Word when it tries to start PowerShell and cuts the laptop off the network.',
+  },
+  'brute-force attack': {
+    area: 'Security',
+    en: 'trying many passwords against one account until one works',
+    example: 'A bot tries 10,000 passwords on the admin account; rate limiting slows it to a few per minute.',
+  },
+  'password spraying': {
+    area: 'Security',
+    en: 'trying one or a few common passwords against many accounts, to avoid lockouts',
+    example: 'Winter2026! is tried once on each of 10,000 employee accounts.',
+  },
+  'credential stuffing': {
+    area: 'Security',
+    en: 'trying username and password pairs leaked from another site, because people reuse passwords',
+    example: 'Pairs from a forum breach are tried on a shop’s login page from thousands of IPs.',
+  },
+  'account lockout': {
+    area: 'Security',
+    en: 'blocking logins to an account for a while after too many failed attempts',
+    example: 'After 5 failures the account is locked for 5 minutes, then the wait grows.',
+  },
 }

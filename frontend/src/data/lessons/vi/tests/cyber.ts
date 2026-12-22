@@ -1095,3 +1095,591 @@ export const CYBER_NETWORK_DEFENSE_TEST_VI: TestVi = {
   },
   primers: {},
 }
+
+export const CYBER_LEAST_PRIVILEGE_TEST_VI: TestVi = {
+  choice: {
+    'iam-idea': {
+      question: 'IAM trả lời hai câu hỏi nào cho mỗi request?',
+      options: ['Bạn là ai, và bạn có được làm việc này không?', 'Mạng nhanh thế nào, và có mã hóa không?', 'Server nào gần nhất, và nó có khỏe không?', 'Mật khẩu nào mạnh nhất, và nó đã được hash chưa?'],
+      explain: '[[iam|IAM]] gồm authentication (ai) và authorization (bạn được làm gì).',
+    },
+    'iam-idea-b': {
+      question: 'Authentication và authorization: cái nào là cái nào?',
+      options: ['Authentication kiểm tra bạn là ai; authorization kiểm tra bạn được làm gì', 'Authentication kiểm tra bạn được làm gì; authorization kiểm tra bạn là ai', 'Chúng là hai tên của cùng một bước kiểm tra', 'Cả hai chỉ kiểm tra mật khẩu'],
+      explain: 'IAM làm cả hai: trước là ai, sau là được làm gì.',
+    },
+    'explicit-deny': {
+      question: 'Một role có Allow s3:* trên backups/* và Deny s3:DeleteObject trên backups/*. Nó thử xóa backups/db.gz. Chuyện gì xảy ra?',
+      options: ['Bị từ chối: Deny tường minh luôn thắng', 'Được phép: Allow rộng hơn', 'Được phép, vì Allow đứng trước', 'Tùy vào ai đã tạo role'],
+      explain: 'Trong một [[iam policy|IAM policy]], Deny tường minh lấn át mọi Allow.',
+    },
+    'explicit-deny-b': {
+      options: ['False', 'True', 'None', 'Error'],
+      explain: 'Không câu lệnh nào khớp với backups/, nên áp dụng mặc định từ chối.',
+    },
+    'temp-credentials': {
+      question: 'Vì sao một service trên server cloud nên dùng role thay vì access key trong file cấu hình?',
+      options: ['Credential của role tự hết hạn, và không có key dùng lâu dài nào để lộ', 'Role làm lời gọi API nhanh hơn', 'Access key không gọi được API của cloud', 'Role không cần quyền nào'],
+      explain: '[[temporary credentials|Credential tạm thời]] hết hạn, thường trong vòng một giờ, và nền tảng tự đưa cho bạn.',
+    },
+    'temp-credentials-b': {
+      question: 'Con người nên vào console của cloud bằng cách nào?',
+      options: ['Single sign-on có MFA, nhận một role', 'Một mật khẩu admin dùng chung', 'Access key dùng lâu dài của riêng họ', 'Tài khoản root'],
+      explain: 'Con người nhận quyền ngắn hạn qua SSO, không có key riêng.',
+    },
+    'wildcards': {
+      question: 'Một job chỉ đọc file trong reports/. Câu lệnh nào theo đúng least privilege?',
+      options: ['Allow s3:GetObject trên reports/*', 'Allow s3:* trên *', 'Allow * trên reports/*', 'Allow s3:GetObject trên *'],
+      explain: 'Một action, chỉ trên đúng resource job cần: [[least privilege]].',
+    },
+    'wildcards-b': {
+      options: ['True False', 'False False', 'True True', 'False True'],
+      explain: 's3:* khớp mọi action S3, kể cả xóa bucket; backups/* không khớp reports/.',
+    },
+    'rbac': {
+      question: 'Vì sao cấp quyền cho role hay nhóm thay vì cho từng người dùng?',
+      options: ['Khi ai đó đổi nhóm, bạn chuyển họ giữa các nhóm thay vì sửa nhiều policy', 'Người dùng không thể có quyền', 'Nhóm miễn phí còn người dùng thì tốn tiền', 'Nó tắt MFA'],
+      explain: '[[rbac|RBAC]] gắn quyền với công việc, không với con người.',
+    },
+    'rbac-b': {
+      question: 'Vì sao tách production sang tài khoản cloud riêng với development?',
+      options: ['Một sai sót hay một key bị đánh cắp ở dev không chạm được dữ liệu production', 'Nó luôn rẻ hơn', 'Production không cần IAM', 'Tài khoản development không có role được'],
+      explain: 'Tài khoản riêng là bức tường cứng giữa các môi trường.',
+    },
+    'access-review': {
+      question: 'Một access key không được dùng 200 ngày. Bạn nên làm gì?',
+      options: ['Gỡ nó đi (hoặc vô hiệu hóa trước, rồi gỡ)', 'Giữ lại phòng khi có người cần', 'Chia sẻ nó cho cả nhóm', 'Cấp thêm quyền cho nó'],
+      explain: 'Key không dùng là rủi ro mà không có lợi ích. Quyền chỉ giảm khi có người gỡ bớt.',
+    },
+    'access-review-b': {
+      question: 'Một lập trình viên cần quyền admin trên production một lần, trong một giờ. Cách tốt nhất là gì?',
+      options: ['Quyền just-in-time: có duyệt, có ghi log và tự động gỡ', 'Cấp admin vĩnh viễn cho đỡ mất thời gian', 'Chia sẻ mật khẩu root', 'Thêm họ vào nhóm admin và cố nhớ để gỡ sau'],
+      explain: 'Quyền có thời hạn chặn privilege creep ngay từ đầu.',
+    },
+  },
+  code: {
+    'wide-roles': {
+      title: 'Role có action wildcard',
+      prompt: '`roles` ánh xạ tên role sang danh sách action được phép. Trả về tên đã sắp xếp của các role cho phép `"*"` hoặc bất kỳ action nào kết thúc bằng `":*"` (mọi action của một service).',
+      hint: '`any(a == "*" or a.endswith(":*") for a in actions)` cho mỗi role.',
+    },
+  },
+  explain: {
+    'cloud-access-design': {
+      question: 'Bạn thiết lập quyền AWS cho 8 kỹ sư và 3 service: một API, một job báo cáo chạy hằng đêm và một deploy pipeline. Bạn áp dụng least privilege thế nào?',
+      points: [
+        'Con người đăng nhập qua SSO có MFA và nhận role; không ai có access key riêng',
+        'Mỗi service có role riêng chỉ với các action và resource nó cần (job báo cáo chỉ đọc reports/)',
+        'Production là một tài khoản riêng; quyền ghi ở đó chỉ cho vài người, qua duyệt just-in-time',
+        'Deploy pipeline dùng credential ngắn hạn (ví dụ OIDC từ CI), không dùng key lưu sẵn',
+        'Review quyền thường xuyên, gỡ role và key không dùng, và cảnh báo khi tài khoản root được dùng hay khi IAM thay đổi',
+      ],
+      answer: 'Các kỹ sư đăng nhập qua single sign-on có MFA và nhận role, nên không ai có access key riêng. Mỗi service có role riêng: API đọc và ghi được bảng và bucket của nó, job báo cáo chỉ đọc được các file trong reports/, và deploy pipeline chỉ cập nhật được những service nó deploy. Tôi tách production sang tài khoản riêng với development, cho phần lớn kỹ sư quyền chỉ đọc ở đó, và cho họ quyền ghi trong vài giờ qua một bước duyệt có ghi log. Pipeline nhận credential ngắn hạn từ nhà cung cấp CI (OIDC) thay vì một key lưu sẵn. Mỗi quý chúng tôi review quyền, gỡ role và key không còn dùng, và cảnh báo khi tài khoản root được dùng hay khi IAM thay đổi.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_SECRETS_SUPPLY_CHAIN_TEST_VI: TestVi = {
+  choice: {
+    'secrets-in-git': {
+      question: 'Một mật khẩu bị commit, rồi bị xóa ở commit kế tiếp. Điều gì đúng?',
+      options: ['Nó vẫn nằm trong lịch sử git và trong mọi bản clone', 'Nó đã mất vì file đã đổi', 'Git mã hóa các dòng bị xóa', 'Chỉ admin GitHub mới thấy được'],
+      explain: 'Git giữ mọi phiên bản. Xóa dòng chỉ giấu nó khỏi phiên bản mới nhất.',
+    },
+    'secrets-in-git-b': {
+      question: 'Vì sao bot quét các repo GitHub công khai suốt ngày?',
+      options: ['Để tìm secret như key cloud, thường chỉ vài phút sau khi push', 'Để đếm sao', 'Để sửa lỗi miễn phí', 'Chỉ để kiểm tra giấy phép'],
+      explain: 'Key trong repo công khai bị tìm ra rất nhanh; hãy coi như nó đã bị chép.',
+    },
+    'secrets-manager': {
+      question: 'Một app production nên lấy mật khẩu database từ đâu?',
+      options: ['Từ biến môi trường hoặc một secrets manager lúc khởi động', 'Từ một hằng số trong mã nguồn', 'Từ một comment trong README', 'Từ lịch sử git'],
+      explain: '[[secrets manager|Secrets manager]] còn kiểm soát ai được đọc secret và ghi log mỗi lần đọc.',
+    },
+    'secrets-manager-b': {
+      options: ['missing', 'None', 'API_KEY', 'Error'],
+      explain: 'get trả về giá trị mặc định khi biến chưa được đặt.',
+    },
+    'rotate-first': {
+      question: 'Một API key bị lộ trong repo công khai. Bước đầu tiên là gì?',
+      options: ['Thu hồi nó và cấp key mới', 'Xóa commit', 'Chuyển repo sang private', 'Chờ xem có ai dùng nó không'],
+      explain: 'Key có thể đã bị chép, nên chỉ thu hồi mới làm nó vô dụng.',
+    },
+    'rotate-first-b': {
+      question: 'Sau khi đổi một key bị lộ, bạn kiểm tra gì tiếp theo?',
+      options: ['Log, xem key đã làm gì trong thời gian bị lộ', 'Không gì cả, đổi key là sửa được hết', 'Key dài bao nhiêu', 'Repo có README không'],
+      explain: 'Đổi key chặn việc dùng sau này; log cho thấy việc đã dùng trước đó.',
+    },
+    'supply-chain': {
+      question: 'Tấn công chuỗi cung ứng là gì?',
+      options: ['Tấn công bạn qua phần mềm bạn phụ thuộc vào, như một package bị chiếm', 'Đánh cắp xe tải giao hàng', 'Một đợt DDoS vào website của bạn', 'SQL injection trong code của chính bạn'],
+      explain: '[[supply chain attack|Tấn công chuỗi cung ứng]] lợi dụng sự tin tưởng bạn dành cho dependency.',
+    },
+    'supply-chain-b': {
+      question: 'Trong vụ backdoor xz utils (CVE-2024-3094), kẻ tấn công vào bằng cách nào?',
+      options: ['Bằng cách lấy lòng tin làm maintainer trong nhiều năm rồi giấu backdoor vào các bản phát hành', 'Bằng SQL injection', 'Bằng cách đoán mật khẩu SSH', 'Bằng một đợt DDoS'],
+      explain: 'Cuộc tấn công đi qua chính dự án, không qua server của nạn nhân.',
+    },
+    'typosquatting': {
+      question: 'Một package tên reqeusts xuất hiện trong một pull request. Vì sao phải lo?',
+      options: ['Nó có thể là typosquat: một package độc hại có tên lệch một lỗi gõ so với requests', 'Nó là phiên bản mới nhất của requests', 'Python tự sửa tên', 'Lỗi gõ làm package chậm hơn'],
+      explain: '[[typosquatting|Typosquatting]] chờ ai đó gõ nhầm một cái tên phổ biến.',
+    },
+    'typosquatting-b': {
+      options: ["['django']", '[]', "['flask']", 'django'],
+      explain: 'djnago rất gần với django, nên get_close_matches trả nó về trong một list.',
+    },
+    'lock-file': {
+      question: 'Cài từ lock file có hash bảo vệ bạn khỏi điều gì?',
+      options: ['Nhận một phiên bản khác hoặc đã bị đổi so với bản bạn đã test', 'Mọi lỗi trong package', 'Secret trong code của chính bạn', 'Tải xuống chậm'],
+      explain: '[[lock file|Lock file]] ghim đúng phiên bản; hash từ chối file đã bị đổi.',
+    },
+    'lock-file-b': {
+      question: 'SBOM là gì?',
+      options: ['Danh sách mọi thành phần và phiên bản phần mềm của bạn phát hành kèm', 'Một luật firewall', 'Một loại secret', 'Một framework test'],
+      explain: '[[sbom|SBOM]] trả lời “chúng ta có bị ảnh hưởng không?” khi có CVE mới.',
+    },
+  },
+  code: {
+    'find-keys': {
+      title: 'Tìm dòng có AWS key',
+      prompt: 'Trả về số dòng (bắt đầu từ 1) của các dòng chứa một từ trông giống AWS access key id: 20 ký tự, bắt đầu bằng `"AKIA"`, chỉ có chữ và số, viết hoa toàn bộ. Thay `"` bằng dấu cách trước khi tách dòng thành các từ.',
+      hint: '`enumerate(lines, start=1)`, rồi kiểm tra từng từ bằng `len(w) == 20 and w.startswith("AKIA") and w.isalnum() and w.isupper()`.',
+    },
+  },
+  explain: {
+    'dependency-policy': {
+      question: 'Nhóm của bạn thêm package npm thoải mái và chưa bao giờ ghim phiên bản. Hãy thiết kế một chính sách giảm rủi ro chuỗi cung ứng.',
+      points: [
+        'Commit lock file và cài bằng npm ci trong CI, để mỗi bản build dùng đúng các phiên bản đã test',
+        'Review dependency mới trước khi thêm: maintainer, mức độ phổ biến, script lúc cài, lỗi gõ tên',
+        'Chạy quét lỗ hổng tự động và pull request cập nhật (Dependabot, npm audit)',
+        'Giữ một SBOM để trả lời nhanh “chúng ta có bị ảnh hưởng không?” khi có CVE mới',
+        'Chỉ cấp cho CI những secret nó cần, và quét secret trong code và lịch sử',
+      ],
+      answer: 'Trước tiên tôi commit package-lock.json và bắt CI cài bằng npm ci, để mỗi bản build dùng đúng các phiên bản đã test và một bản phát hành xấu mới không lọt vào được. Thêm một dependency trở thành một bước review nhỏ: ai maintain nó, bao nhiêu dự án dùng nó, nó có chạy script lúc cài không, và tên có phải là lỗi gõ của một package phổ biến không. Dependabot hay npm audit chạy trên mọi pull request và mở pull request cập nhật, chúng tôi merge sau khi test qua thay vì nhảy mù quáng lên bản mới nhất. Chúng tôi sinh SBOM cho mỗi bản phát hành để kiểm tra trong vài phút xem một CVE mới có ảnh hưởng không. Và CI chỉ nhận những secret mỗi job cần, với secret scanning trên repository.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_LOGGING_DETECTION_TEST_VI: TestVi = {
+  choice: {
+    'what-to-log': {
+      question: 'Sự kiện nào quan trọng nhất cần ghi log cho bảo mật?',
+      options: ['Role của một người dùng bị đổi thành admin', 'Một file CSS được trả về', 'Một health check trả về 200', 'Trang chủ được cache'],
+      explain: 'Đổi quyền là việc kẻ tấn công làm sau khi vào được, nên phải được ghi log.',
+    },
+    'what-to-log-b': {
+      question: 'Bộ trường nào tốt nhất cho một sự kiện đăng nhập?',
+      options: ['Thời gian UTC, người dùng, IP nguồn, kết quả, request id', 'Người dùng và mật khẩu', 'Chỉ thời gian', 'Toàn bộ HTTP request kể cả cookie'],
+      explain: 'Khi nào, ai, cái gì và ở đâu, không có secret.',
+    },
+    'never-log': {
+      question: 'Giá trị nào không bao giờ được xuất hiện trong log?',
+      options: ['Mật khẩu gõ lúc đăng nhập, kể cả mật khẩu sai', 'User id', 'IP nguồn', 'Thời gian UTC'],
+      explain: 'Log được nhiều người và công cụ đọc; mật khẩu, token và session id phải nằm ngoài log.',
+    },
+    'never-log-b': {
+      options: ["{'user': 'an', 'token': '[REDACTED]'}", "{'user': 'an', 'token': 'abc123'}", "{'user': '[REDACTED]', 'token': '[REDACTED]'}", "{'token': '[REDACTED]'}"],
+      explain: 'Chỉ các key trong SENSITIVE bị thay; các key khác giữ nguyên.',
+    },
+    'structured-logs': {
+      question: 'Vì sao viết log dưới dạng JSON với tên trường cố định?',
+      options: ['Công cụ tìm và đếm được sự kiện, như event=login AND success=false', 'Dòng JSON được mã hóa', 'JSON luôn nhỏ hơn văn bản thường', 'Trình duyệt cần nó'],
+      explain: 'Log có cấu trúc biến câu hỏi thành truy vấn.',
+    },
+    'structured-logs-b': {
+      options: ['{"event": "login", "success": false}', "{'event': 'login', 'success': False}", '{"event": "login", "success": False}', 'event=login success=False'],
+      explain: 'json.dumps viết ra JSON: nháy kép và false viết thường.',
+    },
+    'siem-rules': {
+      question: 'SIEM làm gì?',
+      options: ['Gom log từ nhiều hệ thống về một chỗ và chạy luật phát hiện để tạo cảnh báo', 'Mã hóa database', 'Chặn mọi traffic', 'Thay thế firewall'],
+      explain: '[[siem|SIEM]] là nơi log trở thành cảnh báo.',
+    },
+    'siem-rules-b': {
+      question: 'Luật phát hiện nào bắt được việc đoán mật khẩu trên một tài khoản?',
+      options: ['Từ năm lần đăng nhập sai trở lên cho một người dùng trong vòng năm phút', 'Mọi lần đăng nhập thành công', 'Mọi request tới trang chủ', 'Mọi dòng log có địa chỉ IP'],
+      explain: 'Một luật tốt khớp với cuộc tấn công và rất ít thứ khác.',
+    },
+    'false-positive': {
+      question: 'Nhóm nhận 500 cảnh báo mỗi ngày và bỏ qua phần lớn. Hiện tượng này gọi là gì?',
+      options: ['Alert fatigue', 'Defense in depth', 'Least privilege', 'Rate limiting'],
+      explain: 'Quá nhiều [[false positive]] gây ra [[alert fatigue]], và cảnh báo thật bị bỏ lỡ.',
+    },
+    'false-positive-b': {
+      question: 'Indicator of compromise là gì?',
+      options: ['Một dấu hiệu thấy trong một cuộc tấn công, như IP, tên miền hay hash file đã biết là xấu', 'Một mật khẩu mạnh', 'Một luật firewall', 'Một cảnh báo hóa ra là sai'],
+      explain: '[[indicator of compromise|IoC]] giúp luật khớp với các cuộc tấn công đã biết.',
+    },
+    'log-protection': {
+      question: 'Vì sao gửi log sang một kho riêng, chỉ ghi thêm?',
+      options: ['Kẻ tấn công trên server không xóa hay sửa được chúng', 'Ghi trên máy chậm hơn', 'Log chỉ ghi thêm không cần timestamp', 'Để lập trình viên sửa được chúng'],
+      explain: '[[audit log|Audit log]] mà app server không sửa được giữ lại bằng chứng.',
+    },
+    'log-protection-b': {
+      question: 'Vì sao giữ đồng hồ các server đồng bộ và ghi log theo UTC?',
+      options: ['Để sự kiện từ các server khác nhau khớp vào một timeline', 'UTC an toàn hơn', 'Nó làm log ngắn hơn', 'NTP mã hóa log'],
+      explain: 'Một cuộc điều tra ghép log từ nhiều nơi theo thời gian.',
+    },
+  },
+  code: {
+    'new-country': {
+      title: 'Đăng nhập từ quốc gia mới',
+      prompt: 'Mỗi lần đăng nhập là `(user, country)`, theo thứ tự thời gian. Trả về list các chuỗi `"user:country"` cho mỗi lần đăng nhập từ một quốc gia người dùng đó chưa từng đăng nhập trước đây. Lần đăng nhập đầu tiên của một người dùng không bao giờ gây cảnh báo.',
+      hint: 'Giữ một dict từ người dùng sang set các quốc gia đã thấy. Chỉ cảnh báo khi người dùng đã có trong dict và quốc gia chưa có trong set của họ.',
+    },
+  },
+  explain: {
+    'detect-takeover': {
+      question: 'Bạn phát hiện việc bị chiếm tài khoản từ log của web app thế nào?',
+      points: [
+        'Ghi log mọi lần đăng nhập với thời gian UTC, người dùng, IP, user agent, kết quả và có dùng MFA không, dưới dạng JSON có cấu trúc',
+        'Gửi log tới một SIEM hoặc kho trung tâm mà app server không sửa được',
+        'Luật cho chính lần đăng nhập: nhiều lần sai rồi thành công, quốc gia hay thiết bị mới, hai quốc gia quá xa nhau trong thời gian ngắn',
+        'Luật cho những gì xảy ra sau đăng nhập: đổi mật khẩu, email hay MFA, tải xuống lớn bất thường',
+        'Tinh chỉnh luật để ít false positive, và gán cho mỗi cảnh báo mức nghiêm trọng và bối cảnh',
+      ],
+      answer: 'Tôi bảo đảm mỗi lần đăng nhập ghi một sự kiện JSON với thời gian UTC, user id, IP, user agent, kết quả và có dùng MFA không, và các sự kiện này đi thẳng tới một kho trung tâm mà app server không sửa được. Trên đó tôi viết luật cho chính lần đăng nhập: thành công ngay sau nhiều lần sai, đăng nhập từ quốc gia mới hay thiết bị mới, và hai lần đăng nhập từ hai quốc gia quá xa nhau so với khoảng thời gian giữa chúng. Việc chiếm tài khoản cũng lộ ra sau đó, nên tôi thêm luật cho việc đổi email, mật khẩu hay phương thức MFA ngay sau một lần đăng nhập từ thiết bị mới, và cho lượng tải xuống vượt xa mức bình thường của người dùng. Rồi tôi chạy các luật trên dữ liệu cũ, tinh chỉnh tới khi số cảnh báo đủ ít để đọc, và gán cho mỗi cảnh báo mức nghiêm trọng cùng link tới các sự kiện gần đây của người dùng.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_INCIDENT_RESPONSE_TEST_VI: TestVi = {
+  choice: {
+    'ir-phases': {
+      question: 'Thứ tự nào theo đúng vòng đời ứng phó sự cố của NIST?',
+      options: ['Chuẩn bị; phát hiện và phân tích; ngăn chặn, loại bỏ và khôi phục; hoạt động sau sự cố', 'Khôi phục; chuẩn bị; phát hiện; ngăn chặn', 'Phát hiện; postmortem; chuẩn bị; khôi phục', 'Ngăn chặn; chuẩn bị; postmortem; phát hiện'],
+      explain: '[[incident response|Ứng phó sự cố]] bắt đầu từ rất lâu trước sự cố, bằng việc chuẩn bị.',
+    },
+    'ir-phases-b': {
+      question: 'Trong mô hình PICERL của SANS, chữ L là gì?',
+      options: ['Lessons learned', 'Logging', 'Lockout', 'Least privilege'],
+      explain: 'Preparation, Identification, Containment, Eradication, Recovery, Lessons learned.',
+    },
+    'preparation': {
+      question: 'Việc nào thuộc phần chuẩn bị, trước mọi sự cố?',
+      options: ['Runbook, danh sách trực và một cách liên lạc vẫn dùng được nếu email bị xâm nhập', 'Xóa sạch server bị hack', 'Viết postmortem', 'Chặn IP của kẻ tấn công'],
+      explain: '[[runbook|Runbook]] và danh bạ liên hệ được viết trước khi bạn cần chúng.',
+    },
+    'preparation-b': {
+      question: 'Runbook là gì?',
+      options: ['Hướng dẫn ngắn, từng bước cho một tình huống hay gặp, viết trước khi nó xảy ra', 'Log của mỗi lần chạy một job', 'Danh sách kẻ tấn công', 'Lịch backup'],
+      explain: 'Lúc 2 giờ sáng, một checklist tốt hơn trí nhớ.',
+    },
+    'evidence': {
+      question: 'Vì sao chụp snapshot một server bị hack trước khi dựng lại nó?',
+      options: ['Snapshot giữ bằng chứng cho thấy kẻ tấn công vào bằng cách nào và đã làm gì', 'Snapshot gỡ được malware', 'Nó làm server nhanh hơn', 'Luật cấm dựng lại server'],
+      explain: 'Xóa sạch trước sẽ phá mất dấu vết bạn cần để bịt lỗ hổng.',
+    },
+    'evidence-b': {
+      options: ['token used', 'files downloaded', 'key created', '08:55'],
+      explain: 'sorted đặt thời gian sớm nhất lên đầu, và [1] là phần mô tả của nó.',
+    },
+    'containment': {
+      question: 'Malware đang lan từ một laptop. Việc gì làm trước?',
+      options: ['Ngăn chặn: cô lập laptop khỏi mạng', 'Viết postmortem', 'Khôi phục mọi backup', 'Tìm xem ai có lỗi'],
+      explain: '[[containment|Ngăn chặn]] giữ cho thiệt hại không lớn thêm.',
+    },
+    'containment-b': {
+      question: 'Bước nào là ngăn chặn sau khi một access key bị lộ?',
+      options: ['Vô hiệu hóa key và kết thúc các session của nó', 'Viết postmortem', 'Mua server mới', 'Xóa mọi log'],
+      explain: 'Ngăn chặn làm key không còn dùng được nữa.',
+    },
+    'eradicate-before-recover': {
+      question: 'Vì sao phải tìm ra lối vào trước khi khôi phục dịch vụ?',
+      options: ['Nếu không, kẻ tấn công quay lại đúng đường đó', 'Khôi phục mất quá nhiều thời gian', 'Backup cần lối vào mới chạy được', 'Chỉ cần cho bản báo cáo'],
+      explain: 'Loại bỏ là bịt lỗ hổng; khôi phục mà không làm bước đó là mời một cuộc tấn công thứ hai.',
+    },
+    'eradicate-before-recover-b': {
+      question: 'Khôi phục (recovery) trong ứng phó sự cố nghĩa là gì?',
+      options: ['Chạy lại dịch vụ từ hệ thống hay backup sạch và theo dõi sát', 'Xóa log', 'Tìm người có lỗi', 'Trả tiền cho kẻ tấn công'],
+      explain: 'Khôi phục đến sau khi nguyên nhân đã được gỡ bỏ.',
+    },
+    'postmortem': {
+      question: 'Điều gì làm một postmortem blameless?',
+      options: ['Nó tìm nguyên nhân trong hệ thống và quy trình, không trong người đã phạm sai sót', 'Không ai viết nó ra', 'Nó được giữ bí mật', 'Nó bỏ qua nguyên nhân gốc'],
+      explain: '[[blameless postmortem|Blameless postmortem]] khiến người ta báo sai sót sớm.',
+    },
+    'postmortem-b': {
+      question: 'Theo GDPR, vụ lộ dữ liệu cá nhân nên được báo cho cơ quan quản lý trong thời hạn nào, nếu khả thi?',
+      options: ['Trong vòng 72 giờ kể từ khi biết', 'Trong vòng 30 ngày', 'Chỉ khi có khách hàng khiếu nại', 'Trong vòng một năm'],
+      explain: 'Điều 33 đặt 72 giờ, nên bộ phận pháp lý phải tham gia sớm.',
+    },
+  },
+  code: {
+    'merge-timeline': {
+      title: 'Dựng một timeline',
+      prompt: '`sources` ánh xạ tên một nguồn log sang list các sự kiện `(time, what)`, với thời gian là chuỗi ISO 8601 theo UTC. Trả về một list các chuỗi `"time source what"` sắp xếp theo thời gian (và theo tên nguồn khi thời gian bằng nhau).',
+      hint: 'Tạo các tuple `(time, source, what)` cho mọi sự kiện, sắp xếp chúng, rồi định dạng từng cái.',
+    },
+  },
+  explain: {
+    'data-leak-response': {
+      question: 'Một khách hàng báo rằng dữ liệu của họ từ app của bạn đang bị bán trên một diễn đàn. Hãy trình bày cách bạn ứng phó.',
+      points: [
+        'Tuyên bố sự cố, đặt mức nghiêm trọng, mở kênh riêng và bắt đầu timeline',
+        'Kiểm tra mẫu dữ liệu: có thật là dữ liệu của bạn không, những trường nào, khách hàng nào, mới tới đâu',
+        'Tìm nguồn và ngăn chặn: thu hồi key, khóa tài khoản, bịt lỗ hổng, giữ bằng chứng',
+        'Loại bỏ và khôi phục, rồi theo dõi sát xem kẻ tấn công có quay lại không',
+        'Báo cho khách hàng và cơ quan quản lý trong thời hạn luật định (GDPR: 72 giờ), và viết blameless postmortem với các việc cần làm',
+      ],
+      answer: 'Tôi tuyên bố sự cố ngay, gán mức nghiêm trọng cao, mở một kênh riêng và bắt đầu timeline. Sau đó chúng tôi kiểm tra mẫu: các bản ghi có khớp dữ liệu của mình không, có những trường và khách hàng nào, và bản ghi mới nhất là từ khi nào, điều đó cho biết đại khái vụ lộ xảy ra lúc nào. Với thông tin đó chúng tôi tìm nguồn trong log, ví dụ một key, một tài khoản admin hay một endpoint trả về quá nhiều dữ liệu. Chúng tôi ngăn chặn bằng cách thu hồi key và session và bịt lỗ hổng, nhưng chụp snapshot hệ thống và giữ log trước. Sau khi gỡ nguyên nhân chúng tôi khôi phục và theo dõi sát. Song song đó, bộ phận pháp lý quyết định việc thông báo: theo GDPR phải báo cho cơ quan quản lý trong vòng 72 giờ nếu khả thi, và báo cho khách hàng bị ảnh hưởng nếu rủi ro cao. Cuối cùng chúng tôi viết blameless postmortem với người phụ trách cho từng việc cần làm.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_SOCIAL_ENGINEERING_TEST_VI: TestVi = {
+  choice: {
+    'levers': {
+      question: 'Một email viết: “Tài khoản của bạn sẽ bị đóng sau 1 giờ nếu bạn không xác nhận mật khẩu.” Nó dùng đòn bẩy nào?',
+      options: ['Sự gấp gáp', 'Mã hóa', 'Least privilege', 'Rate limiting'],
+      explain: '[[social engineering|Social engineering]] hối thúc người ta để họ không dừng lại kiểm tra.',
+    },
+    'levers-b': {
+      question: 'Một người gọi nói họ là IT và cần mã MFA của bạn để sửa tài khoản. Đây là gì?',
+      options: ['Pretexting qua điện thoại, một dạng social engineering', 'Một quy trình IT bình thường', 'Credential stuffing', 'Một worm'],
+      explain: 'Nhân viên IT thật không bao giờ cần mã MFA của bạn.',
+    },
+    'spear-phishing': {
+      question: 'Spear phishing khác phishing thường ở điểm nào?',
+      options: ['Nó nhắm vào một người với chi tiết thật đã tìm hiểu', 'Nó chỉ dùng SMS', 'Nó không bao giờ có link', 'Nó được gửi cho hàng triệu người'],
+      explain: '[[spear phishing|Spear phishing]] là [[phishing]] làm riêng cho một mục tiêu.',
+    },
+    'spear-phishing-b': {
+      question: 'Đâu là dấu hiệu cảnh báo trong một email?',
+      options: ['Yêu cầu bỏ qua quy trình bình thường vì việc gấp', 'Nó đến từ một đồng nghiệp về cuộc họp hai bên đã hẹn', 'Nó không có file đính kèm', 'Nó nói về một dự án bạn biết'],
+      explain: 'Sức ép cộng với “bỏ qua quy trình” là mẫu kinh điển.',
+    },
+    'read-domain': {
+      question: 'https://bank.example.login-check.example/ thuộc về trang nào?',
+      options: ['login-check.example', 'bank.example', 'bank.example.login', 'example'],
+      explain: 'Đọc tên miền từ bên phải: bank.example ở đây chỉ là tên một subdomain.',
+    },
+    'read-domain-b': {
+      options: ['evil.example', 'bank.example', 'bank.example@evil.example', 'login'],
+      explain: 'Mọi thứ trước @ là tên người dùng; host là evil.example.',
+    },
+    'lookalike': {
+      question: 'Vì sao “bаnk.example” với chữ а Cyrillic lại nguy hiểm?',
+      options: ['Nó trông giống bank.example nhưng là một tên miền khác mà kẻ tấn công có thể sở hữu', 'Trình duyệt chặn mọi tên miền không phải chữ Latin', 'Nó trỏ tới ngân hàng thật', 'Chữ Cyrillic làm hỏng TLS'],
+      explain: '[[lookalike domain|Tên miền giả]] đánh lừa mắt, không đánh lừa máy tính.',
+    },
+    'lookalike-b': {
+      options: ['False', 'True', 'None', 'Error'],
+      explain: 'chr(0x43E) là chữ о Cyrillic: nó trông giống o nhưng là một ký tự khác.',
+    },
+    'bec-verify': {
+      question: 'Một email từ nhà cung cấp yêu cầu bạn chuyển khoản tháng này vào một tài khoản ngân hàng mới. Bạn làm gì?',
+      options: ['Gọi nhà cung cấp theo số đã có trong hồ sơ trước khi đổi bất cứ gì', 'Trả lời email để xác nhận', 'Trả nhanh để tránh phí trễ hạn', 'Gọi số trong chữ ký email'],
+      explain: '[[business email compromise|BEC]] bị đánh bại bằng cách kiểm tra qua một kênh kẻ tấn công không kiểm soát.',
+    },
+    'bec-verify-b': {
+      question: 'Vì sao bộ lọc spam thường bỏ sót business email compromise?',
+      options: ['Email thường không có link hay malware, chỉ có một yêu cầu thuyết phục', 'Email BEC được mã hóa', 'Bộ lọc bỏ qua email từ sếp', 'BEC chỉ đến qua SMS'],
+      explain: 'Không có gì kỹ thuật để bắt, nên cách phòng thủ là một quy trình.',
+    },
+    'phishing-resistant-mfa': {
+      question: 'Loại MFA nào chặn được một trang phishing giả đăng nhập thay người dùng?',
+      options: ['Passkey hoặc khóa bảo mật, vì nó gắn với tên miền thật', 'Mã SMS', 'Mã TOTP', 'Câu hỏi bảo mật'],
+      explain: '[[passkey|Passkey]] không bao giờ được dùng trên tên miền sai, nên không có gì để đánh cắp.',
+    },
+    'phishing-resistant-mfa-b': {
+      question: 'Vì sao mã TOTP vẫn có thể bị phishing?',
+      options: ['Trang giả có thể xin mã và dùng ngay trên trang thật', 'Mã TOTP không bao giờ hết hạn', 'TOTP gửi mật khẩu của bạn đi', 'Mọi người nhận cùng một mã TOTP'],
+      explain: 'Mã dùng được trên bất kỳ trang nào nó được gõ vào, trong một thời gian ngắn.',
+    },
+  },
+  code: {
+    'external-links': {
+      title: 'Link đi ra ngoài tên miền của mình',
+      prompt: 'Trả về các host name đã sắp xếp (không trùng) của các link trong `hrefs` **không** phải `domain` hay một subdomain của nó.',
+      hint: 'Gom `urlparse(h).hostname` vào một set, rồi giữ các host không bằng `domain` và không kết thúc bằng `"." + domain`.',
+    },
+  },
+  explain: {
+    'phishing-program': {
+      question: 'Hãy thiết kế các lớp phòng thủ chống phishing cho một công ty 200 người.',
+      points: [
+        'Email: SPF, DKIM và DMARC (tiến tới p=reject), quét link và file đính kèm, dải External',
+        'MFA chống phishing (passkey hoặc khóa bảo mật), ít nhất cho admin và bộ phận tài chính',
+        'Quy trình: gọi lại số đã biết khi đổi thông tin ngân hàng, và người duyệt thứ hai cho khoản thanh toán lớn',
+        'Đào tạo ngắn, đều đặn với ví dụ thật, và nút Báo phishing một cú bấm, không đổ lỗi',
+        'Phát hiện và ứng phó: theo dõi tên miền giả và có runbook cho việc lỡ bấm link hay bị lộ mật khẩu',
+      ],
+      answer: 'Tôi bắt đầu với email: SPF, DKIM và DMARC cho tên miền của mình, chuyển DMARC từ p=none sang p=reject khi báo cáo đã sạch, cộng với quét link và file đính kèm và dải External trên thư từ bên ngoài. Tiếp theo, MFA chống phishing bằng passkey hoặc khóa bảo mật, bắt đầu với admin và nhóm tài chính, vì khi đó một mật khẩu bị đánh cắp là không đủ. Với tiền bạc, một luật quy trình: thông tin ngân hàng chỉ được đổi sau khi gọi lại một số đã có trong hồ sơ, và khoản thanh toán lớn cần người duyệt thứ hai. Mọi người được đào tạo ngắn mỗi quý với ví dụ thật, và có nút Báo phishing; không ai bị phạt vì đã bấm, nên họ báo nhanh. Cuối cùng, chúng tôi theo dõi các tên miền giả mới đăng ký và giữ một runbook cho “tôi đã bấm vào link”: đặt lại mật khẩu, kết thúc session và kiểm tra luật trong hộp thư.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_MALWARE_TEST_VI: TestVi = {
+  choice: {
+    'malware-types': {
+      question: 'Loại malware nào tự lan qua mạng, không cần ai bấm vào gì?',
+      options: ['Worm', 'Trojan', 'Email phishing', 'Cookie'],
+      explain: '[[worm|Worm]] không cần người dùng; WannaCry lan theo cách này năm 2017.',
+    },
+    'malware-types-b': {
+      question: 'Một “trình chuyển PDF” miễn phí cài kèm một công cụ đánh cắp mật khẩu. Trình chuyển đó là loại malware nào?',
+      options: ['Trojan', 'Worm', 'Firewall', 'Beacon'],
+      explain: '[[trojan|Trojan]] trông hữu ích nên người ta tự chạy nó.',
+    },
+    'initial-access': {
+      question: 'Đâu là một lối vào hay gặp của malware?',
+      options: ['Một VPN hướng ra internet chưa được vá', 'Một passkey mạnh', 'Một bản backup đã mã hóa', 'Một firewall mặc định từ chối'],
+      explain: 'Dịch vụ hướng ra internet chưa vá, phishing và mật khẩu bị đánh cắp là những cánh cửa thường gặp.',
+    },
+    'initial-access-b': {
+      question: 'Tactic nào của MITRE ATT&CK mô tả việc lan từ một máy sang các máy khác?',
+      options: ['Lateral movement', 'Initial access', 'Impact', 'Persistence'],
+      explain: 'Lateral movement là cách một laptop bị nhiễm thành nhiều máy.',
+    },
+    'persistence': {
+      question: 'Persistence là gì?',
+      options: ['Làm malware tự chạy lại sau khi khởi động lại, ví dụ bằng một mục khởi động', 'Mã hóa file', 'Gửi spam', 'Vá hệ thống'],
+      explain: 'Persistence giúp kẻ tấn công sống sót qua lần khởi động lại và ở lại bên trong.',
+    },
+    'persistence-b': {
+      question: 'Phát hiện nào trên một server gợi ý có persistence?',
+      options: ['Một scheduled task mới chạy một chương trình lạ mỗi lần khởi động', 'Ổ đĩa đầy', 'Một trang web chậm', 'Một chứng chỉ hết hạn'],
+      explain: 'Thứ gì đó được đặt để tự chạy lại là cách malware ở lại.',
+    },
+    'ransomware': {
+      question: 'Vì sao chỉ có backup không giải quyết được ransomware hiện đại?',
+      options: ['Các băng nhóm thường đánh cắp dữ liệu trước và đe dọa công bố nó', 'Backup không bao giờ khôi phục được', 'Ransomware xóa cả internet', 'Backup làm ransomware nhanh hơn'],
+      explain: 'Double extortion: các băng nhóm [[ransomware]] vừa mã hóa vừa làm lộ dữ liệu.',
+    },
+    'ransomware-b': {
+      question: 'Loại backup nào giúp nhiều nhất trước ransomware?',
+      options: ['Backup offline hoặc không sửa được, đã được thử khôi phục', 'Một bản sao trên cùng thư mục chia sẻ', 'Một bản backup chưa từng được khôi phục', 'Backup mà laptop bị nhiễm xóa được'],
+      explain: 'Nếu malware chạm được tới backup, nó cũng mã hóa được backup.',
+    },
+    'beaconing': {
+      question: 'Vì sao một kết nối mỗi 60 giây tới một IP lạ là đáng ngờ?',
+      options: ['Nhịp đều đặn trông giống malware liên lạc với command and control, không giống con người', 'Con người duyệt web đúng mỗi 60 giây', 'Một IP không được liên lạc hai lần', 'Nó có nghĩa là mạng chậm'],
+      explain: 'Beaconing tới server [[command and control]] thì đều đặn; con người thì không.',
+    },
+    'beaconing-b': {
+      options: ['[30, 31, 29] 2', '[30, 61, 90] 60', '[30, 31, 29] 0', '[0, 30, 61] 2'],
+      explain: 'Các khoảng cách là 30, 31 và 29, nên lớn nhất trừ nhỏ nhất là 2.',
+    },
+    'signature-behavior': {
+      question: 'EDR thêm được gì so với antivirus dựa trên signature?',
+      options: ['Nó theo dõi hành vi, nên bắt được malware mới có hash chưa ai biết', 'Nó chỉ kiểm tra hash của file', 'Nó thay thế backup', 'Nó mã hóa ổ đĩa'],
+      explain: '[[edr|EDR]] nhìn vào việc chương trình làm, không chỉ vào chương trình là gì.',
+    },
+    'signature-behavior-b': {
+      options: ['False', 'True', 'None', 'Error'],
+      explain: 'Đổi một byte cho một hash hoàn toàn khác, nên signature cho v1 bỏ sót v2.',
+    },
+  },
+  code: {
+    'beacon-hosts': {
+      title: 'Các host đang beacon',
+      prompt: '`hosts` ánh xạ tên host sang các thời điểm đã sắp xếp (tính bằng giây) nó liên lạc một địa chỉ. Trả về tên đã sắp xếp của các host có ít nhất 4 lần liên lạc mà khoảng cách lớn nhất trừ khoảng cách nhỏ nhất không quá `tolerance`.',
+      hint: 'Viết một hàm phụ kiểm tra một list thời điểm, rồi dùng nó trong một comprehension đã sắp xếp.',
+    },
+  },
+  explain: {
+    'ransomware-laptop': {
+      question: 'Laptop của một nhân viên hiện thư đòi tiền chuộc. Bạn làm gì trong giờ đầu tiên, và sau đó?',
+      points: [
+        'Cô lập laptop khỏi mạng ngay (EDR isolation hoặc rút dây mạng), nhưng để máy bật nếu được, để giữ bằng chứng',
+        'Khóa tài khoản và session của người dùng và thu hồi mọi key có trên laptop',
+        'Tìm phạm vi: nó ghi được vào những thư mục chia sẻ nào, máy khác có cùng hành vi không, dữ liệu có bị đánh cắp không',
+        'Làm theo kế hoạch ứng phó sự cố: mức nghiêm trọng, timeline, truyền thông và pháp lý',
+        'Gỡ nguyên nhân, khôi phục từ backup sạch đã thử, bịt lối vào và viết postmortem',
+      ],
+      answer: 'Trong vài phút đầu tôi cô lập laptop bằng EDR, hoặc rút dây mạng nếu không làm được, nhưng để máy chạy vì bộ nhớ có thể chứa bằng chứng và đôi khi cả key. Rồi tôi khóa tài khoản và session của người dùng và thu hồi mọi key hay token có trên máy. Tiếp theo là phạm vi: người dùng đó ghi được vào những thư mục chia sẻ nào, EDR có thấy cùng kiểu đổi tên file trên máy khác không, và có một lượt tải lên lớn trước khi bắt đầu mã hóa không, điều đó nghĩa là dữ liệu cũng đã bị đánh cắp. Tất cả đi vào timeline của sự cố, có báo cho pháp lý và truyền thông. Sau đó chúng tôi tìm xem nó vào bằng cách nào, ví dụ một file đính kèm phishing, gỡ bỏ nó, xóa sạch và dựng lại laptop, khôi phục file từ backup offline, và viết blameless postmortem.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_PASSWORD_ATTACKS_TEST_VI: TestVi = {
+  choice: {
+    'attack-types': {
+      question: 'Các lần sai đến từ một IP trên 3.000 người dùng, mỗi người một lần, tất cả với Winter2026!. Đó là kiểu tấn công nào?',
+      options: ['Password spraying', 'Brute force trên một tài khoản', 'Credential stuffing', 'Phishing'],
+      explain: '[[password spraying|Password spraying]]: vài mật khẩu phổ biến trên nhiều tài khoản.',
+    },
+    'attack-types-b': {
+      question: 'Brute force và password spraying khác nhau thế nào?',
+      options: ['Brute force thử nhiều mật khẩu trên một tài khoản; spraying thử vài mật khẩu trên nhiều tài khoản', 'Chúng giống nhau', 'Spraying dùng các cặp bị lộ từ trang khác', 'Brute force chỉ chạy được offline'],
+      explain: 'Cùng mục tiêu, ngược hướng.',
+    },
+    'stuffing': {
+      question: 'Vì sao credential stuffing hiệu quả?',
+      options: ['Người ta dùng cùng một mật khẩu cho nhiều trang', 'Hash mật khẩu quá chậm', 'MFA quá mạnh', 'Mật khẩu được lưu trong cookie'],
+      explain: '[[credential stuffing|Credential stuffing]] dùng lại các cặp bị lộ từ trang khác.',
+    },
+    'stuffing-b': {
+      question: 'Điều gì làm credential stuffing khác với đoán mật khẩu?',
+      options: ['Cặp tên đăng nhập và mật khẩu đã đúng ở một trang khác', 'Nó chỉ dùng mật khẩu phổ biến', 'Nó luôn nhắm vào một tài khoản', 'Nó cần hash của mật khẩu'],
+      explain: 'Stuffing dùng lại cặp thật; nó không đoán.',
+    },
+    'log-shape': {
+      question: 'Số lần thử đăng nhập tăng lên 200.000 mỗi giờ từ 50.000 IP trên 30.000 username, nhiều cái không tồn tại. Đó là gì?',
+      options: ['Credential stuffing', 'Một người dùng quên mật khẩu', 'Password spraying từ một IP', 'Một sự cố DNS'],
+      explain: 'Nhiều IP, nhiều người dùng, nhiều tên không tồn tại và tỷ lệ thất bại cao: một danh sách stuffing.',
+    },
+    'log-shape-b': {
+      options: ['2 1', '3 1', '2 2', '1 1'],
+      explain: 'Set giữ mỗi người dùng một lần: IP a sai với an và binh, IP b chỉ với an.',
+    },
+    'mfa-defense': {
+      question: 'Lớp phòng thủ đơn lẻ tốt nhất, hơn hẳn mọi thứ khác, trước các kiểu tấn công mật khẩu này là gì?',
+      options: ['MFA', 'Thông báo lỗi dài hơn', 'Giấu trang đăng nhập', 'Đổi URL đăng nhập mỗi tháng'],
+      explain: 'Có MFA, mật khẩu đúng không còn đủ nữa.',
+    },
+    'mfa-defense-b': {
+      question: 'NIST SP 800-63B yêu cầu kiểm tra gì khi người dùng đặt mật khẩu?',
+      options: ['So nó với một blocklist các mật khẩu phổ biến và đã bị lộ', 'Bắt buộc có ký tự đặc biệt và chữ hoa', 'Bắt đổi mỗi 30 ngày', 'Chặn mật khẩu dài hơn 16 ký tự'],
+      explain: 'Blocklist chặn những mật khẩu mà spraying và stuffing thử đầu tiên.',
+    },
+    'breached-check': {
+      question: 'Với range API của Pwned Passwords, bạn gửi đi cái gì?',
+      options: ['Chỉ 5 ký tự đầu của hash SHA-1 của mật khẩu', 'Chính mật khẩu', 'Toàn bộ hash', 'Tên đăng nhập và mật khẩu'],
+      explain: 'k-anonymity: server không bao giờ biết bạn đã kiểm tra mật khẩu nào.',
+    },
+    'breached-check-b': {
+      options: ['CBFDA 40', 'CBFDA 35', 'cbfda 40', 'CBFDA 5'],
+      explain: 'SHA-1 hex digest có 40 ký tự; upper() làm prefix thành chữ hoa.',
+    },
+    'lockout-tradeoff': {
+      question: 'Vì sao nên dùng khóa ngắn, tăng dần thay vì khóa vĩnh viễn một tài khoản sau 5 lần sai?',
+      options: ['Kẻ tấn công có thể cố tình khóa mọi người dùng', 'Người dùng thích bị khóa', 'Khóa vĩnh viễn chậm hơn', 'NIST cấm mọi kiểu khóa'],
+      explain: '[[account lockout|Khóa tài khoản]] cứng biến một cuộc tấn công đoán mật khẩu thành từ chối dịch vụ.',
+    },
+    'lockout-tradeoff-b': {
+      options: ['0 4 300', '0 8 300', '1 4 300', '0 4 134217728'],
+      explain: 'Dưới 3 lần sai thì không chờ; 5 lần sai cho 2 ** 2 = 4; mức trần là 300.',
+    },
+  },
+  code: {
+    'spray-ips': {
+      title: 'Các IP đang spraying',
+      prompt: 'Mỗi lần sai là `(ip, user)`. Trả về các IP đã sắp xếp đã sai với ít nhất `min_users` người dùng **khác nhau**.',
+      hint: 'Tạo một dict từ IP sang set các người dùng, rồi so kích thước mỗi set với `min_users`.',
+    },
+  },
+  explain: {
+    'login-protection': {
+      question: 'Hãy thiết kế lớp bảo vệ cho trang đăng nhập trước brute force, password spraying và credential stuffing.',
+      points: [
+        'MFA cho mọi người dùng, loại chống phishing nếu được',
+        'Đối chiếu mật khẩu với danh sách mật khẩu bị lộ và phổ biến khi chúng được đặt',
+        'Rate limit theo tài khoản và theo IP, với độ trễ tăng dần hoặc CAPTCHA sau các lần sai; tránh khóa vĩnh viễn',
+        'Cùng một thông báo lỗi cho người dùng không tồn tại và sai mật khẩu, cộng với phát hiện bot trên endpoint đăng nhập',
+        'Phát hiện từng mẫu trong log (nhiều người dùng từ một IP, traffic tăng vọt, nhiều username không tồn tại) và báo cho người dùng khi đăng nhập từ thiết bị mới',
+      ],
+      answer: 'Nền tảng là MFA cho mọi người, tốt nhất là passkey, vì khi đó ngay cả mật khẩu đúng cũng không đủ. Khi người dùng đặt mật khẩu, chúng tôi đối chiếu nó với danh sách mật khẩu bị lộ và phổ biến, ví dụ bằng range API của Pwned Passwords, nên Winter2026! bị từ chối. Endpoint đăng nhập được rate limit theo tài khoản và theo IP, với độ trễ tăng dần và CAPTCHA sau vài lần sai, nhưng không có khóa vĩnh viễn mà kẻ tấn công có thể kích hoạt cho tất cả mọi người. Thông báo lỗi giống nhau cho người dùng không tồn tại và sai mật khẩu, và có phát hiện bot đứng trước endpoint. Trong log chúng tôi cảnh báo khi một IP sai với nhiều người dùng, khi traffic đăng nhập tăng vọt, và khi có nhiều username không tồn tại, và người dùng nhận email khi có ai đăng nhập từ thiết bị mới.',
+    },
+  },
+  primers: {},
+}

@@ -823,4 +823,116 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'long-labels': l('MITRE ATT&CK: Application Layer Protocol: DNS', 'https://attack.mitre.org/techniques/T1071/004/'),
     },
   },
+  'cyber-least-privilege': {
+    sources: [
+      l('AWS: Policy evaluation logic', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html'),
+      l('AWS: Security best practices in IAM', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html'),
+      l('NIST glossary: Least privilege', `${NIST}/least_privilege`),
+    ],
+    refs: {
+      'iam-idea': l('Google Cloud: IAM overview', 'https://cloud.google.com/iam/docs/overview'),
+      'explicit-deny': l('AWS: Determining whether a request is allowed or denied', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html'),
+      'temp-credentials': l('AWS: Temporary security credentials in IAM', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html'),
+      'wildcards': l('NIST glossary: Least privilege', `${NIST}/least_privilege`),
+      'rbac': l('NIST: Role-based access control', 'https://csrc.nist.gov/projects/role-based-access-control'),
+      'access-review': l('AWS: Security best practices in IAM', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html'),
+      'wide-roles': l('AWS: Policy evaluation logic', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html'),
+    },
+  },
+  'cyber-secrets-supply-chain': {
+    sources: [
+      l('OWASP: Secrets Management Cheat Sheet', `${OWASP_CS}/Secrets_Management_Cheat_Sheet.html`),
+      l('OWASP Top 10:2025: A03 Software Supply Chain Failures', 'https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/'),
+      l('GitHub Docs: About secret scanning', 'https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning'),
+    ],
+    refs: {
+      'secrets-in-git': l('GitHub Docs: About secret scanning', 'https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning'),
+      'secrets-manager': l('OWASP: Centralize and standardize secrets', `${OWASP_CS}/Secrets_Management_Cheat_Sheet.html#22-centralize-and-standardize`),
+      'rotate-first': l('OWASP: Secrets incident response, remediation', `${OWASP_CS}/Secrets_Management_Cheat_Sheet.html#92-remediation`),
+      'supply-chain': l('NVD: CVE-2024-3094 (xz utils)', 'https://nvd.nist.gov/vuln/detail/CVE-2024-3094'),
+      'typosquatting': l('Wikipedia: Typosquatting', 'https://en.wikipedia.org/wiki/Typosquatting'),
+      'lock-file': l('pip: Secure installs (hash-checking mode)', 'https://pip.pypa.io/en/stable/topics/secure-installs/'),
+      'find-keys': l('AWS: Unique ID prefixes', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html#identifiers-prefixes'),
+    },
+  },
+  'cyber-logging-detection': {
+    sources: [
+      l('OWASP: Logging Cheat Sheet', `${OWASP_CS}/Logging_Cheat_Sheet.html`),
+      l('OWASP Top 10:2025: A09 Security Logging and Alerting Failures', 'https://owasp.org/Top10/2025/A09_2025-Security_Logging_and_Alerting_Failures/'),
+      l('NIST SP 800-92: Guide to Computer Security Log Management', 'https://csrc.nist.gov/pubs/sp/800/92/final'),
+    ],
+    refs: {
+      'what-to-log': l('OWASP: Which events to log', `${OWASP_CS}/Logging_Cheat_Sheet.html#which-events-to-log`),
+      'never-log': l('OWASP: Data to exclude', `${OWASP_CS}/Logging_Cheat_Sheet.html#data-to-exclude`),
+      'structured-logs': l('OWASP: Event attributes', `${OWASP_CS}/Logging_Cheat_Sheet.html#event-attributes`),
+      'siem-rules': l('NIST glossary: Security information and event management', `${NIST}/security_information_and_event_management`),
+      'false-positive': l('NIST glossary: False positive', `${NIST}/false_positive`),
+      'log-protection': l('OWASP: Protection of logs', `${OWASP_CS}/Logging_Cheat_Sheet.html#protection`),
+      'new-country': l('OWASP: Which events to log', `${OWASP_CS}/Logging_Cheat_Sheet.html#which-events-to-log`),
+    },
+  },
+  'cyber-incident-response': {
+    sources: [
+      l('NIST SP 800-61 Rev. 3: Incident Response Recommendations', 'https://csrc.nist.gov/pubs/sp/800/61/r3/final'),
+      l('NIST SP 800-61 Rev. 2: Computer Security Incident Handling Guide', 'https://csrc.nist.gov/pubs/sp/800/61/r2/final'),
+      l('Google SRE book: Postmortem Culture', 'https://sre.google/sre-book/postmortem-culture/'),
+    ],
+    refs: {
+      'ir-phases': l('NIST SP 800-61 Rev. 2: Computer Security Incident Handling Guide', 'https://csrc.nist.gov/pubs/sp/800/61/r2/final'),
+      'preparation': l('NIST SP 800-61 Rev. 3: Incident Response Recommendations', 'https://csrc.nist.gov/pubs/sp/800/61/r3/final'),
+      'evidence': l('NIST glossary: Incident response', `${NIST}/incident_response`),
+      'containment': l('NIST SP 800-61 Rev. 2: Computer Security Incident Handling Guide', 'https://csrc.nist.gov/pubs/sp/800/61/r2/final'),
+      'eradicate-before-recover': l('NIST SP 800-61 Rev. 2: Computer Security Incident Handling Guide', 'https://csrc.nist.gov/pubs/sp/800/61/r2/final'),
+      'postmortem': l('Google SRE book: Postmortem Culture', 'https://sre.google/sre-book/postmortem-culture/'),
+      'merge-timeline': l('Python docs: Sorting techniques', 'https://docs.python.org/3/howto/sorting.html'),
+    },
+  },
+  'cyber-social-engineering': {
+    sources: [
+      l('NIST glossary: Social engineering', `${NIST}/social_engineering`),
+      l('NIST glossary: Phishing', `${NIST}/phishing`),
+      l('DMARC.org: Overview', 'https://dmarc.org/overview/'),
+    ],
+    refs: {
+      'levers': l('NIST glossary: Social engineering', `${NIST}/social_engineering`),
+      'spear-phishing': l('NIST glossary: Phishing', `${NIST}/phishing`),
+      'read-domain': l('Python docs: urllib.parse.urlparse', 'https://docs.python.org/3/library/urllib.parse.html#urllib.parse.urlparse'),
+      'lookalike': l('Wikipedia: IDN homograph attack', 'https://en.wikipedia.org/wiki/IDN_homograph_attack'),
+      'bec-verify': l('Wikipedia: Business email compromise', 'https://en.wikipedia.org/wiki/Business_email_compromise'),
+      'phishing-resistant-mfa': l('OWASP: FIDO in the Authentication Cheat Sheet', `${OWASP_CS}/Authentication_Cheat_Sheet.html#fido`),
+      'external-links': l('Python docs: urllib.parse.urlparse', 'https://docs.python.org/3/library/urllib.parse.html#urllib.parse.urlparse'),
+    },
+  },
+  'cyber-malware': {
+    sources: [
+      l('NIST glossary: Malware', `${NIST}/malware`),
+      l('MITRE ATT&CK: Enterprise tactics', 'https://attack.mitre.org/tactics/enterprise/'),
+      l('NCSC: Mitigating malware and ransomware attacks', 'https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks'),
+    ],
+    refs: {
+      'malware-types': l('Wikipedia: Computer worm', 'https://en.wikipedia.org/wiki/Computer_worm'),
+      'initial-access': l('MITRE ATT&CK: Enterprise tactics', 'https://attack.mitre.org/tactics/enterprise/'),
+      'persistence': l('MITRE ATT&CK: Persistence (TA0003)', 'https://attack.mitre.org/tactics/TA0003/'),
+      'ransomware': l('NCSC: Mitigating malware and ransomware attacks', 'https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks'),
+      'beaconing': l('MITRE ATT&CK: Command and Control (TA0011)', 'https://attack.mitre.org/tactics/TA0011/'),
+      'signature-behavior': l('Wikipedia: Endpoint detection and response', 'https://en.wikipedia.org/wiki/Endpoint_detection_and_response'),
+      'beacon-hosts': l('MITRE ATT&CK: Command and Control (TA0011)', 'https://attack.mitre.org/tactics/TA0011/'),
+    },
+  },
+  'cyber-password-attacks': {
+    sources: [
+      l('OWASP: Credential Stuffing Prevention Cheat Sheet', `${OWASP_CS}/Credential_Stuffing_Prevention_Cheat_Sheet.html`),
+      l('MITRE ATT&CK: Brute Force (T1110)', 'https://attack.mitre.org/techniques/T1110/'),
+      l('NIST SP 800-63B: Authentication and Authenticator Management', 'https://pages.nist.gov/800-63-4/sp800-63b.html'),
+    ],
+    refs: {
+      'attack-types': l('MITRE ATT&CK: Password Spraying (T1110.003)', 'https://attack.mitre.org/techniques/T1110/003/'),
+      'stuffing': l('MITRE ATT&CK: Credential Stuffing (T1110.004)', 'https://attack.mitre.org/techniques/T1110/004/'),
+      'log-shape': l('OWASP: Credential Stuffing Prevention Cheat Sheet', `${OWASP_CS}/Credential_Stuffing_Prevention_Cheat_Sheet.html`),
+      'mfa-defense': l('OWASP: Multi-factor authentication', `${OWASP_CS}/Credential_Stuffing_Prevention_Cheat_Sheet.html#multi-factor-authentication`),
+      'breached-check': l('Have I Been Pwned: Searching by range', 'https://haveibeenpwned.com/API/v3#SearchingPwnedPasswordsByRange'),
+      'lockout-tradeoff': l('OWASP: Account lockout', `${OWASP_CS}/Authentication_Cheat_Sheet.html#account-lockout`),
+      'spray-ips': l('MITRE ATT&CK: Password Spraying (T1110.003)', 'https://attack.mitre.org/techniques/T1110/003/'),
+    },
+  },
 }

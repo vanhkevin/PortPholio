@@ -763,6 +763,404 @@ assert suspicious([], 10) == []`,
       },
     ],
   },
+  'cyber-least-privilege': {
+    choice: [
+      choice('iam-idea', 'Which two questions does IAM answer for every request?',
+        ['Who are you, and are you allowed to do this?', 'How fast is the network, and is it encrypted?', 'Which server is closest, and is it healthy?', 'Which password is strongest, and is it hashed?'],
+        '[[iam|IAM]] covers authentication (who) and authorization (what you may do).'),
+      choice('explicit-deny', 'A role has Allow s3:* on backups/* and Deny s3:DeleteObject on backups/*. It tries to delete backups/db.gz. What happens?',
+        ['Denied: an explicit Deny always wins', 'Allowed: the Allow is broader', 'Allowed, because the Allow comes first', 'It depends on who created the role'],
+        'In an [[iam policy|IAM policy]], an explicit Deny overrides every Allow.'),
+      choice('temp-credentials', 'Why should a service on a cloud server use a role instead of an access key in a config file?',
+        ['The role’s credentials expire on their own, and there is no long-lived key to leak', 'Roles make API calls faster', 'Access keys cannot call cloud APIs', 'Roles do not need any permissions'],
+        '[[temporary credentials|Temporary credentials]] expire, usually within an hour, and the platform hands them over.'),
+      choice('wildcards', 'A job only reads files under reports/. Which statement follows least privilege?',
+        ['Allow s3:GetObject on reports/*', 'Allow s3:* on *', 'Allow * on reports/*', 'Allow s3:GetObject on *'],
+        'One action, on only the resources the job needs: [[least privilege]].'),
+      choice('rbac', 'Why give permissions to roles or groups instead of to single users?',
+        ['When someone changes team, you move them between groups instead of editing many policies', 'Users cannot have permissions', 'Groups are free and users cost money', 'It turns off MFA'],
+        '[[rbac|RBAC]] keeps access tied to the job, not to the person.'),
+      choice('access-review', 'An access key has not been used for 200 days. What should you do?',
+        ['Remove it (or disable it first, then remove it)', 'Keep it in case someone needs it', 'Share it with the team', 'Give it wider permissions'],
+        'Unused keys are risk with no benefit. Access only shrinks if someone removes it.'),
+    ],
+    code: [
+      {
+        id: 'wide-roles',
+        title: 'Roles with wildcard actions',
+        prompt: '`roles` maps a role name to its list of allowed actions. Return the sorted names of roles that allow `"*"` or any action ending with `":*"` (every action of a service).',
+        starter: `def wide_roles(roles):
+    # your code here
+    pass`,
+        tests: `R = {"reader": ["s3:GetObject"], "admin": ["*"], "backup": ["s3:GetObject", "s3:*"], "logs": ["logs:PutLogEvents"]}
+assert wide_roles(R) == ["admin", "backup"]
+assert wide_roles({"reader": ["s3:GetObject"]}) == []
+assert wide_roles({}) == []`,
+        hint: '`any(a == "*" or a.endswith(":*") for a in actions)` for each role.',
+        solution: `def wide_roles(roles):
+    return sorted(name for name, actions in roles.items() if any(a == "*" or a.endswith(":*") for a in actions))`,
+      },
+    ],
+    explain: [
+      {
+        id: 'cloud-access-design',
+        question: 'You set up AWS access for 8 engineers and 3 services: an API, a nightly report job and a deploy pipeline. How do you apply least privilege?',
+        points: [
+          'People sign in through SSO with MFA and take on roles; no personal access keys',
+          'Each service gets its own role with only the actions and resources it needs (the report job only reads reports/)',
+          'Production is a separate account; write access there only for a few people, through just-in-time approval',
+          'The deploy pipeline uses short-lived credentials (for example OIDC from CI), not a stored key',
+          'Review access regularly, remove unused roles and keys, and alert on root account use and IAM changes',
+        ],
+        answer: 'Engineers would sign in through single sign-on with MFA and take on roles, so nobody has a personal access key. Each service gets its own role: the API can read and write its own tables and bucket, the report job can only read the reports/ files, and the deploy pipeline can only update the services it deploys. I would keep production in a separate account from development, give most engineers read-only access there, and let them get write access for a few hours through an approval that is logged. The pipeline gets short-lived credentials from the CI provider (OIDC) instead of a stored key. Every quarter we review access, remove roles and keys that have not been used, and we alert on any use of the root account and on IAM changes.',
+      },
+    ],
+  },
+  'cyber-secrets-supply-chain': {
+    choice: [
+      choice('secrets-in-git', 'A password was committed, then deleted in the next commit. What is true?',
+        ['It is still in the git history and in every clone', 'It is gone because the file changed', 'Git encrypts deleted lines', 'Only GitHub admins can see it'],
+        'Git keeps every version. Deleting the line only hides it from the latest one.'),
+      choice('secrets-manager', 'Where should a production app get its database password?',
+        ['From an environment variable or a secrets manager at start-up', 'From a constant in the source code', 'From a comment in the README', 'From the git history'],
+        'A [[secrets manager]] also controls who can read the secret and logs each read.'),
+      choice('rotate-first', 'An API key leaked in a public repo. What is the first step?',
+        ['Revoke it and issue a new one', 'Delete the commit', 'Make the repo private', 'Wait to see if anyone uses it'],
+        'The key may already be copied, so only revoking it makes it useless.'),
+      choice('supply-chain', 'What is a supply chain attack?',
+        ['Attacking you through software you depend on, such as a hijacked package', 'Stealing delivery trucks', 'A DDoS on your website', 'SQL injection in your own code'],
+        'A [[supply chain attack]] abuses the trust you give to your dependencies.'),
+      choice('typosquatting', 'A package called reqeusts appears in a pull request. Why worry?',
+        ['It may be a typosquat: a malicious package named one typo away from requests', 'It is the newest version of requests', 'Python fixes the name automatically', 'Typos make packages slower'],
+        '[[typosquatting|Typosquatting]] waits for someone to mistype a popular name.'),
+      choice('lock-file', 'What does installing from a lock file with hashes protect you from?',
+        ['Getting a different or changed version than the one you tested', 'Every bug in the package', 'Secrets in your own code', 'Slow downloads'],
+        'A [[lock file]] pins exact versions; hashes reject files that changed.'),
+    ],
+    code: [
+      {
+        id: 'find-keys',
+        title: 'Find lines with AWS keys',
+        prompt: 'Return the line numbers (starting at 1) of lines that contain a word that looks like an AWS access key id: 20 characters, starts with `"AKIA"`, only letters and digits, all upper case. Replace `"` with a space before splitting a line into words.',
+        starter: `def find_keys(lines):
+    # your code here
+    pass`,
+        tests: `L = ['key = "AKIAIOSFODNN7EXAMPLE"', 'x = 1', 'old = AKIAI44QH8DHBEXAMPLE and more', 'akia lower AKIASHORT']
+assert find_keys(L) == [1, 3]
+assert find_keys(['akiaiosfodnn7example']) == []
+assert find_keys([]) == []`,
+        hint: '`enumerate(lines, start=1)`, then check each word with `len(w) == 20 and w.startswith("AKIA") and w.isalnum() and w.isupper()`.',
+        solution: `def find_keys(lines):
+    result = []
+    for number, line in enumerate(lines, start=1):
+        words = line.replace('"', " ").split()
+        if any(len(w) == 20 and w.startswith("AKIA") and w.isalnum() and w.isupper() for w in words):
+            result.append(number)
+    return result`,
+      },
+    ],
+    explain: [
+      {
+        id: 'dependency-policy',
+        question: 'Your team adds npm packages freely and has never pinned versions. Design a policy to reduce supply chain risk.',
+        points: [
+          'Commit the lock file and install with npm ci in CI, so builds use exactly the tested versions',
+          'Review new dependencies before adding them: maintainers, how widely used, install scripts, name typos',
+          'Run automated vulnerability scanning and update pull requests (Dependabot, npm audit)',
+          'Keep an SBOM so you can answer “are we affected?” quickly when a new CVE appears',
+          'Give CI only the secrets it needs, and scan code and history for secrets',
+        ],
+        answer: 'First I would commit package-lock.json and make CI install with npm ci, so every build uses exactly the versions we tested and a new bad release cannot slip in. Adding a dependency becomes a small review: who maintains it, how many projects use it, whether it runs install scripts, and whether the name is a typo of a popular package. Dependabot or npm audit runs on every pull request and opens update pull requests, which we merge after the tests pass instead of jumping to the newest version blindly. We generate an SBOM for each release so we can check within minutes whether a new CVE affects us. And CI gets only the secrets each job needs, with secret scanning on the repository.',
+      },
+    ],
+  },
+  'cyber-logging-detection': {
+    choice: [
+      choice('what-to-log', 'Which event matters most to log for security?',
+        ['A user’s role changed to admin', 'A CSS file was served', 'A health check returned 200', 'The homepage was cached'],
+        'Permission changes are what attackers do after getting in, so they must be logged.'),
+      choice('never-log', 'Which value should never appear in a log?',
+        ['The password typed at login, even a wrong one', 'The user id', 'The source IP', 'The UTC time'],
+        'Logs are read by many people and tools; passwords, tokens and session ids must stay out.'),
+      choice('structured-logs', 'Why write logs as JSON with fixed field names?',
+        ['Tools can search and count events, like event=login AND success=false', 'JSON lines are encrypted', 'JSON is always smaller than plain text', 'Browsers need it'],
+        'Structured logs turn questions into queries.'),
+      choice('siem-rules', 'What does a SIEM do?',
+        ['Collects logs from many systems in one place and runs detection rules that raise alerts', 'Encrypts the database', 'Blocks all traffic', 'Replaces the firewall'],
+        'A [[siem|SIEM]] is where logs become alerts.'),
+      choice('false-positive', 'The team gets 500 alerts a day and ignores most of them. What is this called?',
+        ['Alert fatigue', 'Defense in depth', 'Least privilege', 'Rate limiting'],
+        'Too many [[false positive|false positives]] cause [[alert fatigue]], and the real alert is missed.'),
+      choice('log-protection', 'Why send logs to a separate, append-only store?',
+        ['An attacker on the server cannot delete or change them', 'Writing locally is slower', 'Append-only logs need no timestamps', 'So developers can edit them'],
+        'An [[audit log]] the app servers cannot change keeps the evidence.'),
+    ],
+    code: [
+      {
+        id: 'new-country',
+        title: 'Login from a new country',
+        prompt: 'Each login is `(user, country)`, in time order. Return a list of `"user:country"` for every login from a country that user has not logged in from before. A user’s first login never raises an alert.',
+        starter: `def new_country(logins):
+    # your code here
+    pass`,
+        tests: `L = [("an", "VN"), ("an", "VN"), ("binh", "SG"), ("an", "RU"), ("an", "RU"), ("binh", "VN")]
+assert new_country(L) == ["an:RU", "binh:VN"]
+assert new_country([("an", "VN")]) == []
+assert new_country([]) == []`,
+        hint: 'Keep a dict from user to the set of countries seen. Alert only if the user is already in the dict and the country is not in their set.',
+        solution: `def new_country(logins):
+    seen = {}
+    alerts = []
+    for user, country in logins:
+        if user in seen and country not in seen[user]:
+            alerts.append(f"{user}:{country}")
+        seen.setdefault(user, set()).add(country)
+    return alerts`,
+      },
+    ],
+    explain: [
+      {
+        id: 'detect-takeover',
+        question: 'How would you detect account takeover from the logs of your web app?',
+        points: [
+          'Log every login with UTC time, user, IP, user agent, result and whether MFA was used, as structured JSON',
+          'Send the logs to a SIEM or central store the app servers cannot change',
+          'Rules for the login itself: many failures then a success, a new country or device, two countries too far apart in a short time',
+          'Rules for what happens after login: password, email or MFA changed, unusually large downloads',
+          'Tune the rules to keep false positives low, and give each alert a severity and context',
+        ],
+        answer: 'I would make sure each login writes a JSON event with the UTC time, user id, IP, user agent, result and whether MFA was used, and that these events go straight to a central store the app servers cannot change. On top of that I would write rules for the login itself: a success right after many failures, a login from a new country or a new device, and two logins from countries too far apart for the time between them. Takeovers also show up afterwards, so I would add rules for a changed email, password or MFA method soon after a new-device login, and for downloads far above the user’s normal amount. Then I would run the rules on past data, tune them until the alerts are few enough to read, and give each one a severity and a link to the user’s recent events.',
+      },
+    ],
+  },
+  'cyber-incident-response': {
+    choice: [
+      choice('ir-phases', 'Which order follows the NIST incident response lifecycle?',
+        ['Preparation; detection and analysis; containment, eradication and recovery; post-incident activity', 'Recovery; preparation; detection; containment', 'Detection; postmortem; preparation; recovery', 'Containment; preparation; postmortem; detection'],
+        '[[incident response|Incident response]] starts long before the incident, with preparation.'),
+      choice('preparation', 'Which belongs in preparation, before any incident?',
+        ['Runbooks, an on-call list and a way to talk that works if email is compromised', 'Wiping the hacked server', 'Writing the postmortem', 'Blocking the attacker’s IP'],
+        '[[runbook|Runbooks]] and contacts are written before you need them.'),
+      choice('evidence', 'Why snapshot a hacked server before rebuilding it?',
+        ['The snapshot keeps evidence of how the attacker got in and what they did', 'Snapshots remove the malware', 'It makes the server faster', 'The law forbids rebuilding servers'],
+        'Wiping first destroys the clues you need to close the hole.'),
+      choice('containment', 'Malware is spreading from one laptop. What comes first?',
+        ['Contain it: isolate the laptop from the network', 'Write the postmortem', 'Restore every backup', 'Find out who to blame'],
+        '[[containment|Containment]] stops the damage from growing.'),
+      choice('eradicate-before-recover', 'Why find the entry point before restoring service?',
+        ['Otherwise the attacker comes back the same way', 'Restoring takes too long', 'Backups need the entry point to work', 'It is only needed for the report'],
+        'Eradication closes the hole; recovery without it invites a second attack.'),
+      choice('postmortem', 'What makes a postmortem blameless?',
+        ['It looks for causes in systems and processes, not in the person who made a mistake', 'Nobody writes it down', 'It is kept secret', 'It skips the root cause'],
+        'A [[blameless postmortem]] makes people report mistakes early.'),
+    ],
+    code: [
+      {
+        id: 'merge-timeline',
+        title: 'Build one timeline',
+        prompt: '`sources` maps a log source name to a list of `(time, what)` events, with times as ISO 8601 strings in UTC. Return one list of strings `"time source what"` sorted by time (and by source name when times are equal).',
+        starter: `def merge_timeline(sources):
+    # your code here
+    pass`,
+        tests: `S = {"github": [("2026-12-20T08:55Z", "token used")], "cloudtrail": [("2026-12-20T09:14Z", "key created"), ("2026-12-20T08:50Z", "login")]}
+assert merge_timeline(S) == ["2026-12-20T08:50Z cloudtrail login", "2026-12-20T08:55Z github token used", "2026-12-20T09:14Z cloudtrail key created"]
+assert merge_timeline({"a": []}) == []
+assert merge_timeline({}) == []`,
+        hint: 'Build tuples `(time, source, what)` for all events, sort them, then format each one.',
+        solution: `def merge_timeline(sources):
+    rows = [(time, source, what) for source, events in sources.items() for time, what in events]
+    return [f"{time} {source} {what}" for time, source, what in sorted(rows)]`,
+      },
+    ],
+    explain: [
+      {
+        id: 'data-leak-response',
+        question: 'A customer tells you their data from your app is being sold on a forum. Walk through your response.',
+        points: [
+          'Declare an incident, set a severity, open a channel and start a timeline',
+          'Check the sample: is it really your data, which fields, which customers, how recent',
+          'Find the source and contain it: revoke keys, disable accounts, close the hole, keep evidence',
+          'Eradicate and recover, then watch closely for the attacker coming back',
+          'Notify customers and authorities within legal deadlines (GDPR: 72 hours), and write a blameless postmortem with action items',
+        ],
+        answer: 'I would declare an incident right away, give it a high severity, open a dedicated channel and start a timeline. Then we check the sample: do the records match our data, which fields and customers are in it, and how recent is the newest record, which tells us roughly when the leak happened. With that we search the logs for the source, for example a key, an admin account or an endpoint that returned too much. We contain it by revoking keys and sessions and closing the hole, but we snapshot systems and keep logs first. After removing the cause we restore and monitor closely. In parallel, legal decides on notifications: under the GDPR the authority must be told within 72 hours where feasible, and affected customers if the risk is high. Finally we write a blameless postmortem with owners for each action item.',
+      },
+    ],
+  },
+  'cyber-social-engineering': {
+    choice: [
+      choice('levers', 'An email says: “Your account will be closed in 1 hour unless you confirm your password.” Which lever does it use?',
+        ['Urgency', 'Encryption', 'Least privilege', 'Rate limiting'],
+        '[[social engineering|Social engineering]] rushes people so they do not stop and check.'),
+      choice('spear-phishing', 'What makes spear phishing different from normal phishing?',
+        ['It targets one person with researched, real details', 'It only uses SMS', 'It never has links', 'It is sent to millions of people'],
+        '[[spear phishing|Spear phishing]] is [[phishing]] made for one target.'),
+      choice('read-domain', 'Which site does https://bank.example.login-check.example/ belong to?',
+        ['login-check.example', 'bank.example', 'bank.example.login', 'example'],
+        'Read the domain from the right: bank.example here is only a subdomain name.'),
+      choice('lookalike', 'Why is “bаnk.example” with a Cyrillic а dangerous?',
+        ['It looks like bank.example but is a different domain the attacker can own', 'Browsers block every non-Latin domain', 'It points to the real bank', 'Cyrillic letters break TLS'],
+        'A [[lookalike domain]] fools the eye, not the computer.'),
+      choice('bec-verify', 'An email from a supplier asks you to send this month’s payment to a new bank account. What do you do?',
+        ['Call the supplier on the number already on file before changing anything', 'Reply to the email to confirm', 'Pay quickly to avoid a late fee', 'Call the number in the email signature'],
+        '[[business email compromise|BEC]] is beaten by checking through a channel the attacker does not control.'),
+      choice('phishing-resistant-mfa', 'Which MFA stops a lookalike phishing site from logging in as the user?',
+        ['A passkey or security key, because it is tied to the real domain', 'An SMS code', 'A TOTP code', 'A security question'],
+        'A [[passkey]] is never used on the wrong domain, so there is nothing to steal.'),
+    ],
+    code: [
+      {
+        id: 'external-links',
+        title: 'Links that leave our domain',
+        prompt: 'Return the sorted host names (without duplicates) of the links in `hrefs` that are **not** `domain` or one of its subdomains.',
+        starter: `from urllib.parse import urlparse
+
+def external_links(hrefs, domain):
+    # your code here
+    pass`,
+        tests: `H = ["https://shop.example/a", "https://cdn.shop.example/x.js", "https://evil.example/login", "https://shop.example.evil.example/", "https://evil.example/2"]
+assert external_links(H, "shop.example") == ["evil.example", "shop.example.evil.example"]
+assert external_links(["https://shop.example/"], "shop.example") == []
+assert external_links([], "shop.example") == []`,
+        hint: 'Collect `urlparse(h).hostname` in a set, then keep hosts that are not equal to `domain` and do not end with `"." + domain`.',
+        solution: `from urllib.parse import urlparse
+
+def external_links(hrefs, domain):
+    hosts = {urlparse(h).hostname for h in hrefs}
+    return sorted(h for h in hosts if h != domain and not h.endswith("." + domain))`,
+      },
+    ],
+    explain: [
+      {
+        id: 'phishing-program',
+        question: 'Design defenses against phishing for a company of 200 people.',
+        points: [
+          'Email: SPF, DKIM and DMARC (moving to p=reject), link and attachment scanning, an External banner',
+          'Phishing-resistant MFA (passkeys or security keys), at least for admins and finance',
+          'Processes: call-back on a known number for bank detail changes, and a second approver for large payments',
+          'Short, regular training with real examples, and a one-click Report phishing button with no blame',
+          'Detection and response: watch for lookalike domains and have a runbook for a clicked link or a stolen password',
+        ],
+        answer: 'I would start with email: SPF, DKIM and DMARC on our domain, moving DMARC from p=none to p=reject once reports look clean, plus link and attachment scanning and an External banner on outside mail. Next, phishing-resistant MFA with passkeys or security keys, starting with admins and the finance team, because a stolen password is then not enough. For money, a process rule: bank details change only after a call-back to a number already on file, and big payments need a second approver. People get short training every quarter with real examples, and a Report phishing button; nobody is punished for clicking, so they report fast. Finally, we watch for newly registered lookalike domains and keep a runbook for “I clicked a link”: reset the password, end sessions and check the mailbox rules.',
+      },
+    ],
+  },
+  'cyber-malware': {
+    choice: [
+      choice('malware-types', 'Which kind of malware spreads by itself over the network, with no one clicking anything?',
+        ['A worm', 'A trojan', 'A phishing email', 'A cookie'],
+        'A [[worm]] needs no user; WannaCry spread this way in 2017.'),
+      choice('initial-access', 'Which is a common way for malware to get in?',
+        ['An internet-facing VPN that was not patched', 'A strong passkey', 'An encrypted backup', 'A firewall with default deny'],
+        'Unpatched internet-facing services, phishing and stolen passwords are the usual doors.'),
+      choice('persistence', 'What is persistence?',
+        ['Making the malware start again after a reboot, for example with a startup entry', 'Encrypting files', 'Sending spam', 'Patching the system'],
+        'Persistence lets the attacker survive reboots and stay inside.'),
+      choice('ransomware', 'Why do backups alone not solve modern ransomware?',
+        ['Gangs often steal the data first and threaten to publish it', 'Backups can never be restored', 'Ransomware deletes the internet', 'Backups make ransomware faster'],
+        'Double extortion: [[ransomware]] gangs both encrypt and leak.'),
+      choice('beaconing', 'Why is a connection every 60 seconds to an unknown IP suspicious?',
+        ['Regular timing looks like malware checking in with command and control, not like a person', 'People browse exactly every 60 seconds', 'An IP must not be contacted twice', 'It means the network is slow'],
+        'Beaconing to a [[command and control]] server is regular; people are not.'),
+      choice('signature-behavior', 'What does EDR add over signature-based antivirus?',
+        ['It watches behavior, so it can catch new malware whose hash is unknown', 'It only checks file hashes', 'It replaces backups', 'It encrypts the disk'],
+        '[[edr|EDR]] looks at what programs do, not only at what they are.'),
+    ],
+    code: [
+      {
+        id: 'beacon-hosts',
+        title: 'Hosts that beacon',
+        prompt: '`hosts` maps a host name to the sorted times (in seconds) it contacted one address. Return the sorted names of hosts with at least 4 contacts where the largest gap minus the smallest gap is at most `tolerance`.',
+        starter: `def beacon_hosts(hosts, tolerance):
+    # your code here
+    pass`,
+        tests: `H = {"web-1": [0, 60, 120, 180], "laptop-7": [0, 5, 300, 320], "db-1": [0, 30, 60], "ci-2": [10, 70, 131, 190]}
+assert beacon_hosts(H, 2) == ["ci-2", "web-1"]
+assert beacon_hosts(H, 0) == ["web-1"]
+assert beacon_hosts({}, 5) == []`,
+        hint: 'Write a helper that checks one list of times, then use it in a sorted comprehension.',
+        solution: `def beacon_hosts(hosts, tolerance):
+    def regular(times):
+        if len(times) < 4:
+            return False
+        gaps = [b - a for a, b in zip(times, times[1:])]
+        return max(gaps) - min(gaps) <= tolerance
+    return sorted(name for name, times in hosts.items() if regular(times))`,
+      },
+    ],
+    explain: [
+      {
+        id: 'ransomware-laptop',
+        question: 'An employee’s laptop shows a ransom note. What do you do in the first hour, and after?',
+        points: [
+          'Isolate the laptop from the network right away (EDR isolation or unplug it), but keep it powered on if possible, for evidence',
+          'Disable the user’s accounts and sessions and revoke any keys that were on the laptop',
+          'Find the scope: which shares it could write to, whether other machines show the same behavior, whether data was stolen',
+          'Follow the incident response plan: severity, timeline, communications and legal',
+          'Remove the cause, restore from clean, tested backups, close the entry point and write a postmortem',
+        ],
+        answer: 'In the first minutes I would isolate the laptop with the EDR, or unplug the network if that is not possible, but leave it running because memory may hold evidence and sometimes even keys. Then I disable the user’s accounts and sessions and revoke any keys or tokens that were on the machine. Next comes the scope: which file shares that user could write to, whether the EDR sees the same file renaming on other machines, and whether there was a large upload before the encryption started, which would mean the data was stolen too. All this goes into the incident timeline, with legal and communications informed. After that we find how it got in, for example a phishing attachment, remove it, wipe and rebuild the laptop, restore files from offline backups, and write a blameless postmortem.',
+      },
+    ],
+  },
+  'cyber-password-attacks': {
+    choice: [
+      choice('attack-types', 'Failures come from one IP against 3,000 users, one try each, all with Winter2026!. Which attack is it?',
+        ['Password spraying', 'Brute force on one account', 'Credential stuffing', 'Phishing'],
+        '[[password spraying|Password spraying]]: a few common passwords against many accounts.'),
+      choice('stuffing', 'Why does credential stuffing work?',
+        ['People reuse the same password on many sites', 'Password hashes are too slow', 'MFA is too strong', 'Passwords are stored in cookies'],
+        '[[credential stuffing|Credential stuffing]] replays pairs leaked from other sites.'),
+      choice('log-shape', 'Login attempts jump to 200,000 an hour from 50,000 IPs against 30,000 usernames, many of which do not exist. What is it?',
+        ['Credential stuffing', 'One user who forgot a password', 'Password spraying from one IP', 'A DNS problem'],
+        'Many IPs, many users, many unknown names and a high failure rate: a stuffing list.'),
+      choice('mfa-defense', 'What is by far the best single defense against these password attacks?',
+        ['MFA', 'Longer error messages', 'Hiding the login page', 'Changing the login URL every month'],
+        'With MFA, a correct password is no longer enough.'),
+      choice('breached-check', 'With the Pwned Passwords range API, what do you send?',
+        ['Only the first 5 characters of the SHA-1 hash of the password', 'The password itself', 'The full hash', 'The username and password'],
+        'k-anonymity: the server never learns which password you checked.'),
+      choice('lockout-tradeoff', 'Why prefer short, growing lockouts over locking an account for good after 5 failures?',
+        ['An attacker could lock every user out on purpose', 'Users like being locked out', 'Permanent lockouts are slower', 'NIST forbids any lockout'],
+        'Hard [[account lockout]] turns a guessing attack into a denial of service.'),
+    ],
+    code: [
+      {
+        id: 'spray-ips',
+        title: 'IPs that spray',
+        prompt: 'Each failure is `(ip, user)`. Return the sorted IPs that failed against at least `min_users` **different** users.',
+        starter: `def spray_ips(failures, min_users):
+    # your code here
+    pass`,
+        tests: `F = [("203.0.113.5", "an"), ("203.0.113.5", "binh"), ("203.0.113.5", "chi"), ("198.51.100.7", "an"), ("198.51.100.7", "an"), ("198.51.100.8", "dung"), ("198.51.100.8", "em")]
+assert spray_ips(F, 3) == ["203.0.113.5"]
+assert spray_ips(F, 2) == ["198.51.100.8", "203.0.113.5"]
+assert spray_ips([], 2) == []`,
+        hint: 'Build a dict from IP to a set of users, then compare the size of each set with `min_users`.',
+        solution: `from collections import defaultdict
+
+def spray_ips(failures, min_users):
+    users = defaultdict(set)
+    for ip, user in failures:
+        users[ip].add(user)
+    return sorted(ip for ip, names in users.items() if len(names) >= min_users)`,
+      },
+    ],
+    explain: [
+      {
+        id: 'login-protection',
+        question: 'Design protection for a login page against brute force, password spraying and credential stuffing.',
+        points: [
+          'MFA for all users, phishing-resistant where possible',
+          'Check passwords against lists of breached and common passwords when they are set',
+          'Rate limit per account and per IP, with growing delays or a CAPTCHA after failures; avoid permanent lockouts',
+          'The same error for an unknown user and a wrong password, plus bot detection on the login endpoint',
+          'Detect each pattern in the logs (many users from one IP, traffic spikes, many unknown usernames) and tell users about logins from new devices',
+        ],
+        answer: 'The base is MFA for everyone, ideally passkeys, because then even a correct password is not enough. When users set a password we check it against breached and common password lists, for example with the Pwned Passwords range API, so Winter2026! is rejected. The login endpoint is rate limited per account and per IP, with growing delays and a CAPTCHA after a few failures, but no permanent lockout that an attacker could trigger for everyone. Errors are the same for an unknown user and a wrong password, and bot detection sits in front of the endpoint. In the logs we alert on one IP failing for many users, on spikes in login traffic, and on many unknown usernames, and users get an email when someone logs in from a new device.',
+      },
+    ],
+  },
 }
 
 export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
@@ -1025,5 +1423,145 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('ddos', 'Why is blocking a single IP useless against a DDoS?',
       ['The traffic comes from thousands of machines at once', 'IPs cannot be blocked', 'DDoS uses no IPs', 'Firewalls are always off during a DDoS'],
       'Distributed means many sources; you need capacity in front, like a CDN.'),
+  ],
+  'cyber-least-privilege': [
+    alt('iam-idea', 'Authentication and authorization: which is which?',
+      ['Authentication checks who you are; authorization checks what you may do', 'Authentication checks what you may do; authorization checks who you are', 'They are two names for the same check', 'Both only check the password'],
+      'IAM does both: first who, then what.'),
+    alt('explicit-deny', PRINT, ['False', 'True', 'None', 'Error'],
+      'No statement matches backups/, so the default deny applies.',
+      'from fnmatch import fnmatch\nPOLICY = [("Allow", "s3:GetObject", "reports/*")]\ndef is_allowed(action, resource):\n    return any(e == "Allow" and fnmatch(action, a) and fnmatch(resource, r) for e, a, r in POLICY)\nprint(is_allowed("s3:GetObject", "backups/db.gz"))'),
+    alt('temp-credentials', 'How should people get into the cloud console?',
+      ['Single sign-on with MFA, taking on a role', 'A shared admin password', 'Their own long-lived access keys', 'The root account'],
+      'People get short-lived access through SSO, not keys of their own.'),
+    alt('wildcards', PRINT, ['True False', 'False False', 'True True', 'False True'],
+      's3:* matches every S3 action, even deleting a bucket; backups/* does not match reports/.',
+      'from fnmatch import fnmatch\nprint(fnmatch("s3:DeleteBucket", "s3:*"), fnmatch("reports/2026.csv", "backups/*"))'),
+    alt('rbac', 'Why keep production in a separate cloud account from development?',
+      ['A mistake or a stolen key in dev cannot touch production data', 'It is always cheaper', 'Production needs no IAM', 'Development accounts cannot have roles'],
+      'Separate accounts are a hard wall between environments.'),
+    alt('access-review', 'A developer needs admin rights on production once, for one hour. What is the best way?',
+      ['Just-in-time access: approved, logged and removed automatically', 'Give permanent admin to save time', 'Share the root password', 'Add them to the admin group and try to remember to remove them'],
+      'Time-limited access stops privilege creep before it starts.'),
+  ],
+  'cyber-secrets-supply-chain': [
+    alt('secrets-in-git', 'Why do bots scan public GitHub repos all day?',
+      ['To find secrets like cloud keys, often within minutes of a push', 'To count stars', 'To fix bugs for free', 'To check licenses only'],
+      'A key in a public repo is found fast; assume it is already copied.'),
+    alt('secrets-manager', PRINT, ['missing', 'None', 'API_KEY', 'Error'],
+      'get returns the default when the variable is not set.',
+      'import os\nos.environ.pop("API_KEY", None)\nprint(os.environ.get("API_KEY", "missing"))'),
+    alt('rotate-first', 'After rotating a leaked key, what do you check next?',
+      ['The logs, for anything the key did while it was exposed', 'Nothing, rotating fixes everything', 'How long the key was', 'Whether the repo has a README'],
+      'Rotation stops future use; the logs show past use.'),
+    alt('supply-chain', 'In the xz utils backdoor (CVE-2024-3094), how did the attacker get in?',
+      ['By earning trust as a maintainer over years and hiding a backdoor in releases', 'By SQL injection', 'By guessing an SSH password', 'By a DDoS'],
+      'The attack went through the project itself, not through the victims’ servers.'),
+    alt('typosquatting', PRINT, ["['django']", '[]', "['flask']", 'django'],
+      'djnago is very close to django, so get_close_matches returns it in a list.',
+      'import difflib\nprint(difflib.get_close_matches("djnago", ["django", "flask", "numpy"], n=1, cutoff=0.8))'),
+    alt('lock-file', 'What is an SBOM?',
+      ['A list of every component and version your software ships with', 'A firewall rule', 'A kind of secret', 'A test framework'],
+      'An [[sbom|SBOM]] answers “are we affected?” when a new CVE appears.'),
+  ],
+  'cyber-logging-detection': [
+    alt('what-to-log', 'Which is the best set of fields for a login event?',
+      ['UTC time, user, source IP, result, request id', 'User and password', 'Only the time', 'The full HTTP request including cookies'],
+      'When, who, what and where, without secrets.'),
+    alt('never-log', PRINT, ["{'user': 'an', 'token': '[REDACTED]'}", "{'user': 'an', 'token': 'abc123'}", "{'user': '[REDACTED]', 'token': '[REDACTED]'}", "{'token': '[REDACTED]'}"],
+      'Only keys in SENSITIVE are replaced; the other keys stay as they were.',
+      'SENSITIVE = {"password", "token"}\nentry = {"user": "an", "token": "abc123"}\nprint({k: ("[REDACTED]" if k in SENSITIVE else v) for k, v in entry.items()})'),
+    alt('structured-logs', PRINT, ['{"event": "login", "success": false}', "{'event': 'login', 'success': False}", '{"event": "login", "success": False}', 'event=login success=False'],
+      'json.dumps writes JSON: double quotes and lower-case false.',
+      'import json\nprint(json.dumps({"event": "login", "success": False}))'),
+    alt('siem-rules', 'Which detection rule would catch password guessing on one account?',
+      ['Five or more failed logins for one user within five minutes', 'Any successful login', 'Any request to the homepage', 'Every log line with an IP address'],
+      'A good rule matches the attack and little else.'),
+    alt('false-positive', 'What is an indicator of compromise?',
+      ['A sign seen in an attack, like a known bad IP, domain or file hash', 'A strong password', 'A firewall rule', 'An alert that turned out to be wrong'],
+      '[[indicator of compromise|IoCs]] let rules match known attacks.'),
+    alt('log-protection', 'Why keep server clocks in sync and log in UTC?',
+      ['So events from different servers line up in one timeline', 'UTC is more secure', 'It makes logs shorter', 'NTP encrypts logs'],
+      'An investigation joins logs from many places by time.'),
+  ],
+  'cyber-incident-response': [
+    alt('ir-phases', 'In the SANS PICERL model, what does the L stand for?',
+      ['Lessons learned', 'Logging', 'Lockout', 'Least privilege'],
+      'Preparation, Identification, Containment, Eradication, Recovery, Lessons learned.'),
+    alt('preparation', 'What is a runbook?',
+      ['Short, step-by-step instructions for a common situation, written before it happens', 'A log of every run of a job', 'A list of attackers', 'A backup schedule'],
+      'At 2 a.m. a checklist beats memory.'),
+    alt('evidence', PRINT, ['token used', 'files downloaded', 'key created', '08:55'],
+      'sorted puts the earliest time first, and [1] is its description.',
+      'events = [("09:40", "files downloaded"), ("08:55", "token used"), ("09:14", "key created")]\nprint(sorted(events)[0][1])'),
+    alt('containment', 'Which is a containment step after a leaked access key?',
+      ['Disable the key and end its sessions', 'Write the postmortem', 'Buy a new server', 'Delete all logs'],
+      'Containment stops the key from being used any further.'),
+    alt('eradicate-before-recover', 'What does recovery mean in incident response?',
+      ['Restoring service from clean systems or backups and watching it closely', 'Deleting the logs', 'Finding who to blame', 'Paying the attacker'],
+      'Recovery comes after the cause is removed.'),
+    alt('postmortem', 'Under the GDPR, by when should a personal data breach be reported to the authority, where feasible?',
+      ['Within 72 hours of becoming aware of it', 'Within 30 days', 'Only if a customer complains', 'Within one year'],
+      'Article 33 sets 72 hours, so legal must be involved early.'),
+  ],
+  'cyber-social-engineering': [
+    alt('levers', 'A caller says they are from IT and need your MFA code to fix your account. What is this?',
+      ['Pretexting by phone, a form of social engineering', 'A normal IT process', 'Credential stuffing', 'A worm'],
+      'Real IT staff never need your MFA code.'),
+    alt('spear-phishing', 'Which is a warning sign in an email?',
+      ['A request to skip the normal process because it is urgent', 'It comes from a colleague about a meeting you planned together', 'It has no attachments', 'It is about a project you know'],
+      'Pressure plus “skip the process” is the classic pattern.'),
+    alt('read-domain', PRINT, ['evil.example', 'bank.example', 'bank.example@evil.example', 'login'],
+      'Everything before @ is a user name; the host is evil.example.',
+      'from urllib.parse import urlparse\nprint(urlparse("https://bank.example@evil.example/login").hostname)'),
+    alt('lookalike', PRINT, ['False', 'True', 'None', 'Error'],
+      'chr(0x43E) is the Cyrillic о: it looks like o but it is a different character.',
+      'fake = "sh" + chr(0x43E) + "p.example"\nprint(fake == "shop.example")'),
+    alt('bec-verify', 'Why do spam filters often miss business email compromise?',
+      ['The email often has no link or malware, only a convincing request', 'BEC emails are encrypted', 'Filters ignore emails from bosses', 'BEC only comes by SMS'],
+      'Nothing technical to catch, so the defense is a process.'),
+    alt('phishing-resistant-mfa', 'Why can a TOTP code still be phished?',
+      ['A fake site can ask for the code and use it at once on the real site', 'TOTP codes never expire', 'TOTP sends your password', 'Everyone gets the same TOTP code'],
+      'The code works on any site where it is typed, for a short time.'),
+  ],
+  'cyber-malware': [
+    alt('malware-types', 'A free “PDF converter” also installs a password stealer. What kind of malware is the converter?',
+      ['A trojan', 'A worm', 'A firewall', 'A beacon'],
+      'A [[trojan]] looks useful so people run it themselves.'),
+    alt('initial-access', 'Which MITRE ATT&CK tactic describes spreading from one machine to others?',
+      ['Lateral movement', 'Initial access', 'Impact', 'Persistence'],
+      'Lateral movement is how one infected laptop becomes many.'),
+    alt('persistence', 'Which finding on a server suggests persistence?',
+      ['A new scheduled task that runs an unknown program at every boot', 'A full disk', 'A slow web page', 'An expired certificate'],
+      'Something set to start again by itself is how malware stays.'),
+    alt('ransomware', 'Which backups help most against ransomware?',
+      ['Offline or immutable backups that are tested', 'A copy on the same file share', 'A backup that has never been restored', 'Backups the infected laptop can delete'],
+      'If the malware can reach the backup, it can encrypt it too.'),
+    alt('beaconing', PRINT, ['[30, 31, 29] 2', '[30, 61, 90] 60', '[30, 31, 29] 0', '[0, 30, 61] 2'],
+      'The gaps are 30, 31 and 29, so the largest minus the smallest is 2.',
+      'times = [0, 30, 61, 90]\ngaps = [b - a for a, b in zip(times, times[1:])]\nprint(gaps, max(gaps) - min(gaps))'),
+    alt('signature-behavior', PRINT, ['False', 'True', 'None', 'Error'],
+      'One changed byte gives a completely different hash, so a signature for v1 misses v2.',
+      'import hashlib\na = hashlib.sha256(b"payload v1").hexdigest()\nb = hashlib.sha256(b"payload v2").hexdigest()\nprint(a == b)'),
+  ],
+  'cyber-password-attacks': [
+    alt('attack-types', 'What is the difference between brute force and password spraying?',
+      ['Brute force tries many passwords on one account; spraying tries a few passwords on many accounts', 'They are the same', 'Spraying uses pairs leaked from other sites', 'Brute force only works offline'],
+      'Same goal, opposite direction.'),
+    alt('stuffing', 'What makes credential stuffing different from guessing?',
+      ['The username and password pair is already correct on another site', 'It only uses common passwords', 'It always targets one account', 'It needs the password hash'],
+      'Stuffing replays real pairs; it does not guess.'),
+    alt('log-shape', PRINT, ['2 1', '3 1', '2 2', '1 1'],
+      'A set keeps each user once: IP a failed for an and binh, IP b only for an.',
+      'from collections import defaultdict\nusers = defaultdict(set)\nfor ip, user in [("a", "an"), ("a", "binh"), ("b", "an"), ("a", "an")]:\n    users[ip].add(user)\nprint(len(users["a"]), len(users["b"]))'),
+    alt('mfa-defense', 'Which check does NIST SP 800-63B require when a user sets a password?',
+      ['Compare it with a blocklist of common and compromised passwords', 'Require a symbol and a capital letter', 'Force a change every 30 days', 'Block passwords longer than 16 characters'],
+      'Blocklists stop the passwords that spraying and stuffing try first.'),
+    alt('breached-check', PRINT, ['CBFDA 40', 'CBFDA 35', 'cbfda 40', 'CBFDA 5'],
+      'A SHA-1 hex digest has 40 characters; upper() makes the prefix upper case.',
+      'import hashlib\nd = hashlib.sha1(b"password123").hexdigest().upper()\nprint(d[:5], len(d))'),
+    alt('lockout-tradeoff', PRINT, ['0 4 300', '0 8 300', '1 4 300', '0 4 134217728'],
+      'Under 3 failures there is no delay; 5 failures gives 2 ** 2 = 4; the cap is 300.',
+      'def login_delay(failures):\n    return 0 if failures < 3 else min(2 ** (failures - 3), 300)\nprint(login_delay(2), login_delay(5), login_delay(30))'),
   ],
 }
