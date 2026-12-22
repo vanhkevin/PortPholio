@@ -1330,4 +1330,64 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     en: 'a value made with a private key that anyone with the public key can check, proving who wrote a message and that it was not changed',
     example: 'Your phone installs an app update only if the developer\'s signature on it checks out.',
   },
+  'password hashing': {
+    area: 'Security',
+    en: 'storing a slow, salted one-way hash of a password instead of the password, so a leak does not reveal it',
+    example: 'At login the server hashes what you typed with your saved salt and compares it with the stored hash.',
+  },
+  'rainbow table': {
+    area: 'Security',
+    en: 'a precomputed table from hashes back to common passwords, used to crack unsalted password hashes quickly',
+    example: 'An attacker hashes the 10,000 most common passwords once, then finds every user whose hash appears in the table.',
+  },
+  salt: {
+    area: 'Security',
+    en: 'a random value, different for each user, mixed into a password hash and stored next to it',
+    example: 'Two users with the password "qwerty" get different hashes because their salts are different.',
+  },
+  session: {
+    area: 'Security',
+    en: 'the server’s memory of a logged-in user, found through a long random id the browser sends back',
+    example: 'The cookie holds `session=Xy9…`; the server looks up that id and finds that it belongs to user 42.',
+  },
+  jwt: {
+    area: 'Security',
+    en: 'JSON Web Token: header.payload.signature in base64url; the payload is readable by anyone, the signature proves nobody changed it',
+    example: 'An API checks the signature and `exp` of `eyJhbGciOi…`, then trusts the `sub` claim inside.',
+  },
+  'session fixation': {
+    area: 'Security',
+    en: 'an attack where the attacker makes the victim use a session id the attacker knows, then shares the session after the victim logs in',
+    example: 'The fix is simple: give the user a brand-new session id right after a successful login.',
+  },
+  oauth: {
+    area: 'Security',
+    en: 'OAuth 2.0: a way for a user to let an app access an API on their behalf, with an access token, without giving the app their password',
+    example: '“Allow this app to see your Google Calendar” gives the app a token with only the calendar scope.',
+  },
+  'openid connect': {
+    area: 'Security',
+    en: 'a layer on top of OAuth 2.0 that also tells the app who the user is, with an ID token (a JWT)',
+    example: '“Log in with Google” uses OpenID Connect: the app reads `iss` and `sub` from the ID token to know the user.',
+  },
+  pkce: {
+    area: 'Security',
+    en: 'Proof Key for Code Exchange: the app sends the hash of a secret verifier first, then the verifier itself, so a stolen code is useless',
+    example: 'A thief who catches `?code=abc` in a redirect cannot swap it for tokens without the app’s code verifier.',
+  },
+  mfa: {
+    area: 'Security',
+    en: 'multi-factor authentication: two or more different kinds of proof, like something you know and something you have',
+    example: 'A password plus a code from an authenticator app is MFA; two passwords are not.',
+  },
+  totp: {
+    area: 'Security',
+    en: 'time-based one-time password: a short code computed from a shared secret and the current 30-second window',
+    example: 'Your authenticator app shows 287 082, which works for about 30 seconds and then changes.',
+  },
+  passkey: {
+    area: 'Security',
+    en: 'a login key pair stored on your device; the site keeps only the public key, and the key works only on the real domain',
+    example: 'You unlock your phone with your fingerprint to log in, and a fake copy of the site gets nothing useful.',
+  },
 }

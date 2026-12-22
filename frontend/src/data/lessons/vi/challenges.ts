@@ -195,4 +195,25 @@ export const CHALLENGES_VI: Record<string, ChallengeVi> = {
     explain: 'Nếu điện thoại nào cũng giữ bí mật dùng để tạo bản cập nhật, chỉ cần một máy bị hack là có thể tạo bản cập nhật giả cho tất cả. Kiểm tra và tạo cần hai khóa khác nhau.',
     lookFor: 'Tìm cách một cặp khóa tách việc “tạo” khỏi việc “kiểm tra”, và cách các website dùng cùng ý tưởng đó.',
   },
+  'cyber-passwords': {
+    title: 'Ngày dữ liệu bị lộ',
+    question: 'Giả sử một ngày nào đó bảng người dùng của bạn bị lộ. Hai người dùng chọn cùng một mật khẩu yếu. Bạn muốn kẻ tấn công thấy gì trong cột mật khẩu?',
+    options: ['Các giá trị khác nhau cho hai người và rất chậm để thử đoán', 'Mật khẩu đã mã hóa, khóa để trong cùng database', 'SHA-256 của mỗi mật khẩu, để không ai đảo ngược được', 'Mật khẩu dạng chữ thường, nhưng ở một cột ẩn'],
+    explain: 'Kẻ tấn công có khóa thì mã hóa bị gỡ; nếu đoán rẻ và mật khẩu giống nhau trông giống nhau, mật khẩu yếu sẽ bị lộ ngay. Bạn muốn mỗi người dùng là một bài toán riêng, tốn kém.',
+    lookFor: 'Tìm điều làm hai mật khẩu giống nhau trông khác nhau, và điều làm mỗi lần đoán tốn kém.',
+  },
+  'cyber-sessions-jwt': {
+    title: 'Mẩu giấy từ server',
+    question: 'Sau khi đăng nhập, server đưa trình duyệt đoạn chữ {"user": "an", "role": "viewer"} để gửi lại ở mọi request. Vấn đề lớn nhất là gì?',
+    options: ['Người dùng có thể sửa thành "role": "admin" và server không nhận ra', 'Đoạn chữ quá dài để gửi mỗi lần', 'Trình duyệt không lưu được chữ như vậy', 'Server sẽ quên tên người dùng'],
+    explain: 'Thứ gì trình duyệt giữ thì người dùng sửa được. Server cần hoặc một id ngẫu nhiên chỉ trỏ tới dữ liệu do chính nó giữ, hoặc một mẩu giấy mà nó chứng minh được là do nó viết.',
+    lookFor: 'Tìm hai cách ghi nhớ người dùng đã đăng nhập, và các bước kiểm tra chặn một mẩu giấy đã bị sửa.',
+  },
+  'cyber-oauth': {
+    title: 'Cho app xem lịch của tôi',
+    question: 'Một app xếp lịch mới muốn đọc Google Calendar của bạn. Cách an toàn nhất để nó có quyền là gì?',
+    options: ['Google cấp cho app một vé giới hạn chỉ cho lịch, sau khi bạn đồng ý trên trang của chính Google', 'Bạn gõ mật khẩu Google vào app', 'Mỗi tuần bạn email cho app một bản sao lịch', 'App được toàn quyền tài khoản Google cho chắc'],
+    explain: 'App không bao giờ nên thấy mật khẩu của bạn, và chỉ nên có đúng phần quyền nhỏ nó cần, thứ bạn có thể lấy lại sau này.',
+    lookFor: 'Tìm ai kiểm tra mật khẩu của bạn, app nhận được gì thay vào đó, và yếu tố thứ hai thêm được gì.',
+  },
 }

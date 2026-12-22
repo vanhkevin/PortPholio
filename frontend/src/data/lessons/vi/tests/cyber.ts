@@ -422,3 +422,255 @@ export const CYBER_SIGNATURES_TEST_VI: TestVi = {
   },
   primers: {},
 }
+
+export const CYBER_PASSWORDS_TEST_VI: TestVi = {
+  choice: {
+    'never-plain': {
+      question: 'Vì sao mã hóa mật khẩu trong database là chưa đủ?',
+      options: ['Ai lấy được khóa là giải mã được mọi mật khẩu', 'Mã hóa làm đăng nhập quá chậm', 'Mật khẩu đã mã hóa không so sánh được', 'Luật không cho phép mã hóa'],
+      explain: 'Mã hóa có thể gỡ ra được. Hãy lưu [[password hashing|password hash]], thứ không gỡ ngược được.',
+    },
+    'never-plain-b': {
+      question: 'Vì sao mật khẩu nguyên văn bị lộ còn gây hại cho người dùng ở các trang khác?',
+      options: ['Nhiều người dùng lại cùng một mật khẩu ở nhiều trang', 'Trình duyệt chia sẻ mật khẩu giữa các trang', 'Mọi trang dùng chung một database', 'Không, các trang khác vẫn an toàn'],
+      explain: 'Kẻ tấn công thử các cặp email và mật khẩu bị lộ ở trang khác, và việc dùng lại mật khẩu làm chúng hoạt động.',
+    },
+    'fast-hash': {
+      question: 'Vì sao chỉ SHA-256 là cách tệ để lưu mật khẩu?',
+      options: ['Nó nhanh, nên kẻ tấn công thử được cực nhiều lần đoán và dùng bảng tính sẵn', 'Nó tạo hash quá dài', 'Nó không hash được chữ Unicode', 'Nó không phải một chiều'],
+      explain: 'Tốc độ giúp kẻ tấn công. Hash nhanh không có salt sẽ thua một [[rainbow table|bảng tra]] mật khẩu phổ biến.',
+    },
+    'fast-hash-b': {
+      question: 'Tấn công bằng rainbow table, hay bảng tra, là gì?',
+      options: ['Hash sẵn nhiều mật khẩu phổ biến một lần, rồi tra các hash bị lộ trong danh sách đó', 'Đoán mật khẩu theo màu sắc', 'Lấy cắp salt trong database', 'Làm chậm trang đăng nhập'],
+      explain: '[[rainbow table|Bảng tra]] chỉ hiệu quả khi hash không có salt.',
+    },
+    'salt': {
+      question: 'Hai người dùng cùng chọn “qwerty123”. Với salt đúng cách, hash đã lưu của họ trông thế nào?',
+      options: ['Khác nhau, vì mỗi người có salt ngẫu nhiên riêng', 'Giống nhau, vì mật khẩu giống nhau', 'Trống, vì salt thay thế hash', 'Giống nhau, nhưng đã mã hóa'],
+      explain: 'Mỗi người một [[salt]] làm các mật khẩu giống nhau cho hash khác nhau.',
+    },
+    'salt-b': {
+      options: ['False', 'True', 'qwerty', 'None'],
+      explain: 'Cùng mật khẩu nhưng salt khác nhau thì kết quả khác nhau.',
+    },
+    'slow-hash': {
+      question: 'Với hệ thống mới, OWASP khuyên dùng lựa chọn nào trước tiên?',
+      options: ['Argon2id', 'MD5 có salt', 'SHA-256 chạy một lần', 'Mã hóa AES'],
+      explain: 'Argon2id chậm và cần bộ nhớ, khiến việc đoán tốn kém. Sau đó mới tới scrypt, bcrypt hay PBKDF2.',
+    },
+    'slow-hash-b': {
+      question: 'Vì sao hash mật khẩu được cố tình làm chậm?',
+      options: ['Một lần đăng nhập gần như không thấy, nhưng hàng tỷ lần đoán trở nên rất tốn kém', 'Để người dùng không đăng nhập quá thường xuyên', 'Vì hash nhanh không phải một chiều', 'Để tiết kiệm bộ nhớ'],
+      explain: 'Chi phí đó làm khổ kẻ tấn công hơn nhiều so với người dùng.',
+    },
+    'nist-rules': {
+      question: 'Quy tắc nào khớp với NIST SP 800-63B cho mật khẩu là yếu tố duy nhất?',
+      options: ['Ít nhất 15 ký tự, kiểm tra với danh sách mật khẩu phổ biến hoặc đã bị lộ', 'Ít nhất 8 ký tự gồm một chữ số, một ký hiệu và một chữ hoa', 'Bắt đổi mỗi 90 ngày', 'Một gợi ý mật khẩu mà người dùng xem được'],
+      explain: 'NIST bỏ quy tắc thành phần và việc bắt đổi định kỳ, thay bằng độ dài cộng với blocklist.',
+    },
+    'nist-rules-b': {
+      question: 'Mật khẩu của một người dùng đã hai năm không đổi và không có dấu hiệu bị lộ. NIST nói gì?',
+      options: ['Không bắt đổi; chỉ bắt đổi khi có bằng chứng bị lộ', 'Bắt đổi mỗi 90 ngày', 'Khóa tài khoản', 'Yêu cầu người dùng thêm một ký hiệu'],
+      explain: 'Bắt đổi định kỳ sinh ra các mẫu yếu như Summer2026!, nên NIST đã bỏ nó.',
+    },
+    'password-check': {
+      question: 'Vì sao lưu thuật toán và số vòng lặp cạnh mỗi hash mật khẩu?',
+      options: ['Để kiểm tra được hash cũ và nâng cấp lên thông số mạnh hơn ở lần đăng nhập tới', 'Để người dùng xem được', 'Vì hash không kiểm tra được nếu không giải mã', 'Để database nhỏ hơn'],
+      explain: 'Có thông số đã lưu, bản ghi cũ vẫn kiểm tra được và có thể hash lại với chi phí cao hơn.',
+    },
+    'password-check-b': {
+      options: ['600000', 'pbkdf2_sha256', 'ab12', 'cd34'],
+      explain: 'Phần tử chỉ số 1 sau khi tách theo "$" là số vòng lặp.',
+    },
+  },
+  code: {
+    'crack-unsalted': {
+      title: 'Vì sao salt quan trọng',
+      prompt: '`leak` ánh xạ người dùng sang hash SHA-256 hex **không có salt** của mật khẩu họ. `wordlist` là danh sách mật khẩu phổ biến. Trả về dict các người dùng bạn bẻ được, ánh xạ sang mật khẩu của họ.',
+      hint: 'Tạo trước một dict `{hash: word}` từ wordlist, rồi tra hash của từng người dùng trong đó.',
+    },
+  },
+  explain: {
+    'password-leak': {
+      question: 'Bạn vào làm ở một startup và thấy mật khẩu được lưu bằng SHA-256 trơn. Làm sao chuyển sang cách lưu an toàn mà ít phải bắt đặt lại mật khẩu nhất?',
+      points: [
+        'Giải thích rủi ro: hash nhanh, không salt dễ bị bẻ bằng bảng tra và rất nhiều lần đoán',
+        'Chọn hash chậm, có salt: Argon2id (hoặc scrypt, bcrypt, PBKDF2 theo thông số OWASP)',
+        'Ở lần đăng nhập thành công tiếp theo của mỗi người, hash lại mật khẩu họ vừa gõ bằng thuật toán mới',
+        'Tài khoản không bao giờ đăng nhập lại: bắt đặt lại sau một hạn chót, để không còn hash cũ nào',
+        'Lưu thuật toán và chi phí cùng mỗi hash để tăng sau này; cân nhắc bắt đặt lại nếu nghi đã bị lộ',
+      ],
+      answer: 'SHA-256 trơn vừa nhanh vừa không có salt, nên nếu bảng bị lộ, các mật khẩu phổ biến bị bẻ ngay bằng bảng tra, phần còn lại bằng một lượt đoán nhanh. Tôi sẽ chuyển sang Argon2id với salt ngẫu nhiên cho mỗi người dùng, hoặc scrypt, bcrypt hay PBKDF2 theo thông số OWASP nếu không có Argon2id. Lúc đăng nhập tôi vẫn biết mật khẩu người dùng vừa gõ, nên sau khi kiểm tra đúng với hash SHA-256 cũ, tôi hash lại bằng Argon2id và thay bản ghi. Tài khoản nào không đăng nhập trong vài tháng thì bị bắt đặt lại, để không còn hash cũ nào trong bảng. Mỗi bản ghi lưu thuật toán và chi phí của nó, để sau này tăng chi phí được. Nếu có dấu hiệu bảng cũ đã bị lộ, tôi cũng bắt những người dùng đó đặt lại mật khẩu.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_SESSIONS_JWT_TEST_VI: TestVi = {
+  choice: {
+    'session-id': {
+      question: 'Điều gì làm một session id an toàn?',
+      options: ['Nó dài và ngẫu nhiên, nên không ai đoán được id của người khác', 'Nó chứa tên người dùng, để dễ debug', 'Nó tăng dần, như 1, 2, 3', 'Nó là mật khẩu của người dùng đã hash'],
+      explain: '[[session|Session]] id phải không đoán được: OWASP yêu cầu ít nhất 64 bit ngẫu nhiên.',
+    },
+    'session-id-b': {
+      options: ['43', '32', '64', '256'],
+      explain: '32 byte ngẫu nhiên ở dạng base64url cần 43 ký tự.',
+    },
+    'cookie-flags': {
+      question: 'Cờ HttpOnly trên session cookie làm gì?',
+      options: ['JavaScript trên trang không đọc được cookie', 'Cookie chỉ được gửi qua HTTPS', 'Cookie bị xóa sau một giờ', 'Cookie được mã hóa'],
+      explain: 'HttpOnly ngăn script bị chèn vào lấy cắp id. Secure mới là cờ chỉ-HTTPS.',
+    },
+    'cookie-flags-b': {
+      question: 'Cờ cookie nào có nghĩa “chỉ gửi cookie này qua HTTPS”?',
+      options: ['Secure', 'HttpOnly', 'Path=/', 'Max-Age'],
+      explain: 'Secure giữ cookie khỏi HTTP thường, nơi bất kỳ ai trên mạng cũng đọc được.',
+    },
+    'session-fixation': {
+      question: 'Vì sao cấp cho người dùng session id mới ngay sau khi đăng nhập?',
+      options: ['Kẻ tấn công có thể đã cài sẵn id cũ trước khi đăng nhập và sẽ dùng chung session đã đăng nhập', 'Để cookie nhỏ hơn', 'Vì id hết hạn sau mỗi request', 'Để người dùng đăng nhập được hai lần'],
+      explain: 'Đổi id sau khi đăng nhập chặn [[session fixation]].',
+    },
+    'session-fixation-b': {
+      question: 'Kẻ tấn công gửi cho nạn nhân một link đặt session id là "abc", rồi nạn nhân đăng nhập. Điều gì chặn được tấn công này?',
+      options: ['Server cấp session id mới khi đăng nhập, nên "abc" vẫn ở trạng thái chưa đăng nhập', 'Cookie có hạn dùng dài', 'Mật khẩu được hash bằng Argon2id', 'Trang có thiết kế đẹp'],
+      explain: 'Đổi id sau khi đăng nhập phá được [[session fixation]].',
+    },
+    'jwt-readable': {
+      question: 'Payload của một JWT chứa email người dùng. Ai đọc được nó?',
+      options: ['Bất kỳ ai có token, vì payload chỉ là base64url', 'Chỉ server có secret', 'Không ai, nó đã được mã hóa', 'Chỉ người dùng, bằng mật khẩu của họ'],
+      explain: '[[jwt|JWT]] được ký, không được mã hóa. Đừng bao giờ để bí mật trong đó.',
+    },
+    'jwt-readable-b': {
+      options: ['viewer', 'admin', 'eyJyb2xlIjogInZpZXdlciJ9', 'None'],
+      explain: 'Giải mã base64url không cần khóa: ai cũng đọc được payload.',
+    },
+    'jwt-verify': {
+      question: 'Một token tới với "alg": "none" trong header. Server nên làm gì?',
+      options: ['Từ chối: chỉ chấp nhận thuật toán mà server mong đợi', 'Chấp nhận, vì không có chữ ký để kiểm tra', 'Chấp nhận nếu payload trông bình thường', 'Đổi sang thuật toán ghi trong header'],
+      explain: 'Kẻ tấn công đặt alg là none để bỏ qua bước kiểm tra chữ ký. Luôn cố định các thuật toán được phép.',
+    },
+    'jwt-verify-b': {
+      question: 'Người dùng sửa payload JWT của họ từ "role": "viewer" thành "role": "admin". Điều gì làm nó không có tác dụng?',
+      options: ['Chữ ký không còn khớp với payload đã sửa', 'Payload đã được mã hóa', 'Trình duyệt chặn việc sửa', 'Không gì cả, server tin role'],
+      explain: 'Không có secret thì người dùng không tạo được chữ ký hợp lệ mới.',
+    },
+    'session-vs-jwt': {
+      question: 'Khi người dùng bấm “đăng xuất khỏi mọi thiết bị”, cách nào dễ hủy ngay hơn?',
+      options: ['Session trên server: xóa chúng trên server', 'JWT sống lâu: tự chúng sẽ hết hạn', 'Cả hai dễ như nhau', 'Không cách nào hủy được'],
+      explain: 'JWT còn hiệu lực tới exp trừ khi bạn thêm cơ chế phụ. Session đã xóa là hết.',
+    },
+    'session-vs-jwt-b': {
+      question: 'Vì sao access token JWT thường hết hạn sau vài phút?',
+      options: ['Vì chúng khó hủy, đời sống ngắn hạn chế thiệt hại nếu một token bị đánh cắp', 'Vì JWT to dần theo thời gian', 'Vì chữ ký bị mòn', 'Để người dùng đăng nhập nhiều hơn'],
+      explain: 'Đời sống ngắn cộng với refresh token mà server hủy được giúp lấy lại quyền kiểm soát.',
+    },
+  },
+  code: {
+    'active-sessions': {
+      title: 'Kết thúc session không hoạt động',
+      prompt: '`sessions` ánh xạ session id sang `(user, last_seen)` tính bằng giây. Trả về một dict **mới** đã bỏ các session không hoạt động quá `idle_limit` giây tại thời điểm `now`. Session không hoạt động đúng bằng `idle_limit` thì giữ lại.',
+      hint: 'Dùng dict comprehension và giữ các mục có `now - last_seen <= idle_limit`.',
+    },
+  },
+  explain: {
+    'logout-everywhere': {
+      question: 'Một người dùng báo điện thoại của họ bị mất cắp khi đang đăng nhập app của bạn. Bạn cắt thiết bị đó thế nào, và việc chọn session hay JWT thay đổi câu trả lời ra sao?',
+      points: [
+        'Với session trên server: xóa các session của người dùng trên server, mọi thiết bị bị đăng xuất ngay',
+        'Với JWT: chúng còn hiệu lực tới exp, nên giữ access token sống ngắn và hủy refresh token',
+        'Muốn cắt ngay với JWT, thêm một deny list các token đã hủy, kiểm tra ở mỗi request',
+        'Yêu cầu người dùng đổi mật khẩu, kiểm tra MFA, và ghi log sự kiện',
+        'Mặc định cho web app: session trên server trong cookie HttpOnly, Secure, SameSite',
+      ],
+      answer: 'Với session trên server thì đơn giản: tôi xóa mọi session của người dùng đó, hoặc chỉ session của điện thoại, và request tiếp theo từ nó bị từ chối. Với JWT thì token còn hiệu lực tới exp, nên thiết kế là quan trọng. Access token chỉ nên sống vài phút, và refresh token, thứ server lưu, bị hủy, nên điện thoại bị cắt ở lần làm mới tiếp theo. Nếu cần dừng ngay lập tức, chúng ta thêm một deny list nhỏ các token đã hủy mà mọi service đều kiểm tra. Tôi cũng yêu cầu người dùng đổi mật khẩu và ghi log sự kiện. Đây là một lý do tôi chọn session trên server trong cookie HttpOnly, Secure, SameSite cho một web app bình thường.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_OAUTH_TEST_VI: TestVi = {
+  choice: {
+    'oauth-roles': {
+      question: 'Với “Đăng nhập bằng Google” trên một trang bán hàng, bên nào kiểm tra mật khẩu của người dùng?',
+      options: ['Authorization server của Google', 'Trang bán hàng', 'Database của trang bán hàng', 'Trình duyệt'],
+      explain: 'App không bao giờ thấy mật khẩu. Đó là điểm cốt lõi của [[oauth|OAuth]].',
+    },
+    'oauth-roles-b': {
+      question: 'Một app lịch hỏi “Cho phép app này xem Google Calendar của bạn?”. Nếu bạn đồng ý, nó nhận được gì?',
+      options: ['Một access token giới hạn ở scope lịch', 'Mật khẩu Google của bạn', 'Toàn quyền tài khoản Google của bạn', 'Một bản sao điện thoại của bạn'],
+      explain: 'Scope giữ quyền truy cập nhỏ: ở đây chỉ có lịch.',
+    },
+    'oauth-vs-oidc': {
+      question: 'Phần nào cho app biết danh tính người dùng, như một user id ổn định?',
+      options: ['ID token của OpenID Connect', 'Access token của OAuth 2.0', 'Danh sách scope', 'Redirect URI'],
+      explain: '[[openid connect|OpenID Connect]] thêm ID token. Access token dùng để gọi API.',
+    },
+    'oauth-vs-oidc-b': {
+      question: 'Bạn nên dùng claim nào trong ID token để liên kết người dùng với bảng tài khoản của mình?',
+      options: ['sub, cùng với iss', 'email', 'name', 'picture'],
+      explain: 'iss + sub là id ổn định. Email có thể đổi hoặc bị dùng lại.',
+    },
+    'auth-code-flow': {
+      question: 'Trong luồng authorization code, thứ gì quay về trình duyệt sau khi đăng nhập?',
+      options: ['Một code sống ngắn, server của app đổi nó lấy token', 'Mật khẩu của người dùng', 'Access token trong URL', 'Client secret'],
+      explain: 'Chỉ code đi qua trình duyệt; token tới server của app.',
+    },
+    'auth-code-flow-b': {
+      question: 'Vì sao không nên dùng implicit flow cũ (response_type=token)?',
+      options: ['Nó đặt access token trong URL, nơi token có thể lộ qua lịch sử duyệt web và log', 'Nó quá chậm', 'Nó cần mật khẩu', 'Nó không chạy trong trình duyệt'],
+      explain: 'OWASP đánh dấu implicit grant là đã lỗi thời: đừng dùng.',
+    },
+    'state-pkce': {
+      question: 'PKCE bảo vệ chống lại điều gì?',
+      options: ['Ai đó đánh cắp authorization code rồi dùng nó, vì họ không có code verifier', 'Trang đăng nhập chậm', 'Người dùng quên mật khẩu', 'Chứng chỉ hết hạn'],
+      explain: 'Với [[pkce|PKCE]], code vô dụng nếu không có verifier bí mật mà chỉ app có.',
+    },
+    'state-pkce-b': {
+      options: ['43', '32', '64', '44'],
+      explain: 'SHA-256 cho 32 byte; base64url không padding cần 43 ký tự.',
+    },
+    'mfa-factors': {
+      question: 'Cặp nào là xác thực đa yếu tố thật sự?',
+      options: ['Mật khẩu và mã từ app authenticator', 'Mật khẩu và câu hỏi bảo mật', 'Hai mật khẩu khác nhau', 'Tên đăng nhập và mật khẩu'],
+      explain: '[[mfa|MFA]] cần các loại bằng chứng khác nhau: thứ bạn biết cộng thứ bạn có.',
+    },
+    'mfa-factors-b': {
+      options: ['287082 081804', '287082 81804', '94287082 07081804', '287082 7081804'],
+      explain: 'zfill(6) thêm số 0 bên trái, nên số 0 đầu của 081804 được giữ lại.',
+    },
+    'phishing-resistant': {
+      question: 'Yếu tố thứ hai nào mà trang đăng nhập giả không vượt qua được?',
+      options: ['Passkey hoặc khóa bảo mật (WebAuthn)', 'Mã SMS', 'Mã TOTP từ app', 'Mã gửi qua email'],
+      explain: '[[passkey|Passkey]] gắn với domain thật, nên không hoạt động trên domain giả.',
+    },
+    'phishing-resistant-b': {
+      question: 'Vì sao mã SMS là yếu tố thứ hai phổ biến yếu nhất?',
+      options: ['Kẻ tấn công có thể chuyển số điện thoại sang SIM của họ (SIM swap) và nhận mã', 'Mã SMS quá dài', 'Điện thoại không đọc được SMS', 'Mã SMS không bao giờ hết hạn'],
+      explain: 'SIM swap và chiếm số điện thoại là các kiểu tấn công đã biết nhắm vào mã SMS.',
+    },
+  },
+  code: {
+    'pkce-challenge': {
+      title: 'Tạo PKCE challenge',
+      prompt: 'Trả về code challenge S256 cho chuỗi `verifier`: SHA-256 của các byte ASCII của nó, mã hóa base64url **không có** padding `=`.',
+      hint: '`hashlib.sha256(verifier.encode()).digest()`, rồi `base64.urlsafe_b64encode(...)`, `.rstrip(b"=")` và `.decode()`.',
+    },
+  },
+  explain: {
+    'login-with-google': {
+      question: 'Nhóm của bạn thêm “Đăng nhập bằng Google” vào một web app. Hãy đi qua luồng và các bước kiểm tra bạn nhất định phải có.',
+      points: [
+        'Luồng authorization code với PKCE và state ngẫu nhiên; không bao giờ dùng implicit flow',
+        'Redirect URI chính xác và scope nhỏ nhất mà app cần',
+        'Đổi code ở server và giữ token ngoài URL và localStorage',
+        'Xác minh ID token: chữ ký, iss, aud bằng client id của mình, exp',
+        'Nhận diện người dùng bằng iss + sub, không bằng email; rồi tạo session riêng của mình',
+      ],
+      answer: 'App đưa trình duyệt tới Google kèm client id, scope nhỏ nhất cần dùng, một state ngẫu nhiên và PKCE code challenge. Người dùng chỉ đăng nhập ở Google, và Google gửi lại một code sống ngắn tới đúng redirect URI chúng ta đã đăng ký. Server của chúng ta kiểm tra state khớp, rồi đổi code cùng code verifier lấy token, nên token không bao giờ nằm trong URL hay localStorage. Chúng ta xác minh ID token như mọi JWT: chữ ký bằng public key của Google, iss, aud bằng client id của mình, và exp. Sau đó tìm hoặc tạo người dùng theo issuer và sub, vốn ổn định, thay vì theo email, và bắt đầu session riêng trong cookie HttpOnly. Chúng ta không bao giờ dùng implicit flow cũ.',
+    },
+  },
+  primers: {},
+}

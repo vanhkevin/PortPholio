@@ -695,4 +695,52 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'cert-status': l('Let’s Encrypt FAQ', 'https://letsencrypt.org/docs/faq/'),
     },
   },
+  'cyber-passwords': {
+    sources: [
+      l('OWASP: Password Storage Cheat Sheet', `${OWASP_CS}/Password_Storage_Cheat_Sheet.html`),
+      l('NIST SP 800-63B: Passwords', 'https://pages.nist.gov/800-63-4/sp800-63b.html#password'),
+      l('Python docs: hashlib key derivation', 'https://docs.python.org/3/library/hashlib.html#key-derivation'),
+    ],
+    refs: {
+      'never-plain': l('OWASP: Password Storage Cheat Sheet', `${OWASP_CS}/Password_Storage_Cheat_Sheet.html`),
+      'fast-hash': l('OWASP: Password Storage Cheat Sheet (salting)', `${OWASP_CS}/Password_Storage_Cheat_Sheet.html#salting`),
+      'salt': l('OWASP: Password Storage Cheat Sheet (salting)', `${OWASP_CS}/Password_Storage_Cheat_Sheet.html#salting`),
+      'slow-hash': l('OWASP: Password Storage Cheat Sheet (Argon2id)', `${OWASP_CS}/Password_Storage_Cheat_Sheet.html#argon2id`),
+      'nist-rules': l('NIST SP 800-63B: Passwords', 'https://pages.nist.gov/800-63-4/sp800-63b.html#password'),
+      'password-check': l('OWASP: Password Storage Cheat Sheet (PBKDF2)', `${OWASP_CS}/Password_Storage_Cheat_Sheet.html#pbkdf2`),
+      'crack-unsalted': l('OWASP: Password Storage Cheat Sheet (salting)', `${OWASP_CS}/Password_Storage_Cheat_Sheet.html#salting`),
+    },
+  },
+  'cyber-sessions-jwt': {
+    sources: [
+      l('OWASP: Session Management Cheat Sheet', `${OWASP_CS}/Session_Management_Cheat_Sheet.html`),
+      l('MDN: Set-Cookie', 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie'),
+      l('RFC 8725: JWT Best Current Practices', 'https://www.rfc-editor.org/rfc/rfc8725'),
+    ],
+    refs: {
+      'session-id': l('OWASP: Session ID entropy', `${OWASP_CS}/Session_Management_Cheat_Sheet.html#session-id-entropy`),
+      'cookie-flags': l('OWASP: HttpOnly attribute', `${OWASP_CS}/Session_Management_Cheat_Sheet.html#httponly-attribute`),
+      'session-fixation': l('OWASP: Renew the session id after login', `${OWASP_CS}/Session_Management_Cheat_Sheet.html#renew-the-session-id-after-any-privilege-level-change`),
+      'jwt-readable': l('jwt.io: Introduction to JSON Web Tokens', 'https://www.jwt.io/introduction'),
+      'jwt-verify': l('RFC 8725: JWT Best Current Practices', 'https://www.rfc-editor.org/rfc/rfc8725'),
+      'session-vs-jwt': l('OWASP: Session expiration', `${OWASP_CS}/Session_Management_Cheat_Sheet.html#session-expiration`),
+      'active-sessions': l('OWASP: Automatic session expiration', `${OWASP_CS}/Session_Management_Cheat_Sheet.html#automatic-session-expiration`),
+    },
+  },
+  'cyber-oauth': {
+    sources: [
+      l('OWASP: OAuth 2.0 Protocol Cheat Sheet', `${OWASP_CS}/OAuth2_Cheat_Sheet.html`),
+      l('OpenID: How OpenID Connect works', 'https://openid.net/developers/how-connect-works/'),
+      l('OWASP: Multifactor Authentication Cheat Sheet', `${OWASP_CS}/Multifactor_Authentication_Cheat_Sheet.html`),
+    ],
+    refs: {
+      'oauth-roles': l('OWASP: OAuth 2.0 terminology', `${OWASP_CS}/OAuth2_Cheat_Sheet.html#terminology`),
+      'oauth-vs-oidc': l('OpenID: How OpenID Connect works', 'https://openid.net/developers/how-connect-works/'),
+      'auth-code-flow': l('OWASP: Implicit grant (deprecated)', `${OWASP_CS}/OAuth2_Cheat_Sheet.html#implicit-grant-deprecated-do-not-use`),
+      'state-pkce': l('OWASP: PKCE', `${OWASP_CS}/OAuth2_Cheat_Sheet.html#pkce-proof-key-for-code-exchange-mechanism`),
+      'mfa-factors': l('RFC 6238: TOTP', 'https://www.rfc-editor.org/rfc/rfc6238'),
+      'phishing-resistant': l('OWASP: SIM swap and phone number takeover', `${OWASP_CS}/Multifactor_Authentication_Cheat_Sheet.html#sim-swap-and-phone-number-takeover`),
+      'pkce-challenge': l('RFC 7636: PKCE', 'https://www.rfc-editor.org/rfc/rfc7636'),
+    },
+  },
 }

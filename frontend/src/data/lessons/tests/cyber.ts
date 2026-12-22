@@ -305,6 +305,180 @@ def cert_status(certs, today):
       },
     ],
   },
+  'cyber-passwords': {
+    choice: [
+      choice('never-plain', 'Why is encrypting passwords in the database not good enough?',
+        ['Whoever gets the key can decrypt every password', 'Encryption makes login too slow', 'Encrypted passwords cannot be compared at all', 'Encryption is not allowed by law'],
+        'Encryption can be undone. Store a [[password hashing|password hash]], which cannot.'),
+      choice('fast-hash', 'Why is plain SHA-256 a bad way to store passwords?',
+        ['It is fast, so attackers can try a huge number of guesses and use precomputed tables', 'It produces hashes that are too long', 'It cannot hash Unicode text', 'It is not one-way'],
+        'Speed helps attackers. Unsalted fast hashes fall to a [[rainbow table|lookup table]] of common passwords.'),
+      choice('salt', 'Two users both choose “qwerty123”. With a proper salt, what do their stored hashes look like?',
+        ['Different, because each user has their own random salt', 'The same, because the passwords are the same', 'Empty, because the salt replaces the hash', 'The same, but encrypted'],
+        'A [[salt]] per user makes equal passwords give different hashes.'),
+      choice('slow-hash', 'Which choice does OWASP recommend first for new systems?',
+        ['Argon2id', 'MD5 with a salt', 'SHA-256 run once', 'AES encryption'],
+        'Argon2id is slow and needs memory, which makes guessing expensive. Then scrypt, bcrypt or PBKDF2.'),
+      choice('nist-rules', 'Which rule matches NIST SP 800-63B for a password that is the only factor?',
+        ['At least 15 characters, checked against a list of common or leaked passwords', 'At least 8 characters with one digit, one symbol and one capital', 'Forced change every 90 days', 'A password hint the user can see'],
+        'NIST drops composition rules and forced changes, and asks for length plus a blocklist.'),
+      choice('password-check', 'Why store the algorithm and iteration count next to each password hash?',
+        ['So you can check old hashes and upgrade them to stronger settings at the next login', 'So the user can see them', 'Because the hash cannot be checked without being decrypted', 'To make the database smaller'],
+        'With the settings saved, old records still verify and can be re-hashed with a higher cost.'),
+    ],
+    code: [
+      {
+        id: 'crack-unsalted',
+        title: 'Why a salt matters',
+        prompt: '`leak` maps a user to the **unsalted** SHA-256 hex hash of their password. `wordlist` is a list of common passwords. Return a dict of the users you can crack, mapped to their password.',
+        starter: `import hashlib
+
+def crack(leak, wordlist):
+    # your code here
+    pass`,
+        tests: `import hashlib
+h = lambda s: hashlib.sha256(s.encode()).hexdigest()
+LEAK = {"an": h("qwerty"), "binh": h("tea-kettle-on-mars"), "chi": h("123456"), "dung": h("qwerty")}
+assert crack(LEAK, ["123456", "password", "qwerty"]) == {"an": "qwerty", "chi": "123456", "dung": "qwerty"}
+assert crack(LEAK, []) == {}
+assert crack({}, ["qwerty"]) == {}`,
+        hint: 'Build one dict `{hash: word}` from the wordlist first, then look up each user’s hash in it.',
+        solution: `import hashlib
+
+def crack(leak, wordlist):
+    table = {hashlib.sha256(w.encode()).hexdigest(): w for w in wordlist}
+    return {user: table[h] for user, h in leak.items() if h in table}`,
+      },
+    ],
+    explain: [
+      {
+        id: 'password-leak',
+        question: 'You join a startup and find passwords stored as plain SHA-256. How do you move to safe storage with as few forced resets as possible?',
+        points: [
+          'Explain the risk: fast, unsalted hashes are easy to crack with lookup tables and many guesses',
+          'Pick a slow, salted hash: Argon2id (or scrypt, bcrypt, PBKDF2 with OWASP settings)',
+          'At each user’s next successful login, re-hash the password they typed with the new algorithm',
+          'Accounts that never log in again: force a reset after a deadline, so no old hash stays',
+          'Store algorithm and cost with each hash so you can raise them later; consider resets if a leak is suspected',
+        ],
+        answer: 'Plain SHA-256 is fast and unsalted, so if the table leaks, common passwords are cracked at once with a lookup table and the rest with a fast guessing run. I would move to Argon2id with a random salt per user, or scrypt, bcrypt or PBKDF2 with OWASP settings if Argon2id is not available. At login I still know the password the user just typed, so after a successful check against the old SHA-256 hash, I re-hash it with Argon2id and replace the record. Accounts that do not log in within a few months get a forced reset, so no old hash stays in the table. Each record stores its algorithm and cost, so we can raise the cost later. If there is any sign the old table already leaked, I would also force resets for those users.',
+      },
+    ],
+  },
+  'cyber-sessions-jwt': {
+    choice: [
+      choice('session-id', 'What makes a session id safe to use?',
+        ['It is long and random, so nobody can guess another user’s id', 'It contains the user’s name, so it is easy to debug', 'It counts up, like 1, 2, 3', 'It is the user’s password hashed'],
+        'A [[session]] id must be unguessable: OWASP asks for at least 64 bits of randomness.'),
+      choice('cookie-flags', 'What does the HttpOnly flag on a session cookie do?',
+        ['JavaScript on the page cannot read the cookie', 'The cookie is only sent over HTTPS', 'The cookie is deleted after one hour', 'The cookie is encrypted'],
+        'HttpOnly keeps an injected script from stealing the id. Secure is the HTTPS-only flag.'),
+      choice('session-fixation', 'Why give the user a new session id right after login?',
+        ['An attacker may have planted the old id before login and would then share the logged-in session', 'To make the cookie smaller', 'Because ids expire after every request', 'So the user can log in twice'],
+        'Renewing the id after login stops [[session fixation]].'),
+      choice('jwt-readable', 'A JWT payload contains the user’s email. Who can read it?',
+        ['Anyone who has the token, because the payload is only base64url', 'Only the server that has the secret', 'Nobody, it is encrypted', 'Only the user, with their password'],
+        'A [[jwt|JWT]] is signed, not encrypted. Never put secrets in it.'),
+      choice('jwt-verify', 'A token arrives with "alg": "none" in its header. What should the server do?',
+        ['Reject it: accept only the algorithm the server expects', 'Accept it, there is no signature to check', 'Accept it if the payload looks normal', 'Switch to the algorithm in the header'],
+        'Attackers set alg to none to skip the signature check. Always fix the allowed algorithms.'),
+      choice('session-vs-jwt', 'Which is easier to cancel at once when a user clicks “log out of all devices”?',
+        ['Server sessions: delete them on the server', 'Long-lived JWTs: they expire by themselves', 'Both are equally easy', 'Neither can be cancelled'],
+        'A JWT stays valid until exp unless you add extra machinery. A session is gone once deleted.'),
+    ],
+    code: [
+      {
+        id: 'active-sessions',
+        title: 'End idle sessions',
+        prompt: '`sessions` maps a session id to `(user, last_seen)` in seconds. Return a **new** dict without the sessions that have been idle for more than `idle_limit` seconds at time `now`. A session idle for exactly `idle_limit` stays.',
+        starter: `def active_sessions(sessions, now, idle_limit):
+    # your code here
+    pass`,
+        tests: `S = {"a1": ("an", 1000), "b2": ("binh", 1500), "c3": ("chi", 1900)}
+assert active_sessions(S, 2000, 600) == {"b2": ("binh", 1500), "c3": ("chi", 1900)}
+assert active_sessions(S, 2000, 500) == {"b2": ("binh", 1500), "c3": ("chi", 1900)}
+assert active_sessions(S, 2000, 99) == {}
+assert active_sessions(S, 2000, 100) == {"c3": ("chi", 1900)}
+assert S["a1"] == ("an", 1000)`,
+        hint: 'Use a dict comprehension and keep entries where `now - last_seen <= idle_limit`.',
+        solution: `def active_sessions(sessions, now, idle_limit):
+    return {sid: (user, seen) for sid, (user, seen) in sessions.items() if now - seen <= idle_limit}`,
+      },
+    ],
+    explain: [
+      {
+        id: 'logout-everywhere',
+        question: 'A user reports that their phone was stolen while logged in to your app. How do you cut off that device, and how does your choice of sessions or JWT change the answer?',
+        points: [
+          'With server sessions: delete the user’s sessions on the server, and every device is logged out at once',
+          'With JWTs: they stay valid until exp, so keep access tokens short-lived and cancel the refresh token',
+          'For instant cut-off with JWTs, add a deny list of cancelled tokens checked on each request',
+          'Ask the user to change their password and check MFA, and log the event',
+          'Default for a web app: server sessions in HttpOnly, Secure, SameSite cookies',
+        ],
+        answer: 'With server sessions it is simple: I delete every session of that user, or just the one for the phone, and the next request from it is rejected. With JWTs the token stays valid until its exp, so the design matters. Access tokens should live only a few minutes, and the refresh token, which the server stores, gets cancelled, so the phone is cut off at the next refresh. If we need it to stop instantly, we add a small deny list of cancelled tokens that every service checks. I would also ask the user to change their password and log the event. This is one reason I prefer server sessions in HttpOnly, Secure, SameSite cookies for a normal web app.',
+      },
+    ],
+  },
+  'cyber-oauth': {
+    choice: [
+      choice('oauth-roles', 'In “Log in with Google” on a shopping site, which party checks the user’s password?',
+        ['Google’s authorization server', 'The shopping site', 'The shopping site’s database', 'The browser'],
+        'The app never sees the password. That is a key point of [[oauth|OAuth]].'),
+      choice('oauth-vs-oidc', 'Which part gives the app the user’s identity, like a stable user id?',
+        ['The ID token from OpenID Connect', 'The access token from OAuth 2.0', 'The scope list', 'The redirect URI'],
+        '[[openid connect|OpenID Connect]] adds the ID token. An access token is for calling an API.'),
+      choice('auth-code-flow', 'In the authorization code flow, what comes back to the browser after login?',
+        ['A short-lived code, which the app’s server exchanges for tokens', 'The user’s password', 'The access token in the URL', 'The client secret'],
+        'Only a code passes through the browser; the tokens go to the app’s server.'),
+      choice('state-pkce', 'What does PKCE protect against?',
+        ['Someone who steals the authorization code using it, because they lack the code verifier', 'Slow login pages', 'Users forgetting their password', 'Expired certificates'],
+        'With [[pkce|PKCE]] the code is useless without the secret verifier that only the app has.'),
+      choice('mfa-factors', 'Which pair is real multi-factor authentication?',
+        ['A password and a code from an authenticator app', 'A password and a security question', 'Two different passwords', 'A username and a password'],
+        '[[mfa|MFA]] needs different kinds of proof: something you know plus something you have.'),
+      choice('phishing-resistant', 'Which second factor does a fake login page not defeat?',
+        ['A passkey or security key (WebAuthn)', 'An SMS code', 'A TOTP code from an app', 'An email code'],
+        'A [[passkey]] is tied to the real domain, so it does not work on the fake one.'),
+    ],
+    code: [
+      {
+        id: 'pkce-challenge',
+        title: 'Make a PKCE challenge',
+        prompt: 'Return the S256 code challenge for a `verifier` string: the SHA-256 of its ASCII bytes, encoded as base64url **without** `=` padding.',
+        starter: `import base64
+import hashlib
+
+def pkce_challenge(verifier):
+    # your code here
+    pass`,
+        tests: `assert pkce_challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk") == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+assert len(pkce_challenge("a" * 43)) == 43
+assert "=" not in pkce_challenge("x" * 50)`,
+        hint: '`hashlib.sha256(verifier.encode()).digest()`, then `base64.urlsafe_b64encode(...)`, `.rstrip(b"=")` and `.decode()`.',
+        solution: `import base64
+import hashlib
+
+def pkce_challenge(verifier):
+    digest = hashlib.sha256(verifier.encode()).digest()
+    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()`,
+      },
+    ],
+    explain: [
+      {
+        id: 'login-with-google',
+        question: 'Your team adds “Log in with Google” to a web app. Walk through the flow and the checks you would insist on.',
+        points: [
+          'Authorization code flow with PKCE and a random state; never the implicit flow',
+          'Exact redirect URIs and the smallest scopes the app needs',
+          'Exchange the code on the server and keep tokens out of the URL and localStorage',
+          'Verify the ID token: signature, iss, aud equals our client id, exp',
+          'Identify the user by iss + sub, not by email; then create our own session',
+        ],
+        answer: 'The app sends the browser to Google with our client id, the smallest scopes we need, a random state and a PKCE code challenge. The user logs in at Google only, and Google sends back a short-lived code to an exact redirect URI we registered. Our server checks that state matches, then exchanges the code plus the code verifier for tokens, so the tokens never sit in the URL or in localStorage. We verify the ID token like any JWT: the signature with Google’s public keys, iss, aud equal to our client id, and exp. Then we find or create the user by issuer and sub, which are stable, rather than by email, and start our own session in an HttpOnly cookie. We never use the old implicit flow.',
+      },
+    ],
+  },
 }
 
 export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
@@ -407,5 +581,65 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('signatures-daily', 'Why can any service check a signed token without calling the login server?',
       ['It only needs the login server’s public key to check the signature', 'Tokens are encrypted with a password everyone knows', 'Every service has the private key', 'Tokens cannot be changed by anyone'],
       'Checking needs only the public key, which can be shared with every service.'),
+  ],
+  'cyber-passwords': [
+    alt('never-plain', 'Why does a leak of plain-text passwords hurt users on other sites too?',
+      ['Many people reuse the same password on several sites', 'Browsers share passwords between sites', 'All sites use the same database', 'It does not, other sites are safe'],
+      'Attackers try leaked email and password pairs on other sites, and reuse makes them work.'),
+    alt('fast-hash', 'What is a rainbow table, or lookup table, attack?',
+      ['Hashing many common passwords once, then looking up leaked hashes in that list', 'Guessing passwords by color', 'Stealing the salt from the database', 'Slowing down the login page'],
+      'A [[rainbow table|lookup table]] works only when hashes are unsalted.'),
+    alt('salt', PRINT, ['False', 'True', 'qwerty', 'None'],
+      'The same password with different salts gives different results.',
+      'import hashlib\nprint(hashlib.pbkdf2_hmac("sha256", b"qwerty", b"salt-1", 1) == hashlib.pbkdf2_hmac("sha256", b"qwerty", b"salt-2", 1))'),
+    alt('slow-hash', 'Why is a password hash made slow on purpose?',
+      ['One login barely notices, but billions of guesses become very expensive', 'To stop users from logging in too often', 'Because fast hashes are not one-way', 'To save memory'],
+      'The cost hurts the attacker much more than the user.'),
+    alt('nist-rules', 'A user’s password has not changed for two years and there is no sign of a leak. What does NIST say?',
+      ['Do not force a change; force one only when there is evidence of compromise', 'Force a change every 90 days', 'Lock the account', 'Ask the user to add a symbol'],
+      'Forced periodic changes lead to weak patterns like Summer2026!, so NIST stopped them.'),
+    alt('password-check', PRINT, ['600000', 'pbkdf2_sha256', 'ab12', 'cd34'],
+      'Index 1 after splitting on "$" is the iteration count.',
+      'print("pbkdf2_sha256$600000$ab12$cd34".split("$")[1])'),
+  ],
+  'cyber-sessions-jwt': [
+    alt('session-id', PRINT, ['43', '32', '64', '256'],
+      '32 random bytes in base64url need 43 characters.',
+      'import secrets\nprint(len(secrets.token_urlsafe(32)))'),
+    alt('cookie-flags', 'Which cookie flag means “only send this cookie over HTTPS”?',
+      ['Secure', 'HttpOnly', 'Path=/', 'Max-Age'],
+      'Secure keeps the cookie off plain HTTP, where anyone on the network could read it.'),
+    alt('session-fixation', 'An attacker sends a victim a link that sets the session id to "abc", and the victim then logs in. What prevents the attack?',
+      ['The server issues a new session id at login, so "abc" stays logged out', 'The cookie has a long expiry', 'The password is hashed with Argon2id', 'The page uses a nice design'],
+      'Renewing the id after login breaks [[session fixation]].'),
+    alt('jwt-readable', PRINT, ['viewer', 'admin', 'eyJyb2xlIjogInZpZXdlciJ9', 'None'],
+      'Decoding base64url needs no key: the payload is readable by anyone.',
+      'import base64\nimport json\nprint(json.loads(base64.urlsafe_b64decode("eyJyb2xlIjogInZpZXdlciJ9"))["role"])'),
+    alt('jwt-verify', 'A user edits their JWT payload from "role": "viewer" to "role": "admin". What stops it from working?',
+      ['The signature no longer matches the changed payload', 'The payload is encrypted', 'The browser blocks edits', 'Nothing, the server trusts the role'],
+      'Without the secret the user cannot make a new valid signature.'),
+    alt('session-vs-jwt', 'Why do JWT access tokens usually expire after a few minutes?',
+      ['Because they are hard to cancel, a short life limits the damage if one is stolen', 'Because JWTs get bigger over time', 'Because the signature wears out', 'To make users log in more often'],
+      'A short life plus a refresh token the server can cancel gives back control.'),
+  ],
+  'cyber-oauth': [
+    alt('oauth-roles', 'A calendar app asks “Allow this app to see your Google Calendar?”. What does it receive if you agree?',
+      ['An access token limited to the calendar scope', 'Your Google password', 'Full access to your Google account', 'A copy of your phone'],
+      'Scopes keep the access small: here only the calendar.'),
+    alt('oauth-vs-oidc', 'Which claim in the ID token should you use to link the user to your own account table?',
+      ['sub, together with iss', 'email', 'name', 'picture'],
+      'iss + sub is the stable id. Emails can change or be reused.'),
+    alt('auth-code-flow', 'Why should you not use the old implicit flow (response_type=token)?',
+      ['It puts the access token in the URL, where it can leak through history and logs', 'It is too slow', 'It needs a password', 'It does not work in browsers'],
+      'OWASP marks the implicit grant as deprecated: do not use it.'),
+    alt('state-pkce', PRINT, ['43', '32', '64', '44'],
+      'SHA-256 gives 32 bytes; base64url without padding needs 43 characters.',
+      'import base64\nimport hashlib\nprint(len(base64.urlsafe_b64encode(hashlib.sha256(b"any verifier").digest()).rstrip(b"=")))'),
+    alt('mfa-factors', PRINT, ['287082 081804', '287082 81804', '94287082 07081804', '287082 7081804'],
+      'zfill(6) pads with zeros on the left, so the leading 0 of 081804 is kept.',
+      'print(str(94287082 % 10**6).zfill(6), str(7081804 % 10**6).zfill(6))'),
+    alt('phishing-resistant', 'Why is an SMS code the weakest common second factor?',
+      ['An attacker can move the phone number to their own SIM (SIM swap) and receive the code', 'SMS codes are too long', 'Phones cannot read SMS', 'SMS codes never expire'],
+      'SIM swap and phone number takeover are known attacks on SMS codes.'),
   ],
 }

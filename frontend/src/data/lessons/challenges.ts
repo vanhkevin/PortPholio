@@ -574,4 +574,43 @@ def likely_next(words, ch):
     explain: 'If every phone held the secret that creates updates, one hacked phone could make fake updates for all. Checking and creating need different keys.',
     lookFor: 'Find how a key pair splits “create” from “check”, and how websites use the same idea.',
   },
+  'cyber-passwords': {
+    kind: 'guess',
+    title: 'The leak is coming',
+    question: 'Assume your user table will leak one day. Two users chose the same weak password. What do you want an attacker to find in the password column?',
+    options: [
+      'Values that are different for the two users and very slow to test guesses against',
+      'The passwords, encrypted with a key kept in the same database',
+      'A SHA-256 of each password, so nobody can reverse it',
+      'The passwords in plain text, but in a hidden column',
+    ],
+    explain: 'If the attacker has the key, encryption is undone; if guesses are cheap and equal passwords look equal, weak passwords fall at once. You want each user to be a separate, expensive problem.',
+    lookFor: 'Find what makes two equal passwords look different, and what makes each guess expensive.',
+  },
+  'cyber-sessions-jwt': {
+    kind: 'guess',
+    title: 'A note from the server',
+    question: 'After login, a server gives the browser the text {"user": "an", "role": "viewer"} to send back on every request. What is the biggest problem?',
+    options: [
+      'The user can change it to "role": "admin" and the server cannot tell',
+      'The text is too long to send every time',
+      'Browsers cannot store text like this',
+      'The server will forget the user’s name',
+    ],
+    explain: 'Anything the browser keeps, the user can change. The server needs either a random id that only points to data it keeps itself, or a note it can prove it wrote.',
+    lookFor: 'Find the two ways to remember a logged-in user, and the checks that stop a changed note.',
+  },
+  'cyber-oauth': {
+    kind: 'guess',
+    title: 'Let the app see my calendar',
+    question: 'A new scheduling app wants to read your Google Calendar. What is the safest way for it to get access?',
+    options: [
+      'Google gives the app a limited pass for the calendar only, after you agree on Google’s own page',
+      'You type your Google password into the app',
+      'You email the app a copy of your calendar every week',
+      'The app gets full access to your Google account to be safe',
+    ],
+    explain: 'The app should never see your password, and it should only get the small piece of access it needs, which you can take back later.',
+    lookFor: 'Find who checks your password, what the app receives instead, and what a second factor adds.',
+  },
 }
