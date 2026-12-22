@@ -1161,6 +1161,334 @@ def spray_ips(failures, min_users):
       },
     ],
   },
+  'cyber-hardening': {
+    choice: [
+      choice('harden-idea', 'What is the main idea of hardening a server?',
+        ['Remove what is not needed and make the rest stricter, so there is less attack surface', 'Add more software so attackers get confused', 'Hide the server’s IP address', 'Buy a faster server'],
+        '[[hardening|Hardening]] shrinks the [[attack surface]].'),
+      choice('cis-benchmark', 'What is a CIS Benchmark?',
+        ['A free, detailed checklist of secure settings for one operating system or product', 'A speed test for servers', 'A list of known exploited CVEs', 'A paid antivirus product'],
+        'A [[cis benchmark|CIS Benchmark]] tells you which settings to use, so you do not invent them.'),
+      choice('cve-cvss', 'A bug has the id CVE-2021-44228 and a CVSS score of 10. What do these two things tell you?',
+        ['The CVE names the bug; CVSS says how severe it is, on a scale from 0 to 10', 'The CVE is the patch; CVSS is the date', 'The CVE is the severity; CVSS is the vendor', 'Both are the same id in two formats'],
+        'One [[cve|CVE]] id per known bug, and a [[cvss|CVSS]] score for severity.'),
+      choice('exploited-first', 'Which bug should you patch first?',
+        ['CVSS 7.5, internet-facing, and attackers are already exploiting it', 'CVSS 9.8 on an internal test server, no known exploit', 'CVSS 5.0 on an internal server', 'CVSS 3.1 on a laptop'],
+        'Exploited and reachable beats a higher score on paper.'),
+      choice('inventory', 'Why is an asset inventory and an SBOM needed for patching?',
+        ['You can only patch what you know you run', 'They make patches install faster', 'They replace the need for patches', 'Auditors like long lists'],
+        'When a new CVE appears, the first question is “where do we run this?”.'),
+      choice('mitigate', 'A critical bug is public, but there is no patch yet. What do you do?',
+        ['Reduce the risk another way: turn the feature off or block it with a firewall or WAF rule', 'Wait for the patch and do nothing', 'Delete the server', 'Lower the CVSS score'],
+        'A mitigation buys time until the [[patch]] arrives.'),
+    ],
+    code: [
+      {
+        id: 'patch-queue',
+        title: 'Patch queue',
+        prompt: 'Each vulnerability is a dict with `"cve"`, `"cvss"`, `"exploited"` and `"internet"`. Return the CVE ids in patch order: exploited first, then internet-facing, then higher CVSS first. Equal items keep their original order.',
+        starter: `def patch_queue(vulns):
+    # your code here
+    pass`,
+        tests: `V = [
+    {"cve": "A", "cvss": 9.8, "exploited": False, "internet": False},
+    {"cve": "B", "cvss": 6.5, "exploited": True, "internet": False},
+    {"cve": "C", "cvss": 7.0, "exploited": False, "internet": True},
+    {"cve": "D", "cvss": 9.0, "exploited": False, "internet": True},
+]
+assert patch_queue(V) == ["B", "D", "C", "A"]
+assert patch_queue([]) == []`,
+        hint: 'Use `sorted` with a tuple key: `(not exploited, not internet, -cvss)`.',
+        solution: `def patch_queue(vulns):
+    order = sorted(vulns, key=lambda v: (not v["exploited"], not v["internet"], -v["cvss"]))
+    return [v["cve"] for v in order]`,
+      },
+    ],
+    explain: [
+      {
+        id: 'patch-program',
+        question: 'You join a company with 300 servers and no patch process. How do you set one up?',
+        points: [
+          'Build an inventory of servers and software, including an SBOM for applications',
+          'Start every server from a hardened image (CIS Benchmark) and check for drift',
+          'Prioritize by exploited in the wild and internet exposure, not only by CVSS',
+          'Target times per rating, automatic updates where safe, staging tests and rollout in waves',
+          'Mitigations when no patch exists, and scans that confirm patches really landed',
+        ],
+        answer: 'First I need to know what we run, so I build an inventory of servers and software, with an SBOM for our applications. New servers come from one hardened image based on a CIS Benchmark, and we scan for drift. When CVEs come in, we rank them: exploited in the wild and internet-facing first, then by CVSS, each rating with a target time, for example a week for critical. Security updates install automatically where that is safe; the rest go through staging and roll out in waves with a way back. If there is no patch, we mitigate with a config change or a WAF rule, and a scan afterwards confirms that nothing vulnerable is left.',
+      },
+    ],
+  },
+  'cyber-zero-trust': {
+    choice: [
+      choice('perimeter', 'What is the main weakness of the castle and moat model?',
+        ['Once an attacker is inside the network, they are trusted and can move freely', 'Firewalls are too slow', 'VPNs cannot use TLS', 'It needs too many passwords'],
+        'One phished laptop inside the castle reaches everything.'),
+      choice('zt-principle', 'Which sentence fits zero trust?',
+        ['No request is trusted because of where it comes from; every request is checked', 'Everything on the office network is trusted', 'Only traffic from the internet is checked', 'Users log in once a year'],
+        '[[zero trust|Zero trust]]: never trust, always verify.'),
+      choice('policy-signals', 'In a zero trust access decision, which of these is NOT used as a reason to trust a request?',
+        ['The request comes from the office network', 'The user passed MFA', 'The device is managed and patched', 'The user’s role allows this app'],
+        'NIST SP 800-207: no trust based only on network location.'),
+      choice('segmentation', 'Web servers may call app servers on port 8443, and only app servers may reach the database. What is this?',
+        ['Network segmentation (microsegmentation)', 'Load balancing', 'Encryption at rest', 'A CDN'],
+        '[[microsegmentation|Microsegmentation]] allows only the flows that are needed.'),
+      choice('lateral', 'An attacker on one web server tries to reach the database and other servers. What is this step called?',
+        ['Lateral movement', 'Initial access', 'Phishing', 'Hardening'],
+        '[[lateral movement|Lateral movement]] is what segmentation makes hard.'),
+      choice('zt-rollout', 'What is a sensible first step toward zero trust?',
+        ['Put every app behind single sign-on with strong MFA', 'Turn off the firewall', 'Buy one product that does everything', 'Give everyone admin rights'],
+        'Strong identity comes first; everything else builds on it.'),
+    ],
+    code: [
+      {
+        id: 'blocked-flows',
+        title: 'Blocked flows',
+        prompt: '`rules` is a set of allowed `(src, dst, port)` tuples. Return the flows from the list `flows` that are **not** allowed, in their original order.',
+        starter: `def blocked_flows(rules, flows):
+    # your code here
+    pass`,
+        tests: `R = {("web", "app", 8443), ("app", "db", 5432)}
+F = [("web", "app", 8443), ("web", "db", 5432), ("app", "db", 5432), ("app", "db", 22)]
+assert blocked_flows(R, F) == [("web", "db", 5432), ("app", "db", 22)]
+assert blocked_flows(R, []) == []
+assert blocked_flows(set(), [("a", "b", 1)]) == [("a", "b", 1)]`,
+        hint: 'A flow is allowed when the tuple is `in rules`.',
+        solution: `def blocked_flows(rules, flows):
+    return [flow for flow in flows if flow not in rules]`,
+      },
+    ],
+    explain: [
+      {
+        id: 'remote-access-design',
+        question: 'Design access to internal apps for remote employees without a classic VPN.',
+        points: [
+          'Single sign-on with phishing-resistant MFA for every user',
+          'Managed devices, with device health checked in every decision',
+          'An identity-aware proxy in front of each app that checks user, device and role per request',
+          'Segment servers so apps cannot reach each other freely; least privilege',
+          'Log every allow and deny decision, and give admins short-lived access through one audited entry point',
+        ],
+        answer: 'Everyone logs in through single sign-on with phishing-resistant MFA such as passkeys. Company laptops are managed, so we know whether they are patched and encrypted, and that health is part of every decision. Each internal app sits behind an identity-aware proxy that checks user, device and role on every request and gives access to that app only, not to the network. Behind the proxy, servers are segmented, so one compromised app cannot reach the others. Every allow and deny goes to the SIEM, and admins get short-lived access through one audited entry point instead of standing VPN access.',
+      },
+    ],
+  },
+  'cyber-backups': {
+    choice: [
+      choice('ransomware-backups', 'Why do modern ransomware groups look for backups before they encrypt?',
+        ['If the backups are gone, the victim cannot restore and is more likely to pay', 'Backups are faster to encrypt', 'Backups contain the encryption key', 'Backups are always unencrypted'],
+        'Deleting backups first removes the victim’s way out.'),
+      choice('rule-321', 'What does the 3-2-1 rule ask for?',
+        ['3 copies, on 2 different kinds of storage, with 1 copy offsite', '3 backups per day, kept for 2 weeks, in 1 place', '3 admins, 2 passwords, 1 server', '3 restore tests a year'],
+        'The [[3-2-1 rule]].'),
+      choice('rpo-rto', 'Backups run every 4 hours, and the system must be running again within 2 hours. What are the RPO and RTO here?',
+        ['RPO up to 4 hours, RTO 2 hours', 'RPO 2 hours, RTO 4 hours', 'Both 4 hours', 'Both 2 hours'],
+        '[[rpo|RPO]] is how much data you may lose; [[rto|RTO]] is how long you may be down.'),
+      choice('replication', 'Why is a live replica in another region not a backup?',
+        ['Deletes and encrypted data are copied to the replica within seconds', 'Replicas are too expensive', 'Replicas cannot be read', 'Replicas use a different database engine'],
+        'A backup must keep older versions that later damage cannot reach.'),
+      choice('immutable', 'What makes an immutable backup useful against ransomware?',
+        ['It cannot be changed or deleted until its retention ends, even by an admin', 'It is compressed', 'It is stored on SSD', 'It restores faster'],
+        'An [[immutable backup]] survives a stolen admin password.'),
+      choice('restore-test', 'Why run restore drills?',
+        ['To prove the backups work and to measure the real recovery time against the RTO', 'To make backups smaller', 'Because backups expire otherwise', 'To delete old backups'],
+        'An untested backup is only a hope.'),
+    ],
+    code: [
+      {
+        id: 'backup-gaps',
+        title: 'Gaps between backups',
+        prompt: '`hours` is a sorted list of times (in hours) when backups ran. Return a list of `(start, end)` pairs for every gap between two backups that is longer than `rpo` hours.',
+        starter: `def backup_gaps(hours, rpo):
+    # your code here
+    pass`,
+        tests: `assert backup_gaps([0, 6, 12, 30, 36], 6) == [(12, 30)]
+assert backup_gaps([0, 6, 12], 6) == []
+assert backup_gaps([0, 10, 25], 8) == [(0, 10), (10, 25)]
+assert backup_gaps([5], 6) == []`,
+        hint: 'Compare each item with the next one: `zip(hours, hours[1:])` gives the pairs.',
+        solution: `def backup_gaps(hours, rpo):
+    return [(a, b) for a, b in zip(hours, hours[1:]) if b - a > rpo]`,
+      },
+    ],
+    explain: [
+      {
+        id: 'backup-redesign',
+        question: 'Ransomware encrypted the file servers, and the attacker deleted the backups with a domain admin account. How would you redesign backups?',
+        points: [
+          'Follow 3-2-1 and add one immutable or offline copy (3-2-1-1-0)',
+          'A separate backup account and admins with MFA, with no link to the domain',
+          'Keep restore points long enough to go back before a hidden attacker arrived',
+          'RPO and RTO set per system with the business',
+          'Regular restore drills that measure recovery time and check the data',
+        ],
+        answer: 'I would follow 3-2-1-1-0: three copies on two kinds of storage, one offsite, one immutable with something like S3 Object Lock in compliance mode or offline, and zero errors in restore tests. The backup system lives in a separate account with its own admins and MFA, so a stolen domain admin cannot touch it. We keep restore points for weeks, because attackers often hide before they encrypt and we must restore from before they arrived. Together with the business we set RPO and RTO for each system, which decides how often we back up, and we run restore drills that measure real recovery time and verify the restored data with hashes.',
+      },
+    ],
+  },
+  'cyber-port-scanning': {
+    choice: [
+      choice('scan-permission', 'When is it fine to scan a server with nmap?',
+        ['When it is yours, or you have written permission and it is in scope', 'Whenever the server is on the internet', 'When you only scan a few ports', 'At night, when nobody is watching'],
+        'Scan only what you own or are allowed to test, such as scanme.nmap.org.'),
+      choice('port-states', 'nmap shows a port as closed. What does that mean?',
+        ['The host answered, but no program listens on that port', 'A firewall dropped the packets', 'A program accepts connections', 'The host is offline'],
+        'closed = reachable, nothing listening. filtered = no answer.'),
+      choice('syn-scan', 'In a SYN scan, the target answers a SYN with SYN-ACK. What does nmap do and report?',
+        ['Reports open and sends a RST instead of finishing the handshake', 'Reports closed and sends ACK', 'Reports filtered and retries', 'Opens a full connection and sends data'],
+        'A [[syn scan|SYN scan]] never finishes the handshake.'),
+      choice('nmap-flags', 'Which nmap option asks each open port which program and version it runs?',
+        ['-sV', '-p-', '-sU', '-oX'],
+        '-p- scans all ports, -sU scans UDP, -oX saves XML.'),
+      choice('defender-scan', 'Why do companies scan their own public IP addresses from outside?',
+        ['To find forgotten or misconfigured services before attackers do', 'To make the servers faster', 'Because it replaces patching', 'To hide their ports'],
+        'Attackers and sites like Shodan already scan everything.'),
+      choice('service-ports', 'A scan of a public server shows 6379/tcp open. Which service is probably exposed?',
+        ['Redis', 'SSH', 'HTTPS', 'DNS'],
+        '22 SSH, 53 DNS, 443 HTTPS, 6379 Redis, 3389 remote desktop.'),
+    ],
+    code: [
+      {
+        id: 'open-services',
+        title: 'Open services from nmap output',
+        prompt: '`lines` are rows of an nmap port table like `"22/tcp   open     ssh"` (no header). Return a dict that maps the port number as an `int` to the service name, for open ports only.',
+        starter: `def open_services(lines):
+    # your code here
+    pass`,
+        tests: `L = ["22/tcp   open     ssh", "80/tcp   closed   http", "3306/tcp filtered mysql", "6379/tcp open     redis"]
+assert open_services(L) == {22: "ssh", 6379: "redis"}
+assert open_services([]) == {}`,
+        hint: '`line.split()` gives three parts; `port.split("/")[0]` gives the number as text.',
+        solution: `def open_services(lines):
+    result = {}
+    for line in lines:
+        port, state, service = line.split()
+        if state == "open":
+            result[int(port.split("/")[0])] = service
+    return result`,
+      },
+    ],
+    explain: [
+      {
+        id: 'exposure-monitoring',
+        question: 'How would you keep track of what your company exposes to the internet?',
+        points: [
+          'A list of public IP ranges and domains, and of the ports each should have open',
+          'Scheduled scans from outside, with permission and a written scope',
+          'Compare results with the expected list and alert on anything new',
+          'Fix findings fast: block first, then find the cause (rule, drift) and check the logs',
+          'Also review firewall and security group rules, because a scan only shows one moment',
+        ],
+        answer: 'I start with a list of our public IP ranges and domains, and for each one the ports that should be open, for example 443 on the load balancers and nothing else. A scheduled scan from outside, inside an agreed scope, compares what is really open with that list, and anything new raises an alert. A surprise like Redis on 6379 is blocked first, then we check the logs for access and find why it opened, such as a wrong rule or drift from our infrastructure code. Because a scan only shows one moment, we also review security group and firewall rules for anything open to the whole internet.',
+      },
+    ],
+  },
+  'cyber-packet-capture': {
+    choice: [
+      choice('pcap-safety', 'Why must packet captures be handled carefully?',
+        ['They can contain passwords, cookies and personal data', 'They damage the network card', 'They are always encrypted', 'They slow down every server on the internet'],
+        'Capture only with permission, store safely, delete when done.'),
+      choice('filter-types', 'What is the difference between a capture filter and a display filter?',
+        ['A capture filter decides what is saved (BPF syntax); a display filter hides packets after capturing (Wireshark syntax)', 'They are the same thing', 'A display filter deletes packets from the file', 'A capture filter only works on Windows'],
+        '`host 10.0.0.5` is a capture filter; `ip.addr == 10.0.0.5` is a [[display filter]].'),
+      choice('flag-bits', 'A packet has both SYN and ACK set. Where is it in a TCP connection?',
+        ['The second packet of the handshake: the server accepts the connection', 'The first packet: the client starts a connection', 'The end of the connection', 'A refused connection'],
+        'SYN, then SYN-ACK, then ACK.'),
+      choice('tls-visibility', 'Without the session keys, what can you still see in TLS traffic?',
+        ['IP addresses, ports, timing, sizes and usually the server name (SNI)', 'The full URLs and form fields', 'The passwords', 'Nothing at all'],
+        '[[tls|TLS]] hides the content, not the metadata.'),
+      choice('cleartext', 'A capture of plain HTTP shows Authorization: Basic YWRtaW46czNjcmV0. How safe is this password?',
+        ['Not safe: Base64 is only an encoding, so anyone with the capture can decode it', 'Safe: it is encrypted', 'Safe: it is a hash', 'Safe: only the server can read Base64'],
+        'Basic authentication needs TLS around it.'),
+      choice('triage', 'You open a large capture and do not know where to start. What is a good first step?',
+        ['Look at Statistics → Conversations to see which hosts exchanged the most data', 'Read every packet from the first one', 'Delete half the packets', 'Turn off the display filter forever'],
+        'Start wide, then narrow down with filters.'),
+    ],
+    code: [
+      {
+        id: 'long-dns-names',
+        title: 'Suspicious DNS names',
+        prompt: 'Given a list of DNS query names, return the unique names whose **first label** (the part before the first dot) is longer than `limit` characters, sorted. Very long random labels can mean data hidden in DNS.',
+        starter: `def long_dns_names(names, limit):
+    # your code here
+    pass`,
+        tests: `N = ["www.example.com", "a9f3k2m8q1z7x5c4v6b0n2m4l8k3j1h5.evil.example", "api.example.com", "a9f3k2m8q1z7x5c4v6b0n2m4l8k3j1h5.evil.example"]
+assert long_dns_names(N, 20) == ["a9f3k2m8q1z7x5c4v6b0n2m4l8k3j1h5.evil.example"]
+assert long_dns_names(N, 2) == ["a9f3k2m8q1z7x5c4v6b0n2m4l8k3j1h5.evil.example", "api.example.com", "www.example.com"]
+assert long_dns_names([], 5) == []`,
+        hint: '`name.split(".")[0]` gives the first label; collect matches in a set, then sort.',
+        solution: `def long_dns_names(names, limit):
+    return sorted({name for name in names if len(name.split(".")[0]) > limit})`,
+      },
+    ],
+    explain: [
+      {
+        id: 'investigate-host',
+        question: 'An alert says a laptop may be infected. How would you use network traffic to investigate?',
+        points: [
+          'Work with permission, and capture or pull flow logs only for that host',
+          'Start with conversations and top talkers: who it talks to and how much',
+          'Look for regular beacons to the same host, large uploads and odd DNS names',
+          'Remember what TLS hides; use SNI, IPs, timing and sizes, and compare with threat intelligence',
+          'Keep the capture safe as evidence and feed findings into containment',
+        ],
+        answer: 'With approval from the incident lead, I would capture traffic from that laptop, or pull its flow logs if a full capture is not possible. I start wide: which hosts it talks to and how much data goes where. Then I look for patterns from the malware lesson, like connections to the same host at regular times, a large upload to an unknown IP, or long random DNS names. Most traffic is TLS, so I work with the metadata: server names from SNI, IPs, timing and sizes, and check them against threat intelligence. The capture is kept safely as evidence, and anything I find, such as the command and control address, goes into blocking and containment.',
+      },
+    ],
+  },
+  'cyber-security-review': {
+    choice: [
+      choice('review-why', 'Why review security at the design stage?',
+        ['A flaw found in the design costs far less to fix than one found in production', 'Because code cannot have bugs', 'Because testing is not allowed', 'To avoid writing documentation'],
+        'A [[security design review]] moves security left.'),
+      choice('trust-boundaries', 'Where do you look first for problems in a data flow diagram?',
+        ['At the trust boundaries, where data moves from less trusted to more trusted parts', 'At the colors of the boxes', 'Only at the database', 'At the longest arrow'],
+        'A [[trust boundary]] is where checks must happen.'),
+      choice('stride-walk', 'In STRIDE, which control mainly answers Repudiation?',
+        ['Audit logs that users cannot change', 'Rate limits', 'Encryption at rest', 'Input validation'],
+        'Repudiation is about proving who did what.'),
+      choice('risk-ranking', 'Two findings: A has likelihood 3 and impact 2; B has likelihood 1 and impact 3. Which comes first?',
+        ['A, with a score of 6 against 3', 'B, because impact matters most', 'Both are equal', 'Neither, report them together'],
+        'Likelihood × impact ranks the [[risk]].'),
+      choice('review-checklist', 'A design lets the server download a file from any URL the user gives. Which risk do you raise first?',
+        ['SSRF: the server can be made to call internal addresses such as cloud metadata', 'XSS in the download button', 'Weak password hashing', 'Missing CDN'],
+        '[[ssrf|SSRF]]: allow only https and block internal IP ranges.'),
+      choice('present', 'In an interview review, what should you do before naming threats?',
+        ['Ask what the system does and what matters most, then draw it', 'List all OWASP Top 10 items at once', 'Say the design is insecure', 'Start writing code'],
+        'Clarify, draw, walk the boundaries, then rank.'),
+    ],
+    code: [
+      {
+        id: 'boundary-flows',
+        title: 'Flows that cross a boundary',
+        prompt: '`trust` maps each component to a trust level (higher means more trusted). `flows` is a list of `(src, dst)` pairs. Return the flows that go from a **lower** to a **higher** trust level, in their original order. These are the flows to review first.',
+        starter: `def boundary_flows(trust, flows):
+    # your code here
+    pass`,
+        tests: `T = {"browser": 0, "api": 1, "worker": 1, "db": 2}
+F = [("browser", "api"), ("api", "db"), ("api", "worker"), ("db", "api"), ("worker", "db")]
+assert boundary_flows(T, F) == [("browser", "api"), ("api", "db"), ("worker", "db")]
+assert boundary_flows(T, []) == []`,
+        hint: 'Compare `trust[src] < trust[dst]` for each pair.',
+        solution: `def boundary_flows(trust, flows):
+    return [(src, dst) for src, dst in flows if trust[src] < trust[dst]]`,
+      },
+    ],
+    explain: [
+      {
+        id: 'review-reset',
+        question: 'Review the design of a “forgot password” feature: the user enters an email, gets a link, and sets a new password.',
+        points: [
+          'Same answer whether or not the email exists, and rate limits per email and per IP',
+          'A long random token, stored hashed, single use and short-lived',
+          'Send the link only to the email on file, as an HTTPS link',
+          'After the reset, end other sessions, notify the user, and keep MFA in place',
+          'Log every reset request and use so abuse can be detected',
+        ],
+        answer: 'I would draw it first: browser, API, database of reset tokens, and the email provider, with the boundary at the API. To avoid account enumeration, the page shows the same message whether the email exists or not, and requests are rate limited per email and per IP. The token is long and random from a secure generator, stored only as a hash, valid once and for a short time like 30 minutes. The link uses HTTPS and goes only to the address on file. After a reset we end other sessions, email the user that the password changed, and still ask for MFA if it is turned on. All requests and resets are logged so we can spot abuse.',
+      },
+    ],
+  },
 }
 
 export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
@@ -1563,5 +1891,125 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('lockout-tradeoff', PRINT, ['0 4 300', '0 8 300', '1 4 300', '0 4 134217728'],
       'Under 3 failures there is no delay; 5 failures gives 2 ** 2 = 4; the cap is 300.',
       'def login_delay(failures):\n    return 0 if failures < 3 else min(2 ** (failures - 3), 300)\nprint(login_delay(2), login_delay(5), login_delay(30))'),
+  ],
+  'cyber-hardening': [
+    alt('harden-idea', PRINT, ['PermitRootLogin', 'PasswordAuthentication', 'PermitRootLogin PasswordAuthentication', 'nothing'],
+      'Only PermitRootLogin differs from the baseline; a key missing from the baseline is not checked.',
+      'config = {"PermitRootLogin": "yes", "PasswordAuthentication": "no", "Banner": "none"}\nbaseline = {"PermitRootLogin": "no", "PasswordAuthentication": "no"}\nprint(*[k for k, v in baseline.items() if config.get(k) != v])'),
+    alt('cis-benchmark', 'OWASP Top 10:2025 lists Security Misconfiguration as number 2. Which is an example of it?',
+      ['A default admin account with its default password left on', 'A bug in a sorting algorithm', 'A slow database query', 'A user choosing a long passphrase'],
+      'Default accounts, features left on and error pages that show too much are typical misconfigurations.'),
+    alt('cve-cvss', PRINT, ['Medium High Critical', 'Medium High High', 'Low High Critical', 'Medium Critical Critical'],
+      '4.0–6.9 is Medium, 7.0–8.9 High, 9.0 and up Critical.',
+      'def rating(s):\n    return "Low" if s < 4 else "Medium" if s < 7 else "High" if s < 9 else "Critical"\nprint(rating(6.9), rating(7.0), rating(9.0))'),
+    alt('exploited-first', 'Why is a CVSS score alone not enough to decide what to patch first?',
+      ['It measures how severe a bug is, not whether attackers are using it or whether you are exposed', 'It is always wrong', 'It is only for Windows', 'It changes every day'],
+      'Check exploitation (KEV, EPSS) and exposure as well.'),
+    alt('inventory', 'A new CVE is published for a library. What is the first question to answer?',
+      ['Where do we run this library, and which versions?', 'What is the vendor’s stock price?', 'Who found the bug?', 'How long is the CVE id?'],
+      'An inventory and SBOM answer it in minutes instead of days.'),
+    alt('mitigate', PRINT, ["['B', 'C', 'A']", "['A', 'B', 'C']", "['C', 'B', 'A']", "['B', 'A', 'C']"],
+      'B is exploited; C is internet-facing; A is neither, despite its high score.',
+      'v = [("A", 9.8, False, False), ("B", 5.0, True, False), ("C", 6.0, False, True)]\nprint([x[0] for x in sorted(v, key=lambda x: (not x[2], not x[3], -x[1]))])'),
+  ],
+  'cyber-zero-trust': [
+    alt('perimeter', 'In the 2013 Target breach, how did the attackers first get in?',
+      ['With credentials stolen from a vendor', 'Through a public Redis server', 'By breaking AES', 'Through a USB drive in the CEO’s office'],
+      'Vendor credentials led all the way to the payment systems: the castle trusted the inside.'),
+    alt('zt-principle', PRINT, ['deny', 'allow', 'True', 'None'],
+      'The device check fails, so the request is denied even though MFA passed.',
+      'def decide(r):\n    return "allow" if r["mfa"] and r["device_ok"] else "deny"\nprint(decide({"mfa": True, "device_ok": False, "network": "office"}))'),
+    alt('policy-signals', 'In NIST SP 800-207 terms, what does the policy enforcement point do?',
+      ['It sits in front of the resource and allows or blocks the request based on the decision', 'It stores backups', 'It scans ports', 'It encrypts the database'],
+      'The enforcement point (for example an access proxy) asks the decision point and applies the answer.'),
+    alt('segmentation', PRINT, ['True False', 'True True', 'False False', 'False True'],
+      'Only the exact tuple in the rules is allowed; port 22 to the database is not listed.',
+      'rules = {("app", "db", 5432)}\nprint(("app", "db", 5432) in rules, ("app", "db", 22) in rules)'),
+    alt('lateral', PRINT, ["['app', 'db', 'web']", "['app', 'web']", "['web']", "['app', 'cache', 'db', 'web']"],
+      'From web you reach app, and from app you reach db; the only cache link goes from cache to db, so cache is never reached.',
+      'links = [("web", "app"), ("app", "db"), ("cache", "db")]\nseen, todo = {"web"}, ["web"]\nwhile todo:\n    z = todo.pop()\n    for s, d in links:\n        if s == z and d not in seen:\n            seen.add(d)\n            todo.append(d)\nprint(sorted(seen))'),
+    alt('zt-rollout', 'What is a service mesh such as Istio used for in a zero trust design?',
+      ['Adding mutual TLS so services prove who they are to each other', 'Storing passwords', 'Replacing MFA for users', 'Scanning the internet'],
+      'Service-to-service identity, plus policies about who may call whom.'),
+  ],
+  'cyber-backups': [
+    alt('ransomware-backups', 'Which part of the CIA triad do backups mainly protect?',
+      ['Availability', 'Confidentiality', 'Integrity only', 'None'],
+      'Backups get systems and data back after damage.'),
+    alt('rule-321', PRINT, ['False', 'True', '2', '3'],
+      'There are 3 copies and 2 media, but no copy is offsite.',
+      'copies = [("ssd", False), ("hdd", False), ("hdd", False)]\nprint(len(copies) >= 3 and len({m for m, _ in copies}) >= 2 and any(o for _, o in copies))'),
+    alt('rpo-rto', PRINT, ['3:00:00', '6:00:00', '9:00:00', '15:00:00'],
+      'The last backup before 15:00 is 12:00, so 3 hours of work are lost.',
+      'from datetime import datetime\nb = [datetime(2026, 12, 21, h) for h in (0, 6, 12, 18)]\nattack = datetime(2026, 12, 21, 15)\nprint(attack - max(x for x in b if x < attack))'),
+    alt('replication', 'What does point-in-time recovery for a database give you that replication does not?',
+      ['The data as it was at a chosen moment before the damage', 'A faster primary database', 'Fewer servers', 'Automatic patching'],
+      'You can go back to just before the bad delete or the encryption.'),
+    alt('immutable', 'In Amazon S3 Object Lock compliance mode, who can delete a locked object before its retention ends?',
+      ['Nobody, not even the root user of the account', 'Only the root user', 'Any admin with MFA', 'The person who uploaded it'],
+      'That is what makes it survive stolen credentials.'),
+    alt('restore-test', PRINT, ['OK MISMATCH', 'OK OK', 'MISMATCH OK', 'MISMATCH MISMATCH'],
+      'The first pair is identical; the second differs by one character, so its hash is completely different.',
+      'import hashlib\nh = lambda b: hashlib.sha256(b).hexdigest()\npairs = [(b"abc", b"abc"), (b"abc", b"abd")]\nprint(*["OK" if h(a) == h(b) else "MISMATCH" for a, b in pairs])'),
+  ],
+  'cyber-port-scanning': [
+    alt('scan-permission', 'Which host does the Nmap project allow anyone to scan for practice?',
+      ['scanme.nmap.org', 'www.google.com', 'Any .gov site', 'Your neighbor’s router'],
+      'Practice there, on your own machine, or in a lab.'),
+    alt('port-states', 'nmap shows a port as filtered. What does that usually mean?',
+      ['No answer came back, usually because a firewall drops the packets', 'A program is listening', 'The host answered that nothing listens', 'The port number is invalid'],
+      'filtered: nmap cannot tell whether anything listens there.'),
+    alt('syn-scan', PRINT, ['open closed filtered', 'open filtered filtered', 'closed closed filtered', 'open closed closed'],
+      'SYN-ACK is open, RST is closed, no reply is filtered.',
+      'def state(r):\n    return {"SYN-ACK": "open", "RST": "closed"}.get(r, "filtered")\nprint(state("SYN-ACK"), state("RST"), state(None))'),
+    alt('nmap-flags', PRINT, ["['22/tcp', '443/tcp']", "['22/tcp', '25/tcp', '443/tcp']", "['443/tcp']", "['25/tcp']"],
+      'Only rows with the state open are kept; 25/tcp is closed.',
+      'rows = ["22/tcp open ssh", "25/tcp closed smtp", "443/tcp open https"]\nprint([r.split()[0] for r in rows if r.split()[1] == "open"])'),
+    alt('defender-scan', PRINT, ['[3389, 6379]', '[22, 443]', '[6379, 3389]', '[22, 443, 3389, 6379]'],
+      'Set difference keeps the unexpected ports, and sorted puts them in order.',
+      'print(sorted({443, 22, 6379, 3389} - {22, 443}))'),
+    alt('service-ports', 'Which port is used by Windows remote desktop, a common target when left open to the internet?',
+      ['3389', '22', '53', '5432'],
+      '22 SSH, 53 DNS, 5432 PostgreSQL.'),
+  ],
+  'cyber-packet-capture': [
+    alt('pcap-safety', 'Which command-line tool captures packets on a server and saves them to a pcap file?',
+      ['tcpdump', 'nmap', 'pip', 'ssh-keygen'],
+      'tcpdump -w out.pcap; then open the file in Wireshark.'),
+    alt('filter-types', 'Which of these is a Wireshark display filter?',
+      ['tcp.port == 443', 'host 10.0.0.5 and port 443', 'port 53', 'dst net 192.168.0.0/24'],
+      'The other three are capture filters in the tcpdump (BPF) syntax.'),
+    alt('flag-bits', PRINT, ["['SYN', 'ACK']", "['SYN']", "['ACK']", "['RST', 'ACK']"],
+      '0x12 = 0x10 + 0x02, so ACK and SYN are set.',
+      'FLAGS = [("FIN", 1), ("SYN", 2), ("RST", 4), ("ACK", 16)]\nprint([n for n, b in FLAGS if 0x12 & b])'),
+    alt('tls-visibility', 'How can you read your own browser’s TLS traffic in Wireshark?',
+      ['Let the browser write its session keys to the SSLKEYLOGFILE file and give that file to Wireshark', 'Turn off TLS on every website', 'Use a capture filter', 'Wireshark decrypts all TLS by itself'],
+      'With the keys, Wireshark decrypts that session’s traffic.'),
+    alt('cleartext', PRINT, ['bob:pass', 'Ym9iOnBhc3M=', "b'bob:pass'", 'bob'],
+      'Base64 decoding gives the user and password; decode() turns the bytes into text.',
+      'import base64\nprint(base64.b64decode("Ym9iOnBhc3M=").decode())'),
+    alt('triage', PRINT, ["['10.0.0.9', '10.0.0.5']", "['10.0.0.5', '10.0.0.9']", "['10.0.0.9']", "['10.0.0.5']"],
+      '10.0.0.9 sent 5000 bytes, 10.0.0.5 sent 3000.',
+      'from collections import defaultdict\nt = defaultdict(int)\nfor src, size in [("10.0.0.5", 1500), ("10.0.0.9", 5000), ("10.0.0.5", 1500)]:\n    t[src] += size\nprint(sorted(t, key=lambda s: -t[s]))'),
+  ],
+  'cyber-security-review': [
+    alt('review-why', 'Which four questions does the Threat Modeling Manifesto use?',
+      ['What are we working on? What can go wrong? What are we going to do about it? Did we do a good enough job?', 'Who, what, where, when?', 'How fast, how big, how cheap, how soon?', 'Plan, do, check, act?'],
+      'The same four questions fit any design review.'),
+    alt('trust-boundaries', PRINT, ["[('browser', 'api'), ('api', 'db')]", "[('db', 'api')]", "[('browser', 'api')]", "[('browser', 'api'), ('api', 'db'), ('db', 'api')]"],
+      'Only flows from a lower to a higher trust level are kept.',
+      'trust = {"browser": 0, "api": 1, "db": 2}\nflows = [("browser", "api"), ("api", "db"), ("db", "api")]\nprint([f for f in flows if trust[f[0]] < trust[f[1]]])'),
+    alt('stride-walk', 'Users can call an admin endpoint because the check happens only in the frontend. Which STRIDE letter is it?',
+      ['E: Elevation of privilege', 'S: Spoofing', 'R: Repudiation', 'D: Denial of service'],
+      'Authorization must be checked on the server.'),
+    alt('risk-ranking', PRINT, ['9 6 6 3', '3 6 6 9', '9 6 3', '6 6 9 3'],
+      'Scores are 6, 6, 9 and 3, sorted from highest to lowest.',
+      'risks = [("a", 3, 2), ("b", 2, 3), ("c", 3, 3), ("d", 1, 3)]\nprint(*sorted([l * i for _, l, i in risks], reverse=True))'),
+    alt('review-checklist', 'In a review of a URL fetch feature, which IP address do you especially want the server to refuse?',
+      ['169.254.169.254, the cloud metadata service', '8.8.8.8', '1.1.1.1', 'Any IP with a 4 in it'],
+      'Cloud metadata can hand out credentials to an SSRF.'),
+    alt('present', 'Which tool writes the threat model as Python code, so it lives next to the system’s code?',
+      ['pytm', 'nmap', 'Wireshark', 'pip-audit'],
+      'OWASP Threat Dragon and the Microsoft Threat Modeling Tool are diagram-based instead.'),
   ],
 }

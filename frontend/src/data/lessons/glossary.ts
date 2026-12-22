@@ -1645,4 +1645,94 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     en: 'blocking logins to an account for a while after too many failed attempts',
     example: 'After 5 failures the account is locked for 5 minutes, then the wait grows.',
   },
+  hardening: {
+    area: 'Security',
+    en: 'making a system smaller and stricter: removing what is not needed and changing unsafe defaults',
+    example: 'A new server gets SSH keys only, no root login, no unused services and a firewall that denies by default.',
+  },
+  'cis benchmark': {
+    area: 'Security',
+    en: 'a free, detailed checklist of secure settings for one operating system or product, from the Center for Internet Security',
+    example: 'The team checks every Ubuntu server against the CIS Benchmark for Ubuntu and fixes each failed item.',
+  },
+  cve: {
+    area: 'Security',
+    en: 'an id that names one publicly known vulnerability, so everyone talks about the same bug',
+    example: 'CVE-2021-44228 is Log4Shell, the bug in the Java logging library Log4j.',
+  },
+  cvss: {
+    area: 'Security',
+    en: 'a score from 0 to 10 that says how severe a vulnerability is: Low, Medium, High or Critical',
+    example: 'Log4Shell scored 10.0, Critical, because it could be used over the network with no login.',
+  },
+  patch: {
+    area: 'Security',
+    en: 'an update from the vendor that fixes a bug or a vulnerability',
+    example: 'The Apache Struts fix came out in March 2017; servers that did not install the patch stayed open.',
+  },
+  'lateral movement': {
+    area: 'Security',
+    en: 'an attacker moving from the first machine they took over to other machines in the same network',
+    example: 'From a phished laptop the attacker logs in to the file server, then to the database server.',
+  },
+  'zero trust': {
+    area: 'Security',
+    en: 'a security model where no request is trusted because of where it comes from; every request is checked by user, device and resource',
+    example: 'Being on the office Wi-Fi gives no access; the payroll app still checks MFA and the laptop’s patch level.',
+  },
+  microsegmentation: {
+    area: 'Security',
+    en: 'network segmentation down to each workload, allowing only the exact connections that are needed',
+    example: 'Only the app servers may reach the database on port 5432; the web servers cannot reach it at all.',
+  },
+  '3-2-1 rule': {
+    area: 'Security',
+    en: 'a backup rule: 3 copies of the data, on 2 different kinds of storage, with 1 copy offsite',
+    example: 'The server disk, a NAS in the office and a cloud bucket in another region.',
+  },
+  rpo: {
+    area: 'Security',
+    en: 'recovery point objective: the most data, measured in time, that you can afford to lose',
+    example: 'Backups every 6 hours mean an RPO of up to 6 hours of lost work.',
+  },
+  rto: {
+    area: 'Security',
+    en: 'recovery time objective: the longest a system may be down before it must be running again',
+    example: 'The shop must be back within 2 hours, so restore drills must finish in under 2 hours.',
+  },
+  'immutable backup': {
+    area: 'Security',
+    en: 'a backup that cannot be changed or deleted until its retention time ends, even by an admin',
+    example: 'With S3 Object Lock in compliance mode, ransomware with the root password still cannot delete last week’s backup.',
+  },
+  'air gap': {
+    area: 'Security',
+    en: 'keeping a system or copy physically disconnected from other networks, so it cannot be reached remotely',
+    example: 'A backup disk is unplugged and locked in a drawer after each weekly copy.',
+  },
+  'port scan': {
+    area: 'Security',
+    en: 'checking a machine port by port to find which programs are listening',
+    example: 'nmap shows 22/tcp open ssh and 443/tcp open https on a web server.',
+  },
+  'syn scan': {
+    area: 'Security',
+    en: 'a port scan that sends only the first TCP packet (SYN) and reads the answer, without finishing the handshake',
+    example: 'A SYN-ACK back means open, a RST means closed, and silence means filtered.',
+  },
+  pcap: {
+    area: 'Security',
+    en: 'a file format that records network packets with timestamps, opened by Wireshark and tcpdump',
+    example: 'tcpdump -w out.pcap port 53 saves all DNS traffic for later analysis.',
+  },
+  'display filter': {
+    area: 'Security',
+    en: 'a Wireshark expression that hides packets you do not need after capturing',
+    example: 'ip.addr == 10.0.0.5 && tcp.port == 443 shows only HTTPS traffic of one host.',
+  },
+  'security design review': {
+    area: 'Security',
+    en: 'checking a system’s design for security problems before or while it is built',
+    example: 'Before launch, the team draws the data flows, walks STRIDE at each trust boundary and fixes the top three risks.',
+  },
 }

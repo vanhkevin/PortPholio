@@ -935,4 +935,100 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'spray-ips': l('MITRE ATT&CK: Password Spraying (T1110.003)', 'https://attack.mitre.org/techniques/T1110/003/'),
     },
   },
+  'cyber-hardening': {
+    sources: [
+      l('OWASP Top 10:2025: A02 Security Misconfiguration', 'https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/'),
+      l('CIS Benchmarks', 'https://www.cisecurity.org/cis-benchmarks'),
+      l('FIRST: CVSS v4.0 Specification', 'https://www.first.org/cvss/v4.0/specification-document'),
+    ],
+    refs: {
+      'harden-idea': l('NIST glossary: Hardening', `${NIST}/hardening`),
+      'cis-benchmark': l('CIS Benchmarks', 'https://www.cisecurity.org/cis-benchmarks'),
+      'cve-cvss': l('NVD: Vulnerability Metrics (CVSS)', 'https://nvd.nist.gov/vuln-metrics/cvss'),
+      'exploited-first': l('FIRST: Exploit Prediction Scoring System (EPSS)', 'https://www.first.org/epss/'),
+      'inventory': l('Wikipedia: 2017 Equifax data breach', 'https://en.wikipedia.org/wiki/2017_Equifax_data_breach'),
+      'mitigate': l('NIST glossary: Patch', `${NIST}/patch`),
+      'patch-queue': l('NVD: Vulnerability Metrics (CVSS)', 'https://nvd.nist.gov/vuln-metrics/cvss'),
+    },
+  },
+  'cyber-zero-trust': {
+    sources: [
+      l('NIST SP 800-207: Zero Trust Architecture', 'https://csrc.nist.gov/pubs/sp/800/207/final'),
+      l('NCSC: Zero trust architecture design principles', 'https://www.ncsc.gov.uk/collection/zero-trust-architecture'),
+      l('Google Cloud: BeyondCorp', 'https://cloud.google.com/beyondcorp'),
+    ],
+    refs: {
+      'perimeter': l('Wikipedia: 2013 Target data breach', 'https://en.wikipedia.org/wiki/2013_Target_data_breach'),
+      'zt-principle': l('NIST glossary: Zero trust', `${NIST}/zero_trust`),
+      'policy-signals': l('NIST SP 800-207: Zero Trust Architecture', 'https://csrc.nist.gov/pubs/sp/800/207/final'),
+      'segmentation': l('Kubernetes: Network Policies', 'https://kubernetes.io/docs/concepts/services-networking/network-policies/'),
+      'lateral': l('MITRE ATT&CK: Lateral Movement (TA0008)', 'https://attack.mitre.org/tactics/TA0008/'),
+      'zt-rollout': l('NCSC: Zero trust architecture design principles', 'https://www.ncsc.gov.uk/collection/zero-trust-architecture'),
+      'blocked-flows': l('Wikipedia: Zero trust architecture', 'https://en.wikipedia.org/wiki/Zero_trust_architecture'),
+    },
+  },
+  'cyber-backups': {
+    sources: [
+      l('NCSC: Principles for ransomware-resistant cloud backups', 'https://www.ncsc.gov.uk/guidance/principles-for-ransomware-resistant-cloud-backups'),
+      l('NCSC: Offline backups in an online world', 'https://www.ncsc.gov.uk/blog-post/offline-backups-in-an-online-world'),
+      l('AWS: Locking objects with Object Lock', 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html'),
+    ],
+    refs: {
+      'ransomware-backups': l('NCSC: Offline backups in an online world', 'https://www.ncsc.gov.uk/blog-post/offline-backups-in-an-online-world'),
+      'rule-321': l('NCSC: Principles for ransomware-resistant cloud backups', 'https://www.ncsc.gov.uk/guidance/principles-for-ransomware-resistant-cloud-backups'),
+      'rpo-rto': l('NIST glossary: Recovery time objective', `${NIST}/recovery_time_objective`),
+      'replication': l('Wikipedia: Recovery point objective', 'https://en.wikipedia.org/wiki/Recovery_point_objective'),
+      'immutable': l('AWS: Locking objects with Object Lock', 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html'),
+      'restore-test': l('Wikipedia: Recovery time objective', 'https://en.wikipedia.org/wiki/Recovery_time_objective'),
+      'backup-gaps': l('NIST glossary: Recovery point objective', `${NIST}/recovery_point_objective`),
+    },
+  },
+  'cyber-port-scanning': {
+    sources: [
+      l('Nmap: Port Scanning Basics', 'https://nmap.org/book/man-port-scanning-basics.html'),
+      l('Nmap: TCP SYN (Stealth) Scan', 'https://nmap.org/book/synscan.html'),
+      l('Nmap: Legal Issues', 'https://nmap.org/book/legal-issues.html'),
+    ],
+    refs: {
+      'scan-permission': l('Nmap: Legal Issues', 'https://nmap.org/book/legal-issues.html'),
+      'port-states': l('Nmap: Port Scanning Basics', 'https://nmap.org/book/man-port-scanning-basics.html'),
+      'syn-scan': l('Nmap: TCP SYN (Stealth) Scan', 'https://nmap.org/book/synscan.html'),
+      'nmap-flags': l('Nmap: Port Scanning Techniques', 'https://nmap.org/book/man-port-scanning-techniques.html'),
+      'defender-scan': l('Wikipedia: Port scanner', 'https://en.wikipedia.org/wiki/Port_scanner'),
+      'service-ports': l('NIST glossary: Port scanning', `${NIST}/port_scanning`),
+      'open-services': l('Nmap: Port Scanning Basics', 'https://nmap.org/book/man-port-scanning-basics.html'),
+    },
+  },
+  'cyber-packet-capture': {
+    sources: [
+      l('Wireshark User’s Guide: Building Display Filter Expressions', 'https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html'),
+      l('Wireshark Wiki: Capture Filters', 'https://wiki.wireshark.org/CaptureFilters'),
+      l('Wireshark Wiki: TLS', 'https://wiki.wireshark.org/TLS'),
+    ],
+    refs: {
+      'pcap-safety': l('NIST glossary: Packet sniffer', `${NIST}/packet_sniffer`),
+      'filter-types': l('Wireshark Wiki: Capture Filters', 'https://wiki.wireshark.org/CaptureFilters'),
+      'flag-bits': l('RFC 9293: Transmission Control Protocol', 'https://www.rfc-editor.org/rfc/rfc9293.html'),
+      'tls-visibility': l('Wikipedia: Server Name Indication', 'https://en.wikipedia.org/wiki/Server_Name_Indication'),
+      'cleartext': l('RFC 7617: The Basic HTTP Authentication Scheme', 'https://www.rfc-editor.org/rfc/rfc7617.html'),
+      'triage': l('Wireshark User’s Guide: Building Display Filter Expressions', 'https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html'),
+      'long-dns-names': l('MITRE ATT&CK: Application Layer Protocol: DNS (T1071.004)', 'https://attack.mitre.org/techniques/T1071/004/'),
+    },
+  },
+  'cyber-security-review': {
+    sources: [
+      l('OWASP: Threat Modeling Cheat Sheet', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html`),
+      l('Threat Modeling Manifesto', 'https://www.threatmodelingmanifesto.org/'),
+      l('Microsoft: Threat Modeling Tool threats (STRIDE)', 'https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats'),
+    ],
+    refs: {
+      'review-why': l('Threat Modeling Manifesto', 'https://www.threatmodelingmanifesto.org/'),
+      'trust-boundaries': l('OWASP: Threat Modeling Cheat Sheet', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html`),
+      'stride-walk': l('Microsoft: Threat Modeling Tool threats (STRIDE)', 'https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats'),
+      'risk-ranking': l('OWASP: Attack Surface Analysis Cheat Sheet', `${OWASP_CS}/Attack_Surface_Analysis_Cheat_Sheet.html`),
+      'review-checklist': l('OWASP: Server-Side Request Forgery Prevention Cheat Sheet', `${OWASP_CS}/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html`),
+      'present': l('OWASP Threat Dragon', 'https://owasp.org/www-project-threat-dragon/'),
+      'boundary-flows': l('OWASP: Threat Modeling Cheat Sheet', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html`),
+    },
+  },
 }

@@ -1451,3 +1451,451 @@ export const CYBER_PASSWORD_ATTACKS_VI: LessonVi = {
     },
   ],
 }
+
+export const CYBER_HARDENING_VI: LessonVi = {
+  title: 'Hardening server và vá lỗi',
+  summary:
+    'Phần lớn các vụ đột nhập không cần mẹo gì mới: chúng dùng thiết lập mặc định, dịch vụ không ai tắt và bản vá không ai cài. Học cách thu nhỏ những gì một server để lộ ra, kiểm tra nó theo một benchmark, đọc một CVE và điểm CVSS của nó, và quyết định vá gì trước.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Hardening là gì',
+        '[[hardening|Hardening]] là làm cho hệ thống nhỏ gọn và chặt chẽ hơn để nó có ít [[attack surface|bề mặt tấn công]] hơn: gỡ phần mềm và dịch vụ bạn không dùng, đổi mật khẩu và thiết lập mặc định, và chỉ bật những gì hệ thống cần. Security Misconfiguration đứng thứ 2 trong OWASP Top 10:2025, với các ví dụ như tài khoản mặc định, tính năng bị để bật và trang lỗi hiện quá nhiều thông tin. Bạn không phải tự nghĩ ra các thiết lập: một [[cis benchmark|CIS Benchmark]] là checklist miễn phí, chi tiết cho một hệ điều hành hay sản phẩm.',
+      ),
+    },
+    { type: 'code', caption: 'So thiết lập SSH của một server với baseline và in ra mọi thiết lập không khớp.' },
+    {
+      type: 'text',
+      md: md(
+        '## Checklist hardening ngắn',
+        'Đăng nhập server chỉ bằng SSH key, và không bao giờ bằng root. Đặt [[firewall]] mặc định từ chối và chỉ mở những port dịch vụ cần. Gỡ các gói, dịch vụ và app mẫu không dùng. Đổi hoặc tắt tài khoản mặc định. Chạy mỗi dịch vụ bằng user riêng với [[least privilege|quyền tối thiểu]]. Bật cập nhật bảo mật tự động, ghi log và mã hóa ổ đĩa. Tạo mọi server mới từ cùng một image hoặc code đã hardening (Ansible, Terraform) để nó an toàn ngay từ đầu, và quét thường xuyên để phát hiện drift, khi một server dần lệch khỏi baseline.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## CVE và CVSS',
+        'Một mã [[cve|CVE]] như CVE-2021-44228 (Log4Shell, trong thư viện Java Log4j) đặt tên cho một [[vulnerability|lỗ hổng]] đã công khai, để mọi người cùng nói về đúng một lỗi. Điểm [[cvss|CVSS]] từ 0 đến 10 cho biết nó nghiêm trọng thế nào: 0.1–3.9 Low, 4.0–6.9 Medium, 7.0–8.9 High, 9.0–10.0 Critical. Log4Shell được 10 điểm. CVSS đo một lỗi tệ đến đâu, không đo khả năng nó bị dùng để tấn công bạn, nên hãy kiểm tra thêm kẻ tấn công đã khai thác nó chưa, ví dụ trong danh sách Known Exploited Vulnerabilities (KEV) của CISA hoặc bằng xác suất EPSS.',
+      ),
+    },
+    { type: 'code', caption: 'Đổi điểm CVSS thành mức xếp hạng, theo thang trong đặc tả CVSS.' },
+    {
+      type: 'text',
+      md: md(
+        '## Vá lỗi: cái gì trước',
+        'Một [[patch|bản vá]] sửa một lỗi, nhưng bạn không bao giờ vá được mọi thứ trong cùng một ngày. Vá trước những gì **đang bị khai thác ngoài thực tế** và **truy cập được từ internet**, rồi tới các lỗi critical và high khác, rồi phần còn lại, mỗi loại trong một thời hạn (ví dụ, lỗi critical hướng ra internet trong vài ngày). Bạn chỉ vá được thứ bạn biết mình đang chạy, nên hãy giữ danh sách server và một [[sbom|SBOM]] cho phần mềm. Thử ở staging, triển khai theo từng đợt và giữ đường lui. Nếu chưa có bản vá, hãy giảm rủi ro bằng cách khác: tắt tính năng đó hoặc chặn bằng luật firewall hay WAF. Năm 2017, Equifax bị xâm nhập qua Apache Struts hai tháng sau khi bản sửa đã ra.',
+      ),
+    },
+    { type: 'code', caption: 'Xếp các lỗ hổng theo thứ tự vá: đang bị khai thác trước, rồi hướng ra internet, rồi theo điểm CVSS. False đứng trước True khi sắp xếp, nên key dùng not.' },
+    {
+      type: 'callout',
+      md: 'Server **Windows** được hardening bằng Group Policy và security baseline của Microsoft; server **Linux** thường bằng Ansible, Chef hoặc Puppet theo một CIS Benchmark. **Container** bắt đầu từ image nhỏ (distroless, Alpine), chạy bằng user không phải root với file system chỉ đọc, và được build lại thay vì vá tại chỗ. Với **dịch vụ managed** như AWS Lambda hay RDS, nhà cung cấp vá hệ điều hành cho bạn, nhưng code và các thư viện của bạn vẫn là việc của bạn: `pip-audit`, `npm audit` và Dependabot tìm các CVE đã biết trong đó.',
+    },
+    {
+      type: 'callout',
+      md: '“Một CVE critical trong thư viện bạn dùng được công bố vào tối thứ Sáu. Bạn làm gì?” Tìm xem bạn chạy nó ở đâu (danh sách tài sản, SBOM). Kiểm tra các hệ thống đó có hướng ra internet không và lỗi đã bị khai thác chưa. Nếu có bản vá, thử rồi triển khai cho các hệ thống hướng ra internet trước; nếu chưa có, áp dụng biện pháp giảm thiểu ngay (tắt tính năng, thêm luật WAF). Sau đó xác nhận bằng một lần quét rằng không còn gì bị lỗi, và tìm trong log các lần thử khai thác kể từ khi lỗi được công bố.',
+    },
+    {
+      type: 'exercise',
+      title: 'Các thiết lập không đạt',
+      prompt: 'Trả về danh sách đã sắp xếp các key trong `baseline` có giá trị trong `config` khác đi. Key không có trong `config` cũng tính là không đạt.',
+      hint: '`config.get(key)` trả về `None` cho key không có, và `None` không bao giờ bằng một chuỗi.',
+    },
+    {
+      type: 'exercise',
+      title: 'Bản vá quá hạn',
+      prompt: 'Mỗi phần tử là `(cve, rating, days_open)`. Một bản vá bị quá hạn khi `days_open` lớn hơn số ngày mục tiêu của mức đó trong `sla`. Trả về các mã CVE quá hạn theo thứ tự ban đầu.',
+      hint: 'Lặp với `for cve, rating, days in items` và so `days > sla[rating]`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Lỗi A có CVSS 9.8 trên một server nội bộ. Lỗi B có CVSS 7.5, hướng ra internet và có trong danh sách KEV. Bạn vá cái nào trước, và vì sao?', answer: 'Lỗi B. Nó truy cập được từ internet và kẻ tấn công đã đang dùng nó, nên rủi ro thật cao hơn dù điểm thấp hơn.' },
+        { question: 'Vì sao nên tạo server từ một image đã hardening thay vì hardening từng cái bằng tay?', answer: 'Mọi server bắt đầu với cùng thiết lập an toàn, không bỏ sót gì, và drift dễ phát hiện bằng cách so với image.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_ZERO_TRUST_VI: LessonVi = {
+  title: 'Zero trust và phân vùng mạng',
+  summary:
+    'Mô hình cũ tin mọi thứ bên trong mạng văn phòng. Học vì sao điều đó thất bại ngay khi một laptop bị chiếm, cách zero trust kiểm tra mọi request theo người dùng, thiết bị và tài nguyên, và cách phân vùng giới hạn khoảng cách kẻ tấn công có thể đi.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Vấn đề lâu đài và hào nước',
+        'Trong mô hình vành đai (perimeter) cũ, mạng công ty là một lâu đài: firewall và VPN canh cổng, và mọi thứ bên trong đều được tin. Vấn đề là chuyện xảy ra sau khi một email phishing thành công. Kẻ tấn công giờ đã ở bên trong và tới được file server, database và trang admin, đi từ máy này sang máy khác: [[lateral movement]]. Trong vụ Target năm 2013, kẻ tấn công dùng thông tin đăng nhập đánh cắp từ một nhà cung cấp và đi được tới tận hệ thống thanh toán.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Zero trust nghĩa là gì',
+        '[[zero trust|Zero trust]] nghĩa là “không bao giờ tin, luôn kiểm tra”. NIST SP 800-207 nói không có niềm tin nào được cho chỉ vì vị trí mạng: đang dùng Wi-Fi văn phòng không chứng minh được gì. Mọi request tới mọi tài nguyên đều được kiểm tra riêng, dựa trên người dùng là ai (có [[mfa|MFA]]), tình trạng thiết bị (được quản lý, đã vá, đã mã hóa) và các tín hiệu khác, và chỉ được đúng quyền nó cần. BeyondCorp của Google là ví dụ nổi tiếng: nhân viên mở app nội bộ từ bất kỳ mạng nào, không cần VPN, qua một access proxy kiểm tra từng request.',
+      ),
+    },
+    {
+      type: 'diagram',
+      caption: 'Mọi request đi qua cùng các bước kiểm tra, dù đến từ văn phòng hay quán cà phê. Mạng mà request đến từ đó không nằm trong các bước kiểm tra.',
+      mermaid: `flowchart TD
+  A["Người dùng và thiết bị gửi request"] --> B["Policy enforcement point: access proxy"]
+  B --> C["Policy decision point"]
+  C --> D["Kiểm tra: danh tính và MFA, tình trạng thiết bị, thời gian và vị trí"]
+  D -->|đạt hết| E["Chỉ được vào đúng app này"]
+  D -->|có cái không đạt| F["Từ chối và ghi log"]`,
+    },
+    { type: 'code', caption: 'Một policy decision point nhỏ. Địa chỉ IP hay mạng không bao giờ được kiểm tra; danh tính, thiết bị và app thì có.' },
+    {
+      type: 'text',
+      md: md(
+        '## Phân vùng mạng',
+        '[[network segmentation|Phân vùng mạng]] chia một mạng thành các vùng, và traffic giữa các vùng chỉ được phép ở những port cần thiết, mặc định là từ chối. [[microsegmentation|Microsegmentation]] đi xuống tới từng workload: web server được gọi app server ở port 8443, chỉ app server được tới database ở 5432, và không gì khác lọt qua. Trên cloud, việc này làm bằng security group; trong Kubernetes bằng NetworkPolicy. Nếu một web server bị chiếm, kẻ tấn công vẫn không nói chuyện trực tiếp được với database.',
+      ),
+    },
+    { type: 'code', caption: 'Các luật liệt kê mọi bộ (vùng nguồn, vùng đích, port) được phép. Bất cứ thứ gì không có trong danh sách đều bị từ chối.' },
+    {
+      type: 'text',
+      md: md(
+        '## Đi tới đó từng bước',
+        'Zero trust là một hướng đi, không phải một sản phẩm bạn mua. Một thứ tự thường gặp: liệt kê người dùng, thiết bị, app và dữ liệu; đặt mọi app sau single sign-on có MFA, loại chống phishing nếu được; quản lý thiết bị để biết chúng đã được vá chưa; đặt app nội bộ sau một identity-aware proxy thay cho VPN; phân vùng các hệ thống giá trị nhất trước; ghi log mọi quyết định cho phép và từ chối; và cuối cùng bỏ quyền VPN rộng. Admin vào server qua một điểm vào duy nhất có audit, với thông tin đăng nhập ngắn hạn.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: '**Các nhà cung cấp cloud** có identity-aware proxy: Google Cloud IAP, AWS Verified Access, Cloudflare Access. Công cụ như **Tailscale** tạo mạng riêng mà mỗi kết nối gắn với một người dùng và thiết bị. Trong **Kubernetes**, NetworkPolicy làm microsegmentation, và một service mesh như **Istio** hay **Linkerd** thêm [[mutual tls|mutual TLS]], để các service chứng minh danh tính với nhau. **VPN** cổ điển vẫn phổ biến, nhưng nó thường mở cả mạng cho bất kỳ ai kết nối vào.',
+    },
+    {
+      type: 'callout',
+      md: '“Thiết kế cách truy cập app nội bộ cho 500 nhân viên làm từ xa mà không dùng VPN cổ điển.” Single sign-on với MFA chống phishing cho mọi người. Thiết bị công ty được quản lý, và tình trạng thiết bị là một phần của mọi quyết định. Mỗi app nội bộ đứng sau một identity-aware proxy kiểm tra người dùng, thiết bị và vai trò ở mọi request và chỉ cho vào đúng app đó. Các server được phân vùng để app không tự do gọi nhau, mọi quyết định được ghi vào SIEM, và quyền admin là ngắn hạn, đi qua một điểm vào duy nhất có audit.',
+    },
+    {
+      type: 'exercise',
+      title: 'Kiểm tra một request',
+      prompt: 'Chỉ trả về `"allow"` khi người dùng có MFA, thiết bị đã được vá, và vai trò của người dùng nằm trong các vai trò được phép của app. Ngược lại trả về `"deny"`. `roles` ánh xạ tên app sang một set các vai trò; app không có trong đó luôn bị từ chối.',
+      hint: '`roles.get(app, set())` cho một set rỗng với app không có.',
+    },
+    {
+      type: 'exercise',
+      title: 'Kẻ tấn công đi được bao xa?',
+      prompt: '`links` là danh sách các cặp `(src, dst)`: vùng `src` mở được kết nối tới vùng `dst`. Trả về danh sách đã sắp xếp mọi vùng mà kẻ tấn công tới được từ `start`, kể cả chính `start`.',
+      hint: 'Giữ một set `seen` và một list `todo` bắt đầu bằng `[start]`. Lấy ra một vùng, và thêm mọi `dst` trong các link của nó chưa có trong `seen`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Một nhân viên đang dùng Wi-Fi văn phòng với laptop đã một năm không được vá. Trong thiết kế zero trust, họ có vào được app lương không?', answer: 'Không. Ở trong mạng văn phòng không mang lại niềm tin nào, và thiết bị không đạt bước kiểm tra tình trạng, nên request bị từ chối.' },
+        { question: 'Một web server bị chiếm. Phân vùng giới hạn thiệt hại thế nào?', answer: 'Vùng web chỉ được gọi vùng app ở một port, nên kẻ tấn công không kết nối trực tiếp được tới database hay các server khác.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_BACKUPS_VI: LessonVi = {
+  title: 'Backup và khôi phục sau ransomware',
+  summary:
+    'Khi ransomware mã hóa mọi thứ, backup quyết định bạn ngừng hoạt động một ngày hay một tháng. Học quy tắc 3-2-1, RPO và RTO, vì sao kẻ tấn công nhắm vào backup trước, bản sao immutable và offline giúp gì, và vì sao một bản backup chưa từng khôi phục thử chỉ là một hy vọng.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Backup là một biện pháp bảo mật',
+        'Backup bảo vệ [[availability|tính sẵn sàng]], chữ A trong CIA. Nó cứu bạn khỏi file bị xóa, lỗi phần mềm và ổ đĩa hỏng, nhưng ngày nay việc lớn nhất của nó là chống [[ransomware]]. Các nhóm ransomware hiện đại trước hết đánh cắp dữ liệu, rồi tìm các bản backup và xóa chúng (ví dụ shadow copy của Windows và server backup), và chỉ sau đó mới mã hóa. Nếu backup còn sống sót, bạn có thể khôi phục thay vì phải thương lượng.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Quy tắc 3-2-1',
+        '[[3-2-1 rule|Quy tắc 3-2-1]]: giữ **3** bản sao dữ liệu, trên **2** loại lưu trữ khác nhau, với **1** bản ở nơi khác. Ổ đĩa server, một NAS và một bucket cloud đáp ứng quy tắc này; ba thư mục trên cùng một ổ đĩa thì không. Vì ransomware săn lùng backup, nhiều nhóm giờ thêm một số **1** nữa: một bản offline hoặc immutable, và một số **0**: không lỗi nào khi khôi phục thử (3-2-1-1-0).',
+      ),
+    },
+    { type: 'code', caption: 'Kiểm tra ba phần của quy tắc 3-2-1 cho một danh sách bản sao.' },
+    {
+      type: 'text',
+      md: md(
+        '## RPO và RTO',
+        '[[rpo|RPO]] (recovery point objective) là lượng dữ liệu bạn chấp nhận mất, đo bằng thời gian: backup mỗi 6 giờ thì bạn có thể mất tới 6 giờ công việc. [[rto|RTO]] (recovery time objective) là bạn được phép ngừng bao lâu trước khi chạy lại. Bên kinh doanh quyết định cả hai cho từng hệ thống, và con số càng nhỏ càng tốn kém: database thanh toán có thể cần RPO vài phút và RTO một giờ, wiki nội bộ thì 24 giờ và 3 ngày. [[replication|Replication]] không phải backup: một lệnh xóa hay một lần mã hóa được chép sang bản replica trong vài giây.',
+      ),
+    },
+    { type: 'code', caption: 'Tìm bản backup cuối cùng trước vụ tấn công và lượng công việc bị mất. Khoảng đó không bao giờ được dài hơn RPO, nếu không thì các bản backup cách nhau quá xa.' },
+    {
+      type: 'text',
+      md: md(
+        '## Backup mà kẻ tấn công không xóa được',
+        'Một [[immutable backup]] không thể bị sửa hay xóa cho tới khi hết thời gian lưu giữ. Với Amazon S3 Object Lock ở compliance mode, ngay cả root user của tài khoản cũng không xóa được nó. Một bản sao [[air gap|air-gapped]] hay offline, như ổ đĩa đã rút ra hoặc băng từ, hoàn toàn không truy cập được qua mạng. Cũng giữ hệ thống backup tách riêng: tài khoản riêng, admin riêng có MFA, và không có cách nào để mật khẩu domain admin bị đánh cắp xóa được backup. Mã hóa các bản backup, và giữ các điểm khôi phục cũ hơn, vì kẻ tấn công có thể ẩn nấp hàng tuần trước khi mã hóa.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Khôi phục, và thử trước khi cần',
+        'Sau một vụ tấn công: ngăn chặn nó, tìm xem kẻ tấn công vào lần đầu khi nào, và chọn một điểm khôi phục từ **trước** lúc đó, nếu không bạn khôi phục luôn cả backdoor của họ. Khôi phục vào một môi trường sạch, cô lập, bịt lỗ hổng và đổi mật khẩu và khóa, rồi đưa các hệ thống trở lại theo thứ tự ưu tiên, danh tính (như Active Directory) trước tiên. Không cách nào trong số này chạy được nếu bạn chưa từng thử: hãy diễn tập khôi phục, đo thời gian thật so với RTO, và kiểm tra dữ liệu khôi phục có đúng không.',
+      ),
+    },
+    { type: 'code', caption: 'Một buổi diễn tập khôi phục: so SHA-256 của từng file khôi phục với bản gốc. Một file chỉ khác một chút vẫn là sai.' },
+    {
+      type: 'callout',
+      md: '**AWS Backup** có Vault Lock và **S3** có Object Lock; **Azure Backup** có soft delete và immutable vault; **Google Cloud Storage** có bucket lock. Database cần cách riêng: **PostgreSQL** khôi phục tới một thời điểm từ WAL archive (ví dụ bằng pgBackRest), **MySQL** dùng binary log. Với file, các công cụ như **restic** và **BorgBackup** mã hóa và khử trùng lặp backup. Một lệnh `rsync` đơn thuần hay một thư mục đồng bộ không phải backup: nó chép luôn cả thiệt hại.',
+    },
+    {
+      type: 'callout',
+      md: '“Ransomware mã hóa các file server, và server backup bị xóa bằng một tài khoản domain admin. Bạn sẽ thiết kế lại backup thế nào?” Theo 3-2-1-1-0: một bản immutable (Object Lock) hoặc offline. Đặt backup trong một tài khoản riêng với admin riêng, MFA và không liên kết với domain. Giữ các điểm khôi phục đủ lâu để quay về trước khi kẻ tấn công ẩn nấp xuất hiện. Đặt RPO và RTO cho từng hệ thống cùng bên kinh doanh, và diễn tập khôi phục để đo chúng.',
+    },
+    {
+      type: 'exercise',
+      title: 'Có đạt 3-2-1 không?',
+      prompt: 'Mỗi bản sao là một dict có `"media"` và `"offsite"`. Trả về `True` nếu có ít nhất 3 bản sao, ít nhất 2 loại lưu trữ khác nhau, và ít nhất 1 bản ở nơi khác.',
+      hint: 'Kết hợp ba điều kiện bằng `and`: một độ dài, kích thước của một set các loại lưu trữ, và `any(...)`.',
+    },
+    {
+      type: 'exercise',
+      title: 'Chọn điểm khôi phục',
+      prompt: 'Cho các thời điểm backup và thời điểm kẻ tấn công vào lần đầu, tất cả dạng chuỗi `"YYYY-MM-DD HH:MM"`, trả về bản backup muộn nhất mà nằm hẳn **trước** thời điểm bị xâm nhập, dạng chuỗi. Trả về `None` nếu không có.',
+      hint: 'Chuỗi đúng định dạng này sắp xếp theo thứ tự thời gian, nên bạn có thể so chúng bằng `<` và dùng `max`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Database được chép sang một replica ở region khác mỗi giây. Như vậy có đủ để thay cho backup không?', answer: 'Không. Replication chép cả lệnh xóa và dữ liệu bị mã hóa, trong vài giây. Bạn vẫn cần các bản backup theo thời điểm mà kẻ tấn công không sửa được.' },
+        { question: 'Kẻ tấn công vào ngày 3 tháng 12 và mã hóa ngày 20 tháng 12. Vì sao không khôi phục bản backup ngày 19 tháng 12?', answer: 'Nó đã chứa quyền truy cập của kẻ tấn công, như backdoor hay tài khoản mới. Hãy khôi phục từ trước ngày 3 tháng 12, hoặc làm sạch bản backup đó thật cẩn thận.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_PORT_SCANNING_VI: LessonVi = {
+  title: 'Port và quét bằng nmap',
+  summary:
+    'Trước khi bảo vệ được một server, bạn cần biết nó để lộ gì ra mạng. Học các trạng thái của port, SYN scan làm gì, cách đọc output của nmap, cách bên phòng thủ dùng việc quét để tìm các dịch vụ bị bỏ quên, và quy tắc chỉ quét những gì bạn được phép.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Chỉ quét những gì bạn được phép quét',
+        'Một lần [[port scan|quét port]] hỏi một máy, từng port một, chương trình nào đang lắng nghe. Quét máy không phải của bạn mà không có giấy phép bằng văn bản có thể vi phạm pháp luật và điều khoản của nhà mạng, và nó trông y hệt bước đầu của một cuộc tấn công. Hãy luyện trên máy của chính bạn, trên máy ảo trong lab, hoặc trên `scanme.nmap.org`, nơi dự án Nmap dựng sẵn cho việc này. Ở công ty, chỉ quét những host và thời gian đã ghi trong scope.',
+        '',
+        '## Port và các trạng thái',
+        'Số [[port]] cho biết chương trình nào trên máy nhận traffic: 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS, 3389 remote desktop của Windows, 5432 PostgreSQL, 6379 Redis. Nmap hiện mỗi port ở một trạng thái. **open**: có chương trình nhận kết nối. **closed**: máy có trả lời, nhưng không có gì lắng nghe ở đó. **filtered**: không có câu trả lời nào quay về, thường vì [[firewall]] bỏ các gói tin đi. (Nmap có tổng cộng sáu trạng thái; ba trạng thái này là hay gặp nhất.)',
+      ),
+    },
+    { type: 'code', caption: 'Connect scan trên máy của chính bạn: mở một socket lắng nghe, rồi thử kết nối tới nó trước và sau khi nó đóng. connect_ex trả về 0 khi kết nối thành công.' },
+    {
+      type: 'text',
+      md: md(
+        '## SYN scan làm gì',
+        'Nhớ lại [[handshake]] TCP: SYN, SYN-ACK, ACK. Connect scan (`nmap -sT`) hoàn tất cả handshake, như đoạn code trên. [[syn scan|SYN scan]] (`nmap -sS`, mặc định khi bạn chạy nmap bằng root hoặc Administrator) chỉ gửi SYN. Nhận lại SYN-ACK nghĩa là **open**, và nmap gửi reset thay vì ACK cuối. Nhận lại RST nghĩa là **closed**. Không có trả lời, kể cả sau khi thử lại, hoặc nhận lỗi ICMP unreachable nghĩa là **filtered**. Cách này nhanh và không bao giờ mở một kết nối đầy đủ, nhưng firewall và hệ thống phát hiện xâm nhập vẫn thấy nó.',
+      ),
+    },
+    {
+      type: 'diagram',
+      caption: 'Cách nmap đọc câu trả lời cho một gói SYN thăm dò.',
+      mermaid: `flowchart TD
+  A["Gửi SYN tới port"] --> B{"Cái gì quay về?"}
+  B -->|SYN-ACK| C["open: gửi RST, không hoàn tất"]
+  B -->|RST| D["closed"]
+  B -->|không có gì, kể cả sau khi thử lại| E["filtered"]
+  B -->|ICMP unreachable| E`,
+    },
+    { type: 'code', caption: 'Cùng quyết định như sơ đồ, viết bằng code.' },
+    {
+      type: 'text',
+      md: md(
+        '## Đọc output của nmap',
+        '`nmap scanme.nmap.org` quét 1.000 port TCP phổ biến nhất. `-p 22,80,443` chọn port, `-p-` quét cả 65.535 port, `-sV` hỏi mỗi port đang mở xem nó chạy chương trình và phiên bản nào, và `-sU` quét UDP, chậm hơn nhiều. Output là một bảng gồm port, trạng thái và dịch vụ; `-oX` hoặc `-oG` lưu nó ở định dạng mà chương trình khác đọc được. Tên dịch vụ chỉ là đoán từ số port, trừ khi bạn thêm `-sV`.',
+      ),
+    },
+    { type: 'code', caption: 'Đọc bảng port từ output của nmap và chỉ giữ các port đang mở.' },
+    {
+      type: 'text',
+      md: md(
+        '## Quét từ phía phòng thủ',
+        'Kẻ tấn công quét toàn bộ internet IPv4 trong vài phút, và các trang như Shodan và Censys công bố những gì chúng tìm được. Vì vậy hãy quét các dải IP public của chính bạn từ bên ngoài, theo lịch, và so các port đang mở với danh sách bạn mong đợi. Mỗi điều bất ngờ là một phát hiện: Redis ở 6379 hay remote desktop ở 3389 mở ra cả thế giới là một lối vào kinh điển. Ở phía bạn, nhiều lần thử kết nối tới nhiều port từ một IP trong thời gian ngắn là hình dạng của một lần quét.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: '**masscan** và **ZMap** quét các dải rất lớn rất nhanh; **Shodan** và **Censys** cho bạn tìm trong các lần quét đã có. Bên trong một máy, bạn hoàn toàn không cần quét: `ss -tlnp` trên Linux hay `netstat -ano` trên Windows liệt kê các port đang lắng nghe và chương trình của chúng, và lệnh `Test-NetConnection host -Port 443` của PowerShell thử một port. Trên cloud, hãy xem lại security group và dùng công cụ kiểm tra mức độ phơi bày của nhà cung cấp, vì một lần quét chỉ cho thấy những gì đang mở ở đúng lúc đó.',
+    },
+    {
+      type: 'callout',
+      md: '“Lần quét bên ngoài hằng đêm thấy port 6379 mở trên một IP production. Bạn làm gì?” Đó là Redis, thường không có mật khẩu. Xác nhận phát hiện, rồi chặn ngay trong security group hoặc firewall. Kiểm tra log của Redis và log mạng xem có kết nối từ bên ngoài không và dữ liệu có bị đọc hay sửa không, và đổi mọi secret lưu trong đó. Sau đó tìm vì sao nó bị mở (một luật sai, drift khỏi infrastructure as code) và thêm một bước kiểm tra để chuyện này không lặp lại.',
+    },
+    {
+      type: 'exercise',
+      title: 'Những port không ai ngờ',
+      prompt: 'Cho các port đang mở mà một lần quét tìm được và set các port lẽ ra được mở, trả về các port bất ngờ, đã sắp xếp.',
+      hint: 'Một phép hiệu set, `set(found) - expected`, rồi `sorted`.',
+    },
+    {
+      type: 'exercise',
+      title: 'Ai đang quét chúng ta?',
+      prompt: 'Mỗi sự kiện là `(ip, port)`: một lần thử kết nối. Trả về các IP đã sắp xếp đã thử ít nhất `min_ports` port **khác nhau**.',
+      hint: 'Ánh xạ mỗi IP sang một set các port, rồi giữ các IP có set đủ lớn.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Một gói SYN tới port 3389 không nhận được trả lời nào, kể cả sau khi thử lại. Nmap báo trạng thái gì, và lý do có khả năng là gì?', answer: 'filtered. Có lẽ firewall đang bỏ các gói tin, nên nmap không biết có gì lắng nghe ở đó không.' },
+        { question: 'Vì sao một công ty nên quét các IP public của chính mình từ bên ngoài?', answer: 'Kẻ tấn công đã làm vậy rồi. Một lần quét từ bên ngoài cho thấy internet thật sự thấy gì, nên các dịch vụ bị bỏ quên hay cấu hình sai được tìm ra và đóng lại trước.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_PACKET_CAPTURE_VI: LessonVi = {
+  title: 'Đọc traffic mạng bằng Wireshark',
+  summary:
+    'Log cho biết chương trình nghĩ chuyện gì đã xảy ra; gói tin cho thấy thật sự cái gì đã đi qua dây. Học packet capture là gì, cách lọc hàng nghìn gói tin xuống vài gói quan trọng, cách đọc cờ TCP và theo dõi một kết nối, TLS che gì và không che gì, và cách capture an toàn.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Packet capture là gì',
+        'Một file [[pcap]] ghi lại mọi [[packet|gói tin]] thấy được trên một card mạng, kèm thời điểm. Wireshark mở và giải mã nó trong một cửa sổ; `tcpdump` và `tshark` làm điều tương tự trên dòng lệnh, đó là thứ bạn dùng trên server. Capture giúp debug, giúp học các giao thức hoạt động thế nào và giúp điều tra sự cố. Chúng cũng có thể chứa mật khẩu, cookie và dữ liệu cá nhân, nên chỉ capture trên mạng bạn được phép, giữ file an toàn và xóa khi xong việc.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Capture filter và display filter',
+        '**Capture filter** quyết định cái gì được lưu, trước khi capture. Nó dùng cú pháp tcpdump (BPF), như `host 10.0.0.5 and port 443` hay `port 53`. [[display filter|Display filter]] ẩn gói tin sau khi capture và dùng cú pháp riêng của Wireshark: `ip.addr == 10.0.0.5`, `tcp.port == 443`, `dns`, `http.request`, hoặc `tcp.flags.syn == 1 && tcp.flags.ack == 0` cho gói đầu tiên của mỗi kết nối mới. Hai cú pháp khác nhau, nên `ip.addr` không dùng được làm capture filter.',
+      ),
+    },
+    { type: 'code', caption: 'Display filter ip.addr == 10.0.0.5 && tcp, viết bằng Python: giữ các gói TCP có địa chỉ đó là nguồn hoặc đích.' },
+    {
+      type: 'text',
+      md: md(
+        '## Cờ TCP và theo dõi một kết nối',
+        'Mỗi gói TCP mang các cờ, lưu thành các bit trong một byte: FIN = 1, SYN = 2, RST = 4, ACK = 16. Một kết nối bắt đầu bằng SYN, rồi SYN + ACK, rồi ACK; nó kết thúc bằng FIN, hoặc bằng RST khi một bên từ chối hay hủy ngang. Nhiều SYN tới nhiều port mà không có trả lời trông giống lần quét port ở bài trước. Trong Wireshark, bấm chuột phải vào một gói và chọn **Follow → TCP Stream** để đọc cả cuộc trò chuyện dạng chữ.',
+      ),
+    },
+    { type: 'code', caption: 'Đọc tên các cờ từ byte cờ bằng phép AND theo bit: flags & bit khác 0 khi bit đó được bật.' },
+    {
+      type: 'text',
+      md: md(
+        '## Cái gì bạn thấy được và cái gì không',
+        'HTTP, FTP, Telnet thường và DNS cổ điển đi dưới dạng chữ đọc được: bất kỳ ai trên đường truyền đều thấy URL, trường form và mật khẩu. [[tls|TLS]] che nội dung, nhưng không che mọi thứ: địa chỉ IP, port, thời điểm và kích thước vẫn thấy được, và thường cả tên server, vì trình duyệt gửi nó trong thông điệp TLS đầu tiên (SNI). Truy vấn DNS thấy được trừ khi dùng DNS over HTTPS hoặc TLS. Để đọc traffic TLS của chính bạn, đưa cho Wireshark các session key mà trình duyệt ghi vào file trong `SSLKEYLOGFILE`.',
+      ),
+    },
+    { type: 'code', caption: 'Xác thực HTTP Basic chỉ mã hóa mật khẩu bằng Base64 (encoding); nó không mã hóa bảo mật (encrypt). Qua HTTP thường, ai có bản capture đều giải mã được.' },
+    {
+      type: 'text',
+      md: md(
+        '## Tìm những gói tin đáng chú ý',
+        'Bắt đầu rộng, rồi thu hẹp dần. **Statistics → Conversations** cho thấy các máy nào trao đổi nhiều dữ liệu nhất; **Protocol Hierarchy** cho thấy có những loại traffic nào. Sau đó tìm những thứ không khớp: một lượt upload lớn tới một IP lạ (đánh cắp dữ liệu), kết nối tới cùng một máy vào những thời điểm đều đặn (mẫu beacon của malware), tên DNS rất dài trông ngẫu nhiên (dữ liệu giấu trong DNS), hoặc nhiều lần truyền lại (vấn đề mạng, không phải tấn công).',
+      ),
+    },
+    {
+      type: 'callout',
+      md: '`tcpdump -i eth0 -w out.pcap port 53` capture trên server; **tshark** áp dụng display filter của Wireshark trên dòng lệnh. Trong Python, **Scapy** đọc, tạo và gửi được gói tin. **Zeek** biến traffic trực tiếp thành log về kết nối, DNS và HTTP request, dễ lưu giữ hơn capture đầy đủ. Trên cloud bạn thường có **VPC Flow Logs**: ai nói chuyện với ai, ở port nào và bao nhiêu byte, nhưng không có nội dung. AWS Traffic Mirroring có thể sao chép gói tin đầy đủ khi bạn cần.',
+    },
+    {
+      type: 'callout',
+      md: '“Bạn kiểm tra thế nào xem một app nội bộ cũ có gửi mật khẩu dạng chữ thường không?” Xin phép trước, rồi capture trên một máy test trong lúc đăng nhập bằng tài khoản test, lọc theo host của app. Nếu traffic là HTTP thường, xem POST request hoặc header Authorization bằng Follow TCP Stream. Nếu là TLS, kiểm tra phiên bản và chứng chỉ. Báo cáo kết quả, khuyến nghị dùng TLS với HSTS, và xóa bản capture, vì nó chứa mật khẩu test.',
+    },
+    {
+      type: 'exercise',
+      title: 'Những máy nói nhiều nhất',
+      prompt: 'Mỗi gói là `(src, size)`. Trả về `n` địa chỉ nguồn đã gửi nhiều byte nhất, lớn nhất trước. Nếu hai nguồn gửi số byte bằng nhau, nguồn nào đứng trước theo thứ tự chữ cái thì đứng trước.',
+      hint: 'Cộng kích thước vào một dict, rồi sắp xếp với key `(-total, src)` và lấy `n` phần tử đầu.',
+    },
+    {
+      type: 'exercise',
+      title: 'Ai mở kết nối?',
+      prompt: 'Mỗi gói là `(src, flags)` với flags là số nguyên (SYN = 0x02, ACK = 0x10). Trả về các nguồn đã sắp xếp, không trùng lặp, đã gửi một gói có bật SYN và **không** bật ACK, nghĩa là chúng bắt đầu một kết nối.',
+      hint: '`flags & 0x02` khác 0 khi SYN được bật; `flags & 0x10 == 0` nghĩa là ACK không bật (đặt ngoặc quanh phép AND).',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Bản capture của bạn đầy traffic HTTPS tới một IP. Không có key, bạn vẫn biết được gì?', answer: 'Địa chỉ IP và port, khi nào và bao nhiêu dữ liệu được gửi, và thường cả tên server từ SNI trong TLS handshake. Không biết URL hay nội dung.' },
+        { question: 'Vì sao ip.addr == 10.0.0.5 không dùng được làm capture filter?', answer: 'Capture filter dùng cú pháp tcpdump (BPF), như host 10.0.0.5. ip.addr là cú pháp display filter, dùng sau khi capture.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_SECURITY_REVIEW_VI: LessonVi = {
+  title: 'Review thiết kế bảo mật',
+  summary:
+    'Phỏng vấn cho vị trí bảo mật và kỹ sư senior thường đưa bạn một thiết kế và hỏi “cái gì có thể hỏng?”. Học một cách trả lời lặp lại được: vẽ luồng dữ liệu, đánh dấu trust boundary, đi qua STRIDE, xếp hạng rủi ro và đề xuất cách sửa, dùng mọi thứ trong khóa học này.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Review thiết kế là gì',
+        'Một buổi [[security design review|review thiết kế bảo mật]] xem xét hệ thống trên giấy, trước hoặc trong khi xây dựng, vì một lỗi tìm thấy trong thiết kế tốn ít hơn rất nhiều để sửa so với một lỗi tìm thấy trên production. Đó chính là [[threat model]] ở đầu khóa học, áp dụng vào một thiết kế thật. Threat Modeling Manifesto tóm tắt nó bằng bốn câu hỏi: Chúng ta đang làm gì? Cái gì có thể hỏng? Chúng ta sẽ làm gì với nó? Chúng ta đã làm đủ tốt chưa?',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Bước 1: vẽ ra và đánh dấu ranh giới',
+        'Vẽ một [[data flow diagram]] đơn giản: người dùng, service, nơi lưu dữ liệu và các mũi tên giữa chúng. Rồi đánh dấu mọi [[trust boundary]], mỗi nơi dữ liệu đi từ phần ít đáng tin sang phần đáng tin hơn: internet tới API, API tới database, hệ thống của bạn tới bên thứ ba. Cũng ghi ra các tài sản (dữ liệu khách hàng, tiền, secret), người dùng và admin là ai, và mọi điểm vào. Phần lớn vấn đề nằm ở các ranh giới.',
+      ),
+    },
+    {
+      type: 'diagram',
+      caption: 'Một app chia sẻ file sẵn sàng để review. Mỗi mũi tên vượt qua một ranh giới (internet tới API, API tới storage, worker tới nhà cung cấp email) đều được hỏi các câu STRIDE.',
+      mermaid: `flowchart TD
+  A["Trình duyệt: không đáng tin"] -->|HTTPS| B["API sau một WAF"]
+  B --> C["Database: người dùng, link chia sẻ"]
+  B --> D["Object storage: file được tải lên"]
+  B --> E["Queue và worker: quét và tạo thumbnail"]
+  E --> F["Nhà cung cấp email: thông báo chia sẻ"]`,
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Bước 2: đi qua STRIDE ở mỗi ranh giới',
+        'Với mỗi thành phần và ranh giới, hỏi sáu câu [[stride|STRIDE]] và gọi tên biện pháp từ khóa học này. **Spoofing**: mọi bên gọi có được xác thực không (session, OAuth, MFA, mutual TLS)? **Tampering**: dữ liệu có bị sửa được không (chữ ký, HMAC, parameterized query)? **Repudiation**: có chứng minh được ai đã làm gì không (audit log)? **Information disclosure**: dữ liệu có được mã hóa và quyền truy cập có được kiểm tra ở mọi đối tượng không? **Denial of service**: có rate limit và quota không? **Elevation of privilege**: quyền có được kiểm tra trên server, với quyền tối thiểu không?',
+      ),
+    },
+    { type: 'code', caption: 'Một checklist STRIDE nhỏ dưới dạng dict: mỗi chữ cái ánh xạ tới các biện pháp bạn sẽ tìm.' },
+    {
+      type: 'text',
+      md: md(
+        '## Bước 3: xếp hạng rủi ro',
+        'Một buổi review gọi mọi thứ là critical thì không giúp được ai. Cho mỗi phát hiện một điểm [[risk|rủi ro]], ví dụ khả năng xảy ra × mức ảnh hưởng, mỗi thứ từ 1 đến 3, và sửa cái cao nhất trước. Với mỗi phát hiện, ghi cách sửa, người phụ trách và ngày. Có những rủi ro bên kinh doanh sẽ chấp nhận: cũng ghi lại, kèm lý do, để quyết định đó nhìn thấy được về sau.',
+      ),
+    },
+    { type: 'code', caption: 'Xếp hạng các phát hiện theo khả năng xảy ra × mức ảnh hưởng. sorted là ổn định (stable), nên hai phát hiện cùng điểm giữ nguyên thứ tự.' },
+    {
+      type: 'text',
+      md: md(
+        '## Bước 4: checklist để kết thúc, và cách trình bày',
+        'Trước khi kết thúc, kiểm tra các mảng từ khóa học này: đăng nhập và session, kiểm tra quyền ở mọi đối tượng ([[idor|IDOR]]), đầu vào và đầu ra ([[injection]], [[xss|XSS]], [[ssrf|SSRF]] khi server tải URL), secret, mã hóa khi truyền và khi lưu, log và cảnh báo, thư viện phụ thuộc, backup và khôi phục, và lạm dụng (bot, chi phí). Trong phỏng vấn, hãy hỏi hệ thống làm gì và điều gì quan trọng nhất, vẽ nó ra, đi qua từng ranh giới, rồi đưa ra ba rủi ro hàng đầu kèm cách sửa và đánh đổi của chúng.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: 'Công cụ: **Microsoft Threat Modeling Tool** và **OWASP Threat Dragon** vẽ sơ đồ và gợi ý các mối đe dọa STRIDE; **pytm** viết threat model bằng code Python, nên nó nằm cạnh code của hệ thống và thay đổi cùng nó. Các phương pháp khác: **PASTA** (dựa trên rủi ro, bảy giai đoạn), **LINDDUN** (mối đe dọa về quyền riêng tư) và **attack tree**. Các công ty lớn biến review thành một bước bắt buộc, như Security Development Lifecycle của Microsoft.',
+    },
+    {
+      type: 'callout',
+      md: '“Người dùng đặt ảnh đại diện bằng cách đưa một URL, và server tải nó về. Hãy review.” Rủi ro lớn là SSRF: server có thể bị lừa tải `http://169.254.169.254/` (metadata của cloud, chứa thông tin đăng nhập) hoặc các trang admin nội bộ. Chỉ cho phép https, phân giải tên rồi chặn các dải IP riêng và nội bộ, không đi theo redirect một cách mù quáng, giới hạn kích thước và thời gian, kiểm tra file có thật là ảnh, lưu vào một bucket riêng, phục vụ từ một domain riêng, và rate limit tính năng này.',
+    },
+    {
+      type: 'exercise',
+      title: 'Biện pháp còn thiếu',
+      prompt: '`components` ánh xạ tên thành phần sang set các biện pháp nó có. Trả về một dict ánh xạ mọi thành phần còn thiếu ít nhất một biện pháp trong `required` sang danh sách đã sắp xếp các biện pháp còn thiếu. Bỏ qua các thành phần đã có đủ.',
+      hint: '`required - have` cho các biện pháp còn thiếu của một thành phần dưới dạng set.',
+    },
+    {
+      type: 'exercise',
+      title: 'Các rủi ro hàng đầu',
+      prompt: 'Mỗi rủi ro là `(name, likelihood, impact)`. Trả về tên của `n` rủi ro có `likelihood * impact` cao nhất. Khi điểm bằng nhau, sắp xếp các tên đó theo thứ tự chữ cái.',
+      hint: 'Sắp xếp với key `(-likelihood * impact, name)`, rồi cắt `[:n]`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Trong một thiết kế, bạn tìm vấn đề ở đâu trước, và vì sao?', answer: 'Ở các trust boundary, nơi dữ liệu đi từ phần ít đáng tin sang phần đáng tin hơn, vì đó là nơi phải có các bước kiểm tra như xác thực, kiểm tra đầu vào và phân quyền.' },
+        { question: 'Một buổi review tìm ra 20 vấn đề. Vì sao phải xếp hạng thay vì báo tất cả là critical?', answer: 'Nhóm không sửa được mọi thứ cùng lúc. Xếp hạng theo khả năng xảy ra và mức ảnh hưởng đảm bảo các vấn đề nguy hiểm nhất được sửa trước và các rủi ro được chấp nhận là một quyết định nhìn thấy được.' },
+      ],
+    },
+  ],
+}

@@ -1683,3 +1683,502 @@ export const CYBER_PASSWORD_ATTACKS_TEST_VI: TestVi = {
   },
   primers: {},
 }
+
+export const CYBER_HARDENING_TEST_VI: TestVi = {
+  choice: {
+    'harden-idea': {
+      question: 'Ý chính của việc hardening một server là gì?',
+      options: ['Bỏ những gì không cần và làm phần còn lại chặt chẽ hơn, để có ít bề mặt tấn công hơn', 'Cài thêm phần mềm để kẻ tấn công bối rối', 'Giấu địa chỉ IP của server', 'Mua một server nhanh hơn'],
+      explain: '[[hardening|Hardening]] thu nhỏ [[attack surface|bề mặt tấn công]].',
+    },
+    'harden-idea-b': {
+      options: ['PermitRootLogin', 'PasswordAuthentication', 'PermitRootLogin PasswordAuthentication', 'nothing'],
+      explain: 'Chỉ PermitRootLogin khác baseline; key không có trong baseline thì không được kiểm tra.',
+    },
+    'cis-benchmark': {
+      question: 'CIS Benchmark là gì?',
+      options: ['Một checklist miễn phí, chi tiết về các thiết lập an toàn cho một hệ điều hành hay sản phẩm', 'Một bài kiểm tra tốc độ server', 'Một danh sách các CVE đã bị khai thác', 'Một phần mềm diệt virus trả phí'],
+      explain: 'Một [[cis benchmark|CIS Benchmark]] cho bạn biết nên dùng thiết lập nào, để bạn không phải tự nghĩ ra.',
+    },
+    'cis-benchmark-b': {
+      question: 'OWASP Top 10:2025 xếp Security Misconfiguration ở vị trí thứ 2. Đâu là một ví dụ của nó?',
+      options: ['Một tài khoản admin mặc định vẫn để mật khẩu mặc định', 'Một lỗi trong thuật toán sắp xếp', 'Một câu truy vấn database chậm', 'Một người dùng chọn passphrase dài'],
+      explain: 'Tài khoản mặc định, tính năng bị để bật và trang lỗi hiện quá nhiều thông tin là các lỗi cấu hình điển hình.',
+    },
+    'cve-cvss': {
+      question: 'Một lỗi có mã CVE-2021-44228 và điểm CVSS 10. Hai thứ này cho bạn biết gì?',
+      options: ['CVE đặt tên cho lỗi; CVSS cho biết nó nghiêm trọng thế nào, trên thang 0 đến 10', 'CVE là bản vá; CVSS là ngày', 'CVE là mức nghiêm trọng; CVSS là nhà cung cấp', 'Cả hai là cùng một mã ở hai định dạng'],
+      explain: 'Mỗi lỗi đã biết có một mã [[cve|CVE]], và một điểm [[cvss|CVSS]] cho mức nghiêm trọng.',
+    },
+    'cve-cvss-b': {
+      options: ['Medium High Critical', 'Medium High High', 'Low High Critical', 'Medium Critical Critical'],
+      explain: '4.0–6.9 là Medium, 7.0–8.9 là High, từ 9.0 trở lên là Critical.',
+    },
+    'exploited-first': {
+      question: 'Bạn nên vá lỗi nào trước?',
+      options: ['CVSS 7.5, hướng ra internet, và kẻ tấn công đã đang khai thác nó', 'CVSS 9.8 trên một server test nội bộ, chưa có cách khai thác nào được biết', 'CVSS 5.0 trên một server nội bộ', 'CVSS 3.1 trên một laptop'],
+      explain: 'Đang bị khai thác và truy cập được thì quan trọng hơn một điểm cao hơn trên giấy.',
+    },
+    'exploited-first-b': {
+      question: 'Vì sao chỉ điểm CVSS là chưa đủ để quyết định vá gì trước?',
+      options: ['Nó đo một lỗi nghiêm trọng thế nào, không đo kẻ tấn công có đang dùng nó không hay bạn có bị phơi bày không', 'Nó luôn sai', 'Nó chỉ dành cho Windows', 'Nó thay đổi mỗi ngày'],
+      explain: 'Kiểm tra thêm việc bị khai thác (KEV, EPSS) và mức độ phơi bày.',
+    },
+    'inventory': {
+      question: 'Vì sao cần danh sách tài sản và SBOM cho việc vá lỗi?',
+      options: ['Bạn chỉ vá được thứ bạn biết mình đang chạy', 'Chúng làm bản vá cài nhanh hơn', 'Chúng thay thế được việc vá', 'Kiểm toán viên thích danh sách dài'],
+      explain: 'Khi có một CVE mới, câu hỏi đầu tiên là “chúng ta chạy cái này ở đâu?”.',
+    },
+    'inventory-b': {
+      question: 'Một CVE mới được công bố cho một thư viện. Câu hỏi đầu tiên cần trả lời là gì?',
+      options: ['Chúng ta chạy thư viện này ở đâu, và phiên bản nào?', 'Giá cổ phiếu của nhà cung cấp là bao nhiêu?', 'Ai đã tìm ra lỗi?', 'Mã CVE dài bao nhiêu?'],
+      explain: 'Danh sách tài sản và SBOM trả lời câu này trong vài phút thay vì vài ngày.',
+    },
+    'mitigate': {
+      question: 'Một lỗi critical đã công khai, nhưng chưa có bản vá. Bạn làm gì?',
+      options: ['Giảm rủi ro bằng cách khác: tắt tính năng đó hoặc chặn bằng luật firewall hay WAF', 'Chờ bản vá và không làm gì', 'Xóa server', 'Hạ điểm CVSS'],
+      explain: 'Biện pháp giảm thiểu giúp câu giờ cho tới khi [[patch|bản vá]] ra.',
+    },
+    'mitigate-b': {
+      options: ["['B', 'C', 'A']", "['A', 'B', 'C']", "['C', 'B', 'A']", "['B', 'A', 'C']"],
+      explain: 'B đang bị khai thác; C hướng ra internet; A không thuộc cả hai, dù điểm cao.',
+    },
+  },
+  code: {
+    'patch-queue': {
+      title: 'Hàng đợi vá lỗi',
+      prompt: 'Mỗi lỗ hổng là một dict có `"cve"`, `"cvss"`, `"exploited"` và `"internet"`. Trả về các mã CVE theo thứ tự vá: đang bị khai thác trước, rồi hướng ra internet, rồi CVSS cao hơn trước. Các phần tử bằng nhau giữ thứ tự ban đầu.',
+      hint: 'Dùng `sorted` với key là một tuple: `(not exploited, not internet, -cvss)`.',
+    },
+  },
+  explain: {
+    'patch-program': {
+      question: 'Bạn vào một công ty có 300 server và chưa có quy trình vá lỗi. Bạn xây dựng nó thế nào?',
+      points: [
+        'Lập danh sách server và phần mềm, kể cả SBOM cho các ứng dụng',
+        'Tạo mọi server từ một image đã hardening (CIS Benchmark) và kiểm tra drift',
+        'Ưu tiên theo việc đang bị khai thác ngoài thực tế và mức phơi bày ra internet, không chỉ theo CVSS',
+        'Thời hạn cho từng mức, cập nhật tự động khi an toàn, thử ở staging và triển khai theo từng đợt',
+        'Biện pháp giảm thiểu khi chưa có bản vá, và quét để xác nhận bản vá đã thật sự được cài',
+      ],
+      answer: 'Trước hết tôi cần biết chúng ta đang chạy gì, nên tôi lập danh sách server và phần mềm, có SBOM cho các ứng dụng. Server mới được tạo từ một image đã hardening theo CIS Benchmark, và chúng tôi quét để phát hiện drift. Khi có CVE, chúng tôi xếp hạng: đang bị khai thác ngoài thực tế và hướng ra internet trước, rồi theo CVSS, mỗi mức có một thời hạn, ví dụ một tuần cho critical. Cập nhật bảo mật được cài tự động ở nơi an toàn; phần còn lại đi qua staging và triển khai theo từng đợt, có đường lui. Nếu chưa có bản vá, chúng tôi giảm thiểu bằng thay đổi cấu hình hoặc luật WAF, và một lần quét sau đó xác nhận không còn gì bị lỗi.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_ZERO_TRUST_TEST_VI: TestVi = {
+  choice: {
+    'perimeter': {
+      question: 'Điểm yếu chính của mô hình lâu đài và hào nước là gì?',
+      options: ['Khi kẻ tấn công đã vào trong mạng, họ được tin và đi lại tự do', 'Firewall quá chậm', 'VPN không dùng được TLS', 'Nó cần quá nhiều mật khẩu'],
+      explain: 'Một laptop bị phishing bên trong lâu đài tới được mọi thứ.',
+    },
+    'perimeter-b': {
+      question: 'Trong vụ Target năm 2013, kẻ tấn công vào lần đầu bằng cách nào?',
+      options: ['Bằng thông tin đăng nhập đánh cắp từ một nhà cung cấp', 'Qua một server Redis public', 'Bằng cách phá AES', 'Qua một chiếc USB trong phòng CEO'],
+      explain: 'Thông tin đăng nhập của nhà cung cấp dẫn tới tận hệ thống thanh toán: lâu đài tin phần bên trong.',
+    },
+    'zt-principle': {
+      question: 'Câu nào đúng với zero trust?',
+      options: ['Không request nào được tin vì nơi nó đến; mọi request đều được kiểm tra', 'Mọi thứ trong mạng văn phòng đều được tin', 'Chỉ traffic từ internet mới được kiểm tra', 'Người dùng đăng nhập mỗi năm một lần'],
+      explain: '[[zero trust|Zero trust]]: không bao giờ tin, luôn kiểm tra.',
+    },
+    'zt-principle-b': {
+      options: ['deny', 'allow', 'True', 'None'],
+      explain: 'Bước kiểm tra thiết bị không đạt, nên request bị từ chối dù MFA đã đạt.',
+    },
+    'policy-signals': {
+      question: 'Trong một quyết định truy cập zero trust, điều nào sau đây KHÔNG được dùng làm lý do để tin một request?',
+      options: ['Request đến từ mạng văn phòng', 'Người dùng đã qua MFA', 'Thiết bị được quản lý và đã vá', 'Vai trò của người dùng được phép dùng app này'],
+      explain: 'NIST SP 800-207: không có niềm tin nào chỉ dựa vào vị trí mạng.',
+    },
+    'policy-signals-b': {
+      question: 'Theo NIST SP 800-207, policy enforcement point làm gì?',
+      options: ['Nó đứng trước tài nguyên và cho phép hoặc chặn request dựa trên quyết định', 'Nó lưu backup', 'Nó quét port', 'Nó mã hóa database'],
+      explain: 'Enforcement point (ví dụ một access proxy) hỏi decision point và áp dụng câu trả lời.',
+    },
+    'segmentation': {
+      question: 'Web server được gọi app server ở port 8443, và chỉ app server được tới database. Đây là gì?',
+      options: ['Phân vùng mạng (microsegmentation)', 'Cân bằng tải', 'Mã hóa khi lưu', 'Một CDN'],
+      explain: '[[microsegmentation|Microsegmentation]] chỉ cho phép những luồng cần thiết.',
+    },
+    'segmentation-b': {
+      options: ['True False', 'True True', 'False False', 'False True'],
+      explain: 'Chỉ đúng tuple có trong luật mới được phép; port 22 tới database không có trong danh sách.',
+    },
+    'lateral': {
+      question: 'Kẻ tấn công trên một web server cố gắng tới database và các server khác. Bước này gọi là gì?',
+      options: ['Lateral movement', 'Initial access', 'Phishing', 'Hardening'],
+      explain: '[[lateral movement|Lateral movement]] là thứ mà phân vùng làm cho khó khăn.',
+    },
+    'lateral-b': {
+      options: ["['app', 'db', 'web']", "['app', 'web']", "['web']", "['app', 'cache', 'db', 'web']"],
+      explain: 'Từ web bạn tới app, và từ app bạn tới db; link duy nhất liên quan tới cache đi từ cache sang db, nên cache không bao giờ được tới.',
+    },
+    'zt-rollout': {
+      question: 'Bước đầu tiên hợp lý để tiến tới zero trust là gì?',
+      options: ['Đặt mọi app sau single sign-on với MFA mạnh', 'Tắt firewall', 'Mua một sản phẩm làm được mọi thứ', 'Cho mọi người quyền admin'],
+      explain: 'Danh tính mạnh đi trước; mọi thứ khác xây trên nó.',
+    },
+    'zt-rollout-b': {
+      question: 'Một service mesh như Istio dùng để làm gì trong thiết kế zero trust?',
+      options: ['Thêm mutual TLS để các service chứng minh danh tính với nhau', 'Lưu mật khẩu', 'Thay MFA cho người dùng', 'Quét internet'],
+      explain: 'Danh tính giữa các service, cộng với chính sách ai được gọi ai.',
+    },
+  },
+  code: {
+    'blocked-flows': {
+      title: 'Các luồng bị chặn',
+      prompt: '`rules` là một set các tuple `(src, dst, port)` được phép. Trả về các luồng trong danh sách `flows` **không** được phép, theo thứ tự ban đầu.',
+      hint: 'Một luồng được phép khi tuple đó `in rules`.',
+    },
+  },
+  explain: {
+    'remote-access-design': {
+      question: 'Thiết kế cách truy cập app nội bộ cho nhân viên làm từ xa mà không dùng VPN cổ điển.',
+      points: [
+        'Single sign-on với MFA chống phishing cho mọi người dùng',
+        'Thiết bị được quản lý, với tình trạng thiết bị được kiểm tra trong mọi quyết định',
+        'Một identity-aware proxy trước mỗi app, kiểm tra người dùng, thiết bị và vai trò ở từng request',
+        'Phân vùng server để các app không tự do gọi nhau; quyền tối thiểu',
+        'Ghi log mọi quyết định cho phép và từ chối, và cho admin quyền ngắn hạn qua một điểm vào duy nhất có audit',
+      ],
+      answer: 'Mọi người đăng nhập qua single sign-on với MFA chống phishing như passkey. Laptop công ty được quản lý, nên chúng tôi biết chúng đã được vá và mã hóa chưa, và tình trạng đó là một phần của mọi quyết định. Mỗi app nội bộ đứng sau một identity-aware proxy kiểm tra người dùng, thiết bị và vai trò ở mọi request và chỉ cho vào đúng app đó, không phải vào cả mạng. Phía sau proxy, các server được phân vùng, nên một app bị chiếm không tới được các app khác. Mọi quyết định cho phép và từ chối đi vào SIEM, và admin có quyền ngắn hạn qua một điểm vào duy nhất có audit thay vì quyền VPN thường trực.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_BACKUPS_TEST_VI: TestVi = {
+  choice: {
+    'ransomware-backups': {
+      question: 'Vì sao các nhóm ransomware hiện đại tìm backup trước khi mã hóa?',
+      options: ['Nếu backup không còn, nạn nhân không khôi phục được và dễ trả tiền hơn', 'Backup mã hóa nhanh hơn', 'Backup chứa khóa mã hóa', 'Backup luôn không được mã hóa'],
+      explain: 'Xóa backup trước sẽ lấy mất lối thoát của nạn nhân.',
+    },
+    'ransomware-backups-b': {
+      question: 'Backup chủ yếu bảo vệ phần nào của bộ ba CIA?',
+      options: ['Availability', 'Confidentiality', 'Chỉ Integrity', 'Không phần nào'],
+      explain: 'Backup đưa hệ thống và dữ liệu trở lại sau thiệt hại.',
+    },
+    'rule-321': {
+      question: 'Quy tắc 3-2-1 yêu cầu gì?',
+      options: ['3 bản sao, trên 2 loại lưu trữ khác nhau, với 1 bản ở nơi khác', '3 lần backup mỗi ngày, giữ 2 tuần, ở 1 nơi', '3 admin, 2 mật khẩu, 1 server', '3 lần khôi phục thử mỗi năm'],
+      explain: '[[3-2-1 rule|Quy tắc 3-2-1]].',
+    },
+    'rule-321-b': {
+      options: ['False', 'True', '2', '3'],
+      explain: 'Có 3 bản sao và 2 loại lưu trữ, nhưng không bản nào ở nơi khác.',
+    },
+    'rpo-rto': {
+      question: 'Backup chạy mỗi 4 giờ, và hệ thống phải chạy lại trong vòng 2 giờ. RPO và RTO ở đây là bao nhiêu?',
+      options: ['RPO tới 4 giờ, RTO 2 giờ', 'RPO 2 giờ, RTO 4 giờ', 'Cả hai đều 4 giờ', 'Cả hai đều 2 giờ'],
+      explain: '[[rpo|RPO]] là lượng dữ liệu bạn được phép mất; [[rto|RTO]] là bạn được phép ngừng bao lâu.',
+    },
+    'rpo-rto-b': {
+      options: ['3:00:00', '6:00:00', '9:00:00', '15:00:00'],
+      explain: 'Bản backup cuối trước 15:00 là 12:00, nên mất 3 giờ công việc.',
+    },
+    'replication': {
+      question: 'Vì sao một replica trực tiếp ở region khác không phải là backup?',
+      options: ['Lệnh xóa và dữ liệu bị mã hóa được chép sang replica trong vài giây', 'Replica quá đắt', 'Replica không đọc được', 'Replica dùng một database engine khác'],
+      explain: 'Backup phải giữ các phiên bản cũ mà thiệt hại về sau không chạm tới được.',
+    },
+    'replication-b': {
+      question: 'Khôi phục database tới một thời điểm (point-in-time recovery) cho bạn điều gì mà replication không cho?',
+      options: ['Dữ liệu như ở một thời điểm bạn chọn trước khi có thiệt hại', 'Một database chính nhanh hơn', 'Ít server hơn', 'Tự động vá lỗi'],
+      explain: 'Bạn có thể quay về ngay trước lệnh xóa sai hoặc lần mã hóa.',
+    },
+    'immutable': {
+      question: 'Điều gì làm immutable backup hữu ích trước ransomware?',
+      options: ['Nó không thể bị sửa hay xóa cho tới hết thời gian lưu giữ, kể cả bởi admin', 'Nó được nén', 'Nó được lưu trên SSD', 'Nó khôi phục nhanh hơn'],
+      explain: 'Một [[immutable backup]] sống sót qua một mật khẩu admin bị đánh cắp.',
+    },
+    'immutable-b': {
+      question: 'Ở compliance mode của Amazon S3 Object Lock, ai có thể xóa một đối tượng bị khóa trước khi hết thời gian lưu giữ?',
+      options: ['Không ai cả, kể cả root user của tài khoản', 'Chỉ root user', 'Bất kỳ admin nào có MFA', 'Người đã tải nó lên'],
+      explain: 'Đó là điều giúp nó sống sót khi thông tin đăng nhập bị đánh cắp.',
+    },
+    'restore-test': {
+      question: 'Vì sao phải diễn tập khôi phục?',
+      options: ['Để chứng minh backup chạy được và đo thời gian khôi phục thật so với RTO', 'Để làm backup nhỏ hơn', 'Vì nếu không backup sẽ hết hạn', 'Để xóa backup cũ'],
+      explain: 'Một bản backup chưa thử chỉ là một hy vọng.',
+    },
+    'restore-test-b': {
+      options: ['OK MISMATCH', 'OK OK', 'MISMATCH OK', 'MISMATCH MISMATCH'],
+      explain: 'Cặp đầu giống hệt nhau; cặp thứ hai khác một ký tự, nên hash của nó khác hoàn toàn.',
+    },
+  },
+  code: {
+    'backup-gaps': {
+      title: 'Khoảng trống giữa các lần backup',
+      prompt: '`hours` là danh sách đã sắp xếp các thời điểm (tính bằng giờ) mà backup đã chạy. Trả về danh sách các cặp `(start, end)` cho mọi khoảng giữa hai lần backup dài hơn `rpo` giờ.',
+      hint: 'So mỗi phần tử với phần tử kế tiếp: `zip(hours, hours[1:])` cho các cặp.',
+    },
+  },
+  explain: {
+    'backup-redesign': {
+      question: 'Ransomware mã hóa các file server, và kẻ tấn công xóa các bản backup bằng một tài khoản domain admin. Bạn sẽ thiết kế lại backup thế nào?',
+      points: [
+        'Theo 3-2-1 và thêm một bản immutable hoặc offline (3-2-1-1-0)',
+        'Một tài khoản backup và admin riêng có MFA, không liên kết với domain',
+        'Giữ các điểm khôi phục đủ lâu để quay về trước khi kẻ tấn công ẩn nấp xuất hiện',
+        'RPO và RTO đặt cho từng hệ thống cùng bên kinh doanh',
+        'Diễn tập khôi phục định kỳ để đo thời gian khôi phục và kiểm tra dữ liệu',
+      ],
+      answer: 'Tôi sẽ theo 3-2-1-1-0: ba bản sao trên hai loại lưu trữ, một bản ở nơi khác, một bản immutable bằng thứ như S3 Object Lock ở compliance mode hoặc offline, và không lỗi nào khi khôi phục thử. Hệ thống backup nằm trong một tài khoản riêng với admin riêng và MFA, nên một domain admin bị đánh cắp không chạm tới được. Chúng tôi giữ các điểm khôi phục hàng tuần, vì kẻ tấn công thường ẩn nấp trước khi mã hóa và chúng tôi phải khôi phục từ trước khi họ vào. Cùng bên kinh doanh, chúng tôi đặt RPO và RTO cho từng hệ thống, điều này quyết định tần suất backup, và chúng tôi diễn tập khôi phục để đo thời gian thật và kiểm tra dữ liệu khôi phục bằng hash.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_PORT_SCANNING_TEST_VI: TestVi = {
+  choice: {
+    'scan-permission': {
+      question: 'Khi nào thì quét một server bằng nmap là ổn?',
+      options: ['Khi nó là của bạn, hoặc bạn có giấy phép bằng văn bản và nó nằm trong scope', 'Bất cứ khi nào server ở trên internet', 'Khi bạn chỉ quét vài port', 'Vào ban đêm, khi không ai để ý'],
+      explain: 'Chỉ quét những gì bạn sở hữu hoặc được phép kiểm thử, như scanme.nmap.org.',
+    },
+    'scan-permission-b': {
+      question: 'Dự án Nmap cho phép mọi người quét host nào để luyện tập?',
+      options: ['scanme.nmap.org', 'www.google.com', 'Bất kỳ trang .gov nào', 'Router của hàng xóm'],
+      explain: 'Luyện ở đó, trên máy của chính bạn, hoặc trong lab.',
+    },
+    'port-states': {
+      question: 'Nmap hiện một port là closed. Điều đó nghĩa là gì?',
+      options: ['Host có trả lời, nhưng không có chương trình nào lắng nghe ở port đó', 'Một firewall đã bỏ các gói tin', 'Có chương trình nhận kết nối', 'Host đang offline'],
+      explain: 'closed = tới được, không có gì lắng nghe. filtered = không có trả lời.',
+    },
+    'port-states-b': {
+      question: 'Nmap hiện một port là filtered. Điều đó thường nghĩa là gì?',
+      options: ['Không có trả lời nào quay về, thường vì một firewall bỏ các gói tin', 'Có chương trình đang lắng nghe', 'Host trả lời rằng không có gì lắng nghe', 'Số port không hợp lệ'],
+      explain: 'filtered: nmap không biết có gì lắng nghe ở đó không.',
+    },
+    'syn-scan': {
+      question: 'Trong một SYN scan, máy đích trả lời SYN bằng SYN-ACK. Nmap làm gì và báo gì?',
+      options: ['Báo open và gửi RST thay vì hoàn tất handshake', 'Báo closed và gửi ACK', 'Báo filtered và thử lại', 'Mở một kết nối đầy đủ và gửi dữ liệu'],
+      explain: 'Một [[syn scan|SYN scan]] không bao giờ hoàn tất handshake.',
+    },
+    'syn-scan-b': {
+      options: ['open closed filtered', 'open filtered filtered', 'closed closed filtered', 'open closed closed'],
+      explain: 'SYN-ACK là open, RST là closed, không trả lời là filtered.',
+    },
+    'nmap-flags': {
+      question: 'Tùy chọn nmap nào hỏi mỗi port đang mở xem nó chạy chương trình và phiên bản nào?',
+      options: ['-sV', '-p-', '-sU', '-oX'],
+      explain: '-p- quét mọi port, -sU quét UDP, -oX lưu XML.',
+    },
+    'nmap-flags-b': {
+      options: ["['22/tcp', '443/tcp']", "['22/tcp', '25/tcp', '443/tcp']", "['443/tcp']", "['25/tcp']"],
+      explain: 'Chỉ giữ các dòng có trạng thái open; 25/tcp là closed.',
+    },
+    'defender-scan': {
+      question: 'Vì sao các công ty tự quét các địa chỉ IP public của mình từ bên ngoài?',
+      options: ['Để tìm các dịch vụ bị bỏ quên hay cấu hình sai trước kẻ tấn công', 'Để làm server nhanh hơn', 'Vì nó thay thế được việc vá lỗi', 'Để giấu các port'],
+      explain: 'Kẻ tấn công và các trang như Shodan đã quét mọi thứ rồi.',
+    },
+    'defender-scan-b': {
+      options: ['[3389, 6379]', '[22, 443]', '[6379, 3389]', '[22, 443, 3389, 6379]'],
+      explain: 'Phép hiệu set giữ lại các port bất ngờ, và sorted xếp chúng theo thứ tự.',
+    },
+    'service-ports': {
+      question: 'Một lần quét server public cho thấy 6379/tcp open. Dịch vụ nào có lẽ đang bị phơi bày?',
+      options: ['Redis', 'SSH', 'HTTPS', 'DNS'],
+      explain: '22 SSH, 53 DNS, 443 HTTPS, 6379 Redis, 3389 remote desktop.',
+    },
+    'service-ports-b': {
+      question: 'Port nào được remote desktop của Windows dùng, một mục tiêu phổ biến khi để mở ra internet?',
+      options: ['3389', '22', '53', '5432'],
+      explain: '22 SSH, 53 DNS, 5432 PostgreSQL.',
+    },
+  },
+  code: {
+    'open-services': {
+      title: 'Các dịch vụ đang mở từ output của nmap',
+      prompt: '`lines` là các dòng của bảng port nmap như `"22/tcp   open     ssh"` (không có dòng tiêu đề). Trả về một dict ánh xạ số port dạng `int` sang tên dịch vụ, chỉ cho các port đang mở.',
+      hint: '`line.split()` cho ba phần; `port.split("/")[0]` cho số port dạng chuỗi.',
+    },
+  },
+  explain: {
+    'exposure-monitoring': {
+      question: 'Bạn theo dõi thế nào những gì công ty mình để lộ ra internet?',
+      points: [
+        'Một danh sách các dải IP public và domain, và các port mỗi cái được phép mở',
+        'Quét từ bên ngoài theo lịch, có cho phép và scope bằng văn bản',
+        'So kết quả với danh sách mong đợi và cảnh báo khi có gì mới',
+        'Xử lý phát hiện nhanh: chặn trước, rồi tìm nguyên nhân (luật, drift) và kiểm tra log',
+        'Xem lại cả luật firewall và security group, vì một lần quét chỉ cho thấy một thời điểm',
+      ],
+      answer: 'Tôi bắt đầu bằng danh sách các dải IP public và domain của chúng tôi, và với mỗi cái là các port lẽ ra được mở, ví dụ 443 trên các load balancer và không gì khác. Một lần quét theo lịch từ bên ngoài, trong scope đã thống nhất, so những gì thật sự đang mở với danh sách đó, và bất cứ gì mới sẽ tạo cảnh báo. Một điều bất ngờ như Redis ở 6379 được chặn trước, rồi chúng tôi kiểm tra log xem có truy cập không và tìm vì sao nó bị mở, như một luật sai hay drift khỏi infrastructure code. Vì một lần quét chỉ cho thấy một thời điểm, chúng tôi cũng xem lại các luật security group và firewall để tìm thứ gì mở ra toàn bộ internet.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_PACKET_CAPTURE_TEST_VI: TestVi = {
+  choice: {
+    'pcap-safety': {
+      question: 'Vì sao phải xử lý các bản packet capture cẩn thận?',
+      options: ['Chúng có thể chứa mật khẩu, cookie và dữ liệu cá nhân', 'Chúng làm hỏng card mạng', 'Chúng luôn được mã hóa', 'Chúng làm chậm mọi server trên internet'],
+      explain: 'Chỉ capture khi được phép, lưu an toàn, xóa khi xong.',
+    },
+    'pcap-safety-b': {
+      question: 'Công cụ dòng lệnh nào capture gói tin trên server và lưu vào file pcap?',
+      options: ['tcpdump', 'nmap', 'pip', 'ssh-keygen'],
+      explain: 'tcpdump -w out.pcap; rồi mở file bằng Wireshark.',
+    },
+    'filter-types': {
+      question: 'Capture filter và display filter khác nhau thế nào?',
+      options: ['Capture filter quyết định cái gì được lưu (cú pháp BPF); display filter ẩn gói tin sau khi capture (cú pháp Wireshark)', 'Chúng là một thứ', 'Display filter xóa gói tin khỏi file', 'Capture filter chỉ chạy trên Windows'],
+      explain: '`host 10.0.0.5` là capture filter; `ip.addr == 10.0.0.5` là [[display filter]].',
+    },
+    'filter-types-b': {
+      question: 'Đâu là một display filter của Wireshark?',
+      options: ['tcp.port == 443', 'host 10.0.0.5 and port 443', 'port 53', 'dst net 192.168.0.0/24'],
+      explain: 'Ba cái còn lại là capture filter theo cú pháp tcpdump (BPF).',
+    },
+    'flag-bits': {
+      question: 'Một gói có bật cả SYN và ACK. Nó nằm ở đâu trong một kết nối TCP?',
+      options: ['Gói thứ hai của handshake: server chấp nhận kết nối', 'Gói đầu tiên: client bắt đầu kết nối', 'Cuối kết nối', 'Một kết nối bị từ chối'],
+      explain: 'SYN, rồi SYN-ACK, rồi ACK.',
+    },
+    'flag-bits-b': {
+      options: ["['SYN', 'ACK']", "['SYN']", "['ACK']", "['RST', 'ACK']"],
+      explain: '0x12 = 0x10 + 0x02, nên ACK và SYN được bật.',
+    },
+    'tls-visibility': {
+      question: 'Không có session key, bạn vẫn thấy được gì trong traffic TLS?',
+      options: ['Địa chỉ IP, port, thời điểm, kích thước và thường cả tên server (SNI)', 'URL đầy đủ và các trường form', 'Mật khẩu', 'Không gì cả'],
+      explain: '[[tls|TLS]] che nội dung, không che metadata.',
+    },
+    'tls-visibility-b': {
+      question: 'Làm sao để đọc traffic TLS của trình duyệt của chính bạn trong Wireshark?',
+      options: ['Cho trình duyệt ghi session key vào file SSLKEYLOGFILE và đưa file đó cho Wireshark', 'Tắt TLS trên mọi website', 'Dùng capture filter', 'Wireshark tự giải mã mọi TLS'],
+      explain: 'Có key, Wireshark giải mã được traffic của phiên đó.',
+    },
+    'cleartext': {
+      question: 'Một bản capture HTTP thường cho thấy Authorization: Basic YWRtaW46czNjcmV0. Mật khẩu này an toàn tới đâu?',
+      options: ['Không an toàn: Base64 chỉ là encoding, nên ai có bản capture đều giải mã được', 'An toàn: nó đã được mã hóa', 'An toàn: nó là một hash', 'An toàn: chỉ server mới đọc được Base64'],
+      explain: 'Xác thực Basic cần có TLS bao quanh.',
+    },
+    'cleartext-b': {
+      options: ['bob:pass', 'Ym9iOnBhc3M=', "b'bob:pass'", 'bob'],
+      explain: 'Giải mã Base64 cho ra tên người dùng và mật khẩu; decode() biến bytes thành chuỗi.',
+    },
+    'triage': {
+      question: 'Bạn mở một bản capture lớn và không biết bắt đầu từ đâu. Bước đầu tiên tốt là gì?',
+      options: ['Xem Statistics → Conversations để thấy các máy nào trao đổi nhiều dữ liệu nhất', 'Đọc từng gói từ gói đầu tiên', 'Xóa một nửa số gói', 'Tắt display filter mãi mãi'],
+      explain: 'Bắt đầu rộng, rồi thu hẹp bằng filter.',
+    },
+    'triage-b': {
+      options: ["['10.0.0.9', '10.0.0.5']", "['10.0.0.5', '10.0.0.9']", "['10.0.0.9']", "['10.0.0.5']"],
+      explain: '10.0.0.9 gửi 5000 byte, 10.0.0.5 gửi 3000.',
+    },
+  },
+  code: {
+    'long-dns-names': {
+      title: 'Tên DNS đáng ngờ',
+      prompt: 'Cho một danh sách tên truy vấn DNS, trả về các tên không trùng lặp có **nhãn đầu tiên** (phần trước dấu chấm đầu tiên) dài hơn `limit` ký tự, đã sắp xếp. Nhãn rất dài trông ngẫu nhiên có thể nghĩa là dữ liệu bị giấu trong DNS.',
+      hint: '`name.split(".")[0]` cho nhãn đầu tiên; gom các tên khớp vào một set, rồi sắp xếp.',
+    },
+  },
+  explain: {
+    'investigate-host': {
+      question: 'Một cảnh báo nói một laptop có thể bị nhiễm. Bạn dùng traffic mạng để điều tra thế nào?',
+      points: [
+        'Làm việc khi được phép, và chỉ capture hoặc lấy flow log cho máy đó',
+        'Bắt đầu với conversation và top talker: nó nói chuyện với ai và bao nhiêu',
+        'Tìm beacon đều đặn tới cùng một máy, các lượt upload lớn và tên DNS lạ',
+        'Nhớ những gì TLS che; dùng SNI, IP, thời điểm và kích thước, và đối chiếu với threat intelligence',
+        'Giữ bản capture an toàn làm bằng chứng và đưa phát hiện vào bước ngăn chặn',
+      ],
+      answer: 'Khi người phụ trách sự cố đồng ý, tôi sẽ capture traffic từ laptop đó, hoặc lấy flow log của nó nếu không capture đầy đủ được. Tôi bắt đầu rộng: nó nói chuyện với những máy nào và bao nhiêu dữ liệu đi đâu. Rồi tôi tìm các mẫu từ bài malware, như kết nối tới cùng một máy vào những thời điểm đều đặn, một lượt upload lớn tới IP lạ, hoặc tên DNS dài ngẫu nhiên. Phần lớn traffic là TLS, nên tôi làm việc với metadata: tên server từ SNI, IP, thời điểm và kích thước, và đối chiếu chúng với threat intelligence. Bản capture được giữ an toàn làm bằng chứng, và bất cứ gì tôi tìm được, như địa chỉ command and control, được đưa vào việc chặn và ngăn chặn.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_SECURITY_REVIEW_TEST_VI: TestVi = {
+  choice: {
+    'review-why': {
+      question: 'Vì sao nên review bảo mật ở giai đoạn thiết kế?',
+      options: ['Một lỗi tìm thấy trong thiết kế tốn ít hơn rất nhiều để sửa so với lỗi tìm thấy trên production', 'Vì code không thể có lỗi', 'Vì không được phép kiểm thử', 'Để khỏi phải viết tài liệu'],
+      explain: 'Một buổi [[security design review|review thiết kế bảo mật]] đưa bảo mật lên sớm hơn.',
+    },
+    'review-why-b': {
+      question: 'Threat Modeling Manifesto dùng bốn câu hỏi nào?',
+      options: ['Chúng ta đang làm gì? Cái gì có thể hỏng? Chúng ta sẽ làm gì với nó? Chúng ta đã làm đủ tốt chưa?', 'Ai, cái gì, ở đâu, khi nào?', 'Nhanh thế nào, lớn thế nào, rẻ thế nào, sớm thế nào?', 'Lập kế hoạch, làm, kiểm tra, hành động?'],
+      explain: 'Cùng bốn câu hỏi đó phù hợp với mọi buổi review thiết kế.',
+    },
+    'trust-boundaries': {
+      question: 'Bạn tìm vấn đề ở đâu trước trong một data flow diagram?',
+      options: ['Ở các trust boundary, nơi dữ liệu đi từ phần ít đáng tin sang phần đáng tin hơn', 'Ở màu của các hộp', 'Chỉ ở database', 'Ở mũi tên dài nhất'],
+      explain: 'Một [[trust boundary]] là nơi phải có các bước kiểm tra.',
+    },
+    'trust-boundaries-b': {
+      options: ["[('browser', 'api'), ('api', 'db')]", "[('db', 'api')]", "[('browser', 'api')]", "[('browser', 'api'), ('api', 'db'), ('db', 'api')]"],
+      explain: 'Chỉ giữ các luồng đi từ mức tin cậy thấp hơn sang cao hơn.',
+    },
+    'stride-walk': {
+      question: 'Trong STRIDE, biện pháp nào chủ yếu trả lời cho Repudiation?',
+      options: ['Audit log mà người dùng không sửa được', 'Rate limit', 'Mã hóa khi lưu', 'Kiểm tra đầu vào'],
+      explain: 'Repudiation là chuyện chứng minh ai đã làm gì.',
+    },
+    'stride-walk-b': {
+      question: 'Người dùng gọi được một endpoint admin vì việc kiểm tra chỉ diễn ra ở frontend. Đó là chữ cái STRIDE nào?',
+      options: ['E: Elevation of privilege', 'S: Spoofing', 'R: Repudiation', 'D: Denial of service'],
+      explain: 'Quyền phải được kiểm tra trên server.',
+    },
+    'risk-ranking': {
+      question: 'Hai phát hiện: A có khả năng xảy ra 3 và ảnh hưởng 2; B có khả năng xảy ra 1 và ảnh hưởng 3. Cái nào trước?',
+      options: ['A, với điểm 6 so với 3', 'B, vì ảnh hưởng quan trọng nhất', 'Cả hai bằng nhau', 'Không cái nào, báo cáo chung'],
+      explain: 'Khả năng xảy ra × mức ảnh hưởng xếp hạng [[risk|rủi ro]].',
+    },
+    'risk-ranking-b': {
+      options: ['9 6 6 3', '3 6 6 9', '9 6 3', '6 6 9 3'],
+      explain: 'Các điểm là 6, 6, 9 và 3, xếp từ cao xuống thấp.',
+    },
+    'review-checklist': {
+      question: 'Một thiết kế cho server tải file từ bất kỳ URL nào người dùng đưa. Bạn nêu rủi ro nào trước?',
+      options: ['SSRF: server có thể bị lừa gọi các địa chỉ nội bộ như metadata của cloud', 'XSS ở nút tải về', 'Hash mật khẩu yếu', 'Thiếu CDN'],
+      explain: '[[ssrf|SSRF]]: chỉ cho phép https và chặn các dải IP nội bộ.',
+    },
+    'review-checklist-b': {
+      question: 'Khi review một tính năng tải URL, bạn đặc biệt muốn server từ chối địa chỉ IP nào?',
+      options: ['169.254.169.254, dịch vụ metadata của cloud', '8.8.8.8', '1.1.1.1', 'Bất kỳ IP nào có số 4'],
+      explain: 'Metadata của cloud có thể trao thông tin đăng nhập cho một lỗi SSRF.',
+    },
+    'present': {
+      question: 'Trong một buổi review lúc phỏng vấn, bạn nên làm gì trước khi gọi tên các mối đe dọa?',
+      options: ['Hỏi hệ thống làm gì và điều gì quan trọng nhất, rồi vẽ nó ra', 'Liệt kê cùng lúc mọi mục OWASP Top 10', 'Nói thiết kế này không an toàn', 'Bắt đầu viết code'],
+      explain: 'Làm rõ, vẽ, đi qua các ranh giới, rồi xếp hạng.',
+    },
+    'present-b': {
+      question: 'Công cụ nào viết threat model bằng code Python, để nó nằm cạnh code của hệ thống?',
+      options: ['pytm', 'nmap', 'Wireshark', 'pip-audit'],
+      explain: 'OWASP Threat Dragon và Microsoft Threat Modeling Tool thì dựa trên sơ đồ.',
+    },
+  },
+  code: {
+    'boundary-flows': {
+      title: 'Các luồng vượt ranh giới',
+      prompt: '`trust` ánh xạ mỗi thành phần sang một mức tin cậy (cao hơn nghĩa là đáng tin hơn). `flows` là danh sách các cặp `(src, dst)`. Trả về các luồng đi từ mức tin cậy **thấp hơn** sang **cao hơn**, theo thứ tự ban đầu. Đây là các luồng cần review trước.',
+      hint: 'So `trust[src] < trust[dst]` cho mỗi cặp.',
+    },
+  },
+  explain: {
+    'review-reset': {
+      question: 'Review thiết kế của tính năng “quên mật khẩu”: người dùng nhập email, nhận một link, và đặt mật khẩu mới.',
+      points: [
+        'Cùng một câu trả lời dù email có tồn tại hay không, và rate limit theo email và theo IP',
+        'Một token dài ngẫu nhiên, lưu dạng hash, dùng một lần và có hạn ngắn',
+        'Chỉ gửi link tới email đã đăng ký, dưới dạng link HTTPS',
+        'Sau khi đặt lại, kết thúc các session khác, báo cho người dùng, và giữ MFA',
+        'Ghi log mọi yêu cầu đặt lại và lần dùng để phát hiện lạm dụng',
+      ],
+      answer: 'Tôi sẽ vẽ ra trước: trình duyệt, API, database chứa reset token, và nhà cung cấp email, với ranh giới ở API. Để tránh lộ danh sách tài khoản, trang hiện cùng một thông báo dù email có tồn tại hay không, và các yêu cầu được rate limit theo email và theo IP. Token dài và ngẫu nhiên từ một bộ sinh an toàn, chỉ lưu dạng hash, dùng được một lần và trong thời gian ngắn như 30 phút. Link dùng HTTPS và chỉ gửi tới địa chỉ đã đăng ký. Sau khi đặt lại, chúng tôi kết thúc các session khác, gửi email báo người dùng rằng mật khẩu đã đổi, và vẫn hỏi MFA nếu nó đang bật. Mọi yêu cầu và lần đặt lại đều được ghi log để chúng tôi phát hiện lạm dụng.',
+    },
+  },
+  primers: {},
+}
