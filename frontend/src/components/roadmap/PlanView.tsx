@@ -29,6 +29,8 @@ interface PlanViewProps {
   passed: Set<string>
   savedCode: Map<string, string>
   onOpenLesson: (lessonId: string) => void
+  // One course as a roadmap (topics only); missing = every course as one map.
+  courseId?: string
   // Everything to learn by topic, or progress week by week.
   mode: 'topics' | 'schedule'
 }
@@ -42,7 +44,7 @@ function SectionLabel({ eyebrow, title }: { eyebrow: string; title: string }) {
   )
 }
 
-export function PlanView({ doneIds, today, onToggle, onOpenDay, currentDay, sessions, passed, savedCode, onOpenLesson, mode }: PlanViewProps) {
+export function PlanView({ doneIds, today, onToggle, onOpenDay, currentDay, sessions, passed, savedCode, onOpenLesson, mode, courseId }: PlanViewProps) {
   const weekStart = format(startOfWeek(parseISO(today), { weekStartsOn: 1 }), 'yyyy-MM-dd')
   const totalMinutes = sessions.reduce((sum, s) => sum + s.minutes, 0)
   const weekMinutes = sessions.filter((s) => s.day >= weekStart && s.day <= today).reduce((sum, s) => sum + s.minutes, 0)
@@ -55,7 +57,7 @@ export function PlanView({ doneIds, today, onToggle, onOpenDay, currentDay, sess
   return (
     <div>
       {mode === 'topics' ? (
-        <CourseView currentDay={currentDay} passed={passed} savedCode={savedCode} onOpenLesson={onOpenLesson} onOpenDay={onOpenDay} />
+        <CourseView courseId={courseId} currentDay={currentDay} passed={passed} savedCode={savedCode} onOpenLesson={onOpenLesson} onOpenDay={onOpenDay} />
       ) : (
         <>
           <motion.section {...reveal} className="mb-10 grid grid-cols-3 divide-x divide-border rounded-2xl border border-border">

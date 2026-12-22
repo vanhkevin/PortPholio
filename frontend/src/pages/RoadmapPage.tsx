@@ -641,8 +641,9 @@ export default function RoadmapPage() {
             onOpenLesson={(id, anchor) => openLessonById(id, anchor)}
             onChangeMode={(mode) => goTo({ courseMode: mode })}
             onStudy={studyCourse}
-            topics={
+            topics={(courseId) => (
               <PlanView
+                courseId={courseId ?? undefined}
                 doneIds={doneIds}
                 today={today}
                 onToggle={handleToggle}
@@ -654,7 +655,7 @@ export default function RoadmapPage() {
                 onOpenLesson={(id) => openLessonById(id)}
                 mode="topics"
               />
-            }
+            )}
             schedule={
               <PlanView
                 doneIds={doneIds}

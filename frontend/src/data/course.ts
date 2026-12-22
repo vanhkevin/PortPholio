@@ -25,6 +25,8 @@ export interface CourseItem {
   category?: string
   // First scheduled day (yyyy-mm-dd), if the plan has one.
   date?: string
+  // The scheduled task that gave the date: it names the course and Day the item is in.
+  taskId?: string
 }
 
 export interface CourseModule {
@@ -40,21 +42,20 @@ export interface CourseTrack {
 }
 
 const ALL_TASKS: RoadmapTask[] = WEEKS.flatMap((w) => w.days.flatMap((d) => d.tasks))
-const dateOf = (task: RoadmapTask | undefined) => task?.id.slice(0, 10)
-
-function findDate(seed: CourseItemSeed): string | undefined {
+function findTask(seed: CourseItemSeed): RoadmapTask | undefined {
   const byLesson = seed.lessonId
     ? ALL_TASKS.find((t) => t.title.startsWith('Lesson:') && (t.lessonId === seed.lessonId || t.title === `Lesson: ${seed.title}`))
     : undefined
-  if (byLesson) return dateOf(byLesson)
-  if (seed.category) return dateOf(ALL_TASKS.find((t) => t.category === seed.category))
-  if (seed.match) return dateOf(ALL_TASKS.find((t) => t.title.includes(seed.match as string)))
+  if (byLesson) return byLesson
+  if (seed.category) return ALL_TASKS.find((t) => t.category === seed.category)
+  if (seed.match) return ALL_TASKS.find((t) => t.title.includes(seed.match as string))
   return undefined
 }
 
 const item = (seed: CourseItemSeed): CourseItem => {
   const lesson = seed.lessonId ? LESSON_BY_ID.get(seed.lessonId) : undefined
-  return { key: seed.lessonId ?? seed.match ?? seed.category ?? seed.title, title: lesson?.title ?? seed.title, lesson, category: seed.category, date: findDate(seed) }
+  const task = findTask(seed)
+  return { key: seed.lessonId ?? seed.match ?? seed.category ?? seed.title, title: lesson?.title ?? seed.title, lesson, category: seed.category, date: task?.id.slice(0, 10), taskId: task?.id }
 }
 const lesson = (lessonId: string, title: string, category?: string) => item({ lessonId, title, category })
 const topic = (title: string, find: Omit<CourseItemSeed, 'title'>) => item({ title, ...find })
@@ -239,6 +240,14 @@ export const COURSE: CourseTrack[] = [
     ],
   },
 ]
+
+// The parts of the course plan inside each Big Tech course ('mock' = the mock interviews).
+export const COURSE_PARTS: Record<string, string[]> = {
+  systems: ['networking', 'os', 'databases', 'sd'],
+  python: ['python'],
+  dsa: ['dsa', 'mock', 'career'],
+  ai: ['ai'],
+}
 
 export interface MockTestEntry {
   date: string

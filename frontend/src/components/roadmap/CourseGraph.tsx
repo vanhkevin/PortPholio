@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import { CalendarClock, Check, CircleCheck, CircleDot, Circle } from 'lucide-react'
+import { Check } from 'lucide-react'
+import { STATUS_CLASS, STATUS_ICON } from '@/components/roadmap/graphStatus'
 import { cn } from '@/lib/utils'
 import { tr } from '@/lib/i18n'
 
@@ -54,20 +55,6 @@ interface Edge {
   from: string
   to: string
 }
-
-const STATUS_ICON = {
-  done: <CircleCheck className="h-3.5 w-3.5 text-emerald-500" />,
-  started: <CircleDot className="h-3.5 w-3.5 text-violet-500" />,
-  new: <Circle className="h-3.5 w-3.5 text-muted-foreground/60" />,
-  planned: <CalendarClock className="h-3.5 w-3.5 text-muted-foreground/50" />,
-} satisfies Record<GraphStatus, ReactNode>
-
-const STATUS_CLASS = {
-  done: 'border-emerald-500/50 bg-emerald-500/[0.06]',
-  started: 'border-violet-500/50 bg-violet-500/[0.05]',
-  new: 'border-border bg-background',
-  planned: 'border-dashed border-border bg-background text-muted-foreground',
-} satisfies Record<GraphStatus, string>
 
 export function CourseGraph({ branches }: CourseGraphProps) {
   const [open, setOpen] = useState<OpenState>(savedOpen)

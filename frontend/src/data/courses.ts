@@ -12,7 +12,8 @@ export interface Course {
   icon: LucideIcon
 }
 
-const ORDER = ['python', 'dsa', 'systems', 'ai', 'security', 'goa', 'claude-code']
+// Pinned first: System Design and Cybersecurity (id 'cyber', not written yet).
+const ORDER = ['systems', 'cyber', 'python', 'dsa', 'ai', 'security', 'goa', 'claude-code']
 const ICONS: Record<string, LucideIcon> = { security: ShieldCheck, goa: Building2, 'claude-code': SquareTerminal }
 
 const rank = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length)

@@ -13,7 +13,7 @@ import { tr } from '@/lib/i18n'
 
 const MODES: Array<{ id: CourseMode; label: string }> = [
   { id: 'map', label: 'Days' },
-  { id: 'topics', label: 'Topics' },
+  { id: 'topics', label: 'Roadmap' },
   { id: 'schedule', label: 'Progress' },
   { id: 'weak', label: 'Weak spots' },
 ]
@@ -40,8 +40,8 @@ interface CoursesViewProps {
   // The saved answers have loaded.
   isAnswersReady: boolean
   onOpenLesson: (lessonId: string, anchor?: string) => void
-  // The whole Big Tech plan, shown in each of its four courses.
-  topics: ReactNode
+  // A course as a roadmap; null = every course as one map.
+  topics: (courseId: string | null) => ReactNode
   schedule: ReactNode
 }
 
@@ -61,8 +61,8 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
     const shown = open.id === activeId ? (open.days.find((d) => d.number === selectedDay) ?? current) : current
     const percent = getTrackPercent(open.id, doneIds)
     const isMain = isPlanTrack(open.id)
-    const page = isMain || mode === 'weak' ? mode : 'map'
-    const modes = isMain ? MODES : MODES.filter((m) => m.id === 'map' || m.id === 'weak')
+    const page = isMain || mode === 'weak' || mode === 'topics' ? mode : 'map'
+    const modes = isMain ? MODES : MODES.filter((m) => m.id !== 'schedule')
     const weak = weakByCourse.get(open.id) ?? []
     return (
       <div>
@@ -97,7 +97,7 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
           </span>
           <ArrowRight className="h-5 w-5 shrink-0" />
         </button>
-          <div role="tablist" aria-label={tr('Course pages')} className={cn('mt-6 grid gap-1 rounded-2xl bg-foreground/[0.05] p-1', isMain ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2')}>
+          <div role="tablist" aria-label={tr('Course pages')} className={cn('mt-6 grid gap-1 rounded-2xl bg-foreground/[0.05] p-1', isMain ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3')}>
             {modes.map((m) => (
               <button
                 key={m.id}
@@ -114,7 +114,7 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
           </div>
         <div className="mt-5">
           {page === 'topics' ? (
-            topics
+            topics(open.id)
           ) : page === 'schedule' ? (
             schedule
           ) : page === 'weak' ? (
@@ -137,7 +137,7 @@ export function CoursesView({ courses, isLoading, openId, activeId, selectedDay,
     <div>
       <h1 className="font-display text-2xl font-bold">{tr('Courses')}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{tr('Open a branch to see its lessons, or pick a course below and continue by day.')}</p>
-      <div className="mt-5">{topics}</div>
+      <div className="mt-5">{topics(null)}</div>
       <h2 className="mt-10 border-b border-border pb-3 font-display text-xl font-bold">{tr('Study by day')}</h2>
       <ul className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-2">
         {courses.map((course) => {
