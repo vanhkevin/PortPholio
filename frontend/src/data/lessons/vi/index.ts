@@ -27,7 +27,7 @@ import { SD_BASICS_VI } from './sdBasics'
 import { CHALLENGES } from '../challenges'
 import { CHALLENGES_VI } from './challenges'
 import { AI_AGENTS_VI, AI_EVALS_VI, AI_LLM_BASICS_VI, AI_PROMPTS_API_VI, AI_RAG_VI } from './ai'
-import { CYBER_CIA_THREATS_VI, CYBER_ENCRYPTION_VI, CYBER_HASHING_VI, CYBER_OAUTH_VI, CYBER_PASSWORDS_VI, CYBER_SESSIONS_JWT_VI, CYBER_SIGNATURES_VI, CYBER_THREAT_MODELING_VI } from './cyber'
+import { CYBER_ACCESS_CONTROL_VI, CYBER_CIA_THREATS_VI, CYBER_ENCRYPTION_VI, CYBER_HASHING_VI, CYBER_INJECTION_VI, CYBER_NETWORK_DEFENSE_VI, CYBER_OAUTH_VI, CYBER_PASSWORDS_VI, CYBER_SESSIONS_JWT_VI, CYBER_SIGNATURES_VI, CYBER_THREAT_MODELING_VI, CYBER_TLS_MITM_VI, CYBER_XSS_CSRF_VI } from './cyber'
 import { NN_BIGRAM_VI, NN_MICROGRAD_VI, NN_GPT_VI, NN_MLP_VI, NN_TOKENIZER_VI, NN_TRAINING_HEALTH_VI } from './nn'
 import { NET_HTTP_DNS_TEST_VI } from './tests/netHttpDns'
 import { NET_LATENCY_TCP_TEST_VI } from './tests/netLatencyTcp'
@@ -42,7 +42,7 @@ import { DSA_STACK_TEST_VI } from './tests/dsaStack'
 import { DSA_TREES_TEST_VI } from './tests/dsaTrees'
 import { SD_BASICS_TEST_VI } from './tests/sdBasics'
 import { AI_AGENTS_TEST_VI, AI_EVALS_TEST_VI, AI_LLM_BASICS_TEST_VI, AI_PROMPTS_API_TEST_VI, AI_RAG_TEST_VI } from './tests/ai'
-import { CYBER_CIA_THREATS_TEST_VI, CYBER_ENCRYPTION_TEST_VI, CYBER_HASHING_TEST_VI, CYBER_OAUTH_TEST_VI, CYBER_PASSWORDS_TEST_VI, CYBER_SESSIONS_JWT_TEST_VI, CYBER_SIGNATURES_TEST_VI, CYBER_THREAT_MODELING_TEST_VI } from './tests/cyber'
+import { CYBER_ACCESS_CONTROL_TEST_VI, CYBER_CIA_THREATS_TEST_VI, CYBER_ENCRYPTION_TEST_VI, CYBER_HASHING_TEST_VI, CYBER_INJECTION_TEST_VI, CYBER_NETWORK_DEFENSE_TEST_VI, CYBER_OAUTH_TEST_VI, CYBER_PASSWORDS_TEST_VI, CYBER_SESSIONS_JWT_TEST_VI, CYBER_SIGNATURES_TEST_VI, CYBER_THREAT_MODELING_TEST_VI, CYBER_TLS_MITM_TEST_VI, CYBER_XSS_CSRF_TEST_VI } from './tests/cyber'
 import { NN_BIGRAM_TEST_VI, NN_MICROGRAD_TEST_VI, NN_GPT_TEST_VI, NN_MLP_TEST_VI, NN_TOKENIZER_TEST_VI, NN_TRAINING_HEALTH_TEST_VI } from './tests/nn'
 
 // Vietnamese lessons by lesson id. A lesson without an entry stays in English.
@@ -78,6 +78,11 @@ const LESSONS_VI: Record<string, LessonVi> = {
   'cyber-passwords': CYBER_PASSWORDS_VI,
   'cyber-sessions-jwt': CYBER_SESSIONS_JWT_VI,
   'cyber-oauth': CYBER_OAUTH_VI,
+  'cyber-injection': CYBER_INJECTION_VI,
+  'cyber-xss-csrf': CYBER_XSS_CSRF_VI,
+  'cyber-access-control': CYBER_ACCESS_CONTROL_VI,
+  'cyber-tls-mitm': CYBER_TLS_MITM_VI,
+  'cyber-network-defense': CYBER_NETWORK_DEFENSE_VI,
 }
 
 // Vietnamese lesson tests by lesson id. A test without an entry stays in English.
@@ -113,6 +118,11 @@ const TESTS_VI: Record<string, TestVi> = {
   'cyber-passwords': CYBER_PASSWORDS_TEST_VI,
   'cyber-sessions-jwt': CYBER_SESSIONS_JWT_TEST_VI,
   'cyber-oauth': CYBER_OAUTH_TEST_VI,
+  'cyber-injection': CYBER_INJECTION_TEST_VI,
+  'cyber-xss-csrf': CYBER_XSS_CSRF_TEST_VI,
+  'cyber-access-control': CYBER_ACCESS_CONTROL_TEST_VI,
+  'cyber-tls-mitm': CYBER_TLS_MITM_TEST_VI,
+  'cyber-network-defense': CYBER_NETWORK_DEFENSE_TEST_VI,
 }
 
 function mergeBlock(block: LessonBlock, vi: BlockVi): LessonBlock | null {

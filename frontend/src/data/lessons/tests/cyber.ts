@@ -479,6 +479,290 @@ def pkce_challenge(verifier):
       },
     ],
   },
+  'cyber-injection': {
+    choice: [
+      choice('injection-idea', 'What is the root cause of every injection bug?',
+        ['User data is glued into code, so the data can change what the code does', 'The server is too slow', 'The password is too short', 'The database has no index'],
+        '[[injection|Injection]] = data treated as code: SQL, shell commands, HTML.'),
+      choice('parameterized', 'Which line is safe against SQL injection?',
+        ['db.execute("SELECT * FROM users WHERE name = ?", (name,))', 'db.execute(f"SELECT * FROM users WHERE name = \'{name}\'")', 'db.execute("SELECT * FROM users WHERE name = \'" + name + "\'")', 'db.execute("SELECT * FROM users WHERE name = \'%s\'" % name)'],
+        'Only the [[parameterized query]] sends the value separately from the SQL.'),
+      choice('allow-list-names', 'A user chooses the sort column. How do you put it into the SQL safely?',
+        ['Check it against a fixed allow list of column names', 'Pass it as a ? parameter', 'Remove all quotes from it', 'Put it in uppercase'],
+        'Placeholders only work for values, so names need an [[allow list]].'),
+      choice('validate-input', 'What is input validation good for?',
+        ['Rejecting bad input early, as an extra layer next to parameterized queries', 'Replacing parameterized queries completely', 'Encrypting the input', 'Making the database faster'],
+        'Validation reduces surprises, but it is not the main defense against injection.'),
+      choice('command-injection', 'Which call is safe when name comes from the user?',
+        ['subprocess.run(["convert", name, "out.png"])', 'subprocess.run(f"convert {name} out.png", shell=True)', 'os.system("convert " + name + " out.png")', 'subprocess.run("convert " + name, shell=True)'],
+        'A list of arguments never goes through a shell, so ; or && in the name is just text.'),
+      choice('db-privilege', 'Why give the app’s database account only SELECT, INSERT and UPDATE on its own tables?',
+        ['If an injection bug is found, the attacker cannot drop tables or read other databases', 'It makes queries faster', 'Parameterized queries need it', 'Databases require it'],
+        'Least privilege limits the damage of a bug you have not found yet.'),
+    ],
+    code: [
+      {
+        id: 'search-products',
+        title: 'Search without injection',
+        prompt: '`db` has a table `products(name, price)`. Return the sorted names of products whose name contains `term`. Use `LIKE` with a `?` placeholder and put the `%` signs in the **value**, not in the SQL text.',
+        starter: `def search(db, term):
+    # your code here
+    pass`,
+        tests: `import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE products (name TEXT, price INT)")
+db.executemany("INSERT INTO products VALUES (?, ?)", [("red mug", 5), ("blue mug", 6), ("tea", 3)])
+assert search(db, "mug") == ["blue mug", "red mug"]
+assert search(db, "tea") == ["tea"]
+assert search(db, "x' OR '1'='1") == []`,
+        hint: '`db.execute("SELECT name FROM products WHERE name LIKE ?", ("%" + term + "%",))`.',
+        solution: `def search(db, term):
+    rows = db.execute("SELECT name FROM products WHERE name LIKE ?", ("%" + term + "%",)).fetchall()
+    return sorted(name for (name,) in rows)`,
+      },
+    ],
+    explain: [
+      {
+        id: 'injection-review',
+        question: 'You review an old codebase that builds SQL with string formatting in many places. How do you fix it and keep it fixed?',
+        points: [
+          'Find every place that builds SQL from strings (f-strings, +, .format, % inside queries)',
+          'Replace values with parameterized queries; use an allow list for names like sort columns',
+          'Validate input at the edge as an extra layer',
+          'Give the database account least privilege',
+          'Keep it fixed: code review rules, a linter or static analysis check, and tests with attack strings',
+        ],
+        answer: 'First I would search the code for SQL built from strings: f-strings, plus signs, .format or percent formatting near SELECT, INSERT, UPDATE and DELETE, and raw SQL helpers inside the ORM. Each value becomes a parameter; for names that cannot be parameters, like a sort column, I add an allow list. I would add validation at the edge, for example types and lengths, as an extra layer, and reduce the database account to the rights the app needs, so a missed bug cannot drop tables. To keep it fixed, I would add a static analysis rule that flags string-built SQL in code review and a few tests that send quotes and OR 1=1 style inputs to the main endpoints.',
+      },
+    ],
+  },
+  'cyber-xss-csrf': {
+    choice: [
+      choice('xss-idea', 'What can an attacker do when their script runs in your page through XSS?',
+        ['Anything the user can do on the page, like reading data and sending requests as them', 'Only change the page color', 'Nothing, scripts cannot run in other sites', 'Only read the server’s database directly'],
+        '[[xss|XSS]] code runs as your site, with the user’s rights.'),
+      choice('output-encoding', 'Which is the main defense against XSS?',
+        ['Encoding output for the context where it is placed', 'Hashing all comments', 'Using POST instead of GET', 'A longer session id'],
+        '[[output encoding|Output encoding]] turns special characters into harmless text.'),
+      choice('csp', 'What does a Content Security Policy add?',
+        ['The browser runs only scripts from sources you allow, which limits damage if XSS slips through', 'It encrypts the page', 'It replaces output encoding', 'It blocks all JavaScript'],
+        'A [[content security policy]] is a second layer, not the first one.'),
+      choice('csrf-idea', 'Why does a CSRF attack work at all?',
+        ['The browser adds the user’s cookies to requests to your site even when another site starts them', 'The attacker knows the user’s password', 'The attacker can read your pages', 'The server has XSS'],
+        '[[csrf|CSRF]] uses the cookies the browser sends automatically.'),
+      choice('csrf-defense', 'Which set of defenses fits CSRF?',
+        ['SameSite cookies, CSRF tokens and no changes on GET', 'HTML escaping and CSP', 'Parameterized queries', 'A stronger password hash'],
+        'Escaping and CSP are for XSS. CSRF needs proof that the request came from your own page.'),
+      choice('xss-vs-csrf', 'Which attack can read the answer from your server?',
+        ['XSS, because its code runs inside your site', 'CSRF, because it uses the user’s cookies', 'Both equally', 'Neither'],
+        'CSRF only sends; XSS runs inside, so it can read and send.'),
+    ],
+    code: [
+      {
+        id: 'safe-link',
+        title: 'A safe link',
+        prompt: 'Return `<a href="URL">TEXT</a>` with both parts escaped by `html.escape`. If the URL does not start with `"https://"` or `"http://"`, use `"#"` instead, so `javascript:` links cannot run code.',
+        starter: `import html
+
+def make_link(url, text):
+    # your code here
+    pass`,
+        tests: `assert make_link("https://shop.example/a?b=1&c=2", "Shop") == '<a href="https://shop.example/a?b=1&amp;c=2">Shop</a>'
+assert make_link("javascript:alert(1)", "Click") == '<a href="#">Click</a>'
+assert make_link("https://x.example", "<b>hi</b>") == '<a href="https://x.example">&lt;b&gt;hi&lt;/b&gt;</a>'
+assert make_link('https://x.example/" onclick="evil()', "x").count('"') == 2`,
+        hint: 'Pick the URL first, then escape both with `html.escape` (it also escapes quotes).',
+        solution: `import html
+
+def make_link(url, text):
+    if not url.startswith(("https://", "http://")):
+        url = "#"
+    return f'<a href="{html.escape(url)}">{html.escape(text)}</a>'`,
+      },
+    ],
+    explain: [
+      {
+        id: 'comments-feature',
+        question: 'Your team adds comments under blog posts, with a “delete comment” button. Which browser attacks do you design against, and how?',
+        points: [
+          'XSS: escape the comment text on output (or let the framework do it), no raw HTML',
+          'If some formatting is needed, sanitize with a trusted library instead of allowing raw HTML',
+          'Add a Content Security Policy and keep session cookies HttpOnly',
+          'CSRF on delete: use POST/DELETE, never GET, with a CSRF token and SameSite cookies',
+          'Check on the server that the user may delete that comment',
+        ],
+        answer: 'The main risk is stored XSS, because every reader sees every comment. I would store the text as is and escape it when showing it, which React or Django templates do by default, and never insert it as raw HTML; if we want bold or links, a trusted sanitizer library cleans the HTML first. A Content Security Policy that only allows our own scripts and HttpOnly session cookies limit the damage if something slips through. For the delete button, CSRF matters: it must be a POST or DELETE request, never a GET link, with a CSRF token from the session and SameSite cookies. And the server checks that the user is the comment’s author or a moderator before deleting.',
+      },
+    ],
+  },
+  'cyber-access-control': {
+    choice: [
+      choice('idor', 'A user changes /invoices/2001 to /invoices/2002 and sees another company’s invoice. What is the bug called?',
+        ['IDOR, a missing ownership check', 'SQL injection', 'XSS', 'CSRF'],
+        'An [[idor|IDOR]] is an object reference without a check that the user may use it.'),
+      choice('server-side-check', 'Where must access control be enforced?',
+        ['On the server, for every request', 'By hiding buttons in the page', 'In the mobile app only', 'In the database backup'],
+        'Anyone can call the API directly, so only server checks count.'),
+      choice('deny-default', 'A new admin endpoint is added but nobody wrote a permission rule for it. What should happen?',
+        ['It is closed, because the default is deny', 'It is open until someone adds a rule', 'It is open to logged-in users', 'It is open on weekends'],
+        'Deny by default turns forgotten rules into closed doors, not open ones.'),
+      choice('mass-assignment', 'A profile update saves every field from the request into the user row. What can go wrong?',
+        ['A user can send "role": "admin" and give themselves admin rights', 'The update becomes slow', 'Passwords get shorter', 'Nothing, the user owns their profile'],
+        '[[mass assignment|Mass assignment]]: only copy the fields a user may change.'),
+      choice('path-traversal', 'A download URL is /files?name=../../etc/passwd. What is the attack?',
+        ['Path traversal: climbing out of the allowed folder', 'SSRF', 'CSRF', 'DNS spoofing'],
+        'Resolve the path and check it stays inside the base folder.'),
+      choice('ssrf', 'An “import from URL” feature fetches http://169.254.169.254/latest/meta-data/. What is happening?',
+        ['SSRF: the attacker uses your server to reach an internal address', 'XSS in the import page', 'A brute-force attack', 'A normal import'],
+        '[[ssrf|SSRF]] reaches places only your server can reach, like cloud metadata.'),
+    ],
+    code: [
+      {
+        id: 'owned-orders',
+        title: 'Only my orders',
+        prompt: '`orders` is a list of dicts with `id`, `owner` and `total`. Return the ids of the orders that belong to `user`, sorted. Ignore any `owner` value that came from the request: only `user` decides.',
+        starter: `def my_order_ids(orders, user):
+    # your code here
+    pass`,
+        tests: `O = [{"id": 3, "owner": "an", "total": 5}, {"id": 1, "owner": "binh", "total": 9}, {"id": 2, "owner": "an", "total": 7}]
+assert my_order_ids(O, "an") == [2, 3]
+assert my_order_ids(O, "binh") == [1]
+assert my_order_ids(O, "chi") == []`,
+        hint: 'A sorted list comprehension filtered by `o["owner"] == user`.',
+        solution: `def my_order_ids(orders, user):
+    return sorted(o["id"] for o in orders if o["owner"] == user)`,
+      },
+    ],
+    explain: [
+      {
+        id: 'access-control-design',
+        question: 'You build a multi-tenant invoicing app: each company sees only its own invoices, and some users are admins of their company. How do you make access control hard to get wrong?',
+        points: [
+          'Take the user and company from the session, never from ids or fields in the request',
+          'Query through the company: every lookup filters by company_id, so other rows are never loaded',
+          'Deny by default, with central checks (middleware or one policy function) instead of ad hoc ifs',
+          'Allow-list the fields each role may change, to avoid mass assignment',
+          'Return 404 for other companies’ objects, log denied attempts and add tests for cross-tenant access',
+        ],
+        answer: 'The user and company come only from the session. Every query goes through the company, for example invoices where company_id equals the session’s company, so another company’s rows are never even loaded and changing an id in the URL finds nothing. I would put the rules in one place, a policy function or middleware that denies by default, instead of scattered if statements, and admin rights would be checked there too. Updates copy only the fields each role is allowed to change, so nobody can set their own role. Objects from another company return 404, denied attempts are logged, and we keep tests that try to read and edit another tenant’s invoices.',
+      },
+    ],
+  },
+  'cyber-tls-mitm': {
+    choice: [
+      choice('mitm-where', 'Which situation lets a man in the middle see your traffic most easily?',
+        ['A fake Wi-Fi hotspot with the café’s name', 'Using a long password', 'A server with a lot of memory', 'Reading a PDF offline'],
+        'A [[man in the middle]] needs a spot on the path: Wi-Fi, a router or DNS.'),
+      choice('verify-false', 'What does requests.get(url, verify=False) do?',
+        ['It accepts any certificate, so a man in the middle is accepted too', 'It makes the request faster and still safe', 'It only skips the expiry date check', 'It turns off encryption but keeps the certificate check'],
+        'Without verification there is no proof you are talking to the real server.'),
+      choice('name-check', 'Why does the client check that the certificate name matches the host?',
+        ['Otherwise an attacker could present a valid certificate for their own domain', 'To make the handshake shorter', 'Because DNS needs it', 'To pick the cipher'],
+        'The chain proves the certificate is real; the name proves it is for this site.'),
+      choice('hsts', 'What does Strict-Transport-Security tell the browser?',
+        ['Use only HTTPS for this site for max-age seconds', 'Use HTTP for this site', 'Delete all cookies', 'Trust any certificate'],
+        '[[hsts|HSTS]] stops SSL stripping by refusing plain HTTP.'),
+      choice('mtls', 'In mutual TLS, what is different from normal TLS?',
+        ['The client also shows a certificate, so the server knows which service is calling', 'There is no encryption', 'Only the client has a certificate', 'It works without certificates'],
+        '[[mutual tls|Mutual TLS]] authenticates both sides.'),
+      choice('pinning', 'What do OWASP, Android and Apple advise most apps about certificate pinning?',
+        ['Rely on normal TLS checks and avoid pinning unless there is a specific need', 'Always pin every certificate', 'Pin and never update the app', 'Pinning replaces TLS'],
+        'Pinning adds an availability risk: the app breaks when the certificate changes.'),
+    ],
+    code: [
+      {
+        id: 'insecure-lines',
+        title: 'Find code that turns TLS off',
+        prompt: '`lines` is a list of source code lines. Return the line numbers (starting at 1) of lines that contain `verify=False`, `CERT_NONE`, `_create_unverified_context` or `InsecureSkipVerify: true`.',
+        starter: `BAD = ["verify=False", "CERT_NONE", "_create_unverified_context", "InsecureSkipVerify: true"]
+
+def insecure_lines(lines):
+    # your code here
+    pass`,
+        tests: `CODE = [
+    "import requests",
+    "r = requests.get(url, verify=False)",
+    "ctx = ssl.create_default_context()",
+    "ctx.verify_mode = ssl.CERT_NONE",
+    "cfg := &tls.Config{InsecureSkipVerify: true}",
+]
+assert insecure_lines(CODE) == [2, 4, 5]
+assert insecure_lines(["requests.get(url)"]) == []`,
+        hint: '`enumerate(lines, start=1)` and `any(bad in line for bad in BAD)`.',
+        solution: `BAD = ["verify=False", "CERT_NONE", "_create_unverified_context", "InsecureSkipVerify: true"]
+
+def insecure_lines(lines):
+    return [n for n, line in enumerate(lines, start=1) if any(bad in line for bad in BAD)]`,
+      },
+    ],
+    explain: [
+      {
+        id: 'cert-error-prod',
+        question: 'A teammate says: “The payment API call fails with a certificate error, I will set verify=False so the release can go out.” What do you say and do?',
+        points: [
+          'Explain the risk: verify=False accepts any certificate, so anyone in the middle can read and change payment data',
+          'Find the real cause: expired or wrong-name certificate, missing intermediate, a proxy, or an old CA bundle',
+          'Fix that cause: update the CA bundle, point to the right CA file, or ask the provider to fix the chain',
+          'Search the code for other places with disabled verification',
+          'Add a test or lint rule so verify=False cannot be merged again',
+        ],
+        answer: 'I would say no, because verify=False makes the client accept any certificate, so anyone on the path could read and change payment requests, and nobody would notice. Then I would look at the real error: an expired certificate or a wrong name on the provider’s side, a missing intermediate certificate, a company proxy that re-signs traffic, or an old CA bundle on our server. The fix is to update the CA bundle, pass the right CA file with verify="path", or get the provider to fix its chain. I would also search the code for other places where verification is switched off, and add a lint rule or test that blocks verify=False and similar flags from being merged.',
+      },
+    ],
+  },
+  'cyber-network-defense': {
+    choice: [
+      choice('default-deny', 'What is the safe default for an inbound firewall?',
+        ['Deny everything, then allow only the ports the service needs', 'Allow everything, then block known attackers', 'Allow everything from inside the country', 'No firewall if the app has passwords'],
+        'A [[firewall]] with default deny keeps forgotten services closed.'),
+      choice('sensitive-ports', 'Which of these should be reachable from the whole internet?',
+        ['443 on the load balancer', '5432 on the PostgreSQL server', '6379 on the Redis server', '3389 remote desktop on a file server'],
+        'Only the public entry point faces the internet. Databases and admin ports stay private.'),
+      choice('segmentation', 'Why split a network into zones with rules between them?',
+        ['So one hacked server cannot reach everything else', 'To make the network faster', 'Because DNS needs it', 'To save IP addresses'],
+        '[[network segmentation|Segmentation]] limits how far an attacker can move.'),
+      choice('dns-spoofing', 'An attacker poisons a resolver so bank.example points to their IP. What still protects users who type the address?',
+        ['TLS with certificate checks: the attacker has no valid certificate for bank.example', 'A strong password', 'Rate limiting', 'Nothing at all'],
+        '[[dns spoofing|DNS spoofing]] sends users to the wrong server, but TLS catches the fake.'),
+      choice('dns-exfil', 'Why do defenders watch DNS queries for long, random-looking subdomains?',
+        ['Malware can hide data and commands inside DNS names', 'Long names are slow', 'Random names break DNSSEC', 'Browsers block them'],
+        'DNS is allowed almost everywhere, which makes it a hidden channel.'),
+      choice('ddos', 'What is the most effective defense against a large DDoS attack?',
+        ['A CDN or DDoS protection service in front, with the real server IPs hidden', 'A bigger single server', 'Turning off HTTPS', 'Blocking one attacking IP'],
+        'A [[ddos|DDoS]] comes from thousands of IPs; it must be absorbed before it reaches you.'),
+    ],
+    code: [
+      {
+        id: 'long-labels',
+        title: 'Suspicious DNS names',
+        prompt: 'Return the queries (in their original order) where **any** label (the parts between dots) is longer than `max_len` characters.',
+        starter: `def suspicious(queries, max_len):
+    # your code here
+    pass`,
+        tests: `Q = ["www.shop.example", "q8xz3kf0p2v9w7m1t4ry6bn5.evil.example", "mail.example", "a.b.c"]
+assert suspicious(Q, 20) == ["q8xz3kf0p2v9w7m1t4ry6bn5.evil.example"]
+assert suspicious(Q, 3) == ["www.shop.example", "q8xz3kf0p2v9w7m1t4ry6bn5.evil.example", "mail.example"]
+assert suspicious([], 10) == []`,
+        hint: '`any(len(label) > max_len for label in q.split("."))`.',
+        solution: `def suspicious(queries, max_len):
+    return [q for q in queries if any(len(label) > max_len for label in q.split("."))]`,
+      },
+    ],
+    explain: [
+      {
+        id: 'network-layout',
+        question: 'Design the network for a web shop with a load balancer, app servers and a PostgreSQL database in the cloud. Which rules do you set?',
+        points: [
+          'Only the load balancer is public: 443, and 80 only to redirect to HTTPS',
+          'App servers in a private subnet, accepting traffic only from the load balancer',
+          'Database in its own private subnet, port 5432 only from the app servers',
+          'Admin access (SSH) only through a VPN or bastion host, never 22 open to 0.0.0.0/0',
+          'Limit outgoing traffic, put a CDN/DDoS protection in front and log DNS and firewall events',
+        ],
+        answer: 'I would make the load balancer the only public entry, on 443, with 80 open only to redirect to HTTPS. The app servers live in a private subnet whose security group accepts traffic only from the load balancer’s group. PostgreSQL gets its own private subnet and accepts 5432 only from the app servers, nothing else. SSH is never open to the internet: admins come in through a VPN or a bastion host, and every rule starts from default deny. Outgoing traffic from the servers is limited to what they need, which also makes SSRF and malware calls harder. In front of everything I would put a CDN with DDoS protection, and I would keep firewall and DNS logs for detection.',
+      },
+    ],
+  },
 }
 
 export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
@@ -641,5 +925,105 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('phishing-resistant', 'Why is an SMS code the weakest common second factor?',
       ['An attacker can move the phone number to their own SIM (SIM swap) and receive the code', 'SMS codes are too long', 'Phones cannot read SMS', 'SMS codes never expire'],
       'SIM swap and phone number takeover are known attacks on SMS codes.'),
+  ],
+  'cyber-injection': [
+    alt('injection-idea', PRINT, ["SELECT * FROM users WHERE name = 'x' OR '1'='1'", "SELECT * FROM users WHERE name = 'x OR 1=1'", "SELECT * FROM users WHERE name = ?", 'Error'],
+      'The quote in the input closes the string early, and the rest becomes SQL.',
+      "name = \"x' OR '1'='1\"\nprint(f\"SELECT * FROM users WHERE name = '{name}'\")"),
+    alt('parameterized', PRINT, ['0', '3', '1', 'Error'],
+      'With a placeholder the attack text is just a strange name, so no row matches.',
+      'import sqlite3\ndb = sqlite3.connect(":memory:")\ndb.execute("CREATE TABLE u (name TEXT)")\ndb.executemany("INSERT INTO u VALUES (?)", [("an",), ("binh",), ("chi",)])\nprint(len(db.execute("SELECT * FROM u WHERE name = ?", ("x\' OR \'1\'=\'1",)).fetchall()))'),
+    alt('allow-list-names', 'Which value should an allow list for the sort column accept?',
+      ['price', 'price; DROP TABLE users', 'price --', '1=1'],
+      'Only exact names from the fixed list pass.'),
+    alt('validate-input', 'A form field should be a page size from 1 to 100. Which check is right?',
+      ['Accept only digits, convert to int and check 1 to 100', 'Remove the word DROP from the input', 'Accept anything shorter than 1,000 characters', 'Accept it if it has no spaces'],
+      'Allow-list what is valid instead of trying to block what is bad.'),
+    alt('command-injection', 'Why is shell=True with user input dangerous?',
+      ['The shell reads ; && | and other symbols, so the user can run extra commands', 'It is slower', 'It cannot run Python', 'It needs root'],
+      'With a list of arguments, no shell reads the input.'),
+    alt('db-privilege', 'An injection bug is found in a reporting page whose database user can only SELECT from two views. What does that limit?',
+      ['The attacker cannot change, delete or read beyond those views', 'Nothing, the bug gives full access', 'It stops the bug from existing', 'It makes the query parameterized'],
+      'Least privilege does not fix the bug, but it limits what the bug can do.'),
+  ],
+  'cyber-xss-csrf': [
+    alt('xss-idea', 'Where does stored XSS come from?',
+      ['Attacker input is saved, for example in a comment, and shown to other users without escaping', 'A URL with a typo', 'A slow database', 'A cookie with SameSite=Strict'],
+      'Stored XSS hits every visitor who sees the saved content.'),
+    alt('output-encoding', PRINT, ['&lt;b&gt;hi&lt;/b&gt;', '<b>hi</b>', 'hi', '&amp;lt;b&amp;gt;'],
+      'html.escape turns < and > into &lt; and &gt;.',
+      'import html\nprint(html.escape("<b>hi</b>"))'),
+    alt('csp', 'Why is CSP not enough on its own?',
+      ['It is a second layer; output encoding is still the main defense against XSS', 'Browsers ignore it', 'It blocks your own scripts', 'It only works on HTTP'],
+      'OWASP warns against relying on CSP alone.'),
+    alt('csrf-idea', 'What can a CSRF attacker NOT do?',
+      ['Read the response from your server', 'Make the browser send a request with cookies', 'Use a hidden form on their site', 'Trick the user into opening a page'],
+      'The same-origin rule stops their site from reading your answer.'),
+    alt('csrf-defense', 'Why must a “delete account” action never be a GET link?',
+      ['Any page can trigger a GET, for example with an image tag, so it is easy to forge', 'GET is slower', 'GET cannot carry an id', 'Browsers do not allow GET links'],
+      'GET should only read. Changes need POST and a CSRF token.'),
+    alt('xss-vs-csrf', 'Session cookies are HttpOnly. What does that stop?',
+      ['An XSS script reading the cookie value', 'CSRF requests', 'SQL injection', 'Man-in-the-middle attacks'],
+      'HttpOnly hides the cookie from JavaScript; it does not stop the browser from sending it.'),
+  ],
+  'cyber-access-control': [
+    alt('idor', PRINT, ['404', 'binh', '900', 'None'],
+      'The order exists, but it is not An’s, so the answer is 404.',
+      'ORDERS = {1002: {"owner": "binh", "total": 900}}\norder = ORDERS.get(1002)\nprint(404 if order is None or order["owner"] != "an" else order["total"])'),
+    alt('server-side-check', 'Why answer 404 instead of 403 for another user’s order?',
+      ['It does not reveal that the order exists', 'It is faster', '403 is not allowed by HTTP', 'Browsers hide 404'],
+      'The same answer for missing and not yours gives an attacker nothing to learn.'),
+    alt('deny-default', 'Random UUIDs instead of 1, 2, 3 for order ids. Is the ownership check still needed?',
+      ['Yes: ids leak in links and logs, so the check is the real protection', 'No, UUIDs cannot be guessed', 'Only for admins', 'Only on mobile'],
+      'Hard-to-guess ids help, but they do not replace access control.'),
+    alt('mass-assignment', 'How do you stop mass assignment in a profile update?',
+      ['Copy only an allow list of fields, like name and avatar', 'Hide the role field in the form', 'Rename the role column', 'Encrypt the request'],
+      'The server decides which fields a user may change.'),
+    alt('path-traversal', PRINT, ['True', 'False', 'None', 'Error'],
+      'normpath removes the ".." parts, and the result /etc/passwd is outside the base folder.',
+      'from pathlib import PurePosixPath\nimport posixpath\nbase = "/srv/uploads"\npath = posixpath.normpath(posixpath.join(base, "../../etc/passwd"))\nprint(not PurePosixPath(path).is_relative_to(base))'),
+    alt('ssrf', PRINT, ['False', 'True', '127.0.0.1', 'None'],
+      'Loopback is not a public address, so the fetch is refused.',
+      'import ipaddress\nprint(ipaddress.ip_address("127.0.0.1").is_global)'),
+  ],
+  'cyber-tls-mitm': [
+    alt('mitm-where', 'An attacker controls DNS on the café Wi-Fi and sends shop.example to their server. Which client setting saves the user?',
+      ['Certificate verification on (the default)', 'verify=False', 'A bigger timeout', 'HTTP instead of HTTPS'],
+      'The attacker cannot show a valid certificate for shop.example.'),
+    alt('verify-false', PRINT, ['True True', 'False False', 'True False', 'False True'],
+      'The default context checks both the hostname and the certificate chain.',
+      'import ssl\nctx = ssl.create_default_context()\nprint(ctx.check_hostname, ctx.verify_mode == ssl.CERT_REQUIRED)'),
+    alt('name-check', 'A certificate for *.shop.example. Which host does it cover?',
+      ['api.shop.example', 'shop.example', 'a.b.shop.example', 'evil-shop.example'],
+      'A wildcard matches exactly one label on the left.'),
+    alt('hsts', 'What is SSL stripping?',
+      ['Keeping the user on plain HTTP while the attacker talks HTTPS to the real site', 'Removing a certificate from a server', 'Turning off TLS 1.3', 'Deleting cookies'],
+      'HSTS makes the browser refuse plain HTTP, so stripping fails.'),
+    alt('mtls', 'Why encrypt traffic between your own internal services?',
+      ['An attacker inside the network could otherwise read or change it', 'Internal traffic is always on the internet', 'It is needed for DNS', 'It makes services faster'],
+      'Do not assume the internal network is safe.'),
+    alt('pinning', 'What is the main risk of pinning a certificate inside a mobile app?',
+      ['When the certificate changes, the app stops working until users update', 'Pinning turns off encryption', 'Pinning leaks the private key', 'Pinning makes TLS slower'],
+      'That availability risk is why most apps should avoid pinning.'),
+  ],
+  'cyber-network-defense': [
+    alt('default-deny', PRINT, ['deny', 'allow', 'None', '22'],
+      'No rule matches port 22 from outside the office, so the default deny applies.',
+      'RULES = [("allow", 443, "any"), ("allow", 22, "office")]\ndef decide(port, source):\n    for action, p, s in RULES:\n        if p == port and s in ("any", source):\n            return action\n    return "deny"\nprint(decide(22, "internet"))'),
+    alt('sensitive-ports', 'Your Redis server must be used by the app servers. Which rule is right?',
+      ['Allow 6379 only from the app servers’ security group', 'Allow 6379 from 0.0.0.0/0 with a password', 'Allow all ports from 0.0.0.0/0', 'Allow 6379 from 0.0.0.0/0 on weekdays'],
+      'Open a port only to the sources that need it.'),
+    alt('segmentation', 'How should admins reach servers in a private subnet?',
+      ['Through a VPN or a bastion host', 'By opening SSH to the internet', 'By giving every server a public IP', 'Through the public website'],
+      'One controlled entry point is easier to protect and log.'),
+    alt('dns-spoofing', 'What does DNSSEC add to DNS?',
+      ['Signatures on records, so resolvers can detect fake answers', 'Encryption of all web traffic', 'Faster lookups', 'A firewall'],
+      'DNSSEC is about authenticity of DNS data, not privacy.'),
+    alt('dns-exfil', PRINT, ['0.0 2.0', '1.0 2.0', '0.0 4.0', '3.0 4.0'],
+      'All letters the same gives entropy 0; four different letters, once each, give 2 bits.',
+      'import math\nfrom collections import Counter\ndef entropy(t):\n    return sum(-c / len(t) * math.log2(c / len(t)) for c in Counter(t).values())\nprint(entropy("www"), entropy("mail"))'),
+    alt('ddos', 'Why is blocking a single IP useless against a DDoS?',
+      ['The traffic comes from thousands of machines at once', 'IPs cannot be blocked', 'DDoS uses no IPs', 'Firewalls are always off during a DDoS'],
+      'Distributed means many sources; you need capacity in front, like a CDN.'),
   ],
 }

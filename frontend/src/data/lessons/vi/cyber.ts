@@ -597,3 +597,344 @@ export const CYBER_OAUTH_VI: LessonVi = {
     },
   ],
 }
+
+export const CYBER_INJECTION_VI: LessonVi = {
+  title: 'SQL injection và xử lý dữ liệu đầu vào',
+  summary:
+    'Injection xảy ra khi dữ liệu người dùng bị ghép vào code, nên dữ liệu trở thành code. Học SQL injection hoạt động thế nào, vì sao parameterized query chặn được nó, làm gì với những tên không thể là tham số, và cách xử lý dữ liệu vào an toàn ở rìa hệ thống.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Dữ liệu biến thành code',
+        '[[injection|Injection]] xảy ra khi chương trình tạo code (SQL, lệnh shell, HTML) bằng cách ghép chữ do người dùng gửi vào. Nếu chữ đó chứa ký hiệu của chính ngôn ngữ, như dấu nháy, người dùng đang viết một phần code của bạn. OWASP Top 10:2025 xếp Injection ở vị trí A05.',
+      ),
+    },
+    { type: 'code', caption: 'Dấu nháy trong dữ liệu đóng chuỗi lại, và OR \'1\'=\'1\' đúng với mọi dòng. sqlite3 có sẵn trong thư viện chuẩn.' },
+    {
+      type: 'text',
+      md: md(
+        '## Cách sửa: parameterized query',
+        '[[parameterized query|Parameterized query]] gửi SQL và các giá trị **riêng nhau**. Database đọc SQL trước, rồi coi mỗi giá trị chỉ là dữ liệu, nên dấu nháy chỉ là một ký tự trong tên. Đây là lớp phòng thủ chính, và thư viện database nào cũng có: `?` trong sqlite3, `%s` trong psycopg, `$1` trong driver PostgreSQL.',
+      ),
+    },
+    { type: 'code', caption: 'Cùng đoạn chữ tấn công đó giờ không khớp với ai, vì không có người dùng nào tên là x\' OR \'1\'=\'1.' },
+    {
+      type: 'text',
+      md: md(
+        '## Tên không thể là tham số',
+        'Placeholder dùng cho **giá trị**, không dùng cho tên bảng, tên cột hay từ khóa như `ASC`. Khi người dùng chọn cột để sắp xếp, hãy so nó với một [[allow list]] cố định và từ chối mọi thứ khác. ORM dùng tham số giúp bạn, nhưng các hàm SQL thô bên trong chúng (như `.raw()` hay `text()`) lại quay về kiểu ghép chuỗi.',
+      ),
+    },
+    { type: 'code', caption: 'Chỉ những tên có trong danh sách mới đi vào được câu SQL.' },
+    {
+      type: 'text',
+      md: md(
+        '## Xử lý dữ liệu vào ở rìa hệ thống',
+        '**Kiểm tra (validate)** dữ liệu ngay chỗ nó đi vào: kiểu, độ dài, định dạng, và allow list khi đã biết trước các lựa chọn (mã quốc gia, kích thước trang từ 1 tới 100). Kiểm tra giảm bất ngờ nhưng không thay được tham số. Quy tắc này áp dụng cả cho lệnh shell: truyền một **list** đối số (`subprocess.run(["convert", name, "out.png"])`), không bao giờ là chuỗi với `shell=True`. Và chỉ cấp cho tài khoản database của app những quyền nó cần, để một lỗi không thể xóa bảng.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: '**Java**: `PreparedStatement` với `?` và `setString`. **Node.js**: `pool.query("SELECT ... WHERE id = $1", [id])` trong `pg`. **Go**: `db.Query("SELECT ... WHERE id = ?", id)`. **PHP**: PDO `prepare` và `execute`. Cái bẫy ở đâu cũng giống nhau: template string, `+` hoặc `.format()` bên trong SQL.',
+    },
+    {
+      type: 'callout',
+      md: '“Bạn chặn SQL injection thế nào?” Parameterized query cho mọi giá trị, allow list cho các tên như cột sắp xếp, kiểm tra dữ liệu vào ở rìa như một lớp thêm, và tài khoản database theo least privilege. Không bao giờ tự escape dấu nháy bằng tay.',
+    },
+    {
+      type: 'exercise',
+      title: 'Tra cứu an toàn',
+      prompt: '`db` là kết nối sqlite3 có bảng `users(name, email)`. Trả về email của người dùng tên `name`, hoặc `None` khi không có người đó. Dùng placeholder `?`.',
+      hint: 'Dùng `db.execute("SELECT email FROM users WHERE name = ?", (name,)).fetchone()`; nó trả về một tuple hoặc `None`.',
+    },
+    {
+      type: 'exercise',
+      title: 'Kiểm tra kích thước trang',
+      prompt: 'Query string gửi `size` dạng chữ. Trả về nó dạng `int` khi nó chỉ gồm chữ số và nằm trong khoảng 1 tới 100. Ngược lại trả về giá trị mặc định `20`.',
+      hint: '`size.isdigit()` là false với `""` và `"-5"`; kiểm tra nó trước khi gọi `int`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Vì sao parameterized query chặn được SQL injection?', answer: 'SQL và các giá trị được gửi riêng, nên database không bao giờ đọc một giá trị như một phần của code SQL.' },
+        { question: 'Người dùng được chọn cột để sắp xếp. Có truyền nó bằng tham số ? được không?', answer: 'Không, placeholder chỉ dùng cho giá trị. Hãy so cột đó với một allow list cố định.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_XSS_CSRF_VI: LessonVi = {
+  title: 'XSS và CSRF',
+  summary:
+    'Hai kiểu tấn công trình duyệt kinh điển. Với XSS, script của kẻ tấn công chạy bên trong trang của bạn; với CSRF, một trang khác khiến trình duyệt người dùng gửi request tới trang của bạn. Học cách mỗi kiểu hoạt động và các cách phòng thủ chuẩn: output encoding, CSP, cookie SameSite và CSRF token.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## XSS: script của người khác trong trang của bạn',
+        '[[xss|Cross-site scripting]] là injection vào HTML. Một bình luận kiểu `<script>…</script>` được lưu lại và hiện cho mọi người xem (stored XSS), hoặc quay lại từ URL tìm kiếm (reflected XSS). Script chạy dưới danh nghĩa trang của bạn, nên nó đọc được trang, hành động thay người dùng và lấy cắp token mà JavaScript chạm tới được.',
+      ),
+    },
+    { type: 'code', caption: 'Escape biến < > " & thành chữ vô hại, nên trình duyệt hiện bình luận thay vì chạy nó.' },
+    {
+      type: 'text',
+      md: md(
+        '## Phòng thủ XSS',
+        '[[output encoding|Encode output]] theo đúng chỗ nó được đặt vào: chữ trong HTML, thuộc tính, URL hay JavaScript đều cần cách encode riêng. Framework như React tự escape chữ cho bạn, nên chỗ nguy hiểm là các lối thoát, như `dangerouslySetInnerHTML` với HTML chưa được làm sạch. Thêm header [[content security policy|Content Security Policy]] chỉ cho phép script của chính bạn, và giữ session cookie ở chế độ `HttpOnly`.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## CSRF: một request người dùng không hề muốn',
+        'Trình duyệt thêm cookie của bạn vào mọi request tới trang của bạn, kể cả khi trang khác khởi động nó. Trên `evil.example`, một form ẩn có thể POST tới `bank.example/transfer`, và ngân hàng thấy một người dùng đã đăng nhập. Đó là [[csrf|cross-site request forgery]]: kẻ tấn công không đọc được câu trả lời, nhưng lệnh chuyển tiền vẫn diễn ra.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Phòng thủ CSRF',
+        'Cookie `SameSite=Lax` hoặc `Strict` chặn phần lớn việc gửi cookie từ trang khác. **CSRF token**, một giá trị ngẫu nhiên lưu trong session và đặt vào mỗi form, chứng minh form đến từ trang của bạn, vì trang khác không đọc được nó. Không bao giờ đổi dữ liệu bằng `GET`. Nhiều framework (Django, Rails, Spring) có sẵn chống CSRF: hãy để nó bật.',
+      ),
+    },
+    { type: 'code', caption: 'Mẫu synchronizer token: so token của form với token trong session, theo kiểu thời gian không đổi.' },
+    {
+      type: 'callout',
+      md: '**React / Vue / Angular** mặc định escape chữ; phần rủi ro là `dangerouslySetInnerHTML`, `v-html` và `bypassSecurityTrust…` của Angular. Template **Django** mặc định escape và có `{% csrf_token %}`. **Express** không có sẵn chống CSRF, nên bạn tự thêm. `html/template` của **Go** escape theo ngữ cảnh, còn `text/template` không escape gì cả.',
+    },
+    {
+      type: 'callout',
+      md: '“XSS và CSRF khác nhau thế nào?” Với XSS, code của kẻ tấn công chạy **bên trong** trang của bạn, nên làm được mọi thứ người dùng làm được. Với CSRF, trang của kẻ tấn công chỉ khiến trình duyệt **gửi** một request kèm cookie của người dùng; nó không đọc được câu trả lời. XSS: encode output, CSP. CSRF: cookie SameSite, CSRF token, không đổi dữ liệu bằng GET.',
+    },
+    {
+      type: 'exercise',
+      title: 'Hiện bình luận an toàn',
+      prompt: 'Trả về HTML `<li><b>NAME</b>: TEXT</li>` cho một bình luận, với cả `name` và `text` được escape bằng `html.escape`.',
+      hint: 'Tạo chuỗi bằng f-string và gọi `html.escape(...)` trên từng giá trị.',
+    },
+    {
+      type: 'exercise',
+      title: 'Kiểm tra header Origin',
+      prompt: 'Với request làm thay đổi dữ liệu, trình duyệt gửi header `Origin` như `"https://shop.example"`. Trả về `True` chỉ khi `method` không phải `"GET"` hay `"HEAD"` **và** `origin` nằm trong tập `allowed`. Thiếu origin (`None`) thì không được phép.',
+      hint: 'Hai điều kiện nối bằng `and`: `method not in ("GET", "HEAD")` và `origin in allowed`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Một app React hiện bình luận bằng {comment.text}. Nó có bị XSS không?', answer: 'Không qua dòng đó: React escape chữ. Nó chỉ rủi ro khi dùng dangerouslySetInnerHTML hoặc URL không được kiểm tra.' },
+        { question: 'Vì sao evil.example không thể chép CSRF token vào form giả của nó?', answer: 'Trình duyệt không cho một trang đọc trang của trang khác, nên nó không bao giờ thấy token.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_ACCESS_CONTROL_VI: LessonVi = {
+  title: 'Broken access control và SSRF',
+  summary:
+    'Rủi ro số một trong OWASP Top 10:2025. Học cách kiểm tra trên server, ở mọi request, rằng người dùng này được chạm vào đối tượng này, path traversal thoát khỏi thư mục ra sao, và SSRF biến chính server của bạn thành công cụ để vào các hệ thống nội bộ thế nào.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Kiểm tra mọi đối tượng, mọi lần',
+        'Đăng nhập cho biết người dùng là **ai**. Access control quyết định họ được làm **gì**. Lỗi hay gặp nhất là [[idor|IDOR]]: `/orders/1001` hoạt động với chủ của nó, và đổi thành `/orders/1002` là thấy đơn của người khác. Broken access control đứng ở A01 trong OWASP Top 10:2025.',
+      ),
+    },
+    { type: 'code', caption: 'Tra đối tượng, rồi kiểm tra chủ sở hữu trên server. Trả lời giống nhau cho “không tồn tại” và “không phải của bạn”.' },
+    {
+      type: 'text',
+      md: md(
+        '## Những quy tắc chặn phần lớn lỗi',
+        '**Mặc định từ chối**: route nào chưa có luật thì đóng. Kiểm tra quyền trong API, không phải bằng cách ẩn nút. Không bao giờ tin id, giá hay role do client gửi: lấy người dùng từ session, và đừng để lệnh cập nhật profile đặt các trường như `role` ([[mass assignment]]). Id ngẫu nhiên (UUID) khiến khó đoán hơn, nhưng không thay được bước kiểm tra.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Path traversal',
+        'Khi tên file đến từ người dùng, `../` leo ra khỏi thư mục: `../../etc/passwd`. Hãy resolve đường dẫn đầy đủ và kiểm tra nó vẫn nằm **bên trong** thư mục cho phép, hoặc tốt hơn, lưu file theo id do bạn chọn và không bao giờ dùng tên của người dùng làm đường dẫn.',
+      ),
+    },
+    { type: 'code', caption: 'resolve() bỏ các phần ../; is_relative_to() kiểm tra kết quả vẫn nằm dưới thư mục gốc.' },
+    {
+      type: 'text',
+      md: md(
+        '## SSRF: server của bạn đi lấy giúp kẻ tấn công',
+        'Các tính năng như “nhập từ URL” hay xem trước link khiến server đi lấy một URL do người dùng đưa. Với [[ssrf|server-side request forgery]], kẻ tấn công yêu cầu `http://127.0.0.1/admin` hoặc địa chỉ metadata của cloud `169.254.169.254`, nơi server của bạn vào được còn internet thì không. OWASP 2025 tính SSRF vào A01.',
+      ),
+    },
+    { type: 'code', caption: 'Resolve host trước, rồi từ chối mọi địa chỉ không phải công khai. ipaddress có sẵn trong thư viện chuẩn.' },
+    {
+      type: 'text',
+      md: md(
+        '## Phòng thủ SSRF',
+        'Tốt nhất: một allow list gồm vài host mà tính năng cần. Nếu không, kiểm tra IP **sau khi resolve** (không chỉ tên), chỉ cho `http`/`https`, không đi theo redirect một cách mù quáng, và chặn cả traffic đi ra các mạng nội bộ ở firewall. Trên AWS, bắt buộc IMDSv2, loại cần session token mà một request giả đơn giản không có.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: '**Spring Security**: `@PreAuthorize` và method security. **Django**: permission cộng với `get_object_or_404(Order, id=id, owner=request.user)`. **Rails**: `current_user.orders.find(id)` giới hạn truy vấn theo chủ sở hữu. **Express**: không có mô hình sẵn, nên tự viết middleware. Mẫu an toàn nhất ở mọi ngôn ngữ là truy vấn **thông qua** người dùng, để dòng của người khác không bao giờ được nạp.',
+    },
+    {
+      type: 'callout',
+      md: '“Bạn làm tính năng xem trước link an toàn thế nào?” Coi nó là rủi ro SSRF. Chỉ cho http/https, resolve host và từ chối địa chỉ private, loopback và link-local, kiểm tra lại sau mỗi redirect, đặt timeout ngắn và giới hạn dung lượng, chạy bộ tải trong vùng mạng không vào được service nội bộ, và không bao giờ trả nguyên câu trả lời thô cho người dùng.',
+    },
+    {
+      type: 'exercise',
+      title: 'Ai được sửa tài liệu này?',
+      prompt: '`doc` là dict có `owner` và `editors` (một list). `user` là dict có `name` và `role`. Trả về `True` khi người dùng là `"admin"`, là chủ, hoặc nằm trong `editors`. Mọi người khác nhận `False`.',
+      hint: 'Ba điều kiện nối bằng `or`.',
+    },
+    {
+      type: 'exercise',
+      title: 'Bước kiểm tra SSRF đầu tiên',
+      prompt: '`url` là URL người dùng đưa và `resolved_ip` là IP mà host của nó resolve ra. Trả về `True` chỉ khi URL bắt đầu bằng `"http://"` hoặc `"https://"` và IP là công khai (`ipaddress.ip_address(ip).is_global`).',
+      hint: '`url.startswith(("http://", "https://"))` nhận một tuple.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Trang đơn hàng ẩn nút “xem” với đơn của người khác. Đó có phải access control không?', answer: 'Không. Ai cũng gọi thẳng URL được. Server phải kiểm tra đơn hàng thuộc về người dùng ở mọi request.' },
+        { question: 'Vì sao 169.254.169.254 là mục tiêu SSRF được ưa thích trên cloud?', answer: 'Đó là dịch vụ metadata của máy chủ, chỉ vào được từ bên trong server, và nó có thể trả về thông tin đăng nhập.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_TLS_MITM_VI: LessonVi = {
+  title: 'TLS và tấn công man-in-the-middle',
+  summary:
+    'TLS chỉ bảo vệ bạn khi bước kiểm tra chứng chỉ được bật. Học kẻ đứng giữa có thể ngồi ở đâu, TLS chặn được gì và không chặn được gì, những lỗi code làm tắt lớp bảo vệ, và HSTS chặn kẻ tấn công hạ một trang xuống HTTP thường thế nào.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Kẻ đứng giữa ngồi ở đâu',
+        'Trong tấn công [[man in the middle]], ai đó ở giữa bạn và server đọc hoặc sửa traffic: một điểm Wi-Fi giả mang tên quán cà phê, một router bị hack, một câu trả lời DNS bị đầu độc trỏ `bank.example` sang IP sai. TLS (từ bài mạng) là câu trả lời, nhưng chỉ khi cả hai bước kiểm tra của nó hoạt động: chuỗi tin cậy **và** tên.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Code làm tắt TLS',
+        'Phần lớn lỗi MITM thật nằm trong code, không phải trong TLS: `requests.get(url, verify=False)`, `InsecureSkipVerify: true` trong Go, `rejectUnauthorized: false` trong Node, hoặc một `TrustManager` của Java chấp nhận mọi thứ. Mỗi cái đều khiến client chấp nhận **bất kỳ** chứng chỉ nào, kể cả của kẻ tấn công. Context mặc định của Python có sẵn các thiết lập an toàn.',
+      ),
+    },
+    { type: 'code', caption: 'Context mặc định kiểm tra chuỗi và tên, và từ chối mọi thứ cũ hơn TLS 1.2.' },
+    {
+      type: 'text',
+      md: md(
+        '## SSL stripping và HSTS',
+        'Nếu người dùng gõ `shop.example`, request đầu tiên có thể đi qua HTTP thường, và kẻ tấn công có thể giữ người dùng ở HTTP trong khi chính họ nói chuyện HTTPS với shop: đó là SSL stripping. [[hsts|HSTS]] sửa việc này: header `Strict-Transport-Security: max-age=31536000; includeSubDomains` bảo trình duyệt chỉ dùng HTTPS cho trang đó trong một năm. Hãy tăng `max-age` từng bước, vì một subdomain bị hỏng sẽ không vào được trong suốt thời gian đó.',
+      ),
+    },
+    { type: 'code', caption: 'Header HSTS là một danh sách các chỉ thị ngăn cách bằng dấu chấm phẩy.' },
+    {
+      type: 'text',
+      md: md(
+        '## Bên trong mạng của chính bạn',
+        'Traffic giữa các service của bạn cũng có thể bị tấn công, nên hãy mã hóa nó luôn. Với [[mutual tls|mutual TLS]], cả hai bên đều đưa chứng chỉ, nên một service biết service nào đang gọi nó. Mobile app có thể **pin** chứng chỉ hoặc khóa mong đợi, nhưng app đã pin sẽ hỏng khi chứng chỉ đổi. OWASP, Android và Apple khuyên phần lớn app dựa vào bước kiểm tra TLS bình thường và tránh pin.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: '**Python** `requests`: mặc định `verify=True`; **Node.js**: mặc định `rejectUnauthorized: true`; **Go**: `InsecureSkipVerify` mặc định là `false`; **Java**: HTTPS mặc định có kiểm tra. Ngôn ngữ nào cũng an toàn cho tới khi có người tắt bước kiểm tra “chỉ để test”. Sửa lỗi chứng chỉ bằng cách sửa chứng chỉ hoặc thêm đúng CA, không bao giờ bằng cách tắt xác minh.',
+    },
+    {
+      type: 'callout',
+      md: '“App của chúng ta chạy tốt trên Wi-Fi văn phòng nhưng người dùng ở Wi-Fi công cộng có thể bị tấn công. Bạn kiểm tra gì?” TLS ở mọi nơi với bước kiểm tra chứng chỉ bật (tìm trong code verify=False và các cờ tương tự), chuyển hướng HTTPS cộng HSTS có includeSubDomains, cookie Secure, TLS 1.2 trở lên, và mã hóa cả traffic giữa các service nội bộ.',
+    },
+    {
+      type: 'exercise',
+      title: 'Tên chứng chỉ có khớp không?',
+      prompt: 'Trả về `True` khi `host` khớp với tên chứng chỉ `pattern`. Pattern có thể bắt đầu bằng `*.`, khớp với **đúng một** nhãn: `*.shop.example` khớp `api.shop.example` nhưng không khớp `shop.example` hay `a.b.shop.example`. So sánh không phân biệt hoa thường.',
+      hint: 'Chuyển cả hai về chữ thường. Với wildcard, tách host ở dấu chấm đầu tiên bằng `host.partition(".")` rồi so phần còn lại với `pattern[2:]`.',
+    },
+    {
+      type: 'exercise',
+      title: 'HSTS đã đủ mạnh chưa?',
+      prompt: 'Trả về `True` khi `header` HSTS có `max-age` ít nhất `min_age` giây **và** có `includeSubDomains` (không phân biệt hoa thường). Các chỉ thị ngăn cách bằng `;` và có thể có dấu cách.',
+      hint: 'Tách theo `";"`, strip và chuyển chữ thường từng phần, rồi tìm `includesubdomains` và phần bắt đầu bằng `max-age=`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Một lập trình viên thêm verify=False để sửa lỗi chứng chỉ trên production. Rủi ro là gì?', answer: 'Client giờ chấp nhận mọi chứng chỉ, nên bất kỳ ai đứng giữa cũng đọc và sửa được traffic.' },
+        { question: 'HSTS chặn kiểu tấn công nào?', answer: 'SSL stripping: giữ người dùng ở HTTP thường. Có HSTS, trình duyệt từ chối dùng HTTP cho trang đó.' },
+      ],
+    },
+  ],
+}
+
+export const CYBER_NETWORK_DEFENSE_VI: LessonVi = {
+  title: 'Firewall, DNS và phòng thủ mạng',
+  summary:
+    'Phòng thủ mạng quyết định ai vào được cái gì. Học luật firewall mặc định từ chối, những port không bao giờ nên mở ra internet, DNS bị tấn công và lạm dụng thế nào, và các dịch vụ sống sót qua một đợt traffic khổng lồ (DDoS) ra sao.',
+  blocks: [
+    {
+      type: 'text',
+      md: md(
+        '## Firewall: mặc định từ chối',
+        '[[firewall|Firewall]] kiểm tra mỗi kết nối theo một danh sách luật và chỉ cho qua những gì được phép. Mặc định an toàn là **từ chối tất cả**, rồi chỉ mở thứ dịch vụ cần: 443 cho website, SSH chỉ từ văn phòng hoặc VPN. “Security group” trên cloud cũng cùng ý tưởng.',
+      ),
+    },
+    { type: 'code', caption: 'Luật được kiểm tra theo thứ tự; luật khớp đầu tiên thắng, không khớp luật nào thì từ chối.' },
+    {
+      type: 'text',
+      md: md(
+        '## Những port không bao giờ nên mở ra internet',
+        'Database (5432 PostgreSQL, 3306 MySQL, 27017 MongoDB, 6379 Redis), trang quản trị và remote desktop (3389) thuộc về mạng private. Bot quét mọi IP công khai cả ngày, và một database mở với mật khẩu yếu hoặc không có mật khẩu sẽ bị tìm ra rất nhanh. Hãy vào chúng qua VPN hoặc bastion host, và chia mạng thành các vùng để một server bị hack không vào được mọi thứ ([[network segmentation]]).',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## Tấn công vào DNS',
+        'Nếu kẻ tấn công đổi được câu trả lời DNS, người dùng sẽ tới nhầm server: [[dns spoofing|DNS spoofing]] hay đầu độc cache. **DNSSEC** ký các bản ghi DNS để resolver phát hiện được bản giả, còn DNS over HTTPS (DoH) che các lượt tra cứu khỏi mạng nội bộ. TLS vẫn cứu bạn nếu bước kiểm tra chứng chỉ bật, vì server giả không có chứng chỉ hợp lệ cho tên đó.',
+      ),
+    },
+    {
+      type: 'text',
+      md: md(
+        '## DNS như một kênh ẩn',
+        'Malware thường “gọi về nhà” qua DNS, vì DNS được cho phép gần như ở mọi nơi. Nó giấu dữ liệu trong các subdomain dài, trông ngẫu nhiên như `q8xz3kf0p2v9w7m1t4ry6bn5.evil.example`. Bên phòng thủ ghi log các truy vấn DNS và tìm những tên dài bất thường hoặc ngẫu nhiên. Độ ngẫu nhiên đo được bằng Shannon entropy.',
+      ),
+    },
+    { type: 'code', caption: 'Nhãn bình thường lặp chữ nên điểm thấp; nhãn ngẫu nhiên điểm cao. Một tín hiệu đơn giản, không phải bằng chứng.' },
+    {
+      type: 'text',
+      md: md(
+        '## Sống sót qua cơn lũ: DDoS',
+        'Trong tấn công [[ddos|DDoS]], hàng nghìn máy cùng lúc gửi traffic để làm đầy băng thông hoặc vắt kiệt server của bạn. Bạn không thể tự thắng nó ngay tại server của mình: đặt một CDN hoặc dịch vụ chống DDoS phía trước (Cloudflare, AWS Shield), giấu IP thật của server, [[rate limiting|rate limit]] các endpoint tốn tài nguyên, và autoscale phía sau.',
+      ),
+    },
+    {
+      type: 'callout',
+      md: 'Trên server Linux, **nftables** / **iptables** (hoặc `ufw` trên Ubuntu) đặt luật firewall cho máy. Trên **AWS** bạn dùng security group và network ACL, trên **Azure** là network security group, trên **GCP** là VPC firewall rule. Công cụ khác nhau, cùng một quy tắc: mặc định từ chối, mở ít port nhất, cho ít nguồn nhất.',
+    },
+    {
+      type: 'callout',
+      md: '“Bạn bố trí mạng cho một web app có database thế nào?” Chỉ load balancer là công khai, ở 443 (và 80 để chuyển hướng sang HTTPS). App server nằm trong subnet private và chỉ nhận traffic từ load balancer. Database ở một subnet private khác, chỉ app server vào được qua port của nó. Truy cập quản trị đi qua VPN hoặc bastion, và traffic đi ra cũng bị giới hạn.',
+    },
+    {
+      type: 'exercise',
+      title: 'Tìm luật firewall rủi ro',
+      prompt: 'Mỗi luật là `(port, source)`. Trả về danh sách đã sắp xếp các port đang mở cho toàn bộ internet (`source == "0.0.0.0/0"`) và nằm trong `SENSITIVE`.',
+      hint: 'Dùng set comprehension để bỏ trùng, rồi `sorted(...)`.',
+    },
+    {
+      type: 'exercise',
+      title: 'Firewall khớp luật đầu tiên',
+      prompt: 'Mỗi luật là `(action, port)` trong đó `port` có thể là `"*"` cho mọi port. Trả về action của luật **đầu tiên** khớp với `port`, hoặc `"deny"` khi không có luật nào khớp.',
+      hint: 'Duyệt các luật và trả về ngay khi `rule_port == port or rule_port == "*"`.',
+    },
+    {
+      type: 'quiz',
+      items: [
+        { question: 'Vì sao port database không nên mở cho 0.0.0.0/0, kể cả khi mật khẩu mạnh?', answer: 'Bot quét mọi IP công khai, và khi đó mọi lỗi hay thiết lập yếu đều bị khai thác được từ cả internet. Chỉ app server cần vào nó.' },
+        { question: 'Kẻ tấn công đầu độc DNS để shop.example trỏ về server của họ. Điều gì vẫn bảo vệ người dùng?', answer: 'TLS với bước kiểm tra chứng chỉ bật: kẻ tấn công không có chứng chỉ hợp lệ cho shop.example, nên trình duyệt báo lỗi.' },
+      ],
+    },
+  ],
+}

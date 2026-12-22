@@ -1390,4 +1390,89 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     en: 'a login key pair stored on your device; the site keeps only the public key, and the key works only on the real domain',
     example: 'You unlock your phone with your fingerprint to log in, and a fake copy of the site gets nothing useful.',
   },
+  injection: {
+    area: 'Security',
+    en: 'a bug where user data is glued into code (SQL, a shell command, HTML), so the data can change what the code does',
+    example: 'Typing x\' OR \'1\'=\'1 as a user name turns a login query into one that matches every user.',
+  },
+  'parameterized query': {
+    area: 'Security',
+    en: 'a query where the SQL and the values are sent separately, so a value can never become part of the SQL',
+    example: '`db.execute("SELECT * FROM users WHERE name = ?", (name,))` treats a quote in the name as a normal character.',
+  },
+  'allow list': {
+    area: 'Security',
+    en: 'a fixed list of the only values that are accepted; everything else is refused',
+    example: 'A sort parameter may only be "name", "price" or "created_at"; anything else returns an error.',
+  },
+  xss: {
+    area: 'Security',
+    en: 'cross-site scripting: an attacker’s script runs inside your web page, with the visitor’s rights',
+    example: 'A comment containing <script> is shown without escaping and runs in every reader’s browser.',
+  },
+  'output encoding': {
+    area: 'Security',
+    en: 'turning special characters into safe text for the place they are shown (HTML, attribute, URL, JavaScript)',
+    example: '`html.escape("<b>")` gives `&lt;b&gt;`, which the browser shows as text instead of a tag.',
+  },
+  'content security policy': {
+    area: 'Security',
+    en: 'a response header that tells the browser which sources of scripts, styles and images are allowed',
+    example: '`Content-Security-Policy: script-src \'self\'` blocks a script injected from evil.example.',
+  },
+  csrf: {
+    area: 'Security',
+    en: 'cross-site request forgery: another site makes the user’s browser send a request to your site with the user’s cookies',
+    example: 'A hidden form on evil.example posts to bank.example/transfer while the user is logged in to the bank.',
+  },
+  idor: {
+    area: 'Security',
+    en: 'insecure direct object reference: an object id in a request is used without checking that the user may access it',
+    example: 'Changing /orders/1001 to /orders/1002 shows another customer’s order.',
+  },
+  'mass assignment': {
+    area: 'Security',
+    en: 'copying every field from a request into a database row, so users can set fields they should not',
+    example: 'A profile update with "role": "admin" makes a normal user an admin.',
+  },
+  ssrf: {
+    area: 'Security',
+    en: 'server-side request forgery: tricking a server into fetching a URL the attacker chooses, often an internal one',
+    example: 'A link preview feature is asked to fetch http://169.254.169.254/ and returns cloud credentials.',
+  },
+  'man in the middle': {
+    area: 'Security',
+    en: 'an attacker who sits between two parties and can read or change their traffic',
+    example: 'A fake café Wi-Fi hotspot sees all traffic that is not protected by TLS.',
+  },
+  hsts: {
+    area: 'Security',
+    en: 'HTTP Strict Transport Security: a header that tells browsers to use only HTTPS for a site for a set time',
+    example: '`Strict-Transport-Security: max-age=31536000; includeSubDomains` keeps shop.example on HTTPS for a year.',
+  },
+  'mutual tls': {
+    area: 'Security',
+    en: 'TLS where both the client and the server show certificates, so each side knows who the other is',
+    example: 'The payments service accepts calls only from services with a certificate from the company CA.',
+  },
+  firewall: {
+    area: 'Security',
+    en: 'a system that checks network connections against rules and lets through only what is allowed',
+    example: 'A security group allows 443 from anywhere and 5432 only from the app servers.',
+  },
+  'network segmentation': {
+    area: 'Security',
+    en: 'splitting a network into zones with rules between them, so one hacked machine cannot reach everything',
+    example: 'The database subnet accepts traffic only from the app subnet, never from the office Wi-Fi.',
+  },
+  'dns spoofing': {
+    area: 'Security',
+    en: 'faking DNS answers so a name points to the attacker’s server',
+    example: 'A poisoned resolver sends bank.example to 203.0.113.66; TLS then shows a certificate error.',
+  },
+  ddos: {
+    area: 'Security',
+    en: 'distributed denial of service: many machines flood a service with traffic so real users cannot use it',
+    example: 'A botnet sends millions of requests per second; a CDN in front absorbs most of them.',
+  },
 }

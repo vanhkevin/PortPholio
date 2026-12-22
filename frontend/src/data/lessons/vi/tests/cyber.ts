@@ -674,3 +674,424 @@ export const CYBER_OAUTH_TEST_VI: TestVi = {
   },
   primers: {},
 }
+
+export const CYBER_INJECTION_TEST_VI: TestVi = {
+  choice: {
+    'injection-idea': {
+      question: 'Nguyên nhân gốc của mọi lỗi injection là gì?',
+      options: ['Dữ liệu người dùng bị ghép vào code, nên dữ liệu có thể đổi việc code làm', 'Server quá chậm', 'Mật khẩu quá ngắn', 'Database không có index'],
+      explain: '[[injection|Injection]] = dữ liệu bị coi như code: SQL, lệnh shell, HTML.',
+    },
+    'injection-idea-b': {
+      options: ["SELECT * FROM users WHERE name = 'x' OR '1'='1'", "SELECT * FROM users WHERE name = 'x OR 1=1'", "SELECT * FROM users WHERE name = ?", 'Error'],
+      explain: 'Dấu nháy trong dữ liệu đóng chuỗi sớm, và phần còn lại trở thành SQL.',
+    },
+    'parameterized': {
+      question: 'Dòng nào an toàn trước SQL injection?',
+      options: ['db.execute("SELECT * FROM users WHERE name = ?", (name,))', 'db.execute(f"SELECT * FROM users WHERE name = \'{name}\'")', 'db.execute("SELECT * FROM users WHERE name = \'" + name + "\'")', 'db.execute("SELECT * FROM users WHERE name = \'%s\'" % name)'],
+      explain: 'Chỉ [[parameterized query]] gửi giá trị tách riêng khỏi SQL.',
+    },
+    'parameterized-b': {
+      options: ['0', '3', '1', 'Error'],
+      explain: 'Với placeholder, đoạn chữ tấn công chỉ là một cái tên lạ, nên không dòng nào khớp.',
+    },
+    'allow-list-names': {
+      question: 'Người dùng chọn cột để sắp xếp. Làm sao đưa nó vào SQL an toàn?',
+      options: ['So nó với một allow list cố định các tên cột', 'Truyền nó bằng tham số ?', 'Bỏ hết dấu nháy trong nó', 'Viết hoa nó'],
+      explain: 'Placeholder chỉ dùng cho giá trị, nên tên cần một [[allow list]].',
+    },
+    'allow-list-names-b': {
+      question: 'Allow list cho cột sắp xếp nên chấp nhận giá trị nào?',
+      options: ['price', 'price; DROP TABLE users', 'price --', '1=1'],
+      explain: 'Chỉ đúng các tên trong danh sách cố định mới qua được.',
+    },
+    'validate-input': {
+      question: 'Kiểm tra dữ liệu vào (validation) có tác dụng gì?',
+      options: ['Từ chối dữ liệu xấu sớm, như một lớp thêm bên cạnh parameterized query', 'Thay thế hoàn toàn parameterized query', 'Mã hóa dữ liệu vào', 'Làm database nhanh hơn'],
+      explain: 'Validation giảm bất ngờ, nhưng không phải lớp phòng thủ chính chống injection.',
+    },
+    'validate-input-b': {
+      question: 'Một trường trong form phải là kích thước trang từ 1 tới 100. Kiểm tra nào đúng?',
+      options: ['Chỉ nhận chữ số, đổi sang int và kiểm tra từ 1 tới 100', 'Bỏ chữ DROP khỏi dữ liệu', 'Nhận mọi thứ ngắn hơn 1.000 ký tự', 'Nhận nếu không có dấu cách'],
+      explain: 'Hãy allow-list những gì hợp lệ thay vì cố chặn những gì xấu.',
+    },
+    'command-injection': {
+      question: 'Lời gọi nào an toàn khi name đến từ người dùng?',
+      options: ['subprocess.run(["convert", name, "out.png"])', 'subprocess.run(f"convert {name} out.png", shell=True)', 'os.system("convert " + name + " out.png")', 'subprocess.run("convert " + name, shell=True)'],
+      explain: 'List đối số không bao giờ đi qua shell, nên ; hay && trong tên chỉ là chữ.',
+    },
+    'command-injection-b': {
+      question: 'Vì sao shell=True với dữ liệu người dùng là nguy hiểm?',
+      options: ['Shell đọc ; && | và các ký hiệu khác, nên người dùng chạy được thêm lệnh', 'Nó chậm hơn', 'Nó không chạy được Python', 'Nó cần quyền root'],
+      explain: 'Với list đối số, không có shell nào đọc dữ liệu vào.',
+    },
+    'db-privilege': {
+      question: 'Vì sao chỉ cấp cho tài khoản database của app quyền SELECT, INSERT và UPDATE trên bảng của nó?',
+      options: ['Nếu có lỗi injection, kẻ tấn công không xóa được bảng hay đọc database khác', 'Nó làm truy vấn nhanh hơn', 'Parameterized query cần điều đó', 'Database bắt buộc như vậy'],
+      explain: 'Least privilege hạn chế thiệt hại của lỗi bạn chưa tìm ra.',
+    },
+    'db-privilege-b': {
+      question: 'Phát hiện lỗi injection ở trang báo cáo, mà user database của nó chỉ được SELECT từ hai view. Điều đó hạn chế gì?',
+      options: ['Kẻ tấn công không sửa, xóa hay đọc được gì ngoài hai view đó', 'Không gì cả, lỗi cho toàn quyền', 'Nó khiến lỗi không còn tồn tại', 'Nó khiến truy vấn thành parameterized'],
+      explain: 'Least privilege không sửa lỗi, nhưng giới hạn những gì lỗi làm được.',
+    },
+  },
+  code: {
+    'search-products': {
+      title: 'Tìm kiếm không bị injection',
+      prompt: '`db` có bảng `products(name, price)`. Trả về tên (đã sắp xếp) của các sản phẩm có tên chứa `term`. Dùng `LIKE` với placeholder `?` và đặt dấu `%` trong **giá trị**, không trong chữ SQL.',
+      hint: '`db.execute("SELECT name FROM products WHERE name LIKE ?", ("%" + term + "%",))`.',
+    },
+  },
+  explain: {
+    'injection-review': {
+      question: 'Bạn review một codebase cũ tạo SQL bằng cách định dạng chuỗi ở nhiều chỗ. Bạn sửa nó và giữ cho nó không tái phát thế nào?',
+      points: [
+        'Tìm mọi chỗ tạo SQL từ chuỗi (f-string, +, .format, % bên trong câu truy vấn)',
+        'Thay giá trị bằng parameterized query; dùng allow list cho các tên như cột sắp xếp',
+        'Kiểm tra dữ liệu vào ở rìa như một lớp thêm',
+        'Cấp cho tài khoản database theo least privilege',
+        'Giữ cho không tái phát: luật code review, linter hoặc phân tích tĩnh, và test với chuỗi tấn công',
+      ],
+      answer: 'Đầu tiên tôi tìm trong code những câu SQL tạo từ chuỗi: f-string, dấu cộng, .format hay định dạng % gần SELECT, INSERT, UPDATE và DELETE, và cả các hàm SQL thô bên trong ORM. Mỗi giá trị trở thành một tham số; với những tên không thể là tham số, như cột sắp xếp, tôi thêm allow list. Tôi thêm bước kiểm tra ở rìa, ví dụ kiểu và độ dài, như một lớp thêm, và giảm quyền tài khoản database xuống đúng mức app cần, để một lỗi bị sót cũng không xóa được bảng. Để không tái phát, tôi thêm một luật phân tích tĩnh đánh dấu SQL ghép chuỗi khi review code và vài test gửi dấu nháy và kiểu OR 1=1 tới các endpoint chính.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_XSS_CSRF_TEST_VI: TestVi = {
+  choice: {
+    'xss-idea': {
+      question: 'Khi script của kẻ tấn công chạy trong trang của bạn qua XSS, họ làm được gì?',
+      options: ['Mọi thứ người dùng làm được trên trang, như đọc dữ liệu và gửi request thay họ', 'Chỉ đổi màu trang', 'Không gì cả, script không chạy được trên trang khác', 'Chỉ đọc trực tiếp database của server'],
+      explain: 'Code [[xss|XSS]] chạy dưới danh nghĩa trang của bạn, với quyền của người dùng.',
+    },
+    'xss-idea-b': {
+      question: 'Stored XSS đến từ đâu?',
+      options: ['Dữ liệu của kẻ tấn công được lưu lại, ví dụ trong bình luận, rồi hiện cho người khác mà không escape', 'Một URL gõ nhầm', 'Database chậm', 'Cookie có SameSite=Strict'],
+      explain: 'Stored XSS đánh vào mọi người xem nội dung đã lưu.',
+    },
+    'output-encoding': {
+      question: 'Lớp phòng thủ chính chống XSS là gì?',
+      options: ['Encode output theo ngữ cảnh nơi nó được đặt vào', 'Hash mọi bình luận', 'Dùng POST thay cho GET', 'Session id dài hơn'],
+      explain: '[[output encoding|Output encoding]] biến ký tự đặc biệt thành chữ vô hại.',
+    },
+    'output-encoding-b': {
+      options: ['&lt;b&gt;hi&lt;/b&gt;', '<b>hi</b>', 'hi', '&amp;lt;b&amp;gt;'],
+      explain: 'html.escape đổi < và > thành &lt; và &gt;.',
+    },
+    'csp': {
+      question: 'Content Security Policy thêm được gì?',
+      options: ['Trình duyệt chỉ chạy script từ nguồn bạn cho phép, hạn chế thiệt hại nếu XSS lọt qua', 'Nó mã hóa trang', 'Nó thay thế output encoding', 'Nó chặn mọi JavaScript'],
+      explain: '[[content security policy|Content Security Policy]] là lớp thứ hai, không phải lớp đầu tiên.',
+    },
+    'csp-b': {
+      question: 'Vì sao chỉ CSP thôi là chưa đủ?',
+      options: ['Nó là lớp thứ hai; output encoding vẫn là lớp phòng thủ chính chống XSS', 'Trình duyệt bỏ qua nó', 'Nó chặn script của chính bạn', 'Nó chỉ chạy trên HTTP'],
+      explain: 'OWASP cảnh báo không nên chỉ dựa vào CSP.',
+    },
+    'csrf-idea': {
+      question: 'Vì sao tấn công CSRF hoạt động được?',
+      options: ['Trình duyệt thêm cookie của người dùng vào request tới trang của bạn kể cả khi trang khác khởi động nó', 'Kẻ tấn công biết mật khẩu người dùng', 'Kẻ tấn công đọc được trang của bạn', 'Server bị XSS'],
+      explain: '[[csrf|CSRF]] lợi dụng cookie mà trình duyệt tự gửi.',
+    },
+    'csrf-idea-b': {
+      question: 'Kẻ tấn công CSRF KHÔNG làm được gì?',
+      options: ['Đọc câu trả lời từ server của bạn', 'Khiến trình duyệt gửi request kèm cookie', 'Dùng form ẩn trên trang của họ', 'Lừa người dùng mở một trang'],
+      explain: 'Quy tắc same-origin chặn trang của họ đọc câu trả lời của bạn.',
+    },
+    'csrf-defense': {
+      question: 'Bộ phòng thủ nào hợp với CSRF?',
+      options: ['Cookie SameSite, CSRF token và không đổi dữ liệu bằng GET', 'Escape HTML và CSP', 'Parameterized query', 'Hash mật khẩu mạnh hơn'],
+      explain: 'Escape và CSP dành cho XSS. CSRF cần bằng chứng request đến từ chính trang của bạn.',
+    },
+    'csrf-defense-b': {
+      question: 'Vì sao hành động “xóa tài khoản” không bao giờ được là một link GET?',
+      options: ['Trang nào cũng kích hoạt được GET, ví dụ bằng thẻ ảnh, nên rất dễ giả mạo', 'GET chậm hơn', 'GET không mang được id', 'Trình duyệt không cho link GET'],
+      explain: 'GET chỉ nên đọc. Thay đổi cần POST và CSRF token.',
+    },
+    'xss-vs-csrf': {
+      question: 'Kiểu tấn công nào đọc được câu trả lời từ server của bạn?',
+      options: ['XSS, vì code của nó chạy bên trong trang của bạn', 'CSRF, vì nó dùng cookie của người dùng', 'Cả hai như nhau', 'Không kiểu nào'],
+      explain: 'CSRF chỉ gửi; XSS chạy bên trong, nên vừa đọc vừa gửi được.',
+    },
+    'xss-vs-csrf-b': {
+      question: 'Session cookie có cờ HttpOnly. Điều đó chặn được gì?',
+      options: ['Script XSS đọc giá trị cookie', 'Request CSRF', 'SQL injection', 'Tấn công man-in-the-middle'],
+      explain: 'HttpOnly giấu cookie khỏi JavaScript; nó không chặn trình duyệt gửi cookie.',
+    },
+  },
+  code: {
+    'safe-link': {
+      title: 'Một link an toàn',
+      prompt: 'Trả về `<a href="URL">TEXT</a>` với cả hai phần được escape bằng `html.escape`. Nếu URL không bắt đầu bằng `"https://"` hay `"http://"`, dùng `"#"` thay vào, để link `javascript:` không chạy được code.',
+      hint: 'Chọn URL trước, rồi escape cả hai bằng `html.escape` (nó escape cả dấu nháy).',
+    },
+  },
+  explain: {
+    'comments-feature': {
+      question: 'Nhóm của bạn thêm bình luận dưới bài blog, kèm nút “xóa bình luận”. Bạn thiết kế để chống những kiểu tấn công trình duyệt nào, và bằng cách nào?',
+      points: [
+        'XSS: escape chữ bình luận khi hiển thị (hoặc để framework làm), không dùng HTML thô',
+        'Nếu cần định dạng, làm sạch bằng thư viện đáng tin thay vì cho phép HTML thô',
+        'Thêm Content Security Policy và giữ session cookie HttpOnly',
+        'CSRF ở nút xóa: dùng POST/DELETE, không bao giờ GET, kèm CSRF token và cookie SameSite',
+        'Kiểm tra trên server người dùng có được xóa bình luận đó không',
+      ],
+      answer: 'Rủi ro chính là stored XSS, vì mọi người đọc đều thấy mọi bình luận. Tôi lưu chữ nguyên như vậy và escape khi hiển thị, việc React hay template Django làm sẵn, và không bao giờ chèn nó dưới dạng HTML thô; nếu muốn chữ đậm hay link, một thư viện làm sạch đáng tin sẽ lọc HTML trước. Content Security Policy chỉ cho phép script của chính mình và session cookie HttpOnly hạn chế thiệt hại nếu có gì lọt qua. Với nút xóa, CSRF là vấn đề: nó phải là request POST hoặc DELETE, không bao giờ là link GET, kèm CSRF token từ session và cookie SameSite. Và server kiểm tra người dùng là tác giả bình luận hoặc moderator trước khi xóa.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_ACCESS_CONTROL_TEST_VI: TestVi = {
+  choice: {
+    'idor': {
+      question: 'Người dùng đổi /invoices/2001 thành /invoices/2002 và thấy hóa đơn của công ty khác. Lỗi này gọi là gì?',
+      options: ['IDOR, thiếu bước kiểm tra quyền sở hữu', 'SQL injection', 'XSS', 'CSRF'],
+      explain: '[[idor|IDOR]] là tham chiếu đối tượng mà không kiểm tra người dùng có được dùng nó không.',
+    },
+    'idor-b': {
+      options: ['404', 'binh', '900', 'None'],
+      explain: 'Đơn hàng có tồn tại, nhưng không phải của An, nên câu trả lời là 404.',
+    },
+    'server-side-check': {
+      question: 'Access control phải được thực thi ở đâu?',
+      options: ['Trên server, ở mọi request', 'Bằng cách ẩn nút trên trang', 'Chỉ trong mobile app', 'Trong bản backup database'],
+      explain: 'Ai cũng gọi thẳng API được, nên chỉ kiểm tra trên server mới tính.',
+    },
+    'server-side-check-b': {
+      question: 'Vì sao trả 404 thay vì 403 cho đơn hàng của người khác?',
+      options: ['Nó không để lộ là đơn hàng đó có tồn tại', 'Nó nhanh hơn', 'HTTP không cho phép 403', 'Trình duyệt ẩn 404'],
+      explain: 'Cùng một câu trả lời cho không tồn tại và không phải của bạn thì kẻ tấn công không học được gì.',
+    },
+    'deny-default': {
+      question: 'Một endpoint admin mới được thêm nhưng chưa ai viết luật quyền cho nó. Điều gì nên xảy ra?',
+      options: ['Nó bị đóng, vì mặc định là từ chối', 'Nó mở cho tới khi có người thêm luật', 'Nó mở cho người đã đăng nhập', 'Nó mở vào cuối tuần'],
+      explain: 'Mặc định từ chối biến luật bị quên thành cửa đóng, không phải cửa mở.',
+    },
+    'deny-default-b': {
+      question: 'Dùng UUID ngẫu nhiên thay cho 1, 2, 3 làm id đơn hàng. Có còn cần kiểm tra quyền sở hữu không?',
+      options: ['Có: id bị lộ qua link và log, nên bước kiểm tra mới là lớp bảo vệ thật', 'Không, UUID không đoán được', 'Chỉ với admin', 'Chỉ trên mobile'],
+      explain: 'Id khó đoán có giúp, nhưng không thay được access control.',
+    },
+    'mass-assignment': {
+      question: 'Lệnh cập nhật profile lưu mọi trường trong request vào dòng người dùng. Điều gì có thể sai?',
+      options: ['Người dùng gửi "role": "admin" và tự cấp quyền admin', 'Lệnh cập nhật trở nên chậm', 'Mật khẩu ngắn đi', 'Không gì cả, người dùng sở hữu profile của họ'],
+      explain: '[[mass assignment|Mass assignment]]: chỉ chép những trường người dùng được phép đổi.',
+    },
+    'mass-assignment-b': {
+      question: 'Làm sao chặn mass assignment trong lệnh cập nhật profile?',
+      options: ['Chỉ chép một allow list các trường, như name và avatar', 'Ẩn trường role trong form', 'Đổi tên cột role', 'Mã hóa request'],
+      explain: 'Server quyết định người dùng được đổi những trường nào.',
+    },
+    'path-traversal': {
+      question: 'Một URL tải file là /files?name=../../etc/passwd. Đây là kiểu tấn công gì?',
+      options: ['Path traversal: leo ra khỏi thư mục cho phép', 'SSRF', 'CSRF', 'DNS spoofing'],
+      explain: 'Resolve đường dẫn và kiểm tra nó vẫn nằm trong thư mục gốc.',
+    },
+    'path-traversal-b': {
+      options: ['True', 'False', 'None', 'Error'],
+      explain: 'normpath bỏ các phần "..", và kết quả /etc/passwd nằm ngoài thư mục gốc.',
+    },
+    'ssrf': {
+      question: 'Tính năng “nhập từ URL” đi lấy http://169.254.169.254/latest/meta-data/. Chuyện gì đang xảy ra?',
+      options: ['SSRF: kẻ tấn công dùng server của bạn để vào một địa chỉ nội bộ', 'XSS trong trang nhập', 'Tấn công brute force', 'Một lần nhập bình thường'],
+      explain: '[[ssrf|SSRF]] vào những chỗ chỉ server của bạn vào được, như metadata của cloud.',
+    },
+    'ssrf-b': {
+      options: ['False', 'True', '127.0.0.1', 'None'],
+      explain: 'Loopback không phải địa chỉ công khai, nên lượt tải bị từ chối.',
+    },
+  },
+  code: {
+    'owned-orders': {
+      title: 'Chỉ đơn hàng của tôi',
+      prompt: '`orders` là list các dict có `id`, `owner` và `total`. Trả về id (đã sắp xếp) của các đơn thuộc về `user`. Bỏ qua mọi giá trị `owner` đến từ request: chỉ `user` quyết định.',
+      hint: 'Một list comprehension đã sắp xếp, lọc theo `o["owner"] == user`.',
+    },
+  },
+  explain: {
+    'access-control-design': {
+      question: 'Bạn làm một app hóa đơn nhiều tenant: mỗi công ty chỉ thấy hóa đơn của mình, và một số người dùng là admin của công ty họ. Làm sao để access control khó làm sai?',
+      points: [
+        'Lấy người dùng và công ty từ session, không bao giờ từ id hay trường trong request',
+        'Truy vấn thông qua công ty: mọi lượt tra đều lọc theo company_id, nên dòng của bên khác không bao giờ được nạp',
+        'Mặc định từ chối, với bước kiểm tra tập trung (middleware hoặc một hàm policy) thay vì các if rải rác',
+        'Allow-list các trường mỗi role được đổi, để tránh mass assignment',
+        'Trả 404 cho đối tượng của công ty khác, ghi log lượt bị từ chối và thêm test truy cập chéo tenant',
+      ],
+      answer: 'Người dùng và công ty chỉ lấy từ session. Mọi truy vấn đều đi qua công ty, ví dụ hóa đơn có company_id bằng công ty trong session, nên dòng của công ty khác không bao giờ được nạp và đổi id trên URL cũng không tìm thấy gì. Tôi đặt các luật ở một chỗ, một hàm policy hoặc middleware mặc định từ chối, thay vì các câu if rải rác, và quyền admin cũng được kiểm tra ở đó. Lệnh cập nhật chỉ chép những trường mà mỗi role được đổi, nên không ai tự đặt role cho mình. Đối tượng của công ty khác trả về 404, các lượt bị từ chối được ghi log, và chúng tôi giữ các test thử đọc và sửa hóa đơn của tenant khác.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_TLS_MITM_TEST_VI: TestVi = {
+  choice: {
+    'mitm-where': {
+      question: 'Tình huống nào giúp kẻ đứng giữa thấy traffic của bạn dễ nhất?',
+      options: ['Một điểm Wi-Fi giả mang tên quán cà phê', 'Dùng mật khẩu dài', 'Một server nhiều bộ nhớ', 'Đọc file PDF khi offline'],
+      explain: '[[man in the middle|Kẻ đứng giữa]] cần một chỗ trên đường đi: Wi-Fi, router hoặc DNS.',
+    },
+    'mitm-where-b': {
+      question: 'Kẻ tấn công điều khiển DNS trên Wi-Fi quán cà phê và gửi shop.example tới server của họ. Thiết lập nào ở client cứu người dùng?',
+      options: ['Bật xác minh chứng chỉ (mặc định)', 'verify=False', 'Timeout dài hơn', 'Dùng HTTP thay cho HTTPS'],
+      explain: 'Kẻ tấn công không đưa ra được chứng chỉ hợp lệ cho shop.example.',
+    },
+    'verify-false': {
+      question: 'requests.get(url, verify=False) làm gì?',
+      options: ['Nó chấp nhận mọi chứng chỉ, nên kẻ đứng giữa cũng được chấp nhận', 'Nó làm request nhanh hơn mà vẫn an toàn', 'Nó chỉ bỏ qua kiểm tra ngày hết hạn', 'Nó tắt mã hóa nhưng vẫn kiểm tra chứng chỉ'],
+      explain: 'Không có xác minh thì không có bằng chứng bạn đang nói chuyện với server thật.',
+    },
+    'verify-false-b': {
+      options: ['True True', 'False False', 'True False', 'False True'],
+      explain: 'Context mặc định kiểm tra cả hostname lẫn chuỗi chứng chỉ.',
+    },
+    'name-check': {
+      question: 'Vì sao client kiểm tra tên chứng chỉ khớp với host?',
+      options: ['Nếu không, kẻ tấn công có thể đưa ra một chứng chỉ hợp lệ cho chính domain của họ', 'Để handshake ngắn hơn', 'Vì DNS cần nó', 'Để chọn cipher'],
+      explain: 'Chuỗi chứng minh chứng chỉ là thật; tên chứng minh nó dành cho trang này.',
+    },
+    'name-check-b': {
+      question: 'Một chứng chỉ cho *.shop.example. Nó áp dụng cho host nào?',
+      options: ['api.shop.example', 'shop.example', 'a.b.shop.example', 'evil-shop.example'],
+      explain: 'Wildcard khớp đúng một nhãn ở bên trái.',
+    },
+    'hsts': {
+      question: 'Strict-Transport-Security bảo trình duyệt điều gì?',
+      options: ['Chỉ dùng HTTPS cho trang này trong max-age giây', 'Dùng HTTP cho trang này', 'Xóa mọi cookie', 'Tin mọi chứng chỉ'],
+      explain: '[[hsts|HSTS]] chặn SSL stripping bằng cách từ chối HTTP thường.',
+    },
+    'hsts-b': {
+      question: 'SSL stripping là gì?',
+      options: ['Giữ người dùng ở HTTP thường trong khi kẻ tấn công nói chuyện HTTPS với trang thật', 'Gỡ chứng chỉ khỏi server', 'Tắt TLS 1.3', 'Xóa cookie'],
+      explain: 'HSTS khiến trình duyệt từ chối HTTP thường, nên stripping thất bại.',
+    },
+    'mtls': {
+      question: 'Trong mutual TLS, điều gì khác với TLS bình thường?',
+      options: ['Client cũng đưa chứng chỉ, nên server biết service nào đang gọi', 'Không có mã hóa', 'Chỉ client có chứng chỉ', 'Nó chạy không cần chứng chỉ'],
+      explain: '[[mutual tls|Mutual TLS]] xác thực cả hai bên.',
+    },
+    'mtls-b': {
+      question: 'Vì sao nên mã hóa traffic giữa các service nội bộ của bạn?',
+      options: ['Nếu không, kẻ tấn công ở bên trong mạng có thể đọc hoặc sửa nó', 'Traffic nội bộ luôn đi trên internet', 'DNS cần điều đó', 'Nó làm service nhanh hơn'],
+      explain: 'Đừng mặc định rằng mạng nội bộ là an toàn.',
+    },
+    'pinning': {
+      question: 'OWASP, Android và Apple khuyên phần lớn app điều gì về certificate pinning?',
+      options: ['Dựa vào bước kiểm tra TLS bình thường và tránh pin trừ khi có nhu cầu cụ thể', 'Luôn pin mọi chứng chỉ', 'Pin và không bao giờ cập nhật app', 'Pinning thay thế TLS'],
+      explain: 'Pinning thêm rủi ro về tính sẵn sàng: app hỏng khi chứng chỉ đổi.',
+    },
+    'pinning-b': {
+      question: 'Rủi ro chính khi pin chứng chỉ trong mobile app là gì?',
+      options: ['Khi chứng chỉ đổi, app ngừng hoạt động cho tới khi người dùng cập nhật', 'Pinning tắt mã hóa', 'Pinning làm lộ private key', 'Pinning làm TLS chậm hơn'],
+      explain: 'Rủi ro về tính sẵn sàng đó là lý do phần lớn app nên tránh pin.',
+    },
+  },
+  code: {
+    'insecure-lines': {
+      title: 'Tìm code làm tắt TLS',
+      prompt: '`lines` là list các dòng mã nguồn. Trả về số dòng (bắt đầu từ 1) của những dòng chứa `verify=False`, `CERT_NONE`, `_create_unverified_context` hoặc `InsecureSkipVerify: true`.',
+      hint: '`enumerate(lines, start=1)` và `any(bad in line for bad in BAD)`.',
+    },
+  },
+  explain: {
+    'cert-error-prod': {
+      question: 'Một đồng đội nói: “Lời gọi API thanh toán lỗi chứng chỉ, tôi đặt verify=False để kịp phát hành.” Bạn nói gì và làm gì?',
+      points: [
+        'Giải thích rủi ro: verify=False chấp nhận mọi chứng chỉ, nên kẻ đứng giữa đọc và sửa được dữ liệu thanh toán',
+        'Tìm nguyên nhân thật: chứng chỉ hết hạn hoặc sai tên, thiếu chứng chỉ trung gian, một proxy, hoặc bộ CA cũ',
+        'Sửa nguyên nhân đó: cập nhật bộ CA, trỏ tới đúng file CA, hoặc nhờ nhà cung cấp sửa chuỗi',
+        'Tìm trong code những chỗ khác đã tắt xác minh',
+        'Thêm test hoặc luật lint để verify=False không thể được merge lại',
+      ],
+      answer: 'Tôi sẽ nói không, vì verify=False khiến client chấp nhận mọi chứng chỉ, nên bất kỳ ai trên đường đi cũng có thể đọc và sửa request thanh toán mà không ai nhận ra. Sau đó tôi xem lỗi thật: chứng chỉ hết hạn hoặc sai tên ở phía nhà cung cấp, thiếu chứng chỉ trung gian, một proxy của công ty ký lại traffic, hoặc bộ CA cũ trên server của chúng ta. Cách sửa là cập nhật bộ CA, truyền đúng file CA với verify="path", hoặc nhờ nhà cung cấp sửa chuỗi của họ. Tôi cũng tìm trong code những chỗ khác đã tắt xác minh, và thêm một luật lint hoặc test chặn verify=False và các cờ tương tự khỏi bị merge.',
+    },
+  },
+  primers: {},
+}
+
+export const CYBER_NETWORK_DEFENSE_TEST_VI: TestVi = {
+  choice: {
+    'default-deny': {
+      question: 'Mặc định an toàn cho firewall chiều vào là gì?',
+      options: ['Từ chối tất cả, rồi chỉ cho phép các port dịch vụ cần', 'Cho phép tất cả, rồi chặn kẻ tấn công đã biết', 'Cho phép tất cả từ trong nước', 'Không cần firewall nếu app có mật khẩu'],
+      explain: '[[firewall|Firewall]] mặc định từ chối giữ các dịch vụ bị quên luôn đóng.',
+    },
+    'default-deny-b': {
+      options: ['deny', 'allow', 'None', '22'],
+      explain: 'Không luật nào khớp port 22 từ ngoài văn phòng, nên áp dụng mặc định từ chối.',
+    },
+    'sensitive-ports': {
+      question: 'Cái nào dưới đây nên vào được từ toàn bộ internet?',
+      options: ['443 trên load balancer', '5432 trên server PostgreSQL', '6379 trên server Redis', '3389 remote desktop trên file server'],
+      explain: 'Chỉ cửa vào công khai mới hướng ra internet. Database và port quản trị giữ private.',
+    },
+    'sensitive-ports-b': {
+      question: 'Server Redis phải được các app server dùng. Luật nào đúng?',
+      options: ['Cho 6379 chỉ từ security group của app server', 'Cho 6379 từ 0.0.0.0/0 kèm mật khẩu', 'Cho mọi port từ 0.0.0.0/0', 'Cho 6379 từ 0.0.0.0/0 vào ngày thường'],
+      explain: 'Chỉ mở port cho đúng các nguồn cần nó.',
+    },
+    'segmentation': {
+      question: 'Vì sao chia mạng thành các vùng có luật giữa chúng?',
+      options: ['Để một server bị hack không vào được mọi thứ khác', 'Để mạng nhanh hơn', 'Vì DNS cần nó', 'Để tiết kiệm địa chỉ IP'],
+      explain: '[[network segmentation|Phân vùng mạng]] giới hạn kẻ tấn công đi được bao xa.',
+    },
+    'segmentation-b': {
+      question: 'Admin nên vào các server trong subnet private bằng cách nào?',
+      options: ['Qua VPN hoặc bastion host', 'Mở SSH ra internet', 'Cấp IP công khai cho mọi server', 'Qua website công khai'],
+      explain: 'Một cửa vào được kiểm soát thì dễ bảo vệ và ghi log hơn.',
+    },
+    'dns-spoofing': {
+      question: 'Kẻ tấn công đầu độc một resolver để bank.example trỏ tới IP của họ. Điều gì vẫn bảo vệ người dùng gõ địa chỉ?',
+      options: ['TLS có kiểm tra chứng chỉ: kẻ tấn công không có chứng chỉ hợp lệ cho bank.example', 'Mật khẩu mạnh', 'Rate limiting', 'Không gì cả'],
+      explain: '[[dns spoofing|DNS spoofing]] đưa người dùng tới nhầm server, nhưng TLS bắt được bản giả.',
+    },
+    'dns-spoofing-b': {
+      question: 'DNSSEC thêm gì cho DNS?',
+      options: ['Chữ ký trên bản ghi, để resolver phát hiện câu trả lời giả', 'Mã hóa mọi traffic web', 'Tra cứu nhanh hơn', 'Một firewall'],
+      explain: 'DNSSEC là chuyện tính xác thực của dữ liệu DNS, không phải sự riêng tư.',
+    },
+    'dns-exfil': {
+      question: 'Vì sao bên phòng thủ theo dõi các truy vấn DNS có subdomain dài, trông ngẫu nhiên?',
+      options: ['Malware có thể giấu dữ liệu và lệnh trong tên DNS', 'Tên dài chậm', 'Tên ngẫu nhiên làm hỏng DNSSEC', 'Trình duyệt chặn chúng'],
+      explain: 'DNS được cho phép gần như ở mọi nơi, nên nó thành một kênh ẩn.',
+    },
+    'dns-exfil-b': {
+      options: ['0.0 2.0', '1.0 2.0', '0.0 4.0', '3.0 4.0'],
+      explain: 'Toàn bộ chữ giống nhau cho entropy 0; bốn chữ khác nhau, mỗi chữ một lần, cho 2 bit.',
+    },
+    'ddos': {
+      question: 'Cách phòng thủ hiệu quả nhất trước một đợt DDoS lớn là gì?',
+      options: ['Một CDN hoặc dịch vụ chống DDoS phía trước, giấu IP thật của server', 'Một server đơn lớn hơn', 'Tắt HTTPS', 'Chặn một IP đang tấn công'],
+      explain: '[[ddos|DDoS]] đến từ hàng nghìn IP; nó phải được hứng trước khi tới bạn.',
+    },
+    'ddos-b': {
+      question: 'Vì sao chặn một IP là vô ích trước DDoS?',
+      options: ['Traffic đến từ hàng nghìn máy cùng lúc', 'Không chặn được IP', 'DDoS không dùng IP', 'Firewall luôn tắt khi bị DDoS'],
+      explain: 'Phân tán nghĩa là nhiều nguồn; bạn cần năng lực xử lý phía trước, như một CDN.',
+    },
+  },
+  code: {
+    'long-labels': {
+      title: 'Tên DNS đáng ngờ',
+      prompt: 'Trả về các truy vấn (giữ thứ tự ban đầu) có **bất kỳ** nhãn nào (các phần giữa dấu chấm) dài hơn `max_len` ký tự.',
+      hint: '`any(len(label) > max_len for label in q.split("."))`.',
+    },
+  },
+  explain: {
+    'network-layout': {
+      question: 'Thiết kế mạng cho một web shop có load balancer, app server và database PostgreSQL trên cloud. Bạn đặt những luật nào?',
+      points: [
+        'Chỉ load balancer là công khai: 443, và 80 chỉ để chuyển hướng sang HTTPS',
+        'App server trong subnet private, chỉ nhận traffic từ load balancer',
+        'Database trong subnet private riêng, port 5432 chỉ từ app server',
+        'Truy cập quản trị (SSH) chỉ qua VPN hoặc bastion host, không bao giờ mở 22 cho 0.0.0.0/0',
+        'Giới hạn traffic đi ra, đặt CDN/chống DDoS phía trước và ghi log DNS và firewall',
+      ],
+      answer: 'Tôi để load balancer là cửa vào công khai duy nhất, ở 443, với 80 chỉ mở để chuyển hướng sang HTTPS. App server nằm trong subnet private, security group của nó chỉ nhận traffic từ group của load balancer. PostgreSQL có subnet private riêng và chỉ nhận 5432 từ app server, không gì khác. SSH không bao giờ mở ra internet: admin vào qua VPN hoặc bastion host, và mọi luật đều bắt đầu từ mặc định từ chối. Traffic đi ra từ server bị giới hạn ở đúng thứ nó cần, điều này cũng làm SSRF và các lời gọi của malware khó hơn. Phía trước tất cả tôi đặt một CDN có chống DDoS, và giữ log firewall và DNS để phát hiện sự cố.',
+    },
+  },
+  primers: {},
+}

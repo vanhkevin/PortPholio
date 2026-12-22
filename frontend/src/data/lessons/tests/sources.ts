@@ -743,4 +743,84 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'pkce-challenge': l('RFC 7636: PKCE', 'https://www.rfc-editor.org/rfc/rfc7636'),
     },
   },
+  'cyber-injection': {
+    sources: [
+      l('OWASP: SQL Injection Prevention Cheat Sheet', `${OWASP_CS}/SQL_Injection_Prevention_Cheat_Sheet.html`),
+      l('OWASP Top 10:2025: A05 Injection', 'https://owasp.org/Top10/2025/A05_2025-Injection/'),
+      l('Python docs: sqlite3 placeholders', 'https://docs.python.org/3/library/sqlite3.html#sqlite3-placeholders'),
+    ],
+    refs: {
+      'injection-idea': l('OWASP Top 10:2025: A05 Injection', 'https://owasp.org/Top10/2025/A05_2025-Injection/'),
+      'parameterized': l('OWASP: Parameterized queries', `${OWASP_CS}/SQL_Injection_Prevention_Cheat_Sheet.html#parameterized-queries`),
+      'allow-list-names': l('OWASP: Allow-list input validation', `${OWASP_CS}/SQL_Injection_Prevention_Cheat_Sheet.html#allow-list-input-validation`),
+      'validate-input': l('OWASP: Input Validation Cheat Sheet', `${OWASP_CS}/Input_Validation_Cheat_Sheet.html`),
+      'command-injection': l('OWASP: OS Command Injection Defense Cheat Sheet', `${OWASP_CS}/OS_Command_Injection_Defense_Cheat_Sheet.html`),
+      'db-privilege': l('OWASP: Least privilege for databases', `${OWASP_CS}/SQL_Injection_Prevention_Cheat_Sheet.html#least-privilege`),
+      'search-products': l('Python docs: sqlite3 placeholders', 'https://docs.python.org/3/library/sqlite3.html#sqlite3-placeholders'),
+    },
+  },
+  'cyber-xss-csrf': {
+    sources: [
+      l('OWASP: Cross Site Scripting Prevention Cheat Sheet', `${OWASP_CS}/Cross_Site_Scripting_Prevention_Cheat_Sheet.html`),
+      l('OWASP: CSRF Prevention Cheat Sheet', `${OWASP_CS}/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html`),
+      l('MDN: Content Security Policy', 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP'),
+    ],
+    refs: {
+      'xss-idea': l('OWASP: XSS Prevention (introduction)', `${OWASP_CS}/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#introduction`),
+      'output-encoding': l('OWASP: Output encoding', `${OWASP_CS}/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding`),
+      'csp': l('OWASP: Content Security Policy Cheat Sheet', `${OWASP_CS}/Content_Security_Policy_Cheat_Sheet.html`),
+      'csrf-idea': l('OWASP: CSRF Prevention (introduction)', `${OWASP_CS}/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#introduction`),
+      'csrf-defense': l('OWASP: Synchronizer token pattern', `${OWASP_CS}/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#synchronizer-token-pattern`),
+      'xss-vs-csrf': l('OWASP: Framework security', `${OWASP_CS}/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#framework-security`),
+      'safe-link': l('OWASP: Output encoding for URL contexts', `${OWASP_CS}/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding-for-url-contexts`),
+    },
+  },
+  'cyber-access-control': {
+    sources: [
+      l('OWASP Top 10:2025: A01 Broken Access Control', 'https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/'),
+      l('OWASP: IDOR Prevention Cheat Sheet', `${OWASP_CS}/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html`),
+      l('OWASP: SSRF Prevention Cheat Sheet', `${OWASP_CS}/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html`),
+    ],
+    refs: {
+      'idor': l('OWASP: IDOR Prevention Cheat Sheet', `${OWASP_CS}/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html`),
+      'server-side-check': l('OWASP: Verifying access controls', `${OWASP_CS}/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html#verifying-access-controls`),
+      'deny-default': l('OWASP: Authorization Cheat Sheet', `${OWASP_CS}/Authorization_Cheat_Sheet.html`),
+      'mass-assignment': l('OWASP: Mass Assignment Cheat Sheet', `${OWASP_CS}/Mass_Assignment_Cheat_Sheet.html`),
+      'path-traversal': l('OWASP: Path Traversal', 'https://owasp.org/www-community/attacks/Path_Traversal'),
+      'ssrf': l('OWASP: SSRF Prevention Cheat Sheet', `${OWASP_CS}/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html`),
+      'owned-orders': l('OWASP: Identifier complexity', `${OWASP_CS}/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html#identifier-complexity`),
+    },
+  },
+  'cyber-tls-mitm': {
+    sources: [
+      l('OWASP: Transport Layer Security Cheat Sheet', `${OWASP_CS}/Transport_Layer_Security_Cheat_Sheet.html`),
+      l('MDN: Strict-Transport-Security', 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security'),
+      l('Python docs: ssl.create_default_context', 'https://docs.python.org/3/library/ssl.html#ssl.create_default_context'),
+    ],
+    refs: {
+      'mitm-where': l('Wikipedia: Man-in-the-middle attack', 'https://en.wikipedia.org/wiki/Man-in-the-middle_attack'),
+      'verify-false': l('Python docs: ssl.create_default_context', 'https://docs.python.org/3/library/ssl.html#ssl.create_default_context'),
+      'name-check': l('OWASP: Wildcard certificates', `${OWASP_CS}/Transport_Layer_Security_Cheat_Sheet.html#carefully-consider-the-use-of-wildcard-certificates`),
+      'hsts': l('OWASP: HTTP Strict Transport Security Cheat Sheet', `${OWASP_CS}/HTTP_Strict_Transport_Security_Cheat_Sheet.html`),
+      'mtls': l('Wikipedia: Mutual authentication', 'https://en.wikipedia.org/wiki/Mutual_authentication'),
+      'pinning': l('OWASP: Pinning Cheat Sheet', `${OWASP_CS}/Pinning_Cheat_Sheet.html`),
+      'insecure-lines': l('OWASP: Transport Layer Security Cheat Sheet', `${OWASP_CS}/Transport_Layer_Security_Cheat_Sheet.html`),
+    },
+  },
+  'cyber-network-defense': {
+    sources: [
+      l('NIST glossary: Firewall', `${NIST}/firewall`),
+      l('OWASP: Network Segmentation Cheat Sheet', `${OWASP_CS}/Network_Segmentation_Cheat_Sheet.html`),
+      l('ICANN: DNSSEC', 'https://www.icann.org/resources/pages/dnssec-what-is-it-why-important-2019-03-05-en'),
+    ],
+    refs: {
+      'default-deny': l('NIST glossary: Firewall', `${NIST}/firewall`),
+      'sensitive-ports': l('OWASP: Network Segmentation Cheat Sheet', `${OWASP_CS}/Network_Segmentation_Cheat_Sheet.html`),
+      'segmentation': l('OWASP: Three-layer network architecture', `${OWASP_CS}/Network_Segmentation_Cheat_Sheet.html#three-layer-network-architecture`),
+      'dns-spoofing': l('Wikipedia: DNS spoofing', 'https://en.wikipedia.org/wiki/DNS_spoofing'),
+      'dns-exfil': l('MITRE ATT&CK: Application Layer Protocol: DNS', 'https://attack.mitre.org/techniques/T1071/004/'),
+      'ddos': l('NIST glossary: Denial of service', `${NIST}/denial_of_service`),
+      'long-labels': l('MITRE ATT&CK: Application Layer Protocol: DNS', 'https://attack.mitre.org/techniques/T1071/004/'),
+    },
+  },
 }
