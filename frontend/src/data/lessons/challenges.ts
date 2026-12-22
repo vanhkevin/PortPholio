@@ -509,4 +509,30 @@ def likely_next(words, ch):
     explain: 'The text is cut into chunks and each chunk becomes one number. The single letters are not visible to the model.',
     lookFor: 'Find out how these chunks are chosen.',
   },
+  'cyber-cia-threats': {
+    kind: 'guess',
+    title: 'Nothing was stolen',
+    question: 'Fake traffic takes your shop offline for three hours. No data was read and nothing was changed. Was it a security incident?',
+    options: [
+      'Yes: users must be able to use the service, and that is part of security',
+      'No: no data was stolen',
+      'No: it is only a speed problem for the servers team',
+      'Only if a password leaked as well',
+    ],
+    explain: 'Security is not only about secrets. A shop that nobody can reach loses money and trust, so keeping it running is one of the things security protects.',
+    lookFor: 'Find the three things security protects, and a way to decide which problem to fix first.',
+  },
+  'cyber-threat-modeling': {
+    kind: 'guess',
+    title: 'Before the first line of code',
+    question: 'Your team will build a profile photo upload next week. Before anyone writes code, which question finds the most security problems?',
+    options: [
+      'What can go wrong, and where does outside data enter the system?',
+      'Which image library is the fastest?',
+      'What color should the upload button be?',
+      'How many unit tests will we write?',
+    ],
+    explain: 'Security problems come from what can go wrong where outside data comes in. Asking it on the design is much cheaper than finding it in production.',
+    lookFor: 'Find a short checklist that makes sure you do not forget a kind of attack.',
+  },
 }

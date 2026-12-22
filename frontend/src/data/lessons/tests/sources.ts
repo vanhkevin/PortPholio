@@ -17,6 +17,8 @@ const CLAUDE = 'https://docs.claude.com/en/docs'
 const l = (label: string, url: string): TaskLink => ({ label, url })
 const WIKI = 'https://en.wikipedia.org/wiki'
 const KARPATHY = 'https://github.com/karpathy'
+const NIST = 'https://csrc.nist.gov/glossary/term'
+const OWASP_CS = 'https://cheatsheetseries.owasp.org/cheatsheets'
 
 const DOCS = {
   arithmetic: l('Python reference: Binary arithmetic operations', `${PY}/reference/expressions.html#binary-arithmetic-operations`),
@@ -609,6 +611,40 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'vocab-size': l('minbpe: lecture notes', `${KARPATHY}/minbpe/blob/master/lecture.md`),
       'token-quirks': l('minbpe: lecture notes', `${KARPATHY}/minbpe/blob/master/lecture.md`),
       'nn-bpe-train': l('Sennrich et al. (2015): BPE for neural machine translation', 'https://arxiv.org/abs/1508.07909'),
+    },
+  },
+  'cyber-cia-threats': {
+    sources: [
+      l('NIST glossary: Confidentiality', `${NIST}/confidentiality`),
+      l('NIST glossary: Integrity', `${NIST}/integrity`),
+      l('NIST glossary: Availability', `${NIST}/availability`),
+      l('NIST glossary: Risk', `${NIST}/risk`),
+      l('OWASP: Attack Surface Analysis Cheat Sheet', `${OWASP_CS}/Attack_Surface_Analysis_Cheat_Sheet.html`),
+    ],
+    refs: {
+      'cia-triad': l('NIST glossary: Integrity', `${NIST}/integrity`),
+      'threat-vulnerability': l('NIST glossary: Vulnerability', `${NIST}/vulnerability`),
+      'risk-score': l('OWASP: Threat Modeling Cheat Sheet (ranking threats)', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html#threat-identification`),
+      'attack-surface': l('OWASP: Attack Surface Analysis Cheat Sheet', `${OWASP_CS}/Attack_Surface_Analysis_Cheat_Sheet.html`),
+      'defense-in-depth': l('NIST glossary: Defense in depth', `${NIST}/defense_in_depth`),
+      'least-privilege': l('NIST glossary: Least privilege', `${NIST}/least_privilege`),
+      'can-access': l('OWASP: Authorization Cheat Sheet', `${OWASP_CS}/Authorization_Cheat_Sheet.html`),
+    },
+  },
+  'cyber-threat-modeling': {
+    sources: [
+      l('OWASP: Threat Modeling Cheat Sheet', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html`),
+      l('Threat Modeling Manifesto', 'https://www.threatmodelingmanifesto.org/'),
+      l('Microsoft: STRIDE threat categories', 'https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats'),
+    ],
+    refs: {
+      'four-questions': l('Threat Modeling Manifesto', 'https://www.threatmodelingmanifesto.org/'),
+      'trust-boundary': l('OWASP: Threat Modeling Cheat Sheet (system modeling)', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html#system-modeling`),
+      'stride-s-t': l('OWASP: Threat Modeling Cheat Sheet (STRIDE)', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html#threat-identification`),
+      'stride-r-i': l('Microsoft: STRIDE threat categories', 'https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats'),
+      'stride-d-e': l('OWASP: Threat Modeling Cheat Sheet (STRIDE)', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html#threat-identification`),
+      'threat-response': l('OWASP: Threat Modeling Cheat Sheet (responses)', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html#response-and-mitigations`),
+      'open-threats': l('OWASP: Threat Modeling Cheat Sheet (ranking threats)', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html#threat-identification`),
     },
   },
 }

@@ -3,6 +3,7 @@ import { CS_REFERENCES, PYTHON_REFERENCES, SD_REFERENCES } from './references'
 import { getPracticalReference } from './practicalReferences'
 import { AI_LESSONS } from '../lessons/ai'
 import { NN_LESSONS } from '../lessons/nn'
+import { CYBER_LESSONS } from '../lessons/cyber'
 import { CS_LESSONS } from '../lessons/cs'
 import { DSA_LESSONS } from '../lessons/dsa'
 import { PYTHON_LESSONS } from '../lessons/python'
@@ -19,7 +20,7 @@ const lessonTask = (lesson: Lesson, kind: TaskKind = 'python'): TaskSeed => ({ k
 // A lesson that is not written yet: a plain task now, a lesson task once the lesson exists. The
 // title must match the lesson's title, so the task id stays the same.
 const plannedLesson = (id: string, title: string, kind: TaskKind): TaskSeed => {
-  const lesson = [...DSA_LESSONS, ...CS_LESSONS].find((l) => l.id === id)
+  const lesson = [...DSA_LESSONS, ...CS_LESSONS, ...CYBER_LESSONS].find((l) => l.id === id)
   if (lesson && lesson.title !== title) throw new Error(`Planned lesson ${id} is called "${lesson.title}", not "${title}"`)
   return lesson ? lessonTask(lesson, kind) : { kind, title: `Lesson: ${title}`, links: [] }
 }
@@ -217,7 +218,7 @@ const phaseSeeds: Array<Omit<RoadmapPhase, 'selfCheck'> & { selfCheck: string[] 
     number: '05',
     title: 'Cybersecurity',
     start: '2027-11-01',
-    end: '2027-12-26',
+    end: '2028-01-16',
     goal: 'Defensive security for software engineers: threats, cryptography, authentication, web and network attacks, cloud secrets, detection and a security design review.',
     selfCheck: [
       'Threat model a small web app with STRIDE and name the top three risks',
@@ -931,6 +932,47 @@ const weekSpecs: WeekSpec[] = [
     phaseId: 'p5',
     start: '2027-12-20',
     end: '2027-12-26',
+    goal: 'Common attacks: tricks on people, malware and attacks on passwords.',
+    study: [
+      plannedLesson('cyber-social-engineering', 'Phishing and social engineering', 'security'),
+      plannedLesson('cyber-malware', 'Malware and how it spreads', 'security'),
+      plannedLesson('cyber-password-attacks', 'Brute force, password spraying and credential stuffing', 'security'),
+    ],
+    saturday: [],
+    sunday: [],
+  },
+  {
+    label: 'Week 60',
+    phaseId: 'p5',
+    start: '2027-12-27',
+    end: '2028-01-02',
+    goal: 'Hardening: patch and lock down servers, trust nothing by default, recover from ransomware.',
+    study: [
+      plannedLesson('cyber-hardening', 'Hardening servers and patching', 'security'),
+      plannedLesson('cyber-zero-trust', 'Zero trust and network segmentation', 'security'),
+      plannedLesson('cyber-backups', 'Backups and ransomware recovery', 'security'),
+    ],
+    saturday: [],
+    sunday: [],
+  },
+  {
+    label: 'Week 61',
+    phaseId: 'p5',
+    start: '2028-01-03',
+    end: '2028-01-09',
+    goal: 'Security tools: see your own network the way an attacker does.',
+    study: [
+      plannedLesson('cyber-port-scanning', 'Ports and scanning with nmap', 'security'),
+      plannedLesson('cyber-packet-capture', 'Reading network traffic with Wireshark', 'security'),
+    ],
+    saturday: [],
+    sunday: [],
+  },
+  {
+    label: 'Week 62',
+    phaseId: 'p5',
+    start: '2028-01-10',
+    end: '2028-01-16',
     goal: 'The interview: review the security of a whole system.',
     study: [
       plannedLesson('cyber-security-review', 'Security design review', 'security'),

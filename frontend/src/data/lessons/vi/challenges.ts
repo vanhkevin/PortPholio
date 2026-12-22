@@ -160,4 +160,18 @@ export const CHALLENGES_VI: Record<string, ChallengeVi> = {
     explain: 'Chữ được cắt thành các mảnh và mỗi mảnh thành một con số. Model không nhìn thấy từng chữ cái riêng lẻ.',
     lookFor: 'Tìm xem các mảnh này được chọn ra thế nào.',
   },
+  'cyber-cia-threats': {
+    title: 'Không có gì bị đánh cắp',
+    question: 'Lượng truy cập giả làm shop của bạn sập ba tiếng. Không dữ liệu nào bị đọc và không có gì bị sửa. Đó có phải sự cố bảo mật không?',
+    options: ['Có: người dùng phải dùng được dịch vụ, và đó là một phần của bảo mật', 'Không: không có dữ liệu nào bị đánh cắp', 'Không: đó chỉ là chuyện tốc độ của đội server', 'Chỉ khi có cả mật khẩu bị lộ'],
+    explain: 'Bảo mật không chỉ là giữ bí mật. Một shop không ai vào được sẽ mất tiền và mất lòng tin, nên giữ cho nó chạy là một trong những thứ bảo mật phải bảo vệ.',
+    lookFor: 'Tìm ba thứ mà bảo mật bảo vệ, và một cách quyết định vấn đề nào cần sửa trước.',
+  },
+  'cyber-threat-modeling': {
+    title: 'Trước dòng code đầu tiên',
+    question: 'Tuần sau nhóm bạn sẽ làm tính năng upload ảnh đại diện. Trước khi ai đó viết code, câu hỏi nào tìm ra nhiều lỗi bảo mật nhất?',
+    options: ['Điều gì có thể sai, và dữ liệu từ bên ngoài đi vào hệ thống ở đâu?', 'Thư viện xử lý ảnh nào nhanh nhất?', 'Nút upload nên có màu gì?', 'Chúng ta sẽ viết bao nhiêu unit test?'],
+    explain: 'Lỗi bảo mật đến từ những gì có thể sai ở chỗ dữ liệu bên ngoài đi vào. Hỏi điều đó trên bản thiết kế rẻ hơn nhiều so với phát hiện nó trên production.',
+    lookFor: 'Tìm một checklist ngắn giúp bạn không bỏ sót kiểu tấn công nào.',
+  },
 }

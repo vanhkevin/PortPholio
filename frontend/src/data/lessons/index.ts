@@ -1,5 +1,6 @@
 import { AI_LESSONS } from './ai'
 import { NN_LESSONS } from './nn'
+import { CYBER_LESSONS } from './cyber'
 import { CS_LESSONS } from './cs'
 import { DSA_LESSONS } from './dsa'
 import { PYTHON_LESSONS } from './python'
@@ -7,6 +8,7 @@ import { PYTHON_SYNTAX_LESSONS } from './pythonSyntax'
 import { PYTHON_FOUNDATION_LESSONS } from './pythonFoundations'
 import { AI_TESTS, AI_VARIANTS } from './tests/ai'
 import { NN_TESTS, NN_VARIANTS } from './tests/nn'
+import { CYBER_TESTS, CYBER_VARIANTS } from './tests/cyber'
 import { CS_TESTS } from './tests/cs'
 import { DSA_TESTS } from './tests/dsa'
 import { PYTHON_TESTS } from './tests/python'
@@ -32,9 +34,10 @@ export const LESSONS: Lesson[] = [
   ...CS_LESSONS,
   ...AI_LESSONS,
   ...NN_LESSONS,
+  ...CYBER_LESSONS,
 ]
 export const LESSON_BY_ID = new Map(LESSONS.map((l) => [l.id, l]))
-const VARIANTS: Record<string, ChoiceQuestion[]> = { ...CHOICE_VARIANTS, ...PYTHON_SYNTAX_VARIANTS, ...PYTHON_FOUNDATION_VARIANTS, ...AI_VARIANTS, ...NN_VARIANTS }
+const VARIANTS: Record<string, ChoiceQuestion[]> = { ...CHOICE_VARIANTS, ...PYTHON_SYNTAX_VARIANTS, ...PYTHON_FOUNDATION_VARIANTS, ...AI_VARIANTS, ...NN_VARIANTS, ...CYBER_VARIANTS }
 
 // The "Learn first" primer of a test item, pointing at `lessonId` unless it names its own lesson.
 export function getTestPrimer(testId: string, key: string, lessonId?: string): Primer | undefined {
@@ -45,7 +48,7 @@ export function getTestPrimer(testId: string, key: string, lessonId?: string): P
 // Lesson id → its end-of-day test: original questions plus the alternative question for each
 // concept, with the source of every concept and problem attached.
 export const LESSON_TESTS: Record<string, LessonTest> = Object.fromEntries(
-  Object.entries({ ...PYTHON_SYNTAX_TESTS, ...PYTHON_FOUNDATION_TESTS, ...PYTHON_TESTS, ...DSA_TESTS, ...CS_TESTS, ...AI_TESTS, ...NN_TESTS }).map(([id, test]) => {
+  Object.entries({ ...PYTHON_SYNTAX_TESTS, ...PYTHON_FOUNDATION_TESTS, ...PYTHON_TESTS, ...DSA_TESTS, ...CS_TESTS, ...AI_TESTS, ...NN_TESTS, ...CYBER_TESTS }).map(([id, test]) => {
     const { sources, refs } = TEST_SOURCES[id] ?? { sources: [], refs: {} }
     const primer = (key: string) => getTestPrimer(id, key, id)
     return [

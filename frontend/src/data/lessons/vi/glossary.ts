@@ -1,4 +1,4 @@
-// Vietnamese glossary for the System Design, DSA and AI engineering courses (Networking, Operating systems, Databases, System design, DSA, AI engineering):
+// Vietnamese glossary for the translated courses (System Design, DSA, AI engineering, Security):
 // key → [explanation, example]. Keys stay English; a key without an entry stays in English.
 export const GLOSSARY_VI: Record<string, [string, string]> = {
   http: ['ngôn ngữ mà trình duyệt và server dùng để xin và gửi trang web, dữ liệu API: một request đi, một response về', 'Mở trang một sản phẩm sẽ gửi `GET /products/42`; server trả lời `200 OK` kèm trang đó.'],
@@ -175,4 +175,17 @@ export const GLOSSARY_VI: Record<string, [string, string]> = {
   'residual connection': ['cộng input của một layer vào output của nó, x + f(x), để gradient chảy thẳng qua và network rất sâu vẫn train được', 'Mỗi block GPT tính x = x + attention(x), rồi x = x + mlp(x).'],
   'byte pair encoding': ['BPE: dựng tokenizer bằng cách bắt đầu từ byte rồi lặp lại việc gộp cặp đứng cạnh nhau phổ biến nhất thành một token mới', 'Sau nhiều lần gộp, " the" thành một token duy nhất, còn một từ hiếm bị tách thành nhiều mảnh.'],
   'utf-8': ['cách chuẩn để lưu chữ thành byte: chữ tiếng Anh tốn 1 byte, phần lớn chữ khác 2 hoặc 3, emoji 4', '"Viet" là 4 byte, nhưng "Việt" là 6, vì "ệ" tốn 3.'],
+  confidentiality: ['chỉ những người được phép mới đọc được dữ liệu', 'Số dư tài khoản của bạn là bí mật: bạn và ngân hàng thấy được, người lạ dùng chung Wi-Fi thì không.'],
+  integrity: ['không ai sửa được dữ liệu khi chưa được phép, và nếu có sửa thì phát hiện được', 'Khi bạn chuyển 50 USD, không ai trên đường đi biến nó thành 5.000 USD được.'],
+  availability: ['dịch vụ chạy được khi người cần dùng muốn dùng nó', 'Một shop bị sập đúng ngày giảm giá lớn nhất là có vấn đề về availability, dù không dữ liệu nào bị lộ.'],
+  threat: ['ai đó hoặc thứ gì đó có thể gây hại cho một hệ thống', 'Một con bot thử các mật khẩu phổ biến trên mọi trang đăng nhập nó tìm thấy là một threat.'],
+  vulnerability: ['điểm yếu mà một threat có thể lợi dụng để gây hại', 'Form đăng nhập cho đoán mật khẩu không giới hạn số lần là một vulnerability.'],
+  risk: ['một vấn đề quan trọng tới mức nào: khả năng xảy ra nhân với mức thiệt hại nếu nó xảy ra', 'Một bug dễ xảy ra làm lộ mọi mật khẩu là risk lớn hơn nhiều so với một lỗi chính tả dễ gặp ở trang trợ giúp.'],
+  'attack surface': ['mọi chỗ mà kẻ tấn công gửi được thứ gì đó vào hệ thống của bạn', 'Form, API endpoint, chỗ upload file, trang admin và port đang mở đều là một phần của attack surface.'],
+  'defense in depth': ['nhiều lớp bảo vệ, để một chỗ hỏng không mở toang mọi thứ', 'Một tòa nhà có cổng, cửa chính quẹt thẻ và văn phòng khóa: mất một chìa thì chưa vào được.'],
+  'least privilege': ['mỗi người dùng hay service chỉ có đúng quyền mà việc của nó cần, không hơn', 'Một service chỉ gửi email báo cáo được quyền đọc hai bảng, không phải quyền admin.'],
+  'threat model': ['cách xem xét một bản thiết kế có trình tự, để tìm điều gì có thể sai và cần làm gì với nó', 'Trước khi làm upload ảnh, nhóm vẽ luồng dữ liệu và liệt kê các threat như file khổng lồ hay cookie bị đánh cắp.'],
+  'data flow diagram': ['sơ đồ đơn giản gồm con người, process, nơi lưu dữ liệu và các mũi tên dữ liệu trong một hệ thống', 'Trình duyệt → API → database, mỗi request một mũi tên, là một data flow diagram nhỏ.'],
+  'trust boundary': ['một đường trong bản thiết kế, nơi dữ liệu đi từ chỗ kém tin cậy sang chỗ tin cậy hơn', 'Mũi tên từ internet vào API của bạn đi qua một trust boundary, nên API phải kiểm tra mọi thứ nó nhận được.'],
+  stride: ['checklist sáu loại threat: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege', 'Với một form đăng nhập bạn hỏi: ai đó có giả làm người dùng được không (S)? sửa request được không (T)? chối một hành động được không (R)? ...'],
 }

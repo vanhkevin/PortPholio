@@ -27,6 +27,7 @@ import { SD_BASICS_VI } from './sdBasics'
 import { CHALLENGES } from '../challenges'
 import { CHALLENGES_VI } from './challenges'
 import { AI_AGENTS_VI, AI_EVALS_VI, AI_LLM_BASICS_VI, AI_PROMPTS_API_VI, AI_RAG_VI } from './ai'
+import { CYBER_CIA_THREATS_VI, CYBER_THREAT_MODELING_VI } from './cyber'
 import { NN_BIGRAM_VI, NN_MICROGRAD_VI, NN_GPT_VI, NN_MLP_VI, NN_TOKENIZER_VI, NN_TRAINING_HEALTH_VI } from './nn'
 import { NET_HTTP_DNS_TEST_VI } from './tests/netHttpDns'
 import { NET_LATENCY_TCP_TEST_VI } from './tests/netLatencyTcp'
@@ -41,6 +42,7 @@ import { DSA_STACK_TEST_VI } from './tests/dsaStack'
 import { DSA_TREES_TEST_VI } from './tests/dsaTrees'
 import { SD_BASICS_TEST_VI } from './tests/sdBasics'
 import { AI_AGENTS_TEST_VI, AI_EVALS_TEST_VI, AI_LLM_BASICS_TEST_VI, AI_PROMPTS_API_TEST_VI, AI_RAG_TEST_VI } from './tests/ai'
+import { CYBER_CIA_THREATS_TEST_VI, CYBER_THREAT_MODELING_TEST_VI } from './tests/cyber'
 import { NN_BIGRAM_TEST_VI, NN_MICROGRAD_TEST_VI, NN_GPT_TEST_VI, NN_MLP_TEST_VI, NN_TOKENIZER_TEST_VI, NN_TRAINING_HEALTH_TEST_VI } from './tests/nn'
 
 // Vietnamese lessons by lesson id. A lesson without an entry stays in English.
@@ -68,6 +70,8 @@ const LESSONS_VI: Record<string, LessonVi> = {
   'nn-training-health': NN_TRAINING_HEALTH_VI,
   'nn-gpt': NN_GPT_VI,
   'nn-tokenizer': NN_TOKENIZER_VI,
+  'cyber-cia-threats': CYBER_CIA_THREATS_VI,
+  'cyber-threat-modeling': CYBER_THREAT_MODELING_VI,
 }
 
 // Vietnamese lesson tests by lesson id. A test without an entry stays in English.
@@ -95,6 +99,8 @@ const TESTS_VI: Record<string, TestVi> = {
   'nn-training-health': NN_TRAINING_HEALTH_TEST_VI,
   'nn-gpt': NN_GPT_TEST_VI,
   'nn-tokenizer': NN_TOKENIZER_TEST_VI,
+  'cyber-cia-threats': CYBER_CIA_THREATS_TEST_VI,
+  'cyber-threat-modeling': CYBER_THREAT_MODELING_TEST_VI,
 }
 
 function mergeBlock(block: LessonBlock, vi: BlockVi): LessonBlock | null {

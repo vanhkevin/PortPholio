@@ -1,6 +1,6 @@
 // Technical words marked as [[key]] in lessons and tests. `en` explains the word in plain
 // English (A2–B1); `example` shows it in a real situation, so the meaning sticks.
-export type GlossaryArea = 'Python' | 'DSA' | 'Networking' | 'Operating systems' | 'Databases' | 'System design' | 'AI engineering'
+export type GlossaryArea = 'Python' | 'DSA' | 'Networking' | 'Operating systems' | 'Databases' | 'System design' | 'AI engineering' | 'Security'
 
 export interface GlossaryEntry {
   area: GlossaryArea
@@ -1233,5 +1233,71 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     area: 'Python',
     en: 'Global Interpreter Lock: in CPython, only one thread of a process runs Python bytecode at a time',
     example: 'Four threads doing heavy math in Python run about as fast as one; four processes can use four cores.',
+  },
+  // Security (cyber.ts)
+  confidentiality: {
+    area: 'Security',
+    en: 'only the people who are allowed to can read the data',
+    example: 'Your bank balance is confidential: you and the bank see it, a stranger on the same Wi-Fi does not.',
+  },
+  integrity: {
+    area: 'Security',
+    en: 'nobody can change the data without permission, and changes can be noticed',
+    example: 'When you send 50 USD, nobody on the way can turn it into 5,000 USD.',
+  },
+  availability: {
+    area: 'Security',
+    en: 'the service works when the people who need it want to use it',
+    example: 'A shop that is offline on its biggest sales day has an availability problem, even if no data leaked.',
+  },
+  threat: {
+    area: 'Security',
+    en: 'someone or something that can cause harm to a system',
+    example: 'A bot that tries common passwords on every login page it finds is a threat.',
+  },
+  vulnerability: {
+    area: 'Security',
+    en: 'a weakness that a threat can use to cause harm',
+    example: 'A login form that allows unlimited password guesses is a vulnerability.',
+  },
+  risk: {
+    area: 'Security',
+    en: 'how much a problem matters: how likely it is times how much damage it would do',
+    example: 'A likely bug that leaks every password is a much bigger risk than a likely typo on the help page.',
+  },
+  'attack surface': {
+    area: 'Security',
+    en: 'every place where an attacker can send something into your system',
+    example: 'Forms, API endpoints, file uploads, admin pages and open ports are all part of the attack surface.',
+  },
+  'defense in depth': {
+    area: 'Security',
+    en: 'several layers of protection, so one failure does not open everything',
+    example: 'A building has a gate, a front door with a card reader and a locked office: losing one key is not enough.',
+  },
+  'least privilege': {
+    area: 'Security',
+    en: 'each user or service gets only the access its job needs, nothing more',
+    example: 'A service that only sends report emails gets read-only access to two tables, not admin access.',
+  },
+  'threat model': {
+    area: 'Security',
+    en: 'a structured look at a design to find what can go wrong and what to do about it',
+    example: 'Before building photo uploads, the team draws the flow and lists threats like huge files and stolen cookies.',
+  },
+  'data flow diagram': {
+    area: 'Security',
+    en: 'a simple drawing of the people, processes, data stores and arrows of data in a system',
+    example: 'Browser → API → database, with an arrow for each request, is a small data flow diagram.',
+  },
+  'trust boundary': {
+    area: 'Security',
+    en: 'a line in a design where data moves from a less trusted place to a more trusted one',
+    example: 'The arrow from the internet into your API crosses a trust boundary, so the API must check everything it gets.',
+  },
+  stride: {
+    area: 'Security',
+    en: 'a checklist of six threats: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege',
+    example: 'For a login form you ask: can someone pretend to be a user (S)? change the request (T)? deny an action (R)? ...',
   },
 }
