@@ -31,7 +31,7 @@ interface CourseGraphProps {
 }
 
 // Courses as a map, top to bottom: each course is drawn below the ones it builds on.
-const LAYERS = [['python'], ['dsa', 'networking'], ['mock', 'ai', 'os'], ['databases'], ['sd'], ['career']]
+const LAYERS = [['python'], ['dsa', 'networking'], ['mock', 'ai', 'os'], ['databases'], ['sd'], ['cyber', 'career']]
 const LINKS: Array<[string, string]> = [
   ['python', 'dsa'],
   ['python', 'networking'],
@@ -40,6 +40,7 @@ const LINKS: Array<[string, string]> = [
   ['networking', 'os'],
   ['os', 'databases'],
   ['databases', 'sd'],
+  ['sd', 'cyber'],
   ['sd', 'career'],
 ]
 

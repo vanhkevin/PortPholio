@@ -147,7 +147,7 @@ Mỗi bài mới phải có đủ:
 - **Weak spots** (`lib/weakSpots.ts`, Courses → khóa → Weak spots): ý sai lấy từ flashcard (level < 2) và lần làm gần nhất của bài test; luyện ở đây
   không đẩy sớm thẻ chưa tới hạn (`practiceCard`). **Module test** của khóa riêng (`lib/moduleTests.ts`, id `module-<khóa>-<module>`): 15 câu trộn, ở Day cuối
   module, không khóa gì. Id câu hỏi chỉ duy nhất trong một bài: test trộn nhiều bài phải truyền `keyOf={getMixedKey}` cho `ChoiceTest`.
-- **Big Tech = 4 khóa** `python` / `dsa` (DSA & Interviews) / `systems` (System Design) / `ai` (AI Engineering, từ 12/2026) (`PLAN_TRACKS` trong `studyDays.ts`). Lộ trình gốc
+- **Big Tech = 5 khóa** `python` / `dsa` (DSA & Interviews) / `systems` (System Design) / `ai` (AI Engineering, từ 12/2026) / `cyber` (Cybersecurity, khung 12/2026: phase `p5`, Week 52–59, task kind `security`, 18 bài `plannedLesson` id `cyber-*`, viết dần từng module; id và tiêu đề đã cố định) (`PLAN_TRACKS` trong `studyDays.ts`). Courses ghim System Design rồi Cybersecurity lên đầu (`ORDER` trong `data/courses.ts`). Tab Roadmap của mỗi khóa (`CourseRoadmap.tsx`) lấy phần của khóa từ `COURSE_PARTS` trong `data/course.ts`; khóa Cyber chưa dịch, hỏi người dùng trước khi viết bản Việt. Lộ trình gốc
   (`STUDY_DAYS`, `MAIN_TRACK='bigtech'`) vẫn nằm bên dưới: ngày lịch, id task, ghi chú, trang Topics/Progress. Mỗi khóa lấy task của mình từ
   từng Day gốc và đánh số lại từ Day 1 (`getPlanTrack`: python → python; cs/sd → systems; ai → ai; còn lại, mock interview → dsa; week quiz → khóa
   có nhiều bài học nhất trong tuần). Day gốc → Day khóa: `getPlanDay` / `formatPlanDay`; task → `getPlanDayOfTask`. URL không có khóa

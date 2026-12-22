@@ -131,7 +131,7 @@ export function CourseView({ courseId, currentDay, passed, savedCode, onOpenLess
       <section className="rounded-2xl border border-border p-4">
         <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Your course')}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {tr('{0} of {1} written lessons passed. Learn in any order, go ahead of the plan, or open a finished lesson again — its test is at the end of every lesson and can be retaken any time.', doneCount, scheduled.length)}
+          {scheduled.length === 0 ? tr('No lessons are written yet. The roadmap below shows everything this course will teach.') : tr('{0} of {1} written lessons passed. Learn in any order, go ahead of the plan, or open a finished lesson again — its test is at the end of every lesson and can be retaken any time.', doneCount, scheduled.length)}
         </p>
         {next && (
           <button

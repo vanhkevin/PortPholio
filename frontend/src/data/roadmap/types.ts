@@ -1,4 +1,4 @@
-export type TaskKind = 'python' | 'dsa' | 'cs' | 'sd' | 'ai' | 'review' | 'career'
+export type TaskKind = 'python' | 'dsa' | 'cs' | 'sd' | 'ai' | 'security' | 'review' | 'career'
 
 export type ProblemDifficulty = 'easy' | 'medium' | 'hard'
 
@@ -57,7 +57,7 @@ export interface RoadmapDay {
   tasks: RoadmapTask[]
 }
 
-export type PhaseId = 'p0' | 'm1' | 'm2' | 'p1' | 'p2' | 'p3' | 'p4'
+export type PhaseId = 'p0' | 'm1' | 'm2' | 'p1' | 'p2' | 'p3' | 'p4' | 'p5'
 
 export interface RoadmapWeek {
   id: string

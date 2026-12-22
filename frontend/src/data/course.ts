@@ -225,6 +225,21 @@ export const COURSE: CourseTrack[] = [
     ],
   },
   {
+    id: 'cyber',
+    title: 'Cybersecurity',
+    about: 'Defensive security for software engineers: find the risks, then fix them in code.',
+    modules: [
+      { title: 'Security basics', items: [lesson('cyber-cia-threats', 'Security basics: CIA and threats'), lesson('cyber-threat-modeling', 'Threat modeling with STRIDE')] },
+      { title: 'Cryptography for engineers', items: [lesson('cyber-hashing', 'Hashing and integrity'), lesson('cyber-encryption', 'Symmetric and asymmetric encryption'), lesson('cyber-signatures', 'Signatures and certificates')] },
+      { title: 'Authentication and identity', items: [lesson('cyber-passwords', 'Storing passwords safely'), lesson('cyber-sessions-jwt', 'Sessions and JWT'), lesson('cyber-oauth', 'OAuth 2.0, OpenID Connect and MFA')] },
+      { title: 'Web security (OWASP Top 10)', items: [lesson('cyber-injection', 'SQL injection and input handling'), lesson('cyber-xss-csrf', 'XSS and CSRF'), lesson('cyber-access-control', 'Broken access control and SSRF')] },
+      { title: 'Network security', items: [lesson('cyber-tls-mitm', 'TLS and man-in-the-middle attacks'), lesson('cyber-network-defense', 'Firewalls, DNS and network defense')] },
+      { title: 'Cloud and secrets', items: [lesson('cyber-least-privilege', 'Least privilege and IAM'), lesson('cyber-secrets-supply-chain', 'Secrets and supply chain')] },
+      { title: 'Detection and response', items: [lesson('cyber-logging-detection', 'Logging and detection'), lesson('cyber-incident-response', 'Incident response')] },
+      { title: 'Security interview', items: [lesson('cyber-security-review', 'Security design review')] },
+    ],
+  },
+  {
     id: 'career',
     title: 'Career',
     about: 'CV, stories, applications and interviews.',
@@ -247,6 +262,7 @@ export const COURSE_PARTS: Record<string, string[]> = {
   python: ['python'],
   dsa: ['dsa', 'mock', 'career'],
   ai: ['ai'],
+  cyber: ['cyber'],
 }
 
 export interface MockTestEntry {

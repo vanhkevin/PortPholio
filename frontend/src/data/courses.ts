@@ -1,8 +1,8 @@
-import { Binary, BrainCircuit, Code2, GraduationCap, Building2, Network, ShieldCheck, SquareTerminal, type LucideIcon } from 'lucide-react'
+import { Binary, BrainCircuit, Code2, GraduationCap, Building2, LockKeyhole, Network, ShieldCheck, SquareTerminal, type LucideIcon } from 'lucide-react'
 import { getTrackDays, type StudyDay } from '@/data/roadmap/studyDays'
 import type { PrivateTrack } from '@/lib/privateTrackRegistry'
 
-// The courses. The four Big Tech courses ship with the app; the others are private tracks of the owner.
+// The courses. The Big Tech courses ship with the app; the others are private tracks of the owner.
 
 export interface Course {
   id: string
@@ -12,7 +12,7 @@ export interface Course {
   icon: LucideIcon
 }
 
-// Pinned first: System Design and Cybersecurity (id 'cyber', not written yet).
+// Pinned first: System Design and Cybersecurity.
 const ORDER = ['systems', 'cyber', 'python', 'dsa', 'ai', 'security', 'goa', 'claude-code']
 const ICONS: Record<string, LucideIcon> = { security: ShieldCheck, goa: Building2, 'claude-code': SquareTerminal }
 
@@ -29,6 +29,13 @@ export function getCourses(tracks: PrivateTrack[]): Course[] {
       icon: Binary,
     },
     { id: 'systems', title: 'System Design', about: 'Networks and operating systems, then system design.', days: getTrackDays('systems'), icon: Network },
+    {
+      id: 'cyber',
+      title: 'Cybersecurity',
+      about: 'Defensive security for software engineers: threat modeling, cryptography, authentication, web and network attacks, cloud secrets and a security design review.',
+      days: getTrackDays('cyber'),
+      icon: LockKeyhole,
+    },
     { id: 'ai', title: 'AI Engineering', about: 'LLM APIs, RAG, evals and agents, then one real AI project with evals and numbers.', days: getTrackDays('ai'), icon: BrainCircuit },
   ]
   const others = tracks.map((t): Course => ({ id: t.id, title: t.title, about: `${t.about} Checked against its sources on ${t.checkedOn}.`, days: t.days, icon: ICONS[t.id] ?? GraduationCap }))

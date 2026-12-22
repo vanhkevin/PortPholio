@@ -37,6 +37,11 @@ export const TOPICS: Record<NoteTopic, TopicMeta> = {
     chipClass: 'bg-fuchsia-500/12 text-fuchsia-600 dark:text-fuchsia-400',
     template: '## Goal\n\n## What I built\n\n## Results / numbers\n\n## Next\n',
   },
+  security: {
+    label: 'Security',
+    chipClass: 'bg-teal-500/12 text-teal-600 dark:text-teal-400',
+    template: '## Threat\n\n## How the attack works\n\n## Defense\n\n## Interview question\n',
+  },
   review: {
     label: 'Review',
     chipClass: 'bg-zinc-500/15 text-zinc-600 dark:text-zinc-300',
@@ -54,7 +59,7 @@ export const TOPICS: Record<NoteTopic, TopicMeta> = {
   },
 }
 
-export const TOPIC_ORDER: NoteTopic[] = ['python', 'dsa', 'cs', 'sd', 'ai', 'review', 'career', 'general']
+export const TOPIC_ORDER: NoteTopic[] = ['python', 'dsa', 'cs', 'sd', 'ai', 'security', 'review', 'career', 'general']
 
 // Hints shown inside empty fields of the note form.
 export const SECTION_HINTS: Record<string, string> = {

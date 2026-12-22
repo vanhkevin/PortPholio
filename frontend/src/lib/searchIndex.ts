@@ -177,6 +177,7 @@ const EXTRA_REFERENCES: Record<PlanTrack, Array<Record<string, TaskReference>>> 
   dsa: [CATEGORY_REFERENCES, CAREER_REFERENCES],
   systems: [CS_REFERENCES, SD_REFERENCES],
   ai: [AI_REFERENCES],
+  cyber: [],
 }
 
 function courseEntries(course: string): SearchEntry[] {
