@@ -79,6 +79,20 @@ export const COURSE: CourseTrack[] = [
           lesson('py-toolkit', 'Interview toolkit'),
         ],
       },
+      {
+        title: 'Beyond the interview',
+        items: [
+          topic('Classes and object-oriented programming', {}),
+          topic('Exceptions and error handling', {}),
+          topic('Iterators, generators and comprehensions', {}),
+          topic('Decorators and context managers', {}),
+          topic('Modules, packages and virtual environments', {}),
+          topic('Type hints and mypy', {}),
+          topic('Testing with pytest', {}),
+          topic('Threads, processes and asyncio', {}),
+          topic('Files, JSON and regular expressions', {}),
+        ],
+      },
     ],
   },
   {
@@ -114,6 +128,16 @@ export const COURSE: CourseTrack[] = [
           topic('Intervals', { category: 'Intervals' }),
           topic('Math & geometry', { category: 'Math & Geometry' }),
           topic('Bit manipulation', { category: 'Bit Manipulation' }),
+        ],
+      },
+      {
+        title: 'Beyond NeetCode 150',
+        items: [
+          topic('Big O and how to calculate complexity', {}),
+          topic('Recursion', {}),
+          topic('Sorting algorithms: merge, quick and heap sort', {}),
+          topic('Union-Find (disjoint set)', {}),
+          topic('Segment trees and Fenwick trees', {}),
         ],
       },
     ],
@@ -182,6 +206,18 @@ export const COURSE: CourseTrack[] = [
           topic('Google Drive', { match: 'Read: Google Drive' }),
         ],
       },
+      {
+        title: 'Core concepts',
+        items: [
+          topic('CAP theorem and consistency models', {}),
+          topic('SQL vs NoSQL and sharding', {}),
+          topic('Message queues and event-driven design', {}),
+          topic('API styles: REST, gRPC and GraphQL', {}),
+          topic('Retries, idempotency and circuit breakers', {}),
+          topic('Microservices and service discovery', {}),
+          topic('Monitoring and observability', {}),
+        ],
+      },
     ],
   },
   {
@@ -211,6 +247,16 @@ export const COURSE: CourseTrack[] = [
         ],
       },
       {
+        title: 'More AI engineering',
+        items: [
+          topic('Prompt injection and AI security', {}),
+          topic('Context engineering and memory', {}),
+          topic('Fine-tuning vs RAG', {}),
+          topic('LLM observability: tracing, cost and latency', {}),
+          topic('Multimodal: images and speech', {}),
+        ],
+      },
+      {
         title: '2027 · the AI project',
         items: [
           topic('Pick the problem and write the spec', { match: 'AI project: pick a problem' }),
@@ -236,6 +282,9 @@ export const COURSE: CourseTrack[] = [
       { title: 'Network security', items: [lesson('cyber-tls-mitm', 'TLS and man-in-the-middle attacks'), lesson('cyber-network-defense', 'Firewalls, DNS and network defense')] },
       { title: 'Cloud and secrets', items: [lesson('cyber-least-privilege', 'Least privilege and IAM'), lesson('cyber-secrets-supply-chain', 'Secrets and supply chain')] },
       { title: 'Detection and response', items: [lesson('cyber-logging-detection', 'Logging and detection'), lesson('cyber-incident-response', 'Incident response')] },
+      { title: 'Common attacks', items: [lesson('cyber-social-engineering', 'Phishing and social engineering'), lesson('cyber-malware', 'Malware and how it spreads'), lesson('cyber-password-attacks', 'Brute force, password spraying and credential stuffing')] },
+      { title: 'Hardening and zero trust', items: [lesson('cyber-hardening', 'Hardening servers and patching'), lesson('cyber-zero-trust', 'Zero trust and network segmentation'), lesson('cyber-backups', 'Backups and ransomware recovery')] },
+      { title: 'Security tools', items: [lesson('cyber-port-scanning', 'Ports and scanning with nmap'), lesson('cyber-packet-capture', 'Reading network traffic with Wireshark')] },
       { title: 'Security interview', items: [lesson('cyber-security-review', 'Security design review')] },
     ],
   },
