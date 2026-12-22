@@ -647,4 +647,52 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'open-threats': l('OWASP: Threat Modeling Cheat Sheet (ranking threats)', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html#threat-identification`),
     },
   },
+  'cyber-hashing': {
+    sources: [
+      l('Python docs: hashlib', 'https://docs.python.org/3/library/hashlib.html'),
+      l('NIST: Hash functions', 'https://csrc.nist.gov/projects/hash-functions'),
+      l('GitHub docs: Validating webhook deliveries', 'https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries'),
+    ],
+    refs: {
+      'hash-properties': l('NIST glossary: Hash function', `${NIST}/hash_function`),
+      'hash-integrity': l('Python docs: hashlib', 'https://docs.python.org/3/library/hashlib.html'),
+      'weak-hashes': l('SHAttered: the first SHA-1 collision', 'https://shattered.io/'),
+      'hmac-proof': l('NIST glossary: HMAC', `${NIST}/hmac`),
+      'constant-time': l('Python docs: hmac.compare_digest', 'https://docs.python.org/3/library/hmac.html#hmac.compare_digest'),
+      'webhook-check': l('GitHub docs: Validating webhook deliveries', 'https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries'),
+      'tampered-records': l('Python docs: hashlib', 'https://docs.python.org/3/library/hashlib.html'),
+    },
+  },
+  'cyber-encryption': {
+    sources: [
+      l('OWASP: Cryptographic Storage Cheat Sheet', `${OWASP_CS}/Cryptographic_Storage_Cheat_Sheet.html`),
+      l('cryptography docs: Authenticated encryption', 'https://cryptography.io/en/latest/hazmat/primitives/aead/'),
+      l('Wikipedia: Authenticated encryption', 'https://en.wikipedia.org/wiki/Authenticated_encryption'),
+    ],
+    refs: {
+      'sym-asym': l('Wikipedia: RSA cryptosystem', 'https://en.wikipedia.org/wiki/RSA_cryptosystem'),
+      'hybrid': l('OWASP: Cryptographic Storage Cheat Sheet', `${OWASP_CS}/Cryptographic_Storage_Cheat_Sheet.html`),
+      'aead': l('Wikipedia: Authenticated encryption', 'https://en.wikipedia.org/wiki/Authenticated_encryption'),
+      'nonce': l('cryptography docs: AESGCM', 'https://cryptography.io/en/latest/hazmat/primitives/aead/#cryptography.hazmat.primitives.ciphers.aead.AESGCM'),
+      'use-library': l('OWASP: Cryptographic Storage Cheat Sheet', `${OWASP_CS}/Cryptographic_Storage_Cheat_Sheet.html`),
+      'encrypt-where': l('OWASP: Key Management Cheat Sheet', `${OWASP_CS}/Key_Management_Cheat_Sheet.html`),
+      'recover-key': l('NIST glossary: Nonce', `${NIST}/nonce`),
+    },
+  },
+  'cyber-signatures': {
+    sources: [
+      l('NIST glossary: Digital signature', `${NIST}/digital_signature`),
+      l('Let’s Encrypt FAQ', 'https://letsencrypt.org/docs/faq/'),
+      l('cryptography docs: Ed25519 signing', 'https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/'),
+    ],
+    refs: {
+      'signature-proof': l('NIST glossary: Digital signature', `${NIST}/digital_signature`),
+      'sign-verify-keys': l('cryptography docs: Ed25519 signing', 'https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/'),
+      'sig-vs-hmac': l('Wikipedia: HMAC', 'https://en.wikipedia.org/wiki/HMAC'),
+      'certificate-ca': l('Let’s Encrypt FAQ', 'https://letsencrypt.org/docs/faq/'),
+      'cert-expiry': l('Let’s Encrypt: lifetimes go from 90 to 45 days', 'https://letsencrypt.org/2025/12/02/from-90-to-45'),
+      'signatures-daily': l('NIST glossary: Digital signature', `${NIST}/digital_signature`),
+      'cert-status': l('Let’s Encrypt FAQ', 'https://letsencrypt.org/docs/faq/'),
+    },
+  },
 }

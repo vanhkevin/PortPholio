@@ -535,4 +535,43 @@ def likely_next(words, ch):
     explain: 'Security problems come from what can go wrong where outside data comes in. Asking it on the design is much cheaper than finding it in production.',
     lookFor: 'Find a short checklist that makes sure you do not forget a kind of attack.',
   },
+  'cyber-hashing': {
+    kind: 'guess',
+    title: 'Is it the same file?',
+    question: 'You download a 2 GB installer from a mirror. How can you be sure it is exactly the file the vendor published, without comparing all 2 GB byte by byte?',
+    options: [
+      'Compare a short fingerprint computed from the file with the one the vendor publishes',
+      'Check that the file size is the same',
+      'Check that the file name is the same',
+      'Open it and see if it starts normally',
+    ],
+    explain: 'Size and name are easy to keep while changing the content. A short fingerprint that changes completely when any byte changes lets you compare 2 GB with a few characters.',
+    lookFor: 'Find what makes a good fingerprint, and why a fingerprint alone does not prove who sent a message.',
+  },
+  'cyber-encryption': {
+    kind: 'guess',
+    title: 'Locked but not safe',
+    question: 'A bank message “PAY 100 USD” is encrypted, so nobody on the network can read it. Can an attacker still turn it into “PAY 900 USD”?',
+    options: [
+      'Yes, with some ciphers: changing the locked bytes can change the message without knowing the key',
+      'No: if nobody can read it, nobody can change it',
+      'Only if they guess the key',
+      'Only if the message is very long',
+    ],
+    explain: 'Hiding data and protecting it from changes are two different jobs. Some ciphers only hide, so the receiver also needs a way to notice changes.',
+    lookFor: 'Find the two kinds of keys, and the kind of encryption that also notices changes.',
+  },
+  'cyber-signatures': {
+    kind: 'guess',
+    title: 'A million phones, one update',
+    question: 'A million phones must check that an update really comes from the app’s developer. What should each phone hold?',
+    options: [
+      'A key that can only check updates, not create them',
+      'The same secret password the developer uses to create updates',
+      'Nothing: if the download used HTTPS, the update is real',
+      'A list of every update ever released',
+    ],
+    explain: 'If every phone held the secret that creates updates, one hacked phone could make fake updates for all. Checking and creating need different keys.',
+    lookFor: 'Find how a key pair splits “create” from “check”, and how websites use the same idea.',
+  },
 }

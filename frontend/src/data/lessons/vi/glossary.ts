@@ -188,4 +188,10 @@ export const GLOSSARY_VI: Record<string, [string, string]> = {
   'data flow diagram': ['sơ đồ đơn giản gồm con người, process, nơi lưu dữ liệu và các mũi tên dữ liệu trong một hệ thống', 'Trình duyệt → API → database, mỗi request một mũi tên, là một data flow diagram nhỏ.'],
   'trust boundary': ['một đường trong bản thiết kế, nơi dữ liệu đi từ chỗ kém tin cậy sang chỗ tin cậy hơn', 'Mũi tên từ internet vào API của bạn đi qua một trust boundary, nên API phải kiểm tra mọi thứ nó nhận được.'],
   stride: ['checklist sáu loại threat: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege', 'Với một form đăng nhập bạn hỏi: ai đó có giả làm người dùng được không (S)? sửa request được không (T)? chối một hành động được không (R)? ...'],
+  'cryptographic hash': ['hàm biến dữ liệu bất kỳ thành một dấu vân tay ngắn, độ dài cố định; không đi ngược lại được, đổi một chút là dấu vân tay khác hẳn', 'Trang tải về ghi SHA-256 của bộ cài, để bạn kiểm tra bản mình tải không bị sửa.'],
+  hmac: ['hash trộn với một khóa bí mật, nên chỉ ai biết khóa mới tạo được giá trị đúng', 'GitHub gửi HMAC-SHA256(secret, body) kèm mỗi webhook, server của bạn kiểm tra nó trước khi tin request.'],
+  'asymmetric encryption': ['mã hóa bằng một cặp khóa: ai cũng khóa được bằng public key, chỉ private key mới mở được', 'Đầu mỗi kết nối TLS, khóa bất đối xứng giúp trình duyệt và server thỏa thuận một bí mật an toàn.'],
+  'authenticated encryption': ['mã hóa có phát hiện thay đổi: giải mã sẽ thất bại nếu chỉ một byte bị sửa', 'AES-GCM và ChaCha20-Poly1305 là authenticated encryption, TLS và hầu hết thư viện mã hóa đều dùng.'],
+  nonce: ['số chỉ dùng một lần: một giá trị mới cho mỗi tin nhắn được mã hóa bằng cùng một khóa', 'Với AES-GCM, mỗi bản ghi bạn tạo một nonce ngẫu nhiên 12 byte mới; dùng lại có thể làm lộ dữ liệu.'],
+  'digital signature': ['giá trị tạo bằng private key mà ai có public key cũng kiểm tra được, chứng minh ai viết tin nhắn và nó không bị sửa', 'Điện thoại chỉ cài bản cập nhật app nếu chữ ký của nhà phát triển trên đó hợp lệ.'],
 }

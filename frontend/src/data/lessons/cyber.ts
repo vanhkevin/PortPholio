@@ -318,4 +318,450 @@ assert missing_letters([]) == "STRIDE"`,
       { label: 'OWASP: Threat Modeling Process', url: 'https://owasp.org/www-community/Threat_Modeling_Process' },
     ],
   },
+  {
+    id: 'cyber-hashing',
+    title: 'Hashing and integrity',
+    summary:
+      'A cryptographic hash is a short fingerprint of any data. Learn how it proves that a file was not changed, which hashes are broken, and why you need a secret key (HMAC) to prove who sent a message, like a webhook from GitHub or Stripe.',
+    minutes: 45,
+    videos: [{ label: 'Computerphile: Hashing Algorithms and Security', url: 'https://www.youtube.com/watch?v=b4b8ktEV4Bg' }],
+    blocks: [
+      {
+        type: 'text',
+        md: md(
+          '## A hash is a fingerprint',
+          'A [[cryptographic hash]] like SHA-256 turns any data into a short fingerprint of fixed length. The same input always gives the same fingerprint, a tiny change gives a completely different one, and you cannot go back from the fingerprint to the data.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'sha256-fingerprint',
+        caption: 'One digit changed, and the whole fingerprint changed. A SHA-256 hex digest is always 64 characters.',
+        code: `import hashlib
+
+for text in ["Pay An 100 USD", "Pay An 900 USD"]:
+    digest = hashlib.sha256(text.encode()).hexdigest()
+    print(digest[:16], len(digest))
+# aa1197d2e2556286 64
+# 5a3d9c6a1ce015a7 64`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Checking that nothing changed',
+          'Hashes protect [[integrity]]. A download page publishes the SHA-256 of the file; after downloading, you hash your copy and compare. If even one byte was changed on the way, by a broken mirror or by an attacker, the fingerprints do not match.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'check-download',
+        caption: 'Hash the copy you got and compare it with the published fingerprint.',
+        code: `import hashlib
+
+published = hashlib.sha256(b"installer v2.1").hexdigest()
+for name, data in [("mirror A", b"installer v2.1"), ("mirror B", b"installer v2.1 + malware")]:
+    ok = hashlib.sha256(data).hexdigest() == published
+    print(name, "OK" if ok else "CHANGED")
+# mirror A OK
+# mirror B CHANGED`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Not every hash is for security',
+          'Python’s built-in `hash()` and checksums like CRC32 are for speed, not for attackers. MD5 and SHA-1 are **broken**: in 2017 researchers made two different PDF files with the same SHA-1, a **collision**. For security, use **SHA-256** or SHA-3. Passwords need a special slow hash; that comes in Module 3.',
+        ),
+      },
+      {
+        type: 'text',
+        md: md(
+          '## A hash alone does not prove who sent it',
+          'If an attacker can change the message, they can also compute a new hash for it. To prove the sender, mix in a secret key that only the two sides know: that is an [[hmac|HMAC]]. GitHub and Stripe sign every webhook this way: they send `HMAC-SHA256(secret, body)` in a header, and your server computes it again and compares.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'webhook-hmac',
+        caption: 'The secret and body are GitHub’s own test values from its webhook docs, so the signature must match theirs.',
+        code: `import hashlib
+import hmac
+
+secret = b"It's a Secret to Everybody"
+body = b"Hello, World!"
+received = "sha256=757107ea0eb2509fc211221cce984b8a37570b6d7586c22c46f4379c8b043e17"
+
+expected = "sha256=" + hmac.new(secret, body, hashlib.sha256).hexdigest()
+print(hmac.compare_digest(expected, received))   # True
+
+forged = "sha256=" + hmac.new(b"a guess", body, hashlib.sha256).hexdigest()
+print(hmac.compare_digest(forged, received))     # False`,
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        md: 'Compare signatures with `hmac.compare_digest`, never with `==`. A plain `==` stops at the first different character, so an attacker who measures response times can guess a signature one character at a time. `compare_digest` always takes the same time.',
+      },
+      {
+        type: 'callout',
+        tone: 'compare',
+        md: '**Java**: `MessageDigest.getInstance("SHA-256")` and `Mac.getInstance("HmacSHA256")`, compare with `MessageDigest.isEqual`. **Node.js**: `crypto.createHash` / `crypto.createHmac`, compare with `crypto.timingSafeEqual`. **Go**: `crypto/sha256`, `crypto/hmac` and `hmac.Equal`. Same ideas everywhere; Python ships all of it in the standard library.',
+      },
+      {
+        type: 'callout',
+        tone: 'interview',
+        md: '“How do you check that a webhook really came from the payment provider?” Share a secret with the provider. For each request, compute HMAC-SHA256 of the **raw body** with that secret, compare it with the signature header in constant time, and reject old timestamps so a recorded request cannot be sent again.',
+      },
+      {
+        type: 'exercise',
+        id: 'verify-webhook',
+        title: 'Verify a webhook',
+        prompt: 'Return `True` when `signature` equals `"sha256="` followed by the hex HMAC-SHA256 of `body` with `secret` (both are bytes). Compare with `hmac.compare_digest`.',
+        starter: `import hashlib
+import hmac
+
+def verify_webhook(secret, body, signature):
+    # your code here
+    pass`,
+        tests: `GOOD = "sha256=757107ea0eb2509fc211221cce984b8a37570b6d7586c22c46f4379c8b043e17"
+assert verify_webhook(b"It's a Secret to Everybody", b"Hello, World!", GOOD) is True
+assert verify_webhook(b"It's a Secret to Everybody", b"Hello, World?", GOOD) is False
+assert verify_webhook(b"other secret", b"Hello, World!", GOOD) is False
+assert verify_webhook(b"It's a Secret to Everybody", b"Hello, World!", GOOD[7:]) is False`,
+        hint: 'Build `"sha256=" + hmac.new(secret, body, hashlib.sha256).hexdigest()` and pass it with `signature` to `hmac.compare_digest`.',
+        solution: `import hashlib
+import hmac
+
+def verify_webhook(secret, body, signature):
+    expected = "sha256=" + hmac.new(secret, body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature)`,
+      },
+      {
+        type: 'exercise',
+        id: 'changed-files',
+        title: 'Which files changed?',
+        prompt: '`known` maps a file name to the SHA-256 hex digest saved last week. `files` maps a file name to its bytes today. Return the sorted names that are **new** or whose content **changed**.',
+        starter: `import hashlib
+
+def changed_files(known, files):
+    # your code here
+    pass`,
+        tests: `import hashlib
+h = lambda b: hashlib.sha256(b).hexdigest()
+KNOWN = {"app.py": h(b"print(1)"), "config.ini": h(b"debug=false")}
+assert changed_files(KNOWN, {"app.py": b"print(1)", "config.ini": b"debug=false"}) == []
+assert changed_files(KNOWN, {"app.py": b"print(1)", "config.ini": b"debug=true"}) == ["config.ini"]
+assert changed_files(KNOWN, {"app.py": b"print(2)", "backdoor.py": b"x"}) == ["app.py", "backdoor.py"]`,
+        hint: 'For each name, compare `known.get(name)` with `hashlib.sha256(data).hexdigest()`; a missing name gives `None`, which never matches.',
+        solution: `import hashlib
+
+def changed_files(known, files):
+    return sorted(name for name, data in files.items() if known.get(name) != hashlib.sha256(data).hexdigest())`,
+      },
+      {
+        type: 'quiz',
+        items: [
+          { question: 'Why is a plain SHA-256 of a webhook body not enough to prove it came from Stripe?', answer: 'Anyone who changes the body can compute a new SHA-256. An HMAC needs the shared secret, which the attacker does not have.' },
+          { question: 'Which hash would you use to check a download today: MD5, SHA-1 or SHA-256?', answer: 'SHA-256. MD5 and SHA-1 have known collisions, so an attacker can make two files with the same fingerprint.' },
+        ],
+      },
+    ],
+    furtherReading: [
+      { label: 'Python docs: hashlib', url: 'https://docs.python.org/3/library/hashlib.html' },
+      { label: 'Python docs: hmac.compare_digest', url: 'https://docs.python.org/3/library/hmac.html#hmac.compare_digest' },
+      { label: 'GitHub docs: Validating webhook deliveries', url: 'https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries' },
+      { label: 'SHAttered: the first SHA-1 collision', url: 'https://shattered.io/' },
+    ],
+  },
+  {
+    id: 'cyber-encryption',
+    title: 'Symmetric and asymmetric encryption',
+    summary:
+      'Encryption keeps data secret. Learn the two kinds and why real systems use both, why encryption must also detect tampering (authenticated encryption), why a nonce must never repeat, and why you use a well-known library instead of writing your own.',
+    minutes: 50,
+    videos: [
+      { label: 'Computerphile: Public Key Cryptography', url: 'https://www.youtube.com/watch?v=GSIDS_lvRv4' },
+      { label: 'Simply Explained: Asymmetric encryption', url: 'https://www.youtube.com/watch?v=AQDCe585Lnc' },
+    ],
+    blocks: [
+      {
+        type: 'text',
+        md: md(
+          '## Two kinds of encryption',
+          'In [[symmetric encryption]] one secret key locks and unlocks the data; it is very fast (AES). In [[asymmetric encryption]] each side has a key pair: anyone can lock with the [[public key]], only the [[private key]] unlocks; it is slow (RSA, elliptic curves). Real systems like TLS use both: asymmetric to agree on a key, then symmetric for the data.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'xor-symmetric',
+        caption: 'A toy symmetric cipher: XOR with a random key of the same length. The same key encrypts and decrypts.',
+        code: `import secrets
+
+message = b"PAY 100 USD"
+key = secrets.token_bytes(len(message))
+
+ciphertext = bytes(m ^ k for m, k in zip(message, key))
+print(ciphertext == message)                                  # False
+print(bytes(c ^ k for c, k in zip(ciphertext, key)))          # b'PAY 100 USD'`,
+      },
+      {
+        type: 'code',
+        id: 'toy-rsa',
+        caption: 'Toy RSA with tiny primes, only to see the idea. Real keys are 2048 bits or more, and you never write this yourself.',
+        code: `p, q = 61, 53
+n = p * q                          # part of the public key
+phi = (p - 1) * (q - 1)
+e = 17                             # public exponent
+d = pow(e, -1, phi)                # private exponent: needs p and q
+print(n, d)                        # 3233 2753
+
+message = 65
+locked = pow(message, e, n)        # anyone can do this with (e, n)
+print(locked)                      # 2790
+print(pow(locked, d, n))           # 65: only the owner of d can do this`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Secret is not enough: detect tampering',
+          'Encryption hides the data, but it does not always stop changes. With many ciphers an attacker who guesses the message can flip bits in the ciphertext and change the meaning without the key. That is why you use [[authenticated encryption]] like **AES-GCM** or **ChaCha20-Poly1305**: decryption fails if a single byte was changed.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'bit-flip',
+        caption: 'The attacker never sees the key, but knows the message format. With the toy cipher, they turn 100 into 900.',
+        code: `import secrets
+
+message = b"PAY 100 USD"
+key = secrets.token_bytes(len(message))
+ciphertext = bytes(m ^ k for m, k in zip(message, key))
+
+change = bytes(a ^ b for a, b in zip(b"PAY 100 USD", b"PAY 900 USD"))
+forged = bytes(c ^ x for c, x in zip(ciphertext, change))      # no key needed
+print(bytes(f ^ k for f, k in zip(forged, key)))              # b'PAY 900 USD'`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Use a library, and never reuse a nonce',
+          'Do not invent or write your own cipher: use a well-known library. In Python that is the `cryptography` package. AES-GCM needs a [[nonce]], a number used once: a new random 12-byte value for **every** message with the same key. Reusing one can reveal the messages.',
+          '',
+          '```python',
+          'import os',
+          'from cryptography.hazmat.primitives.ciphers.aead import AESGCM',
+          '',
+          'key = AESGCM.generate_key(bit_length=256)   # keep it in a key manager, not in code',
+          'nonce = os.urandom(12)                      # new for every message',
+          'box = AESGCM(key).encrypt(nonce, b"ID card 0123", None)',
+          'print(AESGCM(key).decrypt(nonce, box, None))   # b\'ID card 0123\'',
+          '```',
+        ),
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Where data is encrypted',
+          '**In transit**: TLS between the browser and your server, and between your own services. **At rest**: on the disk, in the database or in backups, so a stolen disk shows only noise. **End to end**: only the two users hold the keys, like Signal or WhatsApp, so not even the company can read the messages. In every case, the real secret is the key.',
+        ),
+      },
+      {
+        type: 'callout',
+        tone: 'compare',
+        md: '**Java**: `Cipher.getInstance("AES/GCM/NoPadding")`. **Node.js**: `crypto.createCipheriv("aes-256-gcm", key, iv)`. **Go**: `cipher.NewGCM` in the standard library. Python’s standard library has hashes and HMAC but **no AES**, so Python projects add the `cryptography` package. Old modes like AES-ECB and AES-CBC without a MAC are traps in every language.',
+      },
+      {
+        type: 'callout',
+        tone: 'interview',
+        md: '“How would you store customers’ ID card numbers?” Store only what you need. Encrypt the field with AES-GCM through a well-known library, a new nonce per value, the key in a key manager (not in the code or the database), access to the key for the one service that needs it, and every decryption logged.',
+      },
+      {
+        type: 'exercise',
+        id: 'xor-cipher',
+        title: 'One function locks and unlocks',
+        prompt: 'Write `xor_cipher(data, key)` for bytes: XOR each byte of `data` with the key byte at the same position, repeating the key when it is shorter. Calling it twice with the same key must give back the original.',
+        starter: `def xor_cipher(data, key):
+    # your code here
+    pass`,
+        tests: `assert xor_cipher(b"AB", b"\\x01\\x02") == b"@@"
+assert xor_cipher(xor_cipher(b"PAY 100 USD", b"k3y"), b"k3y") == b"PAY 100 USD"
+assert xor_cipher(b"", b"key") == b""
+assert xor_cipher(b"aaaa", b"\\x01") == b"\`\`\`\`"`,
+        hint: 'Use `key[i % len(key)]` for the byte at position `i`, and build the result with `bytes(...)`.',
+        solution: `def xor_cipher(data, key):
+    return bytes(b ^ key[i % len(key)] for i, b in enumerate(data))`,
+      },
+      {
+        type: 'exercise',
+        id: 'forge-ciphertext',
+        title: 'Change the amount without the key',
+        prompt: 'The attacker has `ciphertext` (a toy XOR cipher), knows the original message `known` and wants it to decrypt to `wanted` (same length). Return the forged ciphertext. You do not get the key.',
+        starter: `def forge(ciphertext, known, wanted):
+    # your code here
+    pass`,
+        tests: `import secrets
+msg = b"PAY 100 USD"
+key = secrets.token_bytes(len(msg))
+ct = bytes(m ^ k for m, k in zip(msg, key))
+forged = forge(ct, msg, b"PAY 900 USD")
+assert bytes(f ^ k for f, k in zip(forged, key)) == b"PAY 900 USD"
+assert forge(ct, msg, msg) == ct`,
+        hint: 'XOR each ciphertext byte with `known_byte ^ wanted_byte`. The key cancels out.',
+        solution: `def forge(ciphertext, known, wanted):
+    return bytes(c ^ k ^ w for c, k, w in zip(ciphertext, known, wanted))`,
+      },
+      {
+        type: 'quiz',
+        items: [
+          { question: 'TLS uses asymmetric keys at the start of a connection and symmetric keys after. Why both?', answer: 'Asymmetric keys let two strangers agree on a secret safely; symmetric encryption is much faster for all the data that follows.' },
+          { question: 'Why AES-GCM and not plain encryption without a MAC?', answer: 'AES-GCM also detects changes: decryption fails if the ciphertext was modified, so bit-flipping attacks do not work.' },
+        ],
+      },
+    ],
+    furtherReading: [
+      { label: 'OWASP: Cryptographic Storage Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html' },
+      { label: 'cryptography docs: Authenticated encryption (AES-GCM)', url: 'https://cryptography.io/en/latest/hazmat/primitives/aead/' },
+      { label: 'cryptography docs: Fernet, the simple option', url: 'https://cryptography.io/en/latest/fernet/' },
+      { label: 'Wikipedia: Authenticated encryption', url: 'https://en.wikipedia.org/wiki/Authenticated_encryption' },
+    ],
+  },
+  {
+    id: 'cyber-signatures',
+    title: 'Signatures and certificates',
+    summary:
+      'A digital signature proves who wrote a message and that nobody changed it. Learn how signing and checking work, how they differ from an HMAC, how certificates use signatures to vouch for a website, and why expired certificates take sites down.',
+    minutes: 45,
+    videos: [{ label: 'Computerphile: What are Digital Signatures?', url: 'https://www.youtube.com/watch?v=s22eJ1eVLTU' }],
+    blocks: [
+      {
+        type: 'text',
+        md: md(
+          '## A signature proves who and what',
+          'A [[digital signature]] is made with a **private key** over the hash of a message. Anyone with the matching **public key** can check it. If the check passes, the message was not changed (integrity) and it came from the owner of the private key (authenticity). The owner cannot later deny it, which fixes the R of STRIDE.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'toy-signature',
+        caption: 'The toy RSA key from the last lesson (n = 3233). Sign with d, check with e: the changed message fails.',
+        code: `import hashlib
+
+n, e, d = 3233, 17, 2753              # public (n, e), private d
+
+def fingerprint(message):
+    return int(hashlib.sha256(message).hexdigest(), 16) % n
+
+release = b"Release v2.1 is safe"
+signature = pow(fingerprint(release), d, n)       # only the owner of d
+print(signature)                                  # 53
+
+print(pow(signature, e, n) == fingerprint(release))                         # True
+print(pow(signature, e, n) == fingerprint(b"Release v2.1 is safe + malware"))  # False`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Signature or HMAC?',
+          'An [[hmac|HMAC]] uses one shared secret, so both sides can create it: good between your server and one partner. A signature uses a key pair, so only the owner can create it and **everyone** can check it: good for software updates, app stores, package registries and tokens checked by many services.',
+        ),
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Certificates are signed public keys',
+          'A [[certificate]] says “this public key belongs to shop.example”, signed by a [[certificate authority]]. Your browser trusts a short list of root CAs and follows the chain of signatures from the site to one of them (you saw this in the TLS lesson). It also checks the name and the dates: a certificate is valid only between `not_before` and `not_after`.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'cert-dates',
+        caption: 'An expired certificate makes browsers block the site. Let’s Encrypt certificates last 90 days, so renewal must be automatic.',
+        code: `from datetime import date
+
+certs = [
+    ("shop.example", date(2027, 11, 1), date(2028, 1, 30)),
+    ("api.shop.example", date(2027, 9, 1), date(2027, 11, 30)),
+]
+today = date(2027, 12, 1)
+for name, not_before, not_after in certs:
+    if not_before <= today <= not_after:
+        print(name, "valid,", (not_after - today).days, "days left")
+    else:
+        print(name, "EXPIRED: browsers will block it")
+# shop.example valid, 60 days left
+# api.shop.example EXPIRED: browsers will block it`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Signatures you use every day',
+          'Phones only install apps signed by the developer. Operating systems check the signature of every update before installing it. Package registries and container images can be signed, so you know the code came from its author. Tokens like JWT are signed, so any service can check them without calling the login server; that comes in Module 3.',
+        ),
+      },
+      {
+        type: 'callout',
+        tone: 'compare',
+        md: '**Java**: `Signature.getInstance("SHA256withECDSA")`. **Node.js**: `crypto.sign` / `crypto.verify`. **Go**: `crypto/ed25519` in the standard library. **Python**: the `cryptography` package (`Ed25519PrivateKey`). Modern choices are Ed25519 and ECDSA; RSA keys must be 2048 bits or more.',
+      },
+      {
+        type: 'callout',
+        tone: 'interview',
+        md: '“How do you make sure users install only your real app update?” Sign each release with a private key that lives in a protected signing service, ship the public key inside the app, and make the app refuse any update whose signature does not check. An HMAC would not work: every copy of the app would hold the secret.',
+      },
+      {
+        type: 'exercise',
+        id: 'expiring-soon',
+        title: 'Certificates to renew',
+        prompt: 'Each certificate is `(name, not_after)` with `not_after` a `date`. Return the sorted names of certificates that are **already expired** or expire within `days` days of `today` (inclusive).',
+        starter: `from datetime import date, timedelta
+
+def expiring_soon(certs, today, days):
+    # your code here
+    pass`,
+        tests: `from datetime import date
+C = [("a.example", date(2028, 1, 30)), ("b.example", date(2027, 12, 10)), ("c.example", date(2027, 11, 30)), ("d.example", date(2027, 12, 31))]
+assert expiring_soon(C, date(2027, 12, 1), 30) == ["b.example", "c.example", "d.example"]
+assert expiring_soon(C, date(2027, 12, 1), 5) == ["c.example"]
+assert expiring_soon([], date(2027, 12, 1), 30) == []`,
+        hint: 'A certificate needs renewal when `not_after <= today + timedelta(days=days)`.',
+        solution: `from datetime import date, timedelta
+
+def expiring_soon(certs, today, days):
+    limit = today + timedelta(days=days)
+    return sorted(name for name, not_after in certs if not_after <= limit)`,
+      },
+      {
+        type: 'exercise',
+        id: 'check-chain',
+        title: 'Follow the chain',
+        prompt: '`chain` is a list of certificates from the site up, each a dict with `subject` and `issuer`. Return `True` when each certificate’s `issuer` is the `subject` of the next one, and the last `issuer` is in the set `roots`.',
+        starter: `def check_chain(chain, roots):
+    # your code here
+    pass`,
+        tests: `CHAIN = [{"subject": "shop.example", "issuer": "R11"}, {"subject": "R11", "issuer": "ISRG Root X1"}]
+assert check_chain(CHAIN, {"ISRG Root X1"}) is True
+assert check_chain(CHAIN, {"Other Root"}) is False
+assert check_chain([{"subject": "shop.example", "issuer": "R11"}, {"subject": "R10", "issuer": "ISRG Root X1"}], {"ISRG Root X1"}) is False
+assert check_chain([{"subject": "self.example", "issuer": "self.example"}], {"ISRG Root X1"}) is False`,
+        hint: 'Loop over neighbours with `zip(chain, chain[1:])`, then check `chain[-1]["issuer"] in roots`.',
+        solution: `def check_chain(chain, roots):
+    for cert, parent in zip(chain, chain[1:]):
+        if cert["issuer"] != parent["subject"]:
+            return False
+    return chain[-1]["issuer"] in roots`,
+      },
+      {
+        type: 'quiz',
+        items: [
+          { question: 'Why can everyone check a signature but only one party create it?', answer: 'It is made with the private key, which only the owner has, and checked with the public key, which anyone can have.' },
+          { question: 'A site suddenly shows a browser warning for all users, and nothing in the code changed. What do you check first?', answer: 'The certificate dates: an expired certificate is a classic outage. Automate renewal and alert before the expiry date.' },
+        ],
+      },
+    ],
+    furtherReading: [
+      { label: 'NIST glossary: Digital signature', url: 'https://csrc.nist.gov/glossary/term/digital_signature' },
+      { label: 'Let’s Encrypt FAQ: certificate lifetime', url: 'https://letsencrypt.org/docs/faq/' },
+      { label: 'Let’s Encrypt: lifetimes go from 90 to 45 days', url: 'https://letsencrypt.org/2025/12/02/from-90-to-45' },
+      { label: 'cryptography docs: Ed25519 signing', url: 'https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/' },
+    ],
+  },
 ]

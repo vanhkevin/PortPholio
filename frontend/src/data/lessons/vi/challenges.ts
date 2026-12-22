@@ -174,4 +174,25 @@ export const CHALLENGES_VI: Record<string, ChallengeVi> = {
     explain: 'Lỗi bảo mật đến từ những gì có thể sai ở chỗ dữ liệu bên ngoài đi vào. Hỏi điều đó trên bản thiết kế rẻ hơn nhiều so với phát hiện nó trên production.',
     lookFor: 'Tìm một checklist ngắn giúp bạn không bỏ sót kiểu tấn công nào.',
   },
+  'cyber-hashing': {
+    title: 'Có đúng là cùng một file?',
+    question: 'Bạn tải một bộ cài 2 GB từ một mirror. Làm sao chắc chắn nó đúng là file nhà phát hành công bố, mà không phải so từng byte của cả 2 GB?',
+    options: ['So một dấu vân tay ngắn tính từ file với dấu vân tay nhà phát hành công bố', 'Kiểm tra dung lượng file có giống không', 'Kiểm tra tên file có giống không', 'Mở thử xem nó có chạy bình thường không'],
+    explain: 'Dung lượng và tên rất dễ giữ nguyên trong khi nội dung bị đổi. Một dấu vân tay ngắn, đổi hoàn toàn khi bất kỳ byte nào đổi, cho phép so 2 GB bằng vài ký tự.',
+    lookFor: 'Tìm điều làm nên một dấu vân tay tốt, và vì sao chỉ dấu vân tay thôi thì không chứng minh được ai gửi tin nhắn.',
+  },
+  'cyber-encryption': {
+    title: 'Đã khóa nhưng chưa an toàn',
+    question: 'Tin nhắn ngân hàng “PAY 100 USD” đã được mã hóa, nên không ai trên mạng đọc được. Kẻ tấn công còn biến nó thành “PAY 900 USD” được không?',
+    options: ['Được, với một số cipher: sửa các byte đã khóa có thể đổi tin nhắn mà không cần biết khóa', 'Không: không ai đọc được thì không ai sửa được', 'Chỉ khi họ đoán ra khóa', 'Chỉ khi tin nhắn rất dài'],
+    explain: 'Che giấu dữ liệu và bảo vệ nó khỏi bị sửa là hai việc khác nhau. Một số cipher chỉ che giấu, nên bên nhận cần thêm cách phát hiện thay đổi.',
+    lookFor: 'Tìm hai loại khóa, và loại mã hóa có phát hiện được thay đổi.',
+  },
+  'cyber-signatures': {
+    title: 'Một triệu điện thoại, một bản cập nhật',
+    question: 'Một triệu điện thoại phải kiểm tra rằng bản cập nhật thật sự đến từ nhà phát triển app. Mỗi điện thoại nên giữ gì?',
+    options: ['Một khóa chỉ kiểm tra được bản cập nhật, không tạo ra được', 'Đúng mật khẩu bí mật mà nhà phát triển dùng để tạo bản cập nhật', 'Không cần gì: tải qua HTTPS thì bản cập nhật là thật', 'Danh sách mọi bản cập nhật từng phát hành'],
+    explain: 'Nếu điện thoại nào cũng giữ bí mật dùng để tạo bản cập nhật, chỉ cần một máy bị hack là có thể tạo bản cập nhật giả cho tất cả. Kiểm tra và tạo cần hai khóa khác nhau.',
+    lookFor: 'Tìm cách một cặp khóa tách việc “tạo” khỏi việc “kiểm tra”, và cách các website dùng cùng ý tưởng đó.',
+  },
 }

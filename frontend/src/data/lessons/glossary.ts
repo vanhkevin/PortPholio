@@ -1300,4 +1300,34 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     en: 'a checklist of six threats: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege',
     example: 'For a login form you ask: can someone pretend to be a user (S)? change the request (T)? deny an action (R)? ...',
   },
+  'cryptographic hash': {
+    area: 'Security',
+    en: 'a function that turns any data into a short fingerprint of fixed length; you cannot go back, and a tiny change gives a totally different fingerprint',
+    example: 'A download page shows the SHA-256 of the installer, so you can check that your copy was not changed.',
+  },
+  hmac: {
+    area: 'Security',
+    en: 'a hash mixed with a secret key, so only someone who knows the key can make a valid one',
+    example: 'GitHub sends HMAC-SHA256(secret, body) with every webhook, and your server checks it before trusting the request.',
+  },
+  'asymmetric encryption': {
+    area: 'Security',
+    en: 'encryption with a key pair: anyone can lock with the public key, only the private key can unlock',
+    example: 'At the start of a TLS connection, asymmetric keys let your browser and the server agree on a secret safely.',
+  },
+  'authenticated encryption': {
+    area: 'Security',
+    en: 'encryption that also detects changes: decryption fails if even one byte was modified',
+    example: 'AES-GCM and ChaCha20-Poly1305 are authenticated encryption, used by TLS and by most encryption libraries.',
+  },
+  nonce: {
+    area: 'Security',
+    en: 'a number used once: a fresh value for every message encrypted with the same key',
+    example: 'With AES-GCM you create a new random 12-byte nonce for each record; reusing one can reveal the data.',
+  },
+  'digital signature': {
+    area: 'Security',
+    en: 'a value made with a private key that anyone with the public key can check, proving who wrote a message and that it was not changed',
+    example: 'Your phone installs an app update only if the developer\'s signature on it checks out.',
+  },
 }
