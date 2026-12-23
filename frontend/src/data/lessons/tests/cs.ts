@@ -23,29 +23,7 @@ export const CS_TESTS: Record<string, LessonTest> = {
         ['They reuse an open connection, so you skip the TCP and TLS handshakes and slow start begins only once', 'They compress the data', 'They make packets travel faster', 'They remove the need for DNS'],
         'A new connection costs 2 RTTs of handshakes (TCP + TLS 1.3) and starts with a small window. A reused connection is already “warm”. Every database driver and HTTP client uses pools for this reason.'),
     ],
-    code: [
-      {
-        id: 'slow-start-cap',
-        title: 'Slow start with a maximum window',
-        prompt: 'Return how many round trips it takes to send `size_kb` on a new connection. The window starts at `initial_kb`, doubles every round trip, but **never grows above `max_kb`** (the receiver’s limit).',
-        starter: `def round_trips(size_kb, initial_kb=14, max_kb=64):
-    # your code here
-    pass`,
-        tests: `assert round_trips(10) == 1
-assert round_trips(100) == 4
-assert round_trips(200) == 5
-assert round_trips(1000) == 18
-assert round_trips(1000, max_kb=10_000) == 7`,
-        hint: 'Loop while `sent < size_kb`: add the window, then `window = min(window * 2, max_kb)`, and count the round trip.',
-        solution: `def round_trips(size_kb, initial_kb=14, max_kb=64):
-    window, sent, trips = initial_kb, 0, 0
-    while sent < size_kb:
-        sent += window
-        window = min(window * 2, max_kb)
-        trips += 1
-    return trips`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'type-url',
@@ -82,24 +60,7 @@ assert round_trips(1000, max_kb=10_000) == 7`,
         ['Authentication is switched off: anyone in the middle can pretend to be the server', 'Nothing important — the data is still safe', 'The connection becomes faster but just as safe', 'The certificate gets renewed'],
         'The data is still encrypted, but maybe encrypted to the attacker. Fix the real problem: the chain, the name, or the expiry.'),
     ],
-    code: [
-      {
-        id: 'missing-packets',
-        title: 'Find the lost datagrams',
-        prompt: 'An app numbers its UDP datagrams 1..`total`. `arrivals` lists the numbers that arrived (any order, maybe duplicates). Return the **sorted** list of numbers that never arrived — the app could ask for these again.',
-        starter: `def missing_packets(arrivals, total):
-    # your code here
-    pass`,
-        tests: `assert missing_packets([1, 2, 4, 5], 5) == [3]
-assert missing_packets([5, 3, 1], 5) == [2, 4]
-assert missing_packets([2, 2, 1], 2) == []
-assert missing_packets([], 3) == [1, 2, 3]`,
-        hint: 'Put the arrivals in a set, then check every number from 1 to `total`.',
-        solution: `def missing_packets(arrivals, total):
-    got = set(arrivals)
-    return [n for n in range(1, total + 1) if n not in got]`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'tcp-or-udp',
@@ -136,40 +97,7 @@ assert missing_packets([], 3) == [1, 2, 3]`,
         ['Many requests and responses travel at the same time over one connection (multiplexing)', 'It uses UDP instead of TCP', 'It removes headers', 'It adds status codes'],
         'HTTP/1.1 sends one request at a time per connection, so browsers open about 6. HTTP/2 splits messages into frames and mixes them on one TCP connection — [[multiplexing]]. HTTP/3 then moves to QUIC on UDP.'),
     ],
-    code: [
-      {
-        id: 'follow-redirects',
-        title: 'Follow redirects',
-        prompt: '`site` maps a URL to `(status, location)`. A 301 or 302 means “go to `location`”; any other status is the final answer. Starting at `url`, return `(final_url, hops)`. If you would need **more than** `max_hops` redirects, or you visit a URL twice (a loop), return `None`.',
-        starter: `def follow(site, url, max_hops=5):
-    # your code here
-    pass`,
-        tests: `site = {
-    "http://a.com": (301, "https://a.com"),
-    "https://a.com": (302, "https://a.com/home"),
-    "https://a.com/home": (200, None),
-    "https://x.com": (302, "https://y.com"),
-    "https://y.com": (302, "https://x.com"),
-}
-assert follow(site, "https://a.com/home") == ("https://a.com/home", 0)
-assert follow(site, "http://a.com") == ("https://a.com/home", 2)
-assert follow(site, "http://a.com", max_hops=1) is None
-assert follow(site, "https://x.com") is None`,
-        hint: 'Keep a set of visited URLs and a hop counter. Loop while the status is 301/302: check the loop and the limit before you move to `location`.',
-        solution: `def follow(site, url, max_hops=5):
-    seen = {url}
-    hops = 0
-    status, location = site[url]
-    while status in (301, 302):
-        if hops == max_hops or location in seen:
-            return None
-        url = location
-        seen.add(url)
-        hops += 1
-        status, location = site[url]
-    return url, hops`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'safe-retry-explain',
@@ -206,32 +134,7 @@ assert follow(site, "https://x.com") is None`,
         ['A deadlock; make every thread take the locks in the same order', 'A race condition; add another lock', 'A context switch; use a bigger quantum', 'Normal waiting; it ends by itself'],
         'With one global order (always lock 1 before lock 2), a circle of waiting threads cannot form.'),
     ],
-    code: [
-      {
-        id: 'detect-deadlock',
-        title: 'Detect a deadlock',
-        prompt: '`waits_for` maps each blocked thread to the thread it is waiting for (a thread waits for at most one other). Return `True` if some threads wait for each other in a circle — a deadlock.',
-        starter: `def has_deadlock(waits_for):
-    # your code here
-    pass`,
-        tests: `assert has_deadlock({"A": "B", "B": "A"}) is True
-assert has_deadlock({"A": "B", "B": "C"}) is False
-assert has_deadlock({"A": "B", "B": "C", "C": "A"}) is True
-assert has_deadlock({"D": "A", "A": "B", "B": "C", "C": "B"}) is True
-assert has_deadlock({}) is False`,
-        hint: 'From each thread, follow the arrows while you can, keeping a set of threads on this walk. Meeting one again means a circle.',
-        solution: `def has_deadlock(waits_for):
-    for start in waits_for:
-        seen = set()
-        t = start
-        while t in waits_for:
-            if t in seen:
-                return True
-            seen.add(t)
-            t = waits_for[t]
-    return False`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'proc-thread-explain',
@@ -268,25 +171,7 @@ assert has_deadlock({}) is False`,
         '1 million users × 10 requests = 10 million a day, divided by 86,400 seconds ≈ 116 requests per second on average.',
         'dau = 1_000_000\nprint(round(dau * 10 / 86_400))'),
     ],
-    code: [
-      {
-        id: 'route-query',
-        title: 'Route queries to the primary or a replica',
-        prompt: 'Return `"primary"` for SQL that **changes** data (it starts with `INSERT`, `UPDATE` or `DELETE`, in any case, maybe after spaces) and `"replica"` for everything else.',
-        starter: `def route(sql):
-    # your code here
-    pass`,
-        tests: `assert route("SELECT * FROM users") == "replica"
-assert route("insert into posts values (1)") == "primary"
-assert route("   UPDATE users SET name = 'A'") == "primary"
-assert route("Delete from posts") == "primary"
-assert route("select count(*) from orders") == "replica"`,
-        hint: '`first = sql.strip().split()[0].upper()`, then check it against a set of words.',
-        solution: `def route(sql):
-    first = sql.strip().split()[0].upper()
-    return "primary" if first in {"INSERT", "UPDATE", "DELETE"} else "replica"`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'scale-story',

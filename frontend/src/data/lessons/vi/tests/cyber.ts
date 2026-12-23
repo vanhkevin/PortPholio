@@ -28,8 +28,9 @@ export const CYBER_CIA_THREATS_TEST_VI: TestVi = {
       explain: '[[risk|Risk]] là khả năng xảy ra × mức thiệt hại: 4 × 5 = 20 là điểm cao nhất.',
     },
     'risk-score-b': {
-      options: ['lost laptop', 'typo', 'sql injection', 'nothing'],
-      explain: 'Chỉ "lost laptop" (2 × 4 = 8) và "sql injection" (4 × 5 = 20) đạt 8; sắp từ nhỏ tới lớn thì "lost laptop" đứng đầu.',
+      question: 'Rủi ro A có khả năng xảy ra 2 và tác động 4. Rủi ro B có khả năng xảy ra 5 và tác động 1. Rủi ro nào lớn hơn?',
+      options: ['A: 2 × 4 = 8 so với 5 × 1 = 5', 'B, vì nó xảy ra thường hơn', 'Bằng nhau', 'Không so sánh được'],
+      explain: 'Rủi ro = khả năng xảy ra × tác động, nên A được 8 điểm còn B được 5.',
     },
     'attack-surface': {
       question: 'Thay đổi nào làm attack surface nhỏ lại?',
@@ -57,17 +58,12 @@ export const CYBER_CIA_THREATS_TEST_VI: TestVi = {
       explain: '[[least privilege|Least privilege]]: chỉ những gì công việc cần, nên service bị chiếm cũng gây được rất ít thiệt hại.',
     },
     'least-privilege-b': {
-      options: ['False', 'True', 'None', 'delete'],
-      explain: 'Role "reporter" chỉ có "read", nên hỏi "delete" thì ra False.',
+      question: 'Một role mới được tạo cho thực tập sinh. Ngày đầu tiên role này nên cho phép gì?',
+      options: ['Mặc định không gì cả, rồi chỉ thêm những gì công việc cần', 'Mọi thứ, sau đó gỡ bớt cái không dùng', 'Quyền giống hệt quản lý của họ', 'Quyền admin trong tuần đầu'],
+      explain: 'Mặc định từ chối, rồi chỉ thêm quyền công việc cần: [[least privilege]].',
     },
   },
-  code: {
-    'can-access': {
-      title: 'Mặc định là từ chối',
-      prompt: '`roles` cho biết mỗi người dùng có danh sách role nào, còn `grants` cho biết mỗi role được làm những action nào (một set). Trả về `True` khi **bất kỳ** role nào của người dùng cho phép `action`. Người dùng lạ và role lạ không được gì.',
-      hint: 'Dùng `roles.get(user, [])` và `grants.get(role, set())`, để cái gì lạ cũng thành rỗng.',
-    },
-  },
+  code: {},
   explain: {
     'first-security-review': {
       question: 'Một startup nhỏ nhờ bạn xem bảo mật của web app mới. Bạn có một ngày. Bạn bắt đầu từ đâu?',
@@ -102,8 +98,9 @@ export const CYBER_THREAT_MODELING_TEST_VI: TestVi = {
       explain: 'Dữ liệu đi qua [[trust boundary]] đến từ nơi kém tin cậy hơn, nên cần được kiểm tra.',
     },
     'trust-boundary-b': {
-      options: ['2', '1', '3', '0'],
-      explain: 'browser → api đổi vùng, api → partner cũng đổi vùng. api → db vẫn ở trong "company".',
+      question: 'Luồng dữ liệu nào đi qua một trust boundary?',
+      options: ['Trình duyệt của người dùng gửi form tới API của bạn', 'Một hàm gọi hàm khác trong cùng chương trình', 'API đọc file cấu hình của chính nó', 'API ghi một dòng vào log trên máy'],
+      explain: 'Trình duyệt ở ngoài internet còn API ở trong công ty: dữ liệu đi từ vùng ít tin cậy sang vùng tin cậy hơn.',
     },
     'stride-s-t': {
       question: 'Kẻ tấn công đánh cắp session cookie của một người dùng và dùng app dưới tên người đó. Đó là threat nào của STRIDE?',
@@ -146,13 +143,7 @@ export const CYBER_THREAT_MODELING_TEST_VI: TestVi = {
       explain: 'Rủi ro lưu số thẻ được chuyển cho bên có nghề xử lý việc đó: transfer.',
     },
   },
-  code: {
-    'open-threats': {
-      title: 'Danh sách threat cho sprint tới',
-      prompt: 'Mỗi threat là một dict có `name`, `likelihood`, `impact` (từ 1 tới 5) và `status` (`"open"` hoặc `"done"`). Trả về tên của các threat **đang open**, `likelihood * impact` lớn nhất đứng trước. Điểm bằng nhau thì sắp theo tên.',
-      hint: 'Lọc theo `status == "open"`, rồi sắp xếp với key `(-score, name)`.',
-    },
-  },
+  code: {},
   explain: {
     'threat-model-reset': {
       question: 'Hãy threat model tính năng “quên mật khẩu”: người dùng nhập email, nhận một link, rồi đặt mật khẩu mới.',
@@ -177,8 +168,9 @@ export const CYBER_HASHING_TEST_VI: TestVi = {
       explain: '[[cryptographic hash|Cryptographic hash]] cho dấu vân tay khác hẳn chỉ với một thay đổi nhỏ, và độ dài không bao giờ đổi.',
     },
     'hash-properties-b': {
-      options: ['64 64', '1 21', '64 128', '32 32'],
-      explain: 'Hex digest của SHA-256 luôn dài 64 ký tự, dù là một byte hay cả một cuốn sách.',
+      question: 'Điều nào KHÔNG phải tính chất của một cryptographic hash như SHA-256?',
+      options: ['Có thể biến dấu vân tay ngược lại thành dữ liệu gốc', 'Cùng một input luôn cho cùng một dấu vân tay', 'Output luôn dài như nhau', 'Một thay đổi nhỏ cho dấu vân tay rất khác'],
+      explain: '[[cryptographic hash|Hash mật mã]] chỉ đi một chiều: không lấy lại được input từ dấu vân tay.',
     },
     'hash-integrity': {
       question: 'Trang tải về ghi SHA-256 của bộ cài. Kiểm tra nó cho bạn biết điều gì?',
@@ -230,13 +222,7 @@ export const CYBER_HASHING_TEST_VI: TestVi = {
       explain: 'Parse rồi định dạng lại có thể đổi dấu cách hoặc thứ tự key, và khi đó HMAC không bao giờ khớp.',
     },
   },
-  code: {
-    'tampered-records': {
-      title: 'Tìm bản ghi bị sửa',
-      prompt: 'Mỗi bản ghi là `(data, saved)`: `data` là bytes và `saved` là SHA-256 hex digest lưu lúc ghi bản ghi. Trả về **chỉ số** của các bản ghi mà dữ liệu không còn khớp với digest đã lưu.',
-      hint: 'Duyệt bằng `enumerate(records)` và giữ `i` khi `hashlib.sha256(data).hexdigest() != saved`.',
-    },
-  },
+  code: {},
   explain: {
     'webhook-design': {
       question: 'Bạn làm endpoint nhận webhook thanh toán từ một nhà cung cấp. Làm sao bảo đảm không ai giả được sự kiện “thanh toán thành công”?',
@@ -271,8 +257,9 @@ export const CYBER_ENCRYPTION_TEST_VI: TestVi = {
       explain: 'Hệ thống thật dùng cả hai: bất đối xứng để lập bí mật, đối xứng để có tốc độ.',
     },
     'hybrid-b': {
-      options: ['42', '17', '3233', '2753'],
-      explain: 'Khóa bằng e rồi mở bằng d sẽ trả lại số ban đầu.',
+      question: 'Bạn gửi một file lớn cho người mà bạn có public key của họ. Công cụ thực tế làm gì?',
+      options: ['Mã hóa file bằng một key đối xứng ngẫu nhiên, rồi mã hóa key đó bằng public key của họ', 'Mã hóa cả file bằng public key của họ, từng khối một', 'Gửi file dạng chữ thường, chỉ mã hóa tên file', 'Mã hóa file bằng public key của chính bạn'],
+      explain: 'Mã hóa lai: mã hóa đối xứng nhanh cho dữ liệu, mã hóa bất đối xứng chậm chỉ dùng cho key nhỏ.',
     },
     'aead': {
       question: 'Vì sao AES-GCM tốt hơn mã hóa không có MAC?',
@@ -315,13 +302,7 @@ export const CYBER_ENCRYPTION_TEST_VI: TestVi = {
       explain: 'End to end nghĩa là chỉ người dùng giữ khóa, nên ngay cả công ty cũng không đọc được.',
     },
   },
-  code: {
-    'recover-key': {
-      title: 'Một tin nhắn đã biết là đủ',
-      prompt: 'Với cipher XOR đồ chơi, `ciphertext[i] = plain[i] ^ key[i]`. Cho một tin nhắn `plain` và `ciphertext` của nó (cùng độ dài), trả về các byte của khóa. Đây là lý do khóa dùng một lần không bao giờ được dùng hai lần.',
-      hint: 'XOR tự là phép ngược của chính nó: `plain ^ key ^ plain == key`.',
-    },
-  },
+  code: {},
   explain: {
     'protect-backups': {
       question: 'Mỗi đêm công ty bạn sao chép database lên cloud storage. Bạn bảo vệ các bản backup đó thế nào?',
@@ -386,8 +367,9 @@ export const CYBER_SIGNATURES_TEST_VI: TestVi = {
       explain: 'Thời hạn ngắn chỉ an toàn khi gia hạn tự động. Gia hạn bằng tay là cách chứng chỉ hết hạn làm sập trang web.',
     },
     'cert-expiry-b': {
-      options: ['60', '59', '30', '2'],
-      explain: 'Trừ hai ngày cho ra một timedelta; .days là số ngày giữa chúng.',
+      question: 'Certificate của một website hết hạn từ hôm qua. Hôm nay người truy cập thấy gì?',
+      options: ['Trình duyệt cảnh báo và chặn trang', 'Không có gì, trang vẫn mở bình thường', 'Một certificate mới do trình duyệt tạo', 'Trang vẫn mở nhưng không có hình'],
+      explain: 'Trình duyệt không chấp nhận certificate đã hết hạn, nên người dùng thấy cảnh báo che cả trang cho tới khi gia hạn.',
     },
     'signatures-daily': {
       question: 'Cái nào dưới đây dựa vào chữ ký số?',
@@ -400,13 +382,7 @@ export const CYBER_SIGNATURES_TEST_VI: TestVi = {
       explain: 'Kiểm tra chỉ cần public key, thứ có thể chia sẻ cho mọi service.',
     },
   },
-  code: {
-    'cert-status': {
-      title: 'Trạng thái chứng chỉ',
-      prompt: 'Mỗi chứng chỉ là `(name, not_before, not_after)` với giá trị `date`. Trả về dict ánh xạ mỗi tên sang `"valid"`, `"expired"` (hôm nay sau `not_after`) hoặc `"not yet valid"` (hôm nay trước `not_before`). Cả hai ngày đầu cuối đều tính là hợp lệ.',
-      hint: 'Kiểm tra `today > not_after` trước, rồi `today < not_before`, còn lại là hợp lệ.',
-    },
-  },
+  code: {},
   explain: {
     'cert-outage': {
       question: 'Thứ Bảy, chứng chỉ của shop hết hạn và mọi khách hàng thấy cảnh báo của trình duyệt trong sáu tiếng. Làm sao để chuyện này không lặp lại?',
@@ -484,13 +460,7 @@ export const CYBER_PASSWORDS_TEST_VI: TestVi = {
       explain: 'Phần tử chỉ số 1 sau khi tách theo "$" là số vòng lặp.',
     },
   },
-  code: {
-    'crack-unsalted': {
-      title: 'Vì sao salt quan trọng',
-      prompt: '`leak` ánh xạ người dùng sang hash SHA-256 hex **không có salt** của mật khẩu họ. `wordlist` là danh sách mật khẩu phổ biến. Trả về dict các người dùng bạn bẻ được, ánh xạ sang mật khẩu của họ.',
-      hint: 'Tạo trước một dict `{hash: word}` từ wordlist, rồi tra hash của từng người dùng trong đó.',
-    },
-  },
+  code: {},
   explain: {
     'password-leak': {
       question: 'Bạn vào làm ở một startup và thấy mật khẩu được lưu bằng SHA-256 trơn. Làm sao chuyển sang cách lưu an toàn mà ít phải bắt đặt lại mật khẩu nhất?',
@@ -515,8 +485,9 @@ export const CYBER_SESSIONS_JWT_TEST_VI: TestVi = {
       explain: '[[session|Session]] id phải không đoán được: OWASP yêu cầu ít nhất 64 bit ngẫu nhiên.',
     },
     'session-id-b': {
-      options: ['43', '32', '64', '256'],
-      explain: '32 byte ngẫu nhiên ở dạng base64url cần 43 ký tự.',
+      question: 'Một website cấp session id 1001, 1002, 1003… Kẻ tấn công có thể làm gì?',
+      options: ['Đoán id của người khác và chiếm phiên của họ', 'Không gì cả, vì id nằm trong cookie', 'Chỉ biết có bao nhiêu người dùng', 'Làm server chậm đi'],
+      explain: 'Một [[session]] id phải dài và ngẫu nhiên để không ai đoán được id của người khác.',
     },
     'cookie-flags': {
       question: 'Cờ HttpOnly trên session cookie làm gì?',
@@ -568,13 +539,7 @@ export const CYBER_SESSIONS_JWT_TEST_VI: TestVi = {
       explain: 'Đời sống ngắn cộng với refresh token mà server hủy được giúp lấy lại quyền kiểm soát.',
     },
   },
-  code: {
-    'active-sessions': {
-      title: 'Kết thúc session không hoạt động',
-      prompt: '`sessions` ánh xạ session id sang `(user, last_seen)` tính bằng giây. Trả về một dict **mới** đã bỏ các session không hoạt động quá `idle_limit` giây tại thời điểm `now`. Session không hoạt động đúng bằng `idle_limit` thì giữ lại.',
-      hint: 'Dùng dict comprehension và giữ các mục có `now - last_seen <= idle_limit`.',
-    },
-  },
+  code: {},
   explain: {
     'logout-everywhere': {
       question: 'Một người dùng báo điện thoại của họ bị mất cắp khi đang đăng nhập app của bạn. Bạn cắt thiết bị đó thế nào, và việc chọn session hay JWT thay đổi câu trả lời ra sao?',
@@ -638,8 +603,9 @@ export const CYBER_OAUTH_TEST_VI: TestVi = {
       explain: '[[mfa|MFA]] cần các loại bằng chứng khác nhau: thứ bạn biết cộng thứ bạn có.',
     },
     'mfa-factors-b': {
-      options: ['287082 081804', '287082 81804', '94287082 07081804', '287082 7081804'],
-      explain: 'zfill(6) thêm số 0 bên trái, nên số 0 đầu của 081804 được giữ lại.',
+      question: 'Mật khẩu của bạn bị lộ, nhưng bạn dùng MFA với app xác thực. Kẻ tấn công còn cần gì?',
+      options: ['Mã hiện tại trên điện thoại của bạn', 'Không cần gì thêm, có mật khẩu là đủ', 'Chỉ cần username', 'Một máy tính nhanh hơn'],
+      explain: 'Có [[mfa|MFA]] thì chỉ mật khẩu bị lộ là chưa đủ: kẻ tấn công còn cần thứ bạn có.',
     },
     'phishing-resistant': {
       question: 'Yếu tố thứ hai nào mà trang đăng nhập giả không vượt qua được?',
@@ -891,8 +857,9 @@ export const CYBER_ACCESS_CONTROL_TEST_VI: TestVi = {
       explain: 'Resolve đường dẫn và kiểm tra nó vẫn nằm trong thư mục gốc.',
     },
     'path-traversal-b': {
-      options: ['True', 'False', 'None', 'Error'],
-      explain: 'normpath bỏ các phần "..", và kết quả /etc/passwd nằm ngoài thư mục gốc.',
+      question: 'Một trang tải file nhận tên file từ người dùng. Trang nên từ chối tên nào?',
+      options: ['../config/secrets.env', 'report-2026.pdf', 'photo_01.jpg', 'notes.txt'],
+      explain: '".." trèo ra khỏi thư mục được phép: đó là path traversal.',
     },
     'ssrf': {
       question: 'Tính năng “nhập từ URL” đi lấy http://169.254.169.254/latest/meta-data/. Chuyện gì đang xảy ra?',
@@ -989,13 +956,7 @@ export const CYBER_TLS_MITM_TEST_VI: TestVi = {
       explain: 'Rủi ro về tính sẵn sàng đó là lý do phần lớn app nên tránh pin.',
     },
   },
-  code: {
-    'insecure-lines': {
-      title: 'Tìm code làm tắt TLS',
-      prompt: '`lines` là list các dòng mã nguồn. Trả về số dòng (bắt đầu từ 1) của những dòng chứa `verify=False`, `CERT_NONE`, `_create_unverified_context` hoặc `InsecureSkipVerify: true`.',
-      hint: '`enumerate(lines, start=1)` và `any(bad in line for bad in BAD)`.',
-    },
-  },
+  code: {},
   explain: {
     'cert-error-prod': {
       question: 'Một đồng đội nói: “Lời gọi API thanh toán lỗi chứng chỉ, tôi đặt verify=False để kịp phát hành.” Bạn nói gì và làm gì?',
@@ -1020,8 +981,9 @@ export const CYBER_NETWORK_DEFENSE_TEST_VI: TestVi = {
       explain: '[[firewall|Firewall]] mặc định từ chối giữ các dịch vụ bị quên luôn đóng.',
     },
     'default-deny-b': {
-      options: ['deny', 'allow', 'None', '22'],
-      explain: 'Không luật nào khớp port 22 từ ngoài văn phòng, nên áp dụng mặc định từ chối.',
+      question: 'Firewall có hai luật: cho port 443 từ mọi nơi, và cho port 22 từ văn phòng. Một gói tới port 22 từ internet. Chuyện gì xảy ra?',
+      options: ['Bị bỏ: không luật nào khớp, nên áp dụng mặc định từ chối', 'Được cho qua bởi luật đầu tiên', 'Được cho qua, vì port 22 có trong danh sách', 'Firewall hỏi admin'],
+      explain: 'Luật được đọc theo thứ tự, luật khớp đầu tiên thắng; gói không khớp luật nào thì bị từ chối.',
     },
     'sensitive-ports': {
       question: 'Cái nào dưới đây nên vào được từ toàn bộ internet?',
@@ -1059,8 +1021,9 @@ export const CYBER_NETWORK_DEFENSE_TEST_VI: TestVi = {
       explain: 'DNS được cho phép gần như ở mọi nơi, nên nó thành một kênh ẩn.',
     },
     'dns-exfil-b': {
-      options: ['0.0 2.0', '1.0 2.0', '0.0 4.0', '3.0 4.0'],
-      explain: 'Toàn bộ chữ giống nhau cho entropy 0; bốn chữ khác nhau, mỗi chữ một lần, cho 2 bit.',
+      question: 'Truy vấn DNS nào giống dữ liệu đang bị tuồn ra ngoài nhất?',
+      options: ['x7f3k9q2m8z1w4p6v0b5n3j7h2.files.evil.example', 'www.google.com', 'mail.company.example', 'api.github.com'],
+      explain: 'Một subdomain dài, trông ngẫu nhiên có thể chở dữ liệu bị đánh cắp; entropy cao là dấu hiệu cảnh báo.',
     },
     'ddos': {
       question: 'Cách phòng thủ hiệu quả nhất trước một đợt DDoS lớn là gì?',
@@ -1073,13 +1036,7 @@ export const CYBER_NETWORK_DEFENSE_TEST_VI: TestVi = {
       explain: 'Phân tán nghĩa là nhiều nguồn; bạn cần năng lực xử lý phía trước, như một CDN.',
     },
   },
-  code: {
-    'long-labels': {
-      title: 'Tên DNS đáng ngờ',
-      prompt: 'Trả về các truy vấn (giữ thứ tự ban đầu) có **bất kỳ** nhãn nào (các phần giữa dấu chấm) dài hơn `max_len` ký tự.',
-      hint: '`any(len(label) > max_len for label in q.split("."))`.',
-    },
-  },
+  code: {},
   explain: {
     'network-layout': {
       question: 'Thiết kế mạng cho một web shop có load balancer, app server và database PostgreSQL trên cloud. Bạn đặt những luật nào?',
@@ -1114,8 +1071,9 @@ export const CYBER_LEAST_PRIVILEGE_TEST_VI: TestVi = {
       explain: 'Trong một [[iam policy|IAM policy]], Deny tường minh lấn át mọi Allow.',
     },
     'explicit-deny-b': {
-      options: ['False', 'True', 'None', 'Error'],
-      explain: 'Không câu lệnh nào khớp với backups/, nên áp dụng mặc định từ chối.',
+      question: 'Một policy chỉ có Allow s3:GetObject trên reports/*. Một request đọc backups/db.gz. Kết quả?',
+      options: ['Bị từ chối: không có gì cho phép, nên mặc định là từ chối', 'Được phép, vì đọc S3 đã được cho phép', 'Được phép, vì không có Deny nào', 'Tùy dung lượng file'],
+      explain: 'Thứ gì [[iam policy|IAM policy]] không cho phép thì mặc định bị từ chối.',
     },
     'temp-credentials': {
       question: 'Vì sao một service trên server cloud nên dùng role thay vì access key trong file cấu hình?',
@@ -1133,8 +1091,9 @@ export const CYBER_LEAST_PRIVILEGE_TEST_VI: TestVi = {
       explain: 'Một action, chỉ trên đúng resource job cần: [[least privilege]].',
     },
     'wildcards-b': {
-      options: ['True False', 'False False', 'True True', 'False True'],
-      explain: 's3:* khớp mọi action S3, kể cả xóa bucket; backups/* không khớp reports/.',
+      question: 'Vì sao Allow s3:* trên * nguy hiểm?',
+      options: ['Nó cho phép mọi hành động S3 trên mọi bucket, kể cả xóa', 'Nó chỉ cho phép đọc file', 'Nó làm request chậm hơn', 'Nó sai cú pháp policy'],
+      explain: 'Wildcard cho nhiều hơn hẳn mức công việc cần, phá vỡ [[least privilege]].',
     },
     'rbac': {
       question: 'Vì sao cấp quyền cho role hay nhóm thay vì cho từng người dùng?',
@@ -1157,13 +1116,7 @@ export const CYBER_LEAST_PRIVILEGE_TEST_VI: TestVi = {
       explain: 'Quyền có thời hạn chặn privilege creep ngay từ đầu.',
     },
   },
-  code: {
-    'wide-roles': {
-      title: 'Role có action wildcard',
-      prompt: '`roles` ánh xạ tên role sang danh sách action được phép. Trả về tên đã sắp xếp của các role cho phép `"*"` hoặc bất kỳ action nào kết thúc bằng `":*"` (mọi action của một service).',
-      hint: '`any(a == "*" or a.endswith(":*") for a in actions)` cho mỗi role.',
-    },
-  },
+  code: {},
   explain: {
     'cloud-access-design': {
       question: 'Bạn thiết lập quyền AWS cho 8 kỹ sư và 3 service: một API, một job báo cáo chạy hằng đêm và một deploy pipeline. Bạn áp dụng least privilege thế nào?',
@@ -1227,8 +1180,9 @@ export const CYBER_SECRETS_SUPPLY_CHAIN_TEST_VI: TestVi = {
       explain: '[[typosquatting|Typosquatting]] chờ ai đó gõ nhầm một cái tên phổ biến.',
     },
     'typosquatting-b': {
-      options: ["['django']", '[]', "['flask']", 'django'],
-      explain: 'djnago rất gần với django, nên get_close_matches trả nó về trong một list.',
+      question: 'Cách nào giảm rủi ro cài phải package typosquatting?',
+      options: ['Chép đúng tên từ tài liệu chính thức và ghim phiên bản trong lock file', 'Cài thật nhanh trước khi tên package đổi', 'Luôn chạy pip install bằng sudo', 'Ưu tiên package có tên ngắn'],
+      explain: 'Tên chính xác và phiên bản được ghim giúp package gõ nhầm hoặc bị đánh tráo không lọt vào.',
     },
     'lock-file': {
       question: 'Cài từ lock file có hash bảo vệ bạn khỏi điều gì?',
@@ -1241,13 +1195,7 @@ export const CYBER_SECRETS_SUPPLY_CHAIN_TEST_VI: TestVi = {
       explain: '[[sbom|SBOM]] trả lời “chúng ta có bị ảnh hưởng không?” khi có CVE mới.',
     },
   },
-  code: {
-    'find-keys': {
-      title: 'Tìm dòng có AWS key',
-      prompt: 'Trả về số dòng (bắt đầu từ 1) của các dòng chứa một từ trông giống AWS access key id: 20 ký tự, bắt đầu bằng `"AKIA"`, chỉ có chữ và số, viết hoa toàn bộ. Thay `"` bằng dấu cách trước khi tách dòng thành các từ.',
-      hint: '`enumerate(lines, start=1)`, rồi kiểm tra từng từ bằng `len(w) == 20 and w.startswith("AKIA") and w.isalnum() and w.isupper()`.',
-    },
-  },
+  code: {},
   explain: {
     'dependency-policy': {
       question: 'Nhóm của bạn thêm package npm thoải mái và chưa bao giờ ghim phiên bản. Hãy thiết kế một chính sách giảm rủi ro chuỗi cung ứng.',
@@ -1325,13 +1273,7 @@ export const CYBER_LOGGING_DETECTION_TEST_VI: TestVi = {
       explain: 'Một cuộc điều tra ghép log từ nhiều nơi theo thời gian.',
     },
   },
-  code: {
-    'new-country': {
-      title: 'Đăng nhập từ quốc gia mới',
-      prompt: 'Mỗi lần đăng nhập là `(user, country)`, theo thứ tự thời gian. Trả về list các chuỗi `"user:country"` cho mỗi lần đăng nhập từ một quốc gia người dùng đó chưa từng đăng nhập trước đây. Lần đăng nhập đầu tiên của một người dùng không bao giờ gây cảnh báo.',
-      hint: 'Giữ một dict từ người dùng sang set các quốc gia đã thấy. Chỉ cảnh báo khi người dùng đã có trong dict và quốc gia chưa có trong set của họ.',
-    },
-  },
+  code: {},
   explain: {
     'detect-takeover': {
       question: 'Bạn phát hiện việc bị chiếm tài khoản từ log của web app thế nào?',
@@ -1376,8 +1318,9 @@ export const CYBER_INCIDENT_RESPONSE_TEST_VI: TestVi = {
       explain: 'Xóa sạch trước sẽ phá mất dấu vết bạn cần để bịt lỗ hổng.',
     },
     'evidence-b': {
-      options: ['token used', 'files downloaded', 'key created', '08:55'],
-      explain: 'sorted đặt thời gian sớm nhất lên đầu, và [1] là phần mô tả của nó.',
+      question: 'Bạn dựng dòng thời gian của sự cố từ log. Sắp xếp các sự kiện thế nào?',
+      options: ['Theo thời gian, sớm nhất trước, để thấy cuộc tấn công diễn ra ra sao', 'Theo mức nghiêm trọng trông thấy', 'Theo tên host, thứ tự chữ cái', 'Theo người báo cáo'],
+      explain: 'Dòng thời gian theo thứ tự cho thấy điểm vào đầu tiên và từng bước sau đó.',
     },
     'containment': {
       question: 'Malware đang lan từ một laptop. Việc gì làm trước?',
@@ -1410,13 +1353,7 @@ export const CYBER_INCIDENT_RESPONSE_TEST_VI: TestVi = {
       explain: 'Điều 33 đặt 72 giờ, nên bộ phận pháp lý phải tham gia sớm.',
     },
   },
-  code: {
-    'merge-timeline': {
-      title: 'Dựng một timeline',
-      prompt: '`sources` ánh xạ tên một nguồn log sang list các sự kiện `(time, what)`, với thời gian là chuỗi ISO 8601 theo UTC. Trả về một list các chuỗi `"time source what"` sắp xếp theo thời gian (và theo tên nguồn khi thời gian bằng nhau).',
-      hint: 'Tạo các tuple `(time, source, what)` cho mọi sự kiện, sắp xếp chúng, rồi định dạng từng cái.',
-    },
-  },
+  code: {},
   explain: {
     'data-leak-response': {
       question: 'Một khách hàng báo rằng dữ liệu của họ từ app của bạn đang bị bán trên một diễn đàn. Hãy trình bày cách bạn ứng phó.',
@@ -1461,8 +1398,9 @@ export const CYBER_SOCIAL_ENGINEERING_TEST_VI: TestVi = {
       explain: 'Đọc tên miền từ bên phải: bank.example ở đây chỉ là tên một subdomain.',
     },
     'read-domain-b': {
-      options: ['evil.example', 'bank.example', 'bank.example@evil.example', 'login'],
-      explain: 'Mọi thứ trước @ là tên người dùng; host là evil.example.',
+      question: 'Link nào thật sự thuộc về bank.example?',
+      options: ['https://login.bank.example/', 'https://bank.example.secure-login.example/', 'https://bank-example.com/', 'https://secure.example/bank.example'],
+      explain: 'Đọc tên miền từ phải sang: chỉ login.bank.example kết thúc bằng bank.example.',
     },
     'lookalike': {
       question: 'Vì sao “bаnk.example” với chữ а Cyrillic lại nguy hiểm?',
@@ -1470,8 +1408,9 @@ export const CYBER_SOCIAL_ENGINEERING_TEST_VI: TestVi = {
       explain: '[[lookalike domain|Tên miền giả]] đánh lừa mắt, không đánh lừa máy tính.',
     },
     'lookalike-b': {
-      options: ['False', 'True', 'None', 'Error'],
-      explain: 'chr(0x43E) là chữ о Cyrillic: nó trông giống o nhưng là một ký tự khác.',
+      question: 'Cách nào bảo vệ tốt nhất trước tên miền giả mạo trên trang đăng nhập giả?',
+      options: ['Passkey hoặc khóa bảo mật, vì chúng tự kiểm tra tên miền thật', 'Nhìn thật kỹ từng chữ cái', 'Tin mọi trang có ổ khóa', 'Mã SMS'],
+      explain: 'Con người dễ bỏ sót một chữ bị tráo; [[passkey]] không hoạt động trên tên miền nó không được tạo cho.',
     },
     'bec-verify': {
       question: 'Một email từ nhà cung cấp yêu cầu bạn chuyển khoản tháng này vào một tài khoản ngân hàng mới. Bạn làm gì?',
@@ -1494,13 +1433,7 @@ export const CYBER_SOCIAL_ENGINEERING_TEST_VI: TestVi = {
       explain: 'Mã dùng được trên bất kỳ trang nào nó được gõ vào, trong một thời gian ngắn.',
     },
   },
-  code: {
-    'external-links': {
-      title: 'Link đi ra ngoài tên miền của mình',
-      prompt: 'Trả về các host name đã sắp xếp (không trùng) của các link trong `hrefs` **không** phải `domain` hay một subdomain của nó.',
-      hint: 'Gom `urlparse(h).hostname` vào một set, rồi giữ các host không bằng `domain` và không kết thúc bằng `"." + domain`.',
-    },
-  },
+  code: {},
   explain: {
     'phishing-program': {
       question: 'Hãy thiết kế các lớp phòng thủ chống phishing cho một công ty 200 người.',
@@ -1565,8 +1498,9 @@ export const CYBER_MALWARE_TEST_VI: TestVi = {
       explain: 'Beaconing tới server [[command and control]] thì đều đặn; con người thì không.',
     },
     'beaconing-b': {
-      options: ['[30, 31, 29] 2', '[30, 61, 90] 60', '[30, 31, 29] 0', '[0, 30, 61] 2'],
-      explain: 'Các khoảng cách là 30, 31 và 29, nên lớn nhất trừ nhỏ nhất là 2.',
+      question: 'Mẫu lưu lượng nào giống beaconing nhất?',
+      options: ['Kết nối nhỏ tới cùng một host mỗi 30 giây, suốt đêm', 'Một lần tải file lớn buổi sáng', 'Vào nhiều trang tin tức giờ nghỉ trưa', 'Gọi video trong giờ làm'],
+      explain: 'Malware liên lạc với server [[command and control]] theo nhịp đều; con người thì không.',
     },
     'signature-behavior': {
       question: 'EDR thêm được gì so với antivirus dựa trên signature?',
@@ -1574,17 +1508,12 @@ export const CYBER_MALWARE_TEST_VI: TestVi = {
       explain: '[[edr|EDR]] nhìn vào việc chương trình làm, không chỉ vào chương trình là gì.',
     },
     'signature-behavior-b': {
-      options: ['False', 'True', 'None', 'Error'],
-      explain: 'Đổi một byte cho một hash hoàn toàn khác, nên signature cho v1 bỏ sót v2.',
+      question: 'Kẻ tấn công đổi một byte trong malware. Vì sao antivirus dựa trên chữ ký có thể bỏ sót?',
+      options: ['Hash của file khác hoàn toàn, nên không còn khớp chữ ký đã biết', 'Antivirus bỏ qua file nhỏ', 'Một byte không thay đổi gì', 'Thay đổi đó tắt firewall của máy'],
+      explain: 'Đổi một byte là ra hash mới; công cụ theo hành vi như [[edr|EDR]] vẫn thấy nó làm gì.',
     },
   },
-  code: {
-    'beacon-hosts': {
-      title: 'Các host đang beacon',
-      prompt: '`hosts` ánh xạ tên host sang các thời điểm đã sắp xếp (tính bằng giây) nó liên lạc một địa chỉ. Trả về tên đã sắp xếp của các host có ít nhất 4 lần liên lạc mà khoảng cách lớn nhất trừ khoảng cách nhỏ nhất không quá `tolerance`.',
-      hint: 'Viết một hàm phụ kiểm tra một list thời điểm, rồi dùng nó trong một comprehension đã sắp xếp.',
-    },
-  },
+  code: {},
   explain: {
     'ransomware-laptop': {
       question: 'Laptop của một nhân viên hiện thư đòi tiền chuộc. Bạn làm gì trong giờ đầu tiên, và sau đó?',
@@ -1629,8 +1558,9 @@ export const CYBER_PASSWORD_ATTACKS_TEST_VI: TestVi = {
       explain: 'Nhiều IP, nhiều người dùng, nhiều tên không tồn tại và tỷ lệ thất bại cao: một danh sách stuffing.',
     },
     'log-shape-b': {
-      options: ['2 1', '3 1', '2 2', '1 1'],
-      explain: 'Set giữ mỗi người dùng một lần: IP a sai với an và binh, IP b chỉ với an.',
+      question: 'Một IP thử mật khẩu "Winter2026!" một lần với mỗi người trong 500 người dùng. Đây là gì?',
+      options: ['Password spraying', 'Credential stuffing', 'Brute force vào một tài khoản', 'Một người quên mật khẩu'],
+      explain: '[[password spraying|Spraying]] thử một mật khẩu phổ biến trên nhiều tài khoản, nên mỗi tài khoản chỉ thấy một lần sai.',
     },
     'mfa-defense': {
       question: 'Lớp phòng thủ đơn lẻ tốt nhất, hơn hẳn mọi thứ khác, trước các kiểu tấn công mật khẩu này là gì?',
@@ -1657,17 +1587,12 @@ export const CYBER_PASSWORD_ATTACKS_TEST_VI: TestVi = {
       explain: '[[account lockout|Khóa tài khoản]] cứng biến một cuộc tấn công đoán mật khẩu thành từ chối dịch vụ.',
     },
     'lockout-tradeoff-b': {
-      options: ['0 4 300', '0 8 300', '1 4 300', '0 4 134217728'],
-      explain: 'Dưới 3 lần sai thì không chờ; 5 lần sai cho 2 ** 2 = 4; mức trần là 300.',
+      question: 'Cách phòng thủ nào làm chậm việc đoán mà không để kẻ tấn công khóa người dùng thật?',
+      options: ['Tăng dần thời gian chờ và giới hạn tốc độ theo IP và theo tài khoản, kèm MFA', 'Khóa tài khoản vĩnh viễn sau 3 lần sai', 'Cho biết username nào tồn tại', 'Cho thử không giới hạn'],
+      explain: 'Thời gian chờ và giới hạn tốc độ làm việc đoán chậm lại nhưng tự hết, nên không dùng được để khóa mọi người.',
     },
   },
-  code: {
-    'spray-ips': {
-      title: 'Các IP đang spraying',
-      prompt: 'Mỗi lần sai là `(ip, user)`. Trả về các IP đã sắp xếp đã sai với ít nhất `min_users` người dùng **khác nhau**.',
-      hint: 'Tạo một dict từ IP sang set các người dùng, rồi so kích thước mỗi set với `min_users`.',
-    },
-  },
+  code: {},
   explain: {
     'login-protection': {
       question: 'Hãy thiết kế lớp bảo vệ cho trang đăng nhập trước brute force, password spraying và credential stuffing.',
@@ -1692,8 +1617,9 @@ export const CYBER_HARDENING_TEST_VI: TestVi = {
       explain: '[[hardening|Hardening]] thu nhỏ [[attack surface|bề mặt tấn công]].',
     },
     'harden-idea-b': {
-      options: ['PermitRootLogin', 'PasswordAuthentication', 'PermitRootLogin PasswordAuthentication', 'nothing'],
-      explain: 'Chỉ PermitRootLogin khác baseline; key không có trong baseline thì không được kiểm tra.',
+      question: 'Thay đổi nào là hardening?',
+      options: ['Tắt đăng nhập root qua SSH và gỡ dịch vụ không dùng', 'Cài thêm công cụ “phòng khi cần”', 'Mở mọi port cho dễ test', 'Dùng chung một mật khẩu admin cả nhóm'],
+      explain: '[[hardening|Hardening]] bỏ những gì không cần và làm phần còn lại chặt hơn.',
     },
     'cis-benchmark': {
       question: 'CIS Benchmark là gì?',
@@ -1711,8 +1637,9 @@ export const CYBER_HARDENING_TEST_VI: TestVi = {
       explain: 'Mỗi lỗi đã biết có một mã [[cve|CVE]], và một điểm [[cvss|CVSS]] cho mức nghiêm trọng.',
     },
     'cve-cvss-b': {
-      options: ['Medium High Critical', 'Medium High High', 'Low High Critical', 'Medium Critical Critical'],
-      explain: '4.0–6.9 là Medium, 7.0–8.9 là High, từ 9.0 trở lên là Critical.',
+      question: 'Điểm CVSS nào được xếp loại Critical?',
+      options: ['9.8', '6.9', '7.5', '3.1'],
+      explain: '0.1–3.9 Low, 4.0–6.9 Medium, 7.0–8.9 High, 9.0–10.0 Critical.',
     },
     'exploited-first': {
       question: 'Bạn nên vá lỗi nào trước?',
@@ -1740,17 +1667,12 @@ export const CYBER_HARDENING_TEST_VI: TestVi = {
       explain: 'Biện pháp giảm thiểu giúp câu giờ cho tới khi [[patch|bản vá]] ra.',
     },
     'mitigate-b': {
-      options: ["['B', 'C', 'A']", "['A', 'B', 'C']", "['C', 'B', 'A']", "['B', 'A', 'C']"],
-      explain: 'B đang bị khai thác; C hướng ra internet; A không thuộc cả hai, dù điểm cao.',
+      question: 'Lỗi A có CVSS 9.8 trên server nội bộ, chưa thấy bị tấn công. Lỗi B có CVSS 7.5 trên server ra internet và nằm trong danh sách KEV. Vá lỗi nào trước?',
+      options: ['B: nó đang bị khai thác thật và truy cập được từ internet', 'A: điểm cao nhất luôn đi trước', 'Chưa vá cái nào cho tới khi cả hai có bản vá', 'Cả hai cùng ngày, xếp theo điểm'],
+      explain: 'Vá trước lỗi đang bị khai thác và lộ ra ngoài, rồi tới phần còn lại theo mức nghiêm trọng.',
     },
   },
-  code: {
-    'patch-queue': {
-      title: 'Hàng đợi vá lỗi',
-      prompt: 'Mỗi lỗ hổng là một dict có `"cve"`, `"cvss"`, `"exploited"` và `"internet"`. Trả về các mã CVE theo thứ tự vá: đang bị khai thác trước, rồi hướng ra internet, rồi CVSS cao hơn trước. Các phần tử bằng nhau giữ thứ tự ban đầu.',
-      hint: 'Dùng `sorted` với key là một tuple: `(not exploited, not internet, -cvss)`.',
-    },
-  },
+  code: {},
   explain: {
     'patch-program': {
       question: 'Bạn vào một công ty có 300 server và chưa có quy trình vá lỗi. Bạn xây dựng nó thế nào?',
@@ -1785,8 +1707,9 @@ export const CYBER_ZERO_TRUST_TEST_VI: TestVi = {
       explain: '[[zero trust|Zero trust]]: không bao giờ tin, luôn kiểm tra.',
     },
     'zt-principle-b': {
-      options: ['deny', 'allow', 'True', 'None'],
-      explain: 'Bước kiểm tra thiết bị không đạt, nên request bị từ chối dù MFA đã đạt.',
+      question: 'Người dùng qua MFA từ văn phòng, nhưng laptop thiếu bản cập nhật bảo mật. Kiểm tra zero trust làm gì?',
+      options: ['Từ chối hoặc giới hạn truy cập, vì sức khỏe thiết bị là một phần của mọi quyết định', 'Cho phép, vì đã qua MFA', 'Cho phép, vì request từ văn phòng', 'Khóa tài khoản vĩnh viễn'],
+      explain: '[[zero trust|Zero trust]] kiểm tra người dùng, thiết bị và tài nguyên ở mọi request; riêng mạng thì không được tin.',
     },
     'policy-signals': {
       question: 'Trong một quyết định truy cập zero trust, điều nào sau đây KHÔNG được dùng làm lý do để tin một request?',
@@ -1804,8 +1727,9 @@ export const CYBER_ZERO_TRUST_TEST_VI: TestVi = {
       explain: '[[microsegmentation|Microsegmentation]] chỉ cho phép những luồng cần thiết.',
     },
     'segmentation-b': {
-      options: ['True False', 'True True', 'False False', 'False True'],
-      explain: 'Chỉ đúng tuple có trong luật mới được phép; port 22 tới database không có trong danh sách.',
+      question: 'Luật chỉ cho app → db ở port 5432. Server app thử vào db ở port 22. Kết quả?',
+      options: ['Bị chặn: chỉ các luồng đã liệt kê mới được phép', 'Được, vì vẫn là hai server đó', 'Được, vì SSH luôn mở', 'Database khởi động lại'],
+      explain: '[[microsegmentation|Microsegmentation]] cho phép đúng từng luồng và chặn mọi thứ khác.',
     },
     'lateral': {
       question: 'Kẻ tấn công trên một web server cố gắng tới database và các server khác. Bước này gọi là gì?',
@@ -1813,8 +1737,9 @@ export const CYBER_ZERO_TRUST_TEST_VI: TestVi = {
       explain: '[[lateral movement|Lateral movement]] là thứ mà phân vùng làm cho khó khăn.',
     },
     'lateral-b': {
-      options: ["['app', 'db', 'web']", "['app', 'web']", "['web']", "['app', 'cache', 'db', 'web']"],
-      explain: 'Từ web bạn tới app, và từ app bạn tới db; link duy nhất liên quan tới cache đi từ cache sang db, nên cache không bao giờ được tới.',
+      question: 'Cách bố trí nào làm lateral movement khó nhất?',
+      options: ['Microsegmentation chỉ cho các luồng cần thiết, mỗi dịch vụ có đăng nhập riêng', 'Một mạng phẳng, server nào cũng tới được server khác', 'Firewall mạnh ở rìa, bên trong không có gì', 'Server to hơn'],
+      explain: 'Mỗi server chỉ tới được thứ nó cần, nên một server bị hack là ngõ cụt.',
     },
     'zt-rollout': {
       question: 'Bước đầu tiên hợp lý để tiến tới zero trust là gì?',
@@ -1827,13 +1752,7 @@ export const CYBER_ZERO_TRUST_TEST_VI: TestVi = {
       explain: 'Danh tính giữa các service, cộng với chính sách ai được gọi ai.',
     },
   },
-  code: {
-    'blocked-flows': {
-      title: 'Các luồng bị chặn',
-      prompt: '`rules` là một set các tuple `(src, dst, port)` được phép. Trả về các luồng trong danh sách `flows` **không** được phép, theo thứ tự ban đầu.',
-      hint: 'Một luồng được phép khi tuple đó `in rules`.',
-    },
-  },
+  code: {},
   explain: {
     'remote-access-design': {
       question: 'Thiết kế cách truy cập app nội bộ cho nhân viên làm từ xa mà không dùng VPN cổ điển.',
@@ -1868,8 +1787,9 @@ export const CYBER_BACKUPS_TEST_VI: TestVi = {
       explain: '[[3-2-1 rule|Quy tắc 3-2-1]].',
     },
     'rule-321-b': {
-      options: ['False', 'True', '2', '3'],
-      explain: 'Có 3 bản sao và 2 loại lưu trữ, nhưng không bản nào ở nơi khác.',
+      question: 'Bạn giữ 3 bản trên 2 loại lưu trữ, tất cả ở cùng một văn phòng. Quy tắc 3-2-1 còn thiếu gì?',
+      options: ['Một bản ở nơi khác (offsite)', 'Bản thứ ba', 'Loại lưu trữ thứ hai', 'Không thiếu gì'],
+      explain: 'Một vụ cháy hay ransomware ở văn phòng có thể lấy mất mọi bản đặt ở đó.',
     },
     'rpo-rto': {
       question: 'Backup chạy mỗi 4 giờ, và hệ thống phải chạy lại trong vòng 2 giờ. RPO và RTO ở đây là bao nhiêu?',
@@ -1877,8 +1797,9 @@ export const CYBER_BACKUPS_TEST_VI: TestVi = {
       explain: '[[rpo|RPO]] là lượng dữ liệu bạn được phép mất; [[rto|RTO]] là bạn được phép ngừng bao lâu.',
     },
     'rpo-rto-b': {
-      options: ['3:00:00', '6:00:00', '9:00:00', '15:00:00'],
-      explain: 'Bản backup cuối trước 15:00 là 12:00, nên mất 3 giờ công việc.',
+      question: 'Backup chạy lúc 00:00, 06:00, 12:00 và 18:00. Ransomware tấn công lúc 15:00. Mất bao nhiêu dữ liệu?',
+      options: ['Khoảng 3 giờ: mọi thứ từ bản backup 12:00', 'Khoảng 6 giờ', 'Khoảng 9 giờ', 'Không mất gì'],
+      explain: 'Bạn khôi phục bản backup cuối trước vụ tấn công, lúc 12:00, nên công việc từ 12:00 tới 15:00 mất. Khoảng đó là thứ [[rpo|RPO]] giới hạn.',
     },
     'replication': {
       question: 'Vì sao một replica trực tiếp ở region khác không phải là backup?',
@@ -1906,17 +1827,12 @@ export const CYBER_BACKUPS_TEST_VI: TestVi = {
       explain: 'Một bản backup chưa thử chỉ là một hy vọng.',
     },
     'restore-test-b': {
-      options: ['OK MISMATCH', 'OK OK', 'MISMATCH OK', 'MISMATCH MISMATCH'],
-      explain: 'Cặp đầu giống hệt nhau; cặp thứ hai khác một ký tự, nên hash của nó khác hoàn toàn.',
+      question: 'Trong buổi diễn tập khôi phục, làm sao kiểm tra file khôi phục giống hệt bản gốc?',
+      options: ['So sánh hash SHA-256 của hai file', 'Kiểm tra tên file giống nhau', 'Kiểm tra file mở được', 'So sánh ngày của file'],
+      explain: 'Chỉ cần đổi một byte là hash khác, nên hash bằng nhau nghĩa là hai file giống nhau.',
     },
   },
-  code: {
-    'backup-gaps': {
-      title: 'Khoảng trống giữa các lần backup',
-      prompt: '`hours` là danh sách đã sắp xếp các thời điểm (tính bằng giờ) mà backup đã chạy. Trả về danh sách các cặp `(start, end)` cho mọi khoảng giữa hai lần backup dài hơn `rpo` giờ.',
-      hint: 'So mỗi phần tử với phần tử kế tiếp: `zip(hours, hours[1:])` cho các cặp.',
-    },
-  },
+  code: {},
   explain: {
     'backup-redesign': {
       question: 'Ransomware mã hóa các file server, và kẻ tấn công xóa các bản backup bằng một tài khoản domain admin. Bạn sẽ thiết kế lại backup thế nào?',
@@ -1961,8 +1877,9 @@ export const CYBER_PORT_SCANNING_TEST_VI: TestVi = {
       explain: 'Một [[syn scan|SYN scan]] không bao giờ hoàn tất handshake.',
     },
     'syn-scan-b': {
-      options: ['open closed filtered', 'open filtered filtered', 'closed closed filtered', 'open closed closed'],
-      explain: 'SYN-ACK là open, RST là closed, không trả lời là filtered.',
+      question: 'Trong SYN scan, port 25 trả về RST, còn port 3389 không trả lời dù đã thử lại. nmap báo gì?',
+      options: ['25 closed, 3389 filtered', '25 open, 3389 closed', '25 filtered, 3389 open', 'Cả hai closed'],
+      explain: 'RST nghĩa là closed; không trả lời thường là firewall bỏ gói, nên là filtered.',
     },
     'nmap-flags': {
       question: 'Tùy chọn nmap nào hỏi mỗi port đang mở xem nó chạy chương trình và phiên bản nào?',
@@ -1970,8 +1887,9 @@ export const CYBER_PORT_SCANNING_TEST_VI: TestVi = {
       explain: '-p- quét mọi port, -sU quét UDP, -oX lưu XML.',
     },
     'nmap-flags-b': {
-      options: ["['22/tcp', '443/tcp']", "['22/tcp', '25/tcp', '443/tcp']", "['443/tcp']", "['25/tcp']"],
-      explain: 'Chỉ giữ các dòng có trạng thái open; 25/tcp là closed.',
+      question: 'Tùy chọn nmap nào quét cả 65.535 port TCP thay vì 1.000 port phổ biến nhất?',
+      options: ['-p-', '-sV', '-sU', '-oX'],
+      explain: '-sV hỏi phiên bản, -sU quét UDP, -oX lưu XML.',
     },
     'defender-scan': {
       question: 'Vì sao các công ty tự quét các địa chỉ IP public của mình từ bên ngoài?',
@@ -1979,8 +1897,9 @@ export const CYBER_PORT_SCANNING_TEST_VI: TestVi = {
       explain: 'Kẻ tấn công và các trang như Shodan đã quét mọi thứ rồi.',
     },
     'defender-scan-b': {
-      options: ['[3389, 6379]', '[22, 443]', '[6379, 3389]', '[22, 443, 3389, 6379]'],
-      explain: 'Phép hiệu set giữ lại các port bất ngờ, và sorted xếp chúng theo thứ tự.',
+      question: 'Bạn quét server của mình và thấy 22, 443 như mong đợi, cùng với 6379 (Redis) mở ra internet. Bạn làm gì?',
+      options: ['Đóng hoặc chặn 6379 bằng firewall, rồi tìm hiểu vì sao nó bị lộ', 'Không làm gì, port mở là bình thường', 'Chuyển SSH sang port khác', 'Tắt HTTPS'],
+      explain: 'Một port mở ngoài dự kiến là một phát hiện: sửa nó, rồi sửa quy trình đã để nó xảy ra.',
     },
     'service-ports': {
       question: 'Một lần quét server public cho thấy 6379/tcp open. Dịch vụ nào có lẽ đang bị phơi bày?',
@@ -1993,13 +1912,7 @@ export const CYBER_PORT_SCANNING_TEST_VI: TestVi = {
       explain: '22 SSH, 53 DNS, 5432 PostgreSQL.',
     },
   },
-  code: {
-    'open-services': {
-      title: 'Các dịch vụ đang mở từ output của nmap',
-      prompt: '`lines` là các dòng của bảng port nmap như `"22/tcp   open     ssh"` (không có dòng tiêu đề). Trả về một dict ánh xạ số port dạng `int` sang tên dịch vụ, chỉ cho các port đang mở.',
-      hint: '`line.split()` cho ba phần; `port.split("/")[0]` cho số port dạng chuỗi.',
-    },
-  },
+  code: {},
   explain: {
     'exposure-monitoring': {
       question: 'Bạn theo dõi thế nào những gì công ty mình để lộ ra internet?',
@@ -2044,8 +1957,9 @@ export const CYBER_PACKET_CAPTURE_TEST_VI: TestVi = {
       explain: 'SYN, rồi SYN-ACK, rồi ACK.',
     },
     'flag-bits-b': {
-      options: ["['SYN', 'ACK']", "['SYN']", "['ACK']", "['RST', 'ACK']"],
-      explain: '0x12 = 0x10 + 0x02, nên ACK và SYN được bật.',
+      question: 'Client gửi SYN tới port 8080, server trả về RST. Điều đó cho biết gì?',
+      options: ['Port đó đóng: không có gì đang lắng nghe', 'Kết nối đã mở', 'Dữ liệu đã tới nơi', 'TLS đã bắt đầu'],
+      explain: 'RST từ chối kết nối: máy vẫn sống, nhưng không chương trình nào lắng nghe ở port đó.',
     },
     'tls-visibility': {
       question: 'Không có session key, bạn vẫn thấy được gì trong traffic TLS?',
@@ -2072,17 +1986,12 @@ export const CYBER_PACKET_CAPTURE_TEST_VI: TestVi = {
       explain: 'Bắt đầu rộng, rồi thu hẹp bằng filter.',
     },
     'triage-b': {
-      options: ["['10.0.0.9', '10.0.0.5']", "['10.0.0.5', '10.0.0.9']", "['10.0.0.9']", "['10.0.0.5']"],
-      explain: '10.0.0.9 gửi 5000 byte, 10.0.0.5 gửi 3000.',
+      question: 'Statistics → Conversations cho thấy một laptop văn phòng gửi 5 GB tới một IP lạ lúc 3 giờ sáng. Bước tiếp theo?',
+      options: ['Lọc theo laptop và IP đó để xem đã gửi gì và lúc nào', 'Bỏ qua, backup thường lớn', 'Xóa bản capture', 'Khởi động lại Wireshark'],
+      explain: 'Bắt đầu từ bức tranh rộng để tìm cuộc trao đổi lạ, rồi thu hẹp bằng display filter.',
     },
   },
-  code: {
-    'long-dns-names': {
-      title: 'Tên DNS đáng ngờ',
-      prompt: 'Cho một danh sách tên truy vấn DNS, trả về các tên không trùng lặp có **nhãn đầu tiên** (phần trước dấu chấm đầu tiên) dài hơn `limit` ký tự, đã sắp xếp. Nhãn rất dài trông ngẫu nhiên có thể nghĩa là dữ liệu bị giấu trong DNS.',
-      hint: '`name.split(".")[0]` cho nhãn đầu tiên; gom các tên khớp vào một set, rồi sắp xếp.',
-    },
-  },
+  code: {},
   explain: {
     'investigate-host': {
       question: 'Một cảnh báo nói một laptop có thể bị nhiễm. Bạn dùng traffic mạng để điều tra thế nào?',
@@ -2117,8 +2026,9 @@ export const CYBER_SECURITY_REVIEW_TEST_VI: TestVi = {
       explain: 'Một [[trust boundary]] là nơi phải có các bước kiểm tra.',
     },
     'trust-boundaries-b': {
-      options: ["[('browser', 'api'), ('api', 'db')]", "[('db', 'api')]", "[('browser', 'api')]", "[('browser', 'api'), ('api', 'db'), ('db', 'api')]"],
-      explain: 'Chỉ giữ các luồng đi từ mức tin cậy thấp hơn sang cao hơn.',
+      question: 'Trong buổi review thiết kế, luồng nào cần kiểm tra input nhất?',
+      options: ['Từ trình duyệt vào API', 'Từ API vào file log của chính nó', 'Giữa hai hàm trong một chương trình', 'Từ file cấu hình do nhóm viết'],
+      explain: 'Trình duyệt là phần ít tin cậy nhất; dữ liệu từ đó vào API đi qua một [[trust boundary]].',
     },
     'stride-walk': {
       question: 'Trong STRIDE, biện pháp nào chủ yếu trả lời cho Repudiation?',
@@ -2136,8 +2046,9 @@ export const CYBER_SECURITY_REVIEW_TEST_VI: TestVi = {
       explain: 'Khả năng xảy ra × mức ảnh hưởng xếp hạng [[risk|rủi ro]].',
     },
     'risk-ranking-b': {
-      options: ['9 6 6 3', '3 6 6 9', '9 6 3', '6 6 9 3'],
-      explain: 'Các điểm là 6, 6, 9 và 3, xếp từ cao xuống thấp.',
+      question: 'Các phát hiện: A có khả năng 3 và tác động 3, B có 2 và 3, C có 1 và 3. Báo cáo theo thứ tự nào?',
+      options: ['A, B, C', 'C, B, A', 'B, A, C', 'Gộp chung, không theo thứ tự'],
+      explain: 'Điểm là 9, 6 và 3, nên [[risk|rủi ro]] lớn nhất đi trước.',
     },
     'review-checklist': {
       question: 'Một thiết kế cho server tải file từ bất kỳ URL nào người dùng đưa. Bạn nêu rủi ro nào trước?',
@@ -2160,13 +2071,7 @@ export const CYBER_SECURITY_REVIEW_TEST_VI: TestVi = {
       explain: 'OWASP Threat Dragon và Microsoft Threat Modeling Tool thì dựa trên sơ đồ.',
     },
   },
-  code: {
-    'boundary-flows': {
-      title: 'Các luồng vượt ranh giới',
-      prompt: '`trust` ánh xạ mỗi thành phần sang một mức tin cậy (cao hơn nghĩa là đáng tin hơn). `flows` là danh sách các cặp `(src, dst)`. Trả về các luồng đi từ mức tin cậy **thấp hơn** sang **cao hơn**, theo thứ tự ban đầu. Đây là các luồng cần review trước.',
-      hint: 'So `trust[src] < trust[dst]` cho mỗi cặp.',
-    },
-  },
+  code: {},
   explain: {
     'review-reset': {
       question: 'Review thiết kế của tính năng “quên mật khẩu”: người dùng nhập email, nhận một link, và đặt mật khẩu mới.',

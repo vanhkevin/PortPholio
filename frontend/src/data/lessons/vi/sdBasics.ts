@@ -28,7 +28,6 @@ export const SD_BASICS_VI: LessonVi = {
         '[[load balancer]] chia request cho nhiều app server và dùng **health check** để bỏ qua server chết. Cách này chỉ chạy được khi server là [[stateless]]: session nằm ở kho dùng chung (Redis, database) hoặc trong token, không bao giờ trong bộ nhớ của một server, nên server nào cũng trả lời được mọi request.',
       ),
     },
-    { type: 'code', caption: 'Round robin trong một dòng: `cycle` lặp lại list mãi mãi.' },
     {
       type: 'text',
       md: md(
@@ -70,9 +69,10 @@ export const SD_BASICS_VI: LessonVi = {
       md: md(
         '## Tính nhẩm trên mặt sau phong bì',
         'Người phỏng vấn muốn con số ước lượng, không cần tính chính xác. Vài con số hữu ích: một ngày có **86.400 ≈ 100.000** giây; traffic giờ cao điểm thường gấp **2–3 lần** trung bình; 1 triệu × 1 MB = 1 TB.',
+        '',
+        'Ví dụ: 10 triệu người dùng mỗi ngày × 20 request = 200 triệu request mỗi ngày ≈ **2.300 mỗi giây** trung bình, khoảng **7.000** lúc cao điểm. Nếu 10% tải lên một ảnh 2 MB mỗi ngày, đó là 2 TB mỗi ngày, khoảng **730 TB mỗi năm**.',
       ),
     },
-    { type: 'code', caption: '10 triệu người dùng mỗi ngày, mỗi người 20 request; 10% trong số họ tải lên một ảnh 2 MB mỗi ngày.' },
     {
       type: 'text',
       md: md(
@@ -83,20 +83,6 @@ export const SD_BASICS_VI: LessonVi = {
     {
       type: 'callout',
       md: 'Đừng bắt đầu bằng việc vẽ. Hãy hỏi trước, ghi các con số ra, rồi phát triển thiết kế từng bước như bài này: một server → load balancer + server stateless → replica → cache → CDN → queue. Với mỗi khối, nói **vì sao** nó có mặt và thiếu nó thì cái gì hỏng.',
-    },
-    {
-      type: 'exercise',
-      title: 'Round robin có health check',
-      prompt:
-        'Gửi `n` request tới `servers` theo thứ tự round robin, nhưng **bỏ qua** các server không nằm trong set `healthy`. Trả về list các server đã dùng. Nếu không server nào khỏe, trả về list rỗng.',
-      hint: 'Lọc trước: `alive = [s for s in servers if s in healthy]`. Sau đó request thứ `i` đi tới `alive[i % len(alive)]`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Đếm cache hit với LRU',
-      prompt:
-        'Một cache chứa tối đa `capacity` key và xóa key **lâu nhất chưa được dùng** khi đầy. Cho các key của `requests` theo thứ tự, trả về số lần **hit**. Dùng `OrderedDict`.',
-      hint: 'Khi hit: đếm và `move_to_end(key)`. Khi miss: thêm key; nếu cache giờ lớn hơn `capacity` thì `popitem(last=False)`.',
     },
     {
       type: 'quiz',

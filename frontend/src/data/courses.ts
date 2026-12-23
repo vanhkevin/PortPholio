@@ -1,4 +1,4 @@
-import { Binary, BrainCircuit, Code2, GraduationCap, Building2, LockKeyhole, Network, ShieldCheck, SquareTerminal, type LucideIcon } from 'lucide-react'
+import { Binary, BrainCircuit, Code2, GraduationCap, Building2, LockKeyhole, Network, SquareTerminal, type LucideIcon } from 'lucide-react'
 import { getTrackDays, type StudyDay } from '@/data/roadmap/studyDays'
 import type { PrivateTrack } from '@/lib/privateTrackRegistry'
 
@@ -13,8 +13,8 @@ export interface Course {
 }
 
 // Pinned first: System Design and Cybersecurity.
-const ORDER = ['systems', 'cyber', 'python', 'dsa', 'ai', 'security', 'goa', 'claude-code']
-const ICONS: Record<string, LucideIcon> = { security: ShieldCheck, goa: Building2, 'claude-code': SquareTerminal }
+const ORDER = ['systems', 'cyber', 'python', 'dsa', 'ai', 'goa', 'claude-code']
+const ICONS: Record<string, LucideIcon> = { goa: Building2, 'claude-code': SquareTerminal }
 
 const rank = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length)
 

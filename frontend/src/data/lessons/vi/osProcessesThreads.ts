@@ -39,7 +39,6 @@ export const OS_PROCESSES_THREADS_VI: LessonVi = {
         'Các job sẵn sàng chờ trong một hàng đợi; mỗi job chạy một **quantum**, chưa xong thì quay về cuối hàng. Quantum nhỏ cho cảm giác nhanh nhưng tốn thời gian chuyển đổi; quantum lớn khiến job ngắn phải chờ.',
       ),
     },
-    { type: 'code', caption: 'Ba job cần 5, 2 và 4 đơn vị thời gian, quantum 2. Output là (job, thời điểm nó xong).' },
     {
       type: 'text',
       md: md(
@@ -91,13 +90,6 @@ export const OS_PROCESSES_THREADS_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Process vs thread?” Trả lời bằng bộ nhớ trước: process có bộ nhớ **riêng** (an toàn, khởi tạo tốn kém, trao đổi bằng cách chép), thread **dùng chung** bộ nhớ (rẻ, trao đổi nhanh, nhưng cần lock). Sau đó đưa một ví dụ thật (tab trình duyệt là process; web server xử lý request bằng thread) và, với Python, luật GIL: thread cho I/O, process cho CPU.',
-    },
-    {
-      type: 'exercise',
-      title: 'Máy trạng thái của process',
-      prompt:
-        'Viết `next_state(state, event)` theo sơ đồ ở trên. Trạng thái: `"ready"`, `"running"`, `"blocked"`. Sự kiện: `"schedule"` (ready → running), `"timeout"` (running → ready), `"wait_io"` (running → blocked), `"io_done"` (blocked → ready). Mọi cặp khác đều không hợp lệ: trả về `None`.',
-      hint: 'Một dict có key là tuple `(state, event)`, và `.get(...)` trả về `None` cho cặp không có.',
     },
     {
       type: 'exercise',

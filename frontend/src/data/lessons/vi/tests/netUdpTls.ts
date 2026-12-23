@@ -1,8 +1,5 @@
 import type { TestVi } from '../types'
 
-const md = (...lines: string[]) => lines.join('\n')
-const py = (...lines: string[]) => ['```python', ...lines, '```'].join('\n')
-
 export const NET_UDP_TLS_TEST_VI: TestVi = {
   choice: {
     'udp-use': {
@@ -106,13 +103,7 @@ export const NET_UDP_TLS_TEST_VI: TestVi = {
       explain: 'Certificate hết hạn là nguyên nhân sự cố kinh điển. Tự động hóa và theo dõi giúp nó không lặp lại.',
     },
   },
-  code: {
-    'missing-packets': {
-      title: 'Tìm các datagram bị mất',
-      prompt: 'Một app đánh số các UDP datagram từ 1..`total`. `arrivals` liệt kê các số đã tới (thứ tự bất kỳ, có thể trùng). Trả về list **đã sắp xếp** các số không bao giờ tới: app có thể xin gửi lại những số này.',
-      hint: 'Cho các số đã tới vào một set, rồi kiểm tra từng số từ 1 tới `total`.',
-    },
-  },
+  code: {},
   explain: {
     'tcp-or-udp': {
       question: '“TCP or UDP?” Giải thích trade-off kèm một ví dụ thật cho mỗi bên, và nói QUIC thay đổi điều gì.',
@@ -133,13 +124,6 @@ export const NET_UDP_TLS_TEST_VI: TestVi = {
     'tls-three': 'Hình dung ba kẻ tấn công trên Wi-Fi: một kẻ **đọc** dữ liệu, một kẻ **giả làm** ngân hàng, một kẻ **sửa** message của bạn. TLS có một câu trả lời cho mỗi kẻ.',
     'sym-asym': 'Mã hóa symmetric nhanh; toán public-key thì chậm. Vì vậy TLS chỉ dùng public key trong handshake, rồi dùng symmetric key nhanh cho mọi byte.',
     'verify-false': 'Lỗi certificate nghĩa là một bước kiểm tra đã hỏng: chuỗi, tên hoặc hạn dùng. `verify=False` tắt **tất cả**, nên có thể bạn đang nói chuyện với kẻ tấn công. Hãy sửa nguyên nhân.',
-    'missing-packets': md(
-      'Cho những gì đã tới vào một set, rồi kiểm tra từng số cần có:',
-      py(
-        'got = {1, 2, 4}',
-        'print([n for n in range(1, 5) if n not in got])   # [3]',
-      ),
-    ),
     'tcp-or-udp': 'Nêu đánh đổi (tin cậy và đúng thứ tự vs không thiết lập và không chờ), mỗi bên một ví dụ thật, rồi nói QUIC thêm gì lên trên UDP.',
   },
 }

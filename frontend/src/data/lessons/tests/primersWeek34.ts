@@ -174,10 +174,6 @@ export const WEEK_3_4_PRIMERS: Record<string, Record<string, Primer>> = {
       section: VERSIONS,
       read: 'HTTP/1.1: one request at a time per connection. HTTP/2: many at once on **one** TCP connection. HTTP/3: the same idea over QUIC, so a lost packet blocks only its own stream.',
     },
-    'follow-redirects': {
-      section: STATUS,
-      read: 'Loop: look up the URL, and while the status is 301 or 302 move to `location`. Keep a **set of visited URLs** to catch loops, and count hops against the limit.',
-    },
     'safe-retry-explain': {
       section: METHODS,
       read: 'Start with what a timeout really means (the work may be done), why POST is risky, then the fix: an **idempotency key** the server stores with the result.',

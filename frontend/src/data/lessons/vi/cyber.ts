@@ -16,15 +16,13 @@ export const CYBER_CIA_THREATS_VI: LessonVi = {
         'Một app ngân hàng cần đủ cả ba: người lạ không được thấy số dư của bạn (C), không ai được sửa số tiền bạn chuyển (I), và bạn phải trả tiền được khi đang ở cửa hàng (A).',
       ),
     },
-    { type: 'code', caption: 'Sự cố nào cũng phá ít nhất một trong ba thứ. Gọi tên chữ cái trước, cách sửa sẽ rõ hơn.' },
     {
       type: 'text',
       md: md(
         '## Threat, vulnerability và risk',
-        '[[threat|Threat]] (mối đe dọa) là thứ có thể gây hại: kẻ trộm, một con bot, một nhân viên cũ đang bực bội. [[vulnerability|Vulnerability]] (lỗ hổng) là điểm yếu mà threat lợi dụng được: thiếu bước kiểm tra mật khẩu, một thư viện cũ. [[risk|Risk]] (rủi ro) là mức nghiêm trọng: **khả năng xảy ra × mức thiệt hại**. Bạn sửa các risk lớn nhất trước, vì không bao giờ có đủ thời gian để sửa hết.',
+        '[[threat|Threat]] (mối đe dọa) là thứ có thể gây hại: kẻ trộm, một con bot, một nhân viên cũ đang bực bội. [[vulnerability|Vulnerability]] (lỗ hổng) là điểm yếu mà threat lợi dụng được: thiếu bước kiểm tra mật khẩu, một thư viện cũ. [[risk|Risk]] (rủi ro) là mức nghiêm trọng: **khả năng xảy ra × mức thiệt hại**. Bạn sửa các risk lớn nhất trước, vì không bao giờ có đủ thời gian để sửa hết. Lỗi chính tả trên trang trợ giúp rất dễ xảy ra nhưng vô hại; SQL injection ở form đăng nhập vừa dễ xảy ra vừa nguy hiểm, nên nó được sửa trước.',
       ),
     },
-    { type: 'code', caption: 'Khả năng xảy ra và mức thiệt hại từ 1 (thấp) tới 5 (cao). Lỗi chính tả dễ xảy ra nhất, nhưng không phải risk lớn nhất.' },
     {
       type: 'text',
       md: md(
@@ -36,10 +34,9 @@ export const CYBER_CIA_THREATS_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Defense in depth và least privilege',
-        '[[defense in depth|Defense in depth]] (phòng thủ nhiều lớp) nghĩa là có nhiều lớp, để một sai sót chưa phải là hết: firewall, rồi đăng nhập, rồi kiểm tra quyền, rồi dữ liệu được mã hóa. [[least privilege|Least privilege]] (quyền tối thiểu) nghĩa là mỗi người dùng và mỗi service chỉ có đúng quyền mà việc của nó cần. Một service làm báo cáo chỉ được **đọc** database thì không xóa được nó, kể cả khi kẻ tấn công chiếm được service đó.',
+        '[[defense in depth|Defense in depth]] (phòng thủ nhiều lớp) nghĩa là có nhiều lớp, để một sai sót chưa phải là hết: firewall, rồi đăng nhập, rồi kiểm tra quyền, rồi dữ liệu được mã hóa. [[least privilege|Least privilege]] (quyền tối thiểu) nghĩa là mỗi người dùng và mỗi service chỉ có đúng quyền mà việc của nó cần. Một service làm báo cáo chỉ được **đọc** database thì không xóa được nó, kể cả khi kẻ tấn công chiếm được service đó. Bắt đầu từ **mặc định từ chối**: role hay người dùng không có trong danh sách thì không được gì.',
       ),
     },
-    { type: 'code', caption: 'Mặc định là từ chối: role không có trong bảng thì không được gì.' },
     {
       type: 'callout',
       md: 'Trong **C và C++**, chương trình có thể đọc hoặc ghi quá cuối một mảng, và kẻ tấn công lợi dụng điều đó để chiếm chương trình. Chromium cho biết khoảng **70%** lỗi bảo mật nghiêm trọng của họ là lỗi an toàn bộ nhớ. **Python, Java, Go và JavaScript** tự kiểm tra giới hạn mảng, còn **Rust** kiểm tra cách dùng bộ nhớ ngay khi biên dịch, nên cả nhóm lỗi này gần như biến mất. Những lỗi khác trong khóa này (injection, thiếu kiểm tra quyền, lộ secrets) thì ngôn ngữ nào cũng gặp.',
@@ -47,18 +44,6 @@ export const CYBER_CIA_THREATS_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Bạn nghĩ về bảo mật cho một tính năng mới thế nào?” Nêu thứ cần bảo vệ (C, I hay A), ai có thể tấn công và tấn công thế nào (threat), họ vào được từ đâu (attack surface), rồi các lớp bạn thêm vào (defense in depth) và quyền tối thiểu mà mỗi phần cần (least privilege). Sửa cái có **khả năng xảy ra × mức thiệt hại** cao nhất trước.',
-    },
-    {
-      type: 'exercise',
-      title: 'Những risk cần sửa trước',
-      prompt: '`risks` là danh sách các `(name, likelihood, impact)`. Trả về **tên** của các risk có điểm `likelihood * impact` ít nhất bằng `threshold`, điểm cao nhất đứng trước. Khi hai điểm bằng nhau, giữ thứ tự như trong danh sách.',
-      hint: 'Giữ các risk có điểm ít nhất bằng `threshold`, rồi dùng `sorted(..., key=..., reverse=True)`. Phép sắp xếp của Python là ổn định (stable), nên các điểm bằng nhau giữ nguyên thứ tự.',
-    },
-    {
-      type: 'exercise',
-      title: 'Tìm những cánh cửa đang mở',
-      prompt: 'Mỗi endpoint là một dict có `path`, `public` (truy cập được từ internet) và `auth` (cần đăng nhập). Trả về các path **public và không cần đăng nhập**, đã sắp xếp. Đây là những chỗ cần xem lại đầu tiên.',
-      hint: 'Giữ `e["path"]` khi `e["public"]` là true và `e["auth"]` là false, rồi sắp xếp.',
     },
     {
       type: 'quiz',
@@ -120,7 +105,6 @@ export const CYBER_THREAT_MODELING_VI: LessonVi = {
         '| **E**levation of privilege (leo thang đặc quyền) | Authorization | Người dùng thường mở `/admin` và vào được |',
       ),
     },
-    { type: 'code', caption: 'Cho từng phần tử và từng mũi tên của sơ đồ đi qua đủ sáu chữ cái.' },
     {
       type: 'text',
       md: md(
@@ -128,7 +112,6 @@ export const CYBER_THREAT_MODELING_VI: LessonVi = {
         'Xếp hạng các threat theo **khả năng xảy ra × mức thiệt hại**, rồi cho mỗi cái một cách xử lý. **Mitigate** (giảm thiểu): thêm một biện pháp để nó khó xảy ra hơn (giới hạn dung lượng upload). **Eliminate** (loại bỏ): bỏ tính năng gây ra nó. **Transfer** (chuyển giao): giao rủi ro cho bên khác, ví dụ nhà cung cấp dịch vụ thanh toán. **Accept** (chấp nhận): ghi lại vì sao bạn chấp nhận sống chung với nó. Cách xử lý nào cần làm thêm việc thì thành một ticket.',
       ),
     },
-    { type: 'code', caption: 'Danh sách threat của tính năng upload, rủi ro lớn nhất đứng trước.' },
     {
       type: 'callout',
       md: 'Threat model không phải tài liệu viết một lần rồi thôi. Khi thiết kế đổi (thêm endpoint, thêm nơi lưu dữ liệu, thêm đối tác), sơ đồ đổi, và các threat cũng đổi theo. Hãy để nó cạnh code và cập nhật trong cùng pull request.',
@@ -136,18 +119,6 @@ export const CYBER_THREAT_MODELING_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Hãy threat model tính năng này.” Vẽ data flow diagram trước và nói to các trust boundary. Sau đó đi qua STRIDE ở từng chỗ dữ liệu vượt boundary, xếp hạng theo khả năng xảy ra × mức thiệt hại, và nêu cách xử lý cho ba cái đầu. Người phỏng vấn quan tâm tới thứ tự này hơn là việc bạn tìm ra đủ mọi threat.',
-    },
-    {
-      type: 'exercise',
-      title: 'Mũi tên đi qua boundary',
-      prompt: '`zones` cho biết mỗi phần tử thuộc vùng tin cậy nào, còn `flows` là danh sách các mũi tên `(source, target)`. Trả về các mũi tên có hai đầu nằm ở **hai vùng khác nhau**, theo thứ tự của `flows`. Đây là những mũi tên cần kiểm tra đầu tiên.',
-      hint: 'Giữ `(a, b)` khi `zones[a] != zones[b]`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Còn thiếu chữ cái nào?',
-      prompt: 'Mỗi threat trong `threats` là một cặp `(letter, description)`, với letter là một trong `S`, `T`, `R`, `I`, `D`, `E`. Trả về các chữ cái STRIDE **chưa có** threat nào, theo thứ tự `"STRIDE"`, gộp thành một chuỗi. Chữ cái bị thiếu là một câu hỏi chưa ai hỏi.',
-      hint: 'Cho các chữ cái đã có vào một set, rồi giữ từng chữ của `"STRIDE"` không có trong set đó.',
     },
     {
       type: 'quiz',
@@ -168,10 +139,9 @@ export const CYBER_HASHING_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Hash là một dấu vân tay',
-        '[[cryptographic hash|Cryptographic hash]] như SHA-256 biến dữ liệu bất kỳ thành một dấu vân tay ngắn, độ dài cố định. Cùng đầu vào luôn cho cùng dấu vân tay, đổi một chút là ra dấu vân tay khác hẳn, và không thể đi ngược từ dấu vân tay về dữ liệu.',
+        '[[cryptographic hash|Cryptographic hash]] như SHA-256 biến dữ liệu bất kỳ thành một dấu vân tay ngắn, độ dài cố định. Cùng đầu vào luôn cho cùng dấu vân tay, đổi một chút là ra dấu vân tay khác hẳn, và không thể đi ngược từ dấu vân tay về dữ liệu. Dấu vân tay SHA-256 luôn dài 64 ký tự hex, dù bạn hash một từ hay một file 4 GB.',
       ),
     },
-    { type: 'code', caption: 'Đổi một chữ số, cả dấu vân tay đổi theo. Hex digest của SHA-256 luôn dài 64 ký tự.' },
     {
       type: 'text',
       md: md(
@@ -179,7 +149,6 @@ export const CYBER_HASHING_VI: LessonVi = {
         'Hash bảo vệ [[integrity]]. Trang tải về công bố SHA-256 của file; tải xong, bạn hash bản của mình rồi so sánh. Chỉ cần một byte bị đổi trên đường đi, do mirror hỏng hay do kẻ tấn công, dấu vân tay sẽ không khớp.',
       ),
     },
-    { type: 'code', caption: 'Hash bản bạn nhận được và so với dấu vân tay đã công bố.' },
     {
       type: 'text',
       md: md(
@@ -214,12 +183,6 @@ export const CYBER_HASHING_VI: LessonVi = {
       hint: 'Tạo `"sha256=" + hmac.new(secret, body, hashlib.sha256).hexdigest()` rồi đưa nó cùng `signature` vào `hmac.compare_digest`.',
     },
     {
-      type: 'exercise',
-      title: 'File nào đã đổi?',
-      prompt: '`known` ánh xạ tên file sang SHA-256 hex digest lưu từ tuần trước. `files` ánh xạ tên file sang nội dung bytes hôm nay. Trả về các tên (đã sắp xếp) là file **mới** hoặc có nội dung **đã đổi**.',
-      hint: 'Với mỗi tên, so `known.get(name)` với `hashlib.sha256(data).hexdigest()`; tên không có sẽ cho `None`, không bao giờ khớp.',
-    },
-    {
       type: 'quiz',
       items: [
         { question: 'Vì sao chỉ SHA-256 của body webhook thì chưa đủ chứng minh nó đến từ Stripe?', answer: 'Ai sửa body cũng tính được SHA-256 mới. HMAC cần secret dùng chung, mà kẻ tấn công không có.' },
@@ -241,8 +204,6 @@ export const CYBER_ENCRYPTION_VI: LessonVi = {
         'Trong [[symmetric encryption|mã hóa đối xứng]], một khóa bí mật vừa khóa vừa mở dữ liệu; rất nhanh (AES). Trong [[asymmetric encryption|mã hóa bất đối xứng]], mỗi bên có một cặp khóa: ai cũng khóa được bằng [[public key]], chỉ [[private key]] mở được; chậm (RSA, elliptic curve). Hệ thống thật như TLS dùng cả hai: bất đối xứng để thỏa thuận khóa, rồi đối xứng cho dữ liệu.',
       ),
     },
-    { type: 'code', caption: 'Một cipher đối xứng đồ chơi: XOR với một khóa ngẫu nhiên cùng độ dài. Cùng một khóa vừa mã hóa vừa giải mã.' },
-    { type: 'code', caption: 'RSA đồ chơi với số nguyên tố rất nhỏ, chỉ để thấy ý tưởng. Khóa thật dài từ 2048 bit trở lên, và bạn không bao giờ tự viết cái này.' },
     {
       type: 'text',
       md: md(
@@ -250,7 +211,6 @@ export const CYBER_ENCRYPTION_VI: LessonVi = {
         'Mã hóa che dữ liệu, nhưng không phải lúc nào cũng chặn được việc sửa. Với nhiều cipher, kẻ tấn công đoán được tin nhắn có thể lật bit trong ciphertext và đổi nghĩa mà không cần khóa. Vì vậy bạn dùng [[authenticated encryption]] như **AES-GCM** hoặc **ChaCha20-Poly1305**: giải mã sẽ thất bại nếu chỉ một byte bị đổi.',
       ),
     },
-    { type: 'code', caption: 'Kẻ tấn công không bao giờ thấy khóa, nhưng biết định dạng tin nhắn. Với cipher đồ chơi, họ biến 100 thành 900.' },
     {
       type: 'text',
       md: md(
@@ -284,18 +244,6 @@ export const CYBER_ENCRYPTION_VI: LessonVi = {
       md: '“Bạn sẽ lưu số căn cước của khách hàng thế nào?” Chỉ lưu thứ cần thiết. Mã hóa trường đó bằng AES-GCM qua một thư viện nổi tiếng, mỗi giá trị một nonce mới, khóa nằm trong key manager (không ở trong code hay database), chỉ đúng service cần mới được dùng khóa, và mọi lần giải mã đều được ghi log.',
     },
     {
-      type: 'exercise',
-      title: 'Một hàm vừa khóa vừa mở',
-      prompt: 'Viết `xor_cipher(data, key)` cho bytes: XOR mỗi byte của `data` với byte của khóa ở cùng vị trí, lặp lại khóa khi nó ngắn hơn. Gọi hai lần với cùng khóa phải trả lại bản gốc.',
-      hint: 'Dùng `key[i % len(key)]` cho byte ở vị trí `i`, và tạo kết quả bằng `bytes(...)`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Đổi số tiền mà không cần khóa',
-      prompt: 'Kẻ tấn công có `ciphertext` (cipher XOR đồ chơi), biết tin nhắn gốc `known` và muốn nó giải mã ra `wanted` (cùng độ dài). Trả về ciphertext đã giả mạo. Bạn không có khóa.',
-      hint: 'XOR mỗi byte ciphertext với `known_byte ^ wanted_byte`. Khóa tự triệt tiêu.',
-    },
-    {
       type: 'quiz',
       items: [
         { question: 'TLS dùng khóa bất đối xứng lúc đầu kết nối và khóa đối xứng sau đó. Vì sao dùng cả hai?', answer: 'Khóa bất đối xứng giúp hai người lạ thỏa thuận một bí mật an toàn; mã hóa đối xứng nhanh hơn nhiều cho toàn bộ dữ liệu sau đó.' },
@@ -317,7 +265,6 @@ export const CYBER_SIGNATURES_VI: LessonVi = {
         '[[digital signature|Chữ ký số]] được tạo bằng **private key** trên hash của tin nhắn. Ai có **public key** tương ứng cũng kiểm tra được. Nếu kiểm tra đạt, tin nhắn không bị sửa (integrity) và đến từ chủ của private key (authenticity). Người ký sau này không chối được, nên nó xử lý chữ R của STRIDE.',
       ),
     },
-    { type: 'code', caption: 'Dùng lại khóa RSA đồ chơi của bài trước (n = 3233). Ký bằng d, kiểm tra bằng e: tin nhắn bị sửa thì không đạt.' },
     {
       type: 'text',
       md: md(
@@ -329,10 +276,9 @@ export const CYBER_SIGNATURES_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Chứng chỉ là public key đã được ký',
-        '[[certificate|Chứng chỉ]] nói “public key này thuộc về shop.example”, được ký bởi một [[certificate authority]]. Trình duyệt tin một danh sách ngắn các root CA và lần theo chuỗi chữ ký từ trang web tới một trong số đó (bạn đã thấy trong bài TLS). Nó cũng kiểm tra tên và ngày: chứng chỉ chỉ hợp lệ từ `not_before` tới `not_after`.',
+        '[[certificate|Chứng chỉ]] nói “public key này thuộc về shop.example”, được ký bởi một [[certificate authority]]. Trình duyệt tin một danh sách ngắn các root CA và lần theo chuỗi chữ ký từ trang web tới một trong số đó (bạn đã thấy trong bài TLS). Nó cũng kiểm tra tên và ngày: chứng chỉ chỉ hợp lệ từ `not_before` tới `not_after`. Chứng chỉ hết hạn làm trình duyệt chặn trang web, và chứng chỉ Let’s Encrypt chỉ có hạn 90 ngày, nên việc gia hạn phải tự động.',
       ),
     },
-    { type: 'code', caption: 'Chứng chỉ hết hạn khiến trình duyệt chặn trang web. Chứng chỉ Let’s Encrypt dùng được 90 ngày, nên việc gia hạn phải tự động.' },
     {
       type: 'text',
       md: md(
@@ -347,18 +293,6 @@ export const CYBER_SIGNATURES_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Làm sao để người dùng chỉ cài đúng bản cập nhật thật của app bạn?” Ký mỗi bản phát hành bằng một private key nằm trong một dịch vụ ký được bảo vệ, đóng gói public key vào trong app, và để app từ chối mọi bản cập nhật có chữ ký không hợp lệ. HMAC không dùng được: mọi bản app sẽ phải giữ secret.',
-    },
-    {
-      type: 'exercise',
-      title: 'Chứng chỉ cần gia hạn',
-      prompt: 'Mỗi chứng chỉ là `(name, not_after)` với `not_after` là một `date`. Trả về các tên (đã sắp xếp) của chứng chỉ **đã hết hạn** hoặc sẽ hết hạn trong vòng `days` ngày tính từ `today` (tính cả ngày cuối).',
-      hint: 'Chứng chỉ cần gia hạn khi `not_after <= today + timedelta(days=days)`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Lần theo chuỗi',
-      prompt: '`chain` là danh sách chứng chỉ từ trang web đi lên, mỗi cái là một dict có `subject` và `issuer`. Trả về `True` khi `issuer` của mỗi chứng chỉ là `subject` của chứng chỉ tiếp theo, và `issuer` cuối cùng nằm trong tập `roots`.',
-      hint: 'Duyệt từng cặp kề nhau bằng `zip(chain, chain[1:])`, rồi kiểm tra `chain[-1]["issuer"] in roots`.',
     },
     {
       type: 'quiz',
@@ -389,7 +323,6 @@ export const CYBER_PASSWORDS_VI: LessonVi = {
         'SHA-256 được làm ra để nhanh, và điều đó giúp kẻ tấn công. Họ hash một danh sách mật khẩu phổ biến một lần rồi tra mọi hash bị lộ trong bảng đó, gọi là [[rainbow table|bảng tra]]. Hai người dùng cùng mật khẩu cũng có cùng hash, nên bẻ được một là bẻ được cả hai.',
       ),
     },
-    { type: 'code', caption: 'Một bảng mật khẩu phổ biến, tạo một lần, bẻ được mọi hash SHA-256 không có salt của các mật khẩu đó trong bất kỳ vụ lộ nào.' },
     {
       type: 'text',
       md: md(
@@ -423,12 +356,6 @@ export const CYBER_PASSWORDS_VI: LessonVi = {
     },
     {
       type: 'exercise',
-      title: 'Kiểm tra mật khẩu kiểu NIST',
-      prompt: 'Trả về danh sách vấn đề của một mật khẩu mới, theo thứ tự: `"too short"` (ít hơn 15 ký tự), `"too common"` (dạng chữ thường của nó nằm trong `blocklist`), `"contains username"` (`username` viết thường xuất hiện trong mật khẩu viết thường). Trả về `[]` khi không có vấn đề. Đừng thêm quy tắc nào khác.',
-      hint: 'Tạo một list và thêm từng vấn đề bằng ba câu `if` riêng. So sánh bằng `password.lower()` và `username.lower()`.',
-    },
-    {
-      type: 'exercise',
       title: 'Nâng cấp hash cũ',
       prompt: 'Bản ghi có dạng `"pbkdf2_sha256$<iterations>$<salt>$<hash>"`, hoặc `"sha256$$<salt>$<hash>"` với hệ thống cũ. Trả về `True` khi bản ghi cần hash lại ở lần đăng nhập tới: thuật toán không phải `"pbkdf2_sha256"`, hoặc số vòng lặp nhỏ hơn `current`.',
       hint: 'Tách theo `"$"`. Kiểm tra thuật toán trước, để không bao giờ gọi `int("")` với định dạng cũ.',
@@ -452,10 +379,9 @@ export const CYBER_SESSIONS_JWT_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Ghi nhớ ai đã đăng nhập',
-        'HTTP là [[stateless]]: mỗi request bắt đầu từ con số không. Nên sau khi mật khẩu đúng, server đưa trình duyệt một thứ để gửi lại mỗi lần. Có hai kiểu: [[session]], một id ngẫu nhiên trỏ tới dữ liệu giữ trên server, hoặc một token có chữ ký như [[jwt|JWT]] tự mang dữ liệu bên trong.',
+        'HTTP là [[stateless]]: mỗi request bắt đầu từ con số không. Nên sau khi mật khẩu đúng, server đưa trình duyệt một thứ để gửi lại mỗi lần. Có hai kiểu: [[session]], một id ngẫu nhiên trỏ tới dữ liệu giữ trên server, hoặc một token có chữ ký như [[jwt|JWT]] tự mang dữ liệu bên trong. Session id chỉ là một giá trị ngẫu nhiên dài: tự nó không có nghĩa gì, và một id bịa ra không tìm thấy ai.',
       ),
     },
-    { type: 'code', caption: 'Session id chỉ là một giá trị ngẫu nhiên dài. Tự nó không có nghĩa gì; server tra nó.' },
     {
       type: 'text',
       md: md(
@@ -470,7 +396,6 @@ export const CYBER_SESSIONS_JWT_VI: LessonVi = {
         'JWT có ba phần nối bằng dấu chấm: **header.payload.signature**, mỗi phần ở dạng base64url. Payload chứa các claim như `sub` (người dùng) và `exp` (thời điểm hết hạn). Nó **được ký, không được mã hóa**: ai có token cũng đọc được payload, nên đừng bao giờ để bí mật trong đó. Chữ ký chỉ chứng minh không ai sửa nó.',
       ),
     },
-    { type: 'code', caption: 'Một JWT HS256 tạo bằng thư viện chuẩn: chữ ký là một HMAC, như ở Module 2. Đọc payload không cần khóa.' },
     {
       type: 'text',
       md: md(
@@ -493,12 +418,6 @@ export const CYBER_SESSIONS_JWT_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Trong web app, bạn lưu token ở đâu?” Trong cookie `HttpOnly; Secure; SameSite`, không trong `localStorage`, vì bất kỳ script nào chạy trên trang (ví dụ qua XSS) cũng đọc được `localStorage`. Giữ token sống ngắn, cấp session id mới sau khi đăng nhập, và để đăng xuất xóa session trên server.',
-    },
-    {
-      type: 'exercise',
-      title: 'Kiểm tra header Set-Cookie',
-      prompt: '`header` là một giá trị `Set-Cookie` như `"session=abc; HttpOnly; Path=/"`. Trả về danh sách đã sắp xếp các thuộc tính **còn thiếu** trong `["HttpOnly", "SameSite", "Secure"]`. Tên thuộc tính không phân biệt hoa thường, và `SameSite` có giá trị (`SameSite=Lax`).',
-      hint: 'Tách theo `";"`, bỏ phần đầu (`name=value`), và giữ tên viết thường trước dấu `"="` nếu có.',
     },
     {
       type: 'exercise',
@@ -560,7 +479,6 @@ export const CYBER_OAUTH_VI: LessonVi = {
         '[[mfa|MFA]] đòi hai loại bằng chứng khác nhau: thứ bạn **biết** (mật khẩu), thứ bạn **có** (điện thoại, khóa bảo mật), thứ bạn **là** (vân tay). Khi đó chỉ một mật khẩu bị đánh cắp là chưa đủ. App authenticator dùng [[totp|TOTP]]: một mã 6 chữ số tạo từ secret chung và khung 30 giây hiện tại.',
       ),
     },
-    { type: 'code', caption: 'TOTP theo RFC 6238 bằng thư viện chuẩn. Secret và thời điểm là giá trị thử của RFC, nên mã phải khớp với bảng của nó.' },
     {
       type: 'text',
       md: md(
@@ -581,12 +499,6 @@ export const CYBER_OAUTH_VI: LessonVi = {
       title: 'Xử lý lúc redirect quay về',
       prompt: '`params` là phần query của redirect, dạng dict. Trả về `code` khi không có `error`, có `code`, và `state` bằng `saved_state`. Ngược lại trả về `None`.',
       hint: 'Kiểm tra `"error" in params` trước, rồi so `params.get("state")` với `saved_state`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Xếp hạng các yếu tố thứ hai',
-      prompt: 'Trả về các yếu tố của người dùng, sắp từ mạnh nhất tới yếu nhất theo thứ tự: `"passkey"`, `"security key"`, `"totp"`, `"push"`, `"sms"`. Bỏ qua yếu tố không biết.',
-      hint: 'Chỉ giữ yếu tố có trong `RANK`, rồi `sorted(..., key=RANK.index)`.',
     },
     {
       type: 'quiz',
@@ -626,7 +538,6 @@ export const CYBER_INJECTION_VI: LessonVi = {
         'Placeholder dùng cho **giá trị**, không dùng cho tên bảng, tên cột hay từ khóa như `ASC`. Khi người dùng chọn cột để sắp xếp, hãy so nó với một [[allow list]] cố định và từ chối mọi thứ khác. ORM dùng tham số giúp bạn, nhưng các hàm SQL thô bên trong chúng (như `.raw()` hay `text()`) lại quay về kiểu ghép chuỗi.',
       ),
     },
-    { type: 'code', caption: 'Chỉ những tên có trong danh sách mới đi vào được câu SQL.' },
     {
       type: 'text',
       md: md(
@@ -647,12 +558,6 @@ export const CYBER_INJECTION_VI: LessonVi = {
       title: 'Tra cứu an toàn',
       prompt: '`db` là kết nối sqlite3 có bảng `users(name, email)`. Trả về email của người dùng tên `name`, hoặc `None` khi không có người đó. Dùng placeholder `?`.',
       hint: 'Dùng `db.execute("SELECT email FROM users WHERE name = ?", (name,)).fetchone()`; nó trả về một tuple hoặc `None`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Kiểm tra kích thước trang',
-      prompt: 'Query string gửi `size` dạng chữ. Trả về nó dạng `int` khi nó chỉ gồm chữ số và nằm trong khoảng 1 tới 100. Ngược lại trả về giá trị mặc định `20`.',
-      hint: '`size.isdigit()` là false với `""` và `"-5"`; kiểm tra nó trước khi gọi `int`.',
     },
     {
       type: 'quiz',
@@ -698,7 +603,6 @@ export const CYBER_XSS_CSRF_VI: LessonVi = {
         'Cookie `SameSite=Lax` hoặc `Strict` chặn phần lớn việc gửi cookie từ trang khác. **CSRF token**, một giá trị ngẫu nhiên lưu trong session và đặt vào mỗi form, chứng minh form đến từ trang của bạn, vì trang khác không đọc được nó. Không bao giờ đổi dữ liệu bằng `GET`. Nhiều framework (Django, Rails, Spring) có sẵn chống CSRF: hãy để nó bật.',
       ),
     },
-    { type: 'code', caption: 'Mẫu synchronizer token: so token của form với token trong session, theo kiểu thời gian không đổi.' },
     {
       type: 'callout',
       md: '**React / Vue / Angular** mặc định escape chữ; phần rủi ro là `dangerouslySetInnerHTML`, `v-html` và `bypassSecurityTrust…` của Angular. Template **Django** mặc định escape và có `{% csrf_token %}`. **Express** không có sẵn chống CSRF, nên bạn tự thêm. `html/template` của **Go** escape theo ngữ cảnh, còn `text/template` không escape gì cả.',
@@ -712,12 +616,6 @@ export const CYBER_XSS_CSRF_VI: LessonVi = {
       title: 'Hiện bình luận an toàn',
       prompt: 'Trả về HTML `<li><b>NAME</b>: TEXT</li>` cho một bình luận, với cả `name` và `text` được escape bằng `html.escape`.',
       hint: 'Tạo chuỗi bằng f-string và gọi `html.escape(...)` trên từng giá trị.',
-    },
-    {
-      type: 'exercise',
-      title: 'Kiểm tra header Origin',
-      prompt: 'Với request làm thay đổi dữ liệu, trình duyệt gửi header `Origin` như `"https://shop.example"`. Trả về `True` chỉ khi `method` không phải `"GET"` hay `"HEAD"` **và** `origin` nằm trong tập `allowed`. Thiếu origin (`None`) thì không được phép.',
-      hint: 'Hai điều kiện nối bằng `and`: `method not in ("GET", "HEAD")` và `origin in allowed`.',
     },
     {
       type: 'quiz',
@@ -756,7 +654,6 @@ export const CYBER_ACCESS_CONTROL_VI: LessonVi = {
         'Khi tên file đến từ người dùng, `../` leo ra khỏi thư mục: `../../etc/passwd`. Hãy resolve đường dẫn đầy đủ và kiểm tra nó vẫn nằm **bên trong** thư mục cho phép, hoặc tốt hơn, lưu file theo id do bạn chọn và không bao giờ dùng tên của người dùng làm đường dẫn.',
       ),
     },
-    { type: 'code', caption: 'resolve() bỏ các phần ../; is_relative_to() kiểm tra kết quả vẫn nằm dưới thư mục gốc.' },
     {
       type: 'text',
       md: md(
@@ -785,12 +682,6 @@ export const CYBER_ACCESS_CONTROL_VI: LessonVi = {
       title: 'Ai được sửa tài liệu này?',
       prompt: '`doc` là dict có `owner` và `editors` (một list). `user` là dict có `name` và `role`. Trả về `True` khi người dùng là `"admin"`, là chủ, hoặc nằm trong `editors`. Mọi người khác nhận `False`.',
       hint: 'Ba điều kiện nối bằng `or`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Bước kiểm tra SSRF đầu tiên',
-      prompt: '`url` là URL người dùng đưa và `resolved_ip` là IP mà host của nó resolve ra. Trả về `True` chỉ khi URL bắt đầu bằng `"http://"` hoặc `"https://"` và IP là công khai (`ipaddress.ip_address(ip).is_global`).',
-      hint: '`url.startswith(("http://", "https://"))` nhận một tuple.',
     },
     {
       type: 'quiz',
@@ -829,7 +720,6 @@ export const CYBER_TLS_MITM_VI: LessonVi = {
         'Nếu người dùng gõ `shop.example`, request đầu tiên có thể đi qua HTTP thường, và kẻ tấn công có thể giữ người dùng ở HTTP trong khi chính họ nói chuyện HTTPS với shop: đó là SSL stripping. [[hsts|HSTS]] sửa việc này: header `Strict-Transport-Security: max-age=31536000; includeSubDomains` bảo trình duyệt chỉ dùng HTTPS cho trang đó trong một năm. Hãy tăng `max-age` từng bước, vì một subdomain bị hỏng sẽ không vào được trong suốt thời gian đó.',
       ),
     },
-    { type: 'code', caption: 'Header HSTS là một danh sách các chỉ thị ngăn cách bằng dấu chấm phẩy.' },
     {
       type: 'text',
       md: md(
@@ -852,12 +742,6 @@ export const CYBER_TLS_MITM_VI: LessonVi = {
       hint: 'Chuyển cả hai về chữ thường. Với wildcard, tách host ở dấu chấm đầu tiên bằng `host.partition(".")` rồi so phần còn lại với `pattern[2:]`.',
     },
     {
-      type: 'exercise',
-      title: 'HSTS đã đủ mạnh chưa?',
-      prompt: 'Trả về `True` khi `header` HSTS có `max-age` ít nhất `min_age` giây **và** có `includeSubDomains` (không phân biệt hoa thường). Các chỉ thị ngăn cách bằng `;` và có thể có dấu cách.',
-      hint: 'Tách theo `";"`, strip và chuyển chữ thường từng phần, rồi tìm `includesubdomains` và phần bắt đầu bằng `max-age=`.',
-    },
-    {
       type: 'quiz',
       items: [
         { question: 'Một lập trình viên thêm verify=False để sửa lỗi chứng chỉ trên production. Rủi ro là gì?', answer: 'Client giờ chấp nhận mọi chứng chỉ, nên bất kỳ ai đứng giữa cũng đọc và sửa được traffic.' },
@@ -876,10 +760,9 @@ export const CYBER_NETWORK_DEFENSE_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Firewall: mặc định từ chối',
-        '[[firewall|Firewall]] kiểm tra mỗi kết nối theo một danh sách luật và chỉ cho qua những gì được phép. Mặc định an toàn là **từ chối tất cả**, rồi chỉ mở thứ dịch vụ cần: 443 cho website, SSH chỉ từ văn phòng hoặc VPN. “Security group” trên cloud cũng cùng ý tưởng.',
+        '[[firewall|Firewall]] kiểm tra mỗi kết nối theo một danh sách luật và chỉ cho qua những gì được phép. Mặc định an toàn là **từ chối tất cả**, rồi chỉ mở thứ dịch vụ cần: 443 cho website, SSH chỉ từ văn phòng hoặc VPN. “Security group” trên cloud cũng cùng ý tưởng. Các luật được kiểm tra theo thứ tự và luật khớp đầu tiên quyết định; không luật nào khớp thì kết nối bị từ chối.',
       ),
     },
-    { type: 'code', caption: 'Luật được kiểm tra theo thứ tự; luật khớp đầu tiên thắng, không khớp luật nào thì từ chối.' },
     {
       type: 'text',
       md: md(
@@ -901,7 +784,6 @@ export const CYBER_NETWORK_DEFENSE_VI: LessonVi = {
         'Malware thường “gọi về nhà” qua DNS, vì DNS được cho phép gần như ở mọi nơi. Nó giấu dữ liệu trong các subdomain dài, trông ngẫu nhiên như `q8xz3kf0p2v9w7m1t4ry6bn5.evil.example`. Bên phòng thủ ghi log các truy vấn DNS và tìm những tên dài bất thường hoặc ngẫu nhiên. Độ ngẫu nhiên đo được bằng Shannon entropy.',
       ),
     },
-    { type: 'code', caption: 'Nhãn bình thường lặp chữ nên điểm thấp; nhãn ngẫu nhiên điểm cao. Một tín hiệu đơn giản, không phải bằng chứng.' },
     {
       type: 'text',
       md: md(
@@ -916,18 +798,6 @@ export const CYBER_NETWORK_DEFENSE_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Bạn bố trí mạng cho một web app có database thế nào?” Chỉ load balancer là công khai, ở 443 (và 80 để chuyển hướng sang HTTPS). App server nằm trong subnet private và chỉ nhận traffic từ load balancer. Database ở một subnet private khác, chỉ app server vào được qua port của nó. Truy cập quản trị đi qua VPN hoặc bastion, và traffic đi ra cũng bị giới hạn.',
-    },
-    {
-      type: 'exercise',
-      title: 'Tìm luật firewall rủi ro',
-      prompt: 'Mỗi luật là `(port, source)`. Trả về danh sách đã sắp xếp các port đang mở cho toàn bộ internet (`source == "0.0.0.0/0"`) và nằm trong `SENSITIVE`.',
-      hint: 'Dùng set comprehension để bỏ trùng, rồi `sorted(...)`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Firewall khớp luật đầu tiên',
-      prompt: 'Mỗi luật là `(action, port)` trong đó `port` có thể là `"*"` cho mọi port. Trả về action của luật **đầu tiên** khớp với `port`, hoặc `"deny"` khi không có luật nào khớp.',
-      hint: 'Duyệt các luật và trả về ngay khi `rule_port == port or rule_port == "*"`.',
     },
     {
       type: 'quiz',
@@ -958,7 +828,6 @@ export const CYBER_LEAST_PRIVILEGE_VI: LessonVi = {
         '[[iam policy|IAM policy]] là một danh sách câu lệnh. Mỗi câu có **effect** (Allow hoặc Deny), **action** như `s3:GetObject` và **resource** như các file trong `reports/`. AWS theo hai quy tắc: mọi thứ **mặc định bị từ chối** (implicit deny), và **Deny tường minh luôn thắng** mọi Allow. Google Cloud và Azure cũng mặc định từ chối như vậy.',
       ),
     },
-    { type: 'code', caption: 'Một bộ kiểm tra policy tí hon. fnmatch so một cái tên với một mẫu, trong đó * khớp với mọi thứ.' },
     {
       type: 'text',
       md: md(
@@ -973,7 +842,6 @@ export const CYBER_LEAST_PRIVILEGE_VI: LessonVi = {
         'Bắt đầu từ công việc: những action nào, trên resource nào. Tránh `"Action": "*"` và `"Resource": "*"`. Cấp quyền cho role và nhóm, không cho từng người ([[rbac|RBAC]], role-based access control): khi ai đó đổi nhóm, bạn chuyển họ giữa các nhóm thay vì sửa mười policy. Tách production sang tài khoản riêng với development, để một sai sót ở dev không chạm được dữ liệu khách hàng.',
       ),
     },
-    { type: 'code', caption: 'Bước review đầu tiên: liệt kê mọi Allow dùng action wildcard hoặc phủ mọi resource.' },
     {
       type: 'text',
       md: md(
@@ -988,18 +856,6 @@ export const CYBER_LEAST_PRIVILEGE_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Một lập trình viên xin quyền admin trên production để debug một lỗi. Bạn làm gì?” Không cấp admin vĩnh viễn. Tìm xem họ thật sự cần gì, thường là quyền chỉ đọc log và metric. Nếu thật sự cần sửa gì đó, cấp quyền có thời hạn qua một bước duyệt, ghi log mọi thứ họ làm, và tự động gỡ quyền sau đó.',
-    },
-    {
-      type: 'exercise',
-      title: 'Đánh giá một policy',
-      prompt: 'Mỗi câu lệnh là `(effect, action_pattern, resource_pattern)`. Trả về `True` chỉ khi có câu Allow khớp cả `action` lẫn `resource` và **không** có câu Deny nào khớp. Dùng `fnmatch` cho các mẫu.',
-      hint: 'Viết một hàm kiểm tra nhỏ `matches(s)`, rồi trả về `any(Allow khớp) and not any(Deny khớp)`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Tìm key cần gỡ',
-      prompt: 'Mỗi key là một dict có `id` và `last_used_days` (số ngày từ lần dùng cuối, hoặc `None` nếu chưa từng dùng). Trả về các id đã sắp xếp của key chưa từng dùng hoặc không dùng quá `max_days` ngày.',
-      hint: 'Kiểm tra `k["last_used_days"] is None` trước, để không bao giờ so `None` với một số.',
     },
     {
       type: 'quiz',
@@ -1031,7 +887,6 @@ export const CYBER_SECRETS_SUPPLY_CHAIN_VI: LessonVi = {
         'Các công cụ [[secret scanning]] (gitleaks, trufflehog, GitHub secret scanning) tìm các định dạng key đã biết trong code và lịch sử. Ví dụ, một AWS access key id có 20 ký tự và bắt đầu bằng `AKIA`. Khi một secret bị lộ, **thu hồi và thay nó trước**, rồi xem log nó đã được dùng chưa, và chỉ sau đó mới dọn lịch sử. Xóa commit không giúp được gì: key có thể đã bị chép.',
       ),
     },
-    { type: 'code', caption: 'Một bộ quét rất nhỏ. Công cụ thật dùng biểu thức chính quy cho hàng trăm định dạng key; AKIAIOSFODNN7EXAMPLE là key ví dụ trong tài liệu AWS.' },
     {
       type: 'text',
       md: md(
@@ -1039,7 +894,6 @@ export const CYBER_SECRETS_SUPPLY_CHAIN_VI: LessonVi = {
         'Một app bình thường kéo về hàng trăm package, và mỗi cái chạy với quyền của app. [[supply chain attack|Tấn công chuỗi cung ứng]] nhắm vào sự tin tưởng đó: kẻ tấn công chiếm tài khoản maintainer và đăng một phiên bản xấu (package npm event-stream năm 2018), bỏ nhiều năm lấy lòng tin trong một dự án rồi giấu backdoor (xz utils, CVE-2024-3094), hoặc đăng một package có tên lệch một lỗi gõ so với package phổ biến ([[typosquatting]]). OWASP Top 10:2025 xếp mục này là A03, Software Supply Chain Failures.',
       ),
     },
-    { type: 'code', caption: 'difflib.get_close_matches tìm những cái tên gần như giống nhau. Registry và công cụ quét dùng kiểm tra kiểu này để đánh dấu tên giả.' },
     {
       type: 'text',
       md: md(
@@ -1060,12 +914,6 @@ export const CYBER_SECRETS_SUPPLY_CHAIN_VI: LessonVi = {
       title: 'Che secret trước khi ghi log',
       prompt: 'Trả về secret với mọi ký tự trừ 4 ký tự cuối được thay bằng `*`. Nếu secret có từ 4 ký tự trở xuống, trả về `"****"` để secret ngắn được che hoàn toàn.',
       hint: '`"*" * (len(secret) - 4) + secret[-4:]`, sau bước kiểm tra secret ngắn.',
-    },
-    {
-      type: 'exercise',
-      title: 'Tìm requirement chưa ghim',
-      prompt: 'Cho các dòng của một file `requirements.txt`, trả về các dòng (đã strip) **không** ghim đúng phiên bản bằng `==`. Bỏ qua dòng trống và dòng comment bắt đầu bằng `#`.',
-      hint: 'Strip từng dòng trước, rồi bỏ qua nó nếu trống hoặc bắt đầu bằng `#`.',
     },
     {
       type: 'quiz',
@@ -1104,7 +952,6 @@ export const CYBER_LOGGING_DETECTION_VI: LessonVi = {
         '[[siem|SIEM]] (Splunk, Elastic Security, Microsoft Sentinel, Google Security Operations) gom log từ server, tài khoản cloud, app và laptop về một chỗ và chạy **luật phát hiện** trên đó: năm lần đăng nhập sai của một người dùng trong năm phút, đăng nhập từ một quốc gia mới, tài khoản root của cloud được dùng, một người tải nhiều file gấp trăm lần bình thường. Mỗi lần khớp trở thành một cảnh báo để một người xem.',
       ),
     },
-    { type: 'code', caption: 'Một luật phát hiện trong vài dòng: báo động khi một người dùng sai năm lần trong vòng năm phút.' },
     {
       type: 'text',
       md: md(
@@ -1132,12 +979,6 @@ export const CYBER_LOGGING_DETECTION_VI: LessonVi = {
       title: 'Che dữ liệu trong một dòng log',
       prompt: 'Trả về một dict **mới** có cùng các key với `entry`, trong đó giá trị của mọi key thuộc `SENSITIVE` được thay bằng `"[REDACTED]"`. Không được sửa chính `entry`.',
       hint: 'Một dict comprehension: `{k: ("[REDACTED]" if k in SENSITIVE else v) for k, v in entry.items()}`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Người dùng đăng nhập sai nhiều lần',
-      prompt: 'Mỗi sự kiện là `(user, success)`. Trả về danh sách đã sắp xếp những người dùng có tổng cộng ít nhất `limit` lần đăng nhập thất bại.',
-      hint: 'Đếm số lần sai theo người dùng bằng `collections.Counter`, rồi giữ những người có số đếm `>= limit`.',
     },
     {
       type: 'quiz',
@@ -1186,7 +1027,6 @@ export const CYBER_INCIDENT_RESPONSE_VI: LessonVi = {
         'Trước tiên xác nhận cảnh báo là thật và gán mức nghiêm trọng. Rồi tìm **phạm vi**: những hệ thống nào, tài khoản nào, dữ liệu nào, và từ khi nào. Ghi mọi thứ vào timeline trong lúc làm. Giữ bằng chứng: chụp snapshot đĩa và bộ nhớ, sao log trước khi thay đổi bất cứ gì, vì xóa sạch một máy cũng xóa luôn dấu vết cho thấy kẻ tấn công vào bằng cách nào.',
       ),
     },
-    { type: 'code', caption: 'Sự kiện từ nhiều nguồn log, được sắp thành một timeline. Thời gian ISO 8601 theo UTC sắp xếp đúng khi so như chuỗi bình thường.' },
     {
       type: 'text',
       md: md(
@@ -1208,18 +1048,6 @@ export const CYBER_INCIDENT_RESPONSE_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Lúc 2 giờ sáng một cảnh báo nói một server production đang gửi rất nhiều traffic tới một IP lạ. Hãy trình bày cách bạn xử lý.” Xác nhận trong flow log, tuyên bố sự cố và bắt đầu timeline. Ngăn chặn: cô lập server (một security group chặn mọi thứ trừ quyền truy cập của bạn), nhưng để nó chạy và chụp snapshot đĩa và bộ nhớ làm bằng chứng. Thu hồi mọi credential server đó có. Tìm xem họ vào bằng cách nào và đã chạm vào những gì khác, rồi dựng lại từ image sạch, vá lỗi và viết postmortem.',
-    },
-    {
-      type: 'exercise',
-      title: 'Xếp hạng một sự cố',
-      prompt: 'Một sự cố là dict có `data_exposed` (bool), `systems` (int) và `customer_facing` (bool). Trả về `"SEV1"` nếu dữ liệu bị lộ hoặc có từ 10 hệ thống bị ảnh hưởng trở lên, nếu không thì `"SEV2"` khi nó ảnh hưởng trực tiếp tới khách hàng, còn lại là `"SEV3"`.',
-      hint: 'Kiểm tra các luật từ nghiêm trọng nhất tới nhẹ nhất, và trả về ngay khi một luật khớp.',
-    },
-    {
-      type: 'exercise',
-      title: 'Tìm các host bị ảnh hưởng',
-      prompt: 'Mỗi sự kiện là `(host, destination)`. Trả về danh sách đã sắp xếp các host (không trùng) đã liên lạc với bất kỳ đích nào trong `bad`, tức các indicator of compromise từ cuộc điều tra.',
-      hint: 'Một set comprehension bỏ trùng; `sorted` biến nó thành list.',
     },
     {
       type: 'quiz',
@@ -1247,10 +1075,9 @@ export const CYBER_SOCIAL_ENGINEERING_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Phishing và họ hàng của nó',
-        '[[phishing|Phishing]] là tin nhắn giả khiến bạn bấm, đăng nhập hay mở một file. Nó đến qua email, qua SMS (smishing) và qua điện thoại (vishing). [[spear phishing|Spear phishing]] nhắm vào một người với chi tiết đã tìm hiểu, như tên dự án thật và một đồng nghiệp thật. Dấu hiệu cảnh báo: thúc ép làm ngay, yêu cầu bỏ qua quy trình bình thường, file đính kèm bất ngờ, và một link có tên miền thật không phải tên bạn mong đợi.',
+        '[[phishing|Phishing]] là tin nhắn giả khiến bạn bấm, đăng nhập hay mở một file. Nó đến qua email, qua SMS (smishing) và qua điện thoại (vishing). [[spear phishing|Spear phishing]] nhắm vào một người với chi tiết đã tìm hiểu, như tên dự án thật và một đồng nghiệp thật. Dấu hiệu cảnh báo: thúc ép làm ngay, yêu cầu bỏ qua quy trình bình thường, file đính kèm bất ngờ, và một link có tên miền thật không phải tên bạn mong đợi. Đọc tên miền từ bên phải: `bank.example.evil.example` thuộc về evil.example, phần đầu viết gì cũng vậy.',
       ),
     },
-    { type: 'code', caption: 'Đọc tên miền từ bên phải. bank.example.evil.example thuộc về evil.example, phần đầu viết gì cũng vậy.' },
     {
       type: 'text',
       md: md(
@@ -1258,7 +1085,6 @@ export const CYBER_SOCIAL_ENGINEERING_VI: LessonVi = {
         'Kẻ tấn công đăng ký [[lookalike domain|tên miền giả]]: `bank-example.com`, `rn` thay cho `m`, hoặc chữ từ bảng chữ cái khác trông y hệt. Chữ `а` Cyrillic trông giống hệt chữ `a` Latin, nhưng là một ký tự khác, nên tên miền cũng khác. Ở bên dưới, những tên như vậy được lưu dưới dạng punycode, bắt đầu bằng `xn--`, và trình duyệt hiện dạng đó khi một tên trộn nhiều bảng chữ cái. Một mánh khác: trong `https://bank.example@evil.example/`, mọi thứ trước `@` chỉ là tên người dùng, còn host thật là evil.example.',
       ),
     },
-    { type: 'code', caption: 'chr(0x430) là chữ а Cyrillic. Nó trông giống chữ a Latin, nhưng tên miền không giống nhau.' },
     {
       type: 'text',
       md: md(
@@ -1270,10 +1096,9 @@ export const CYBER_SOCIAL_ENGINEERING_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Những lớp phòng thủ hiệu quả',
-        'Kỹ thuật: công bố **SPF**, **DKIM** và **DMARC** cho tên miền của bạn để server khác từ chối được thư giả danh bạn, đánh dấu thư từ bên ngoài công ty, và quét link và file đính kèm. Mạnh nhất là **MFA chống phishing** ([[passkey|passkey]] hoặc khóa bảo mật): key gắn với tên miền thật, nên trang giả không lấy được gì để dùng lại. Con người: đào tạo ngắn, đều đặn với ví dụ thật và một nút “Báo phishing” chỉ một cú bấm. Không bao giờ phạt người báo, kể cả khi họ đã lỡ bấm.',
+        'Kỹ thuật: công bố **SPF**, **DKIM** và **DMARC** cho tên miền của bạn để server khác từ chối được thư giả danh bạn, đánh dấu thư từ bên ngoài công ty, và quét link và file đính kèm. Mạnh nhất là **MFA chống phishing** ([[passkey|passkey]] hoặc khóa bảo mật): key gắn với tên miền thật, nên trang giả không lấy được gì để dùng lại. Con người: đào tạo ngắn, đều đặn với ví dụ thật và một nút “Báo phishing” chỉ một cú bấm. Không bao giờ phạt người báo, kể cả khi họ đã lỡ bấm. DMARC là một bản ghi DNS TXT như `v=DMARC1; p=reject`; tag `p` cho biết làm gì với thư không đạt: none (chỉ báo cáo), quarantine hoặc reject.',
       ),
     },
-    { type: 'code', caption: 'Bản ghi DMARC là một bản ghi DNS TXT gồm các cặp tag=value. p là chính sách: none (chỉ báo cáo), quarantine hoặc reject.' },
     {
       type: 'callout',
       md: 'Không phải MFA nào cũng chặn được phishing. **Mã SMS** có thể bị gõ vào trang giả hoặc bị đánh cắp bằng cách đổi SIM. **Ứng dụng TOTP** tốt hơn, nhưng trang giả vẫn có thể xin mã và dùng ngay. **Duyệt qua thông báo đẩy** có thể bị đánh bại bằng cách gửi thật nhiều yêu cầu tới khi người dùng mệt mỏi bấm “Approve” (MFA fatigue); so khớp số giúp ích. **Passkey và khóa bảo mật** (FIDO2/WebAuthn) tự kiểm tra tên miền, nên hoàn toàn không dùng được trên trang giả.',
@@ -1281,18 +1106,6 @@ export const CYBER_SOCIAL_ENGINEERING_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Bạn bảo vệ nhóm tài chính khỏi email giả ‘chúng tôi đã đổi tài khoản ngân hàng’ thế nào?” Một luật quy trình: chỉ đổi thông tin ngân hàng sau khi gọi lại số đã có trong hồ sơ, và khoản thanh toán lớn cần người duyệt thứ hai. Hỗ trợ kỹ thuật: DMARC cho tên miền của mình, dải “External” trên thư từ bên ngoài, và cảnh báo về tên miền giả. Và đào tạo cho thấy đúng kiểu lừa này.',
-    },
-    {
-      type: 'exercise',
-      title: 'Link này có phải của mình không?',
-      prompt: 'Trả về `True` nếu host của `url` đúng bằng `domain` hoặc là subdomain của nó (kết thúc bằng `"." + domain`). Dùng `urlparse(url).hostname`.',
-      hint: 'Chỉ kiểm tra `host.endswith(domain)` là chưa đủ: `evilshop.example` cũng kết thúc bằng `shop.example`. Hãy kiểm tra cả dấu chấm.',
-    },
-    {
-      type: 'exercise',
-      title: 'Chấm điểm một email đáng ngờ',
-      prompt: 'Một email là dict có `sender_domain`, `reply_to_domain` và `subject`. Cộng 2 điểm nếu tên miền người gửi không thuộc `TRUSTED`, 2 điểm nếu tên miền reply-to khác tên miền người gửi, và 1 điểm cho mỗi từ trong `URGENT` xuất hiện trong tiêu đề (không phân biệt hoa thường). Trả về số điểm.',
-      hint: 'Chuyển tiêu đề sang chữ thường một lần, rồi `sum(1 for word in URGENT if word in subject)`.',
     },
     {
       type: 'quiz',
@@ -1347,7 +1160,6 @@ export const CYBER_MALWARE_VI: LessonVi = {
         'Máy bị nhiễm liên lạc với một server [[command and control]] (C2) để nhận lệnh, thường qua HTTPS hoặc DNS để lẫn vào traffic bình thường. Nhiều loại làm việc này theo bộ hẹn giờ, ví dụ mỗi 60 giây, gọi là **beaconing**. Con người duyệt web không đều đặn; một kết nối tới cùng một địa chỉ lạ mỗi phút, cả ngày lẫn đêm, là tín hiệu mạnh ngay cả khi nội dung đã được mã hóa.',
       ),
     },
-    { type: 'code', caption: 'Khoảng cách giữa các kết nối từ một host tới một địa chỉ. Khoảng cách gần như bằng nhau trông giống bộ hẹn giờ, không giống con người.' },
     {
       type: 'text',
       md: md(
@@ -1355,7 +1167,6 @@ export const CYBER_MALWARE_VI: LessonVi = {
         'Antivirus cổ điển dùng **signature**: hash hoặc mẫu byte của malware đã biết. Nó nhanh và chính xác, nhưng chỉ đổi một byte là ra hash mới, nên biến thể mới lọt qua. [[edr|EDR]] (endpoint detection and response) theo dõi **hành vi** thay vào đó: Word khởi động PowerShell, một tiến trình đổi tên hàng nghìn file trong một phút, một chương trình mới được đặt chạy lúc khởi động. Nó còn ngắt được một máy khỏi mạng chỉ bằng một cú bấm. Phần lớn các nhóm dùng cả hai, cộng với tra hash trong các dịch vụ threat intelligence.',
       ),
     },
-    { type: 'code', caption: 'Một bước kiểm tra signature bằng SHA-256 từ bài hashing. invoice2.exe là cùng malware đó với một byte bị đổi, và bước kiểm tra bỏ sót nó.' },
     {
       type: 'callout',
       md: '**Windows** là mục tiêu chính trên máy tính để bàn; nó có sẵn Microsoft Defender, và các công ty thêm EDR và Sysmon để có log chi tiết. **macOS** kiểm tra app bằng Gatekeeper và notarization và có signature XProtect. Server **Linux** ít bị malware qua email hơn nhưng bị tấn công nhiều hơn qua dịch vụ mở ra ngoài, thường để cài cryptominer; auditd và agent EDR theo dõi chúng. **Điện thoại** hạn chế thiệt hại bằng kho ứng dụng và sandbox, nên tấn công ở đó dựa vào app giả và phishing.',
@@ -1363,18 +1174,6 @@ export const CYBER_MALWARE_VI: LessonVi = {
     {
       type: 'callout',
       md: '“EDR báo một laptop đang đổi tên hàng nghìn file thành .locked. Bạn làm gì trước tiên?” Cô lập nó khỏi mạng ngay (EDR isolation, hoặc rút dây mạng), nhưng đừng tắt máy nếu tránh được, vì bộ nhớ chứa bằng chứng và đôi khi cả key. Khóa tài khoản và session của người dùng, xem nó ghi được vào những thư mục chia sẻ nào, tìm cùng hành vi trên các máy khác, rồi làm theo kế hoạch ứng phó sự cố.',
-    },
-    {
-      type: 'exercise',
-      title: 'Phát hiện một beacon',
-      prompt: 'Trả về `True` nếu `times` (số giây đã sắp xếp) có ít nhất 4 kết nối và khoảng cách lớn nhất trừ khoảng cách nhỏ nhất không quá `tolerance`. Nếu không thì trả về `False`.',
-      hint: 'Kiểm tra độ dài trước, rồi tạo các khoảng cách bằng `zip(times, times[1:])`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Đối chiếu file với hash đã biết',
-      prompt: '`files` ánh xạ tên file sang bytes của nó. Trả về tên đã sắp xếp của các file có SHA-256 hex digest nằm trong `bad_hashes`.',
-      hint: '`hashlib.sha256(data).hexdigest()` cho chuỗi hex để tra.',
     },
     {
       type: 'quiz',
@@ -1395,10 +1194,9 @@ export const CYBER_PASSWORD_ATTACKS_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Ba cách đoán',
-        '[[brute-force attack|Tấn công brute force]] thử nhiều mật khẩu trên **một** tài khoản. [[password spraying|Password spraying]] làm ngược lại: thử một hai mật khẩu phổ biến, như `Winter2026!`, trên **nhiều** tài khoản, để không tài khoản nào bị sai đủ nhiều mà bị khóa. [[credential stuffing|Credential stuffing]] thử các cặp tên đăng nhập và mật khẩu bị lộ từ **trang khác**, vì nhiều người dùng lại mật khẩu. (Bẻ hash bị đánh cắp offline là bài mật khẩu; ở đây kẻ tấn công đoán qua trang đăng nhập của bạn.)',
+        '[[brute-force attack|Tấn công brute force]] thử nhiều mật khẩu trên **một** tài khoản. [[password spraying|Password spraying]] làm ngược lại: thử một hai mật khẩu phổ biến, như `Winter2026!`, trên **nhiều** tài khoản, để không tài khoản nào bị sai đủ nhiều mà bị khóa. [[credential stuffing|Credential stuffing]] thử các cặp tên đăng nhập và mật khẩu bị lộ từ **trang khác**, vì nhiều người dùng lại mật khẩu. (Bẻ hash bị đánh cắp offline là bài mật khẩu; ở đây kẻ tấn công đoán qua trang đăng nhập của bạn.) Khi online, server của bạn quyết định tốc độ, nên brute force thuần chỉ thắng được mật khẩu ngắn hoặc phổ biến: 4 chữ số là 10.000 khả năng, 12 ký tự ngẫu nhiên từ 94 ký tự là khoảng 4,8 × 10^23.',
       ),
     },
-    { type: 'code', caption: 'Có bao nhiêu mật khẩu với một bảng ký tự và độ dài cho trước. Khi online, server quyết định tốc độ, nên chỉ mật khẩu ngắn hoặc phổ biến mới thua brute force thuần.' },
     {
       type: 'text',
       md: md(
@@ -1413,7 +1211,6 @@ export const CYBER_PASSWORD_ATTACKS_VI: LessonVi = {
         'Trong log đăng nhập: **brute force** là nhiều lần sai cho một người dùng. **Spraying** là các lần sai rải trên nhiều người dùng, thường từ một hay vài IP, với cùng vài mật khẩu. **Stuffing** là traffic đăng nhập tăng vọt từ nhiều IP trên nhiều username, tỷ lệ thất bại rất cao, và nhiều username không tồn tại. Biết hình dạng giúp bạn biết nên viết luật nào.',
       ),
     },
-    { type: 'code', caption: 'Đếm mỗi IP đã sai với bao nhiêu người dùng khác nhau. Một IP sai với nhiều người dùng trông giống spraying.' },
     {
       type: 'text',
       md: md(
@@ -1429,12 +1226,6 @@ export const CYBER_PASSWORD_ATTACKS_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Số lần đăng nhập sai tăng từ 200 lên 200.000 mỗi giờ, từ 50.000 IP và 30.000 username. Chuyện gì đang xảy ra?” Credential stuffing: nhiều IP, nhiều người dùng và tỷ lệ thất bại cao. Bật bảo vệ chống bot hoặc CAPTCHA cho trang đăng nhập, rate limit theo IP và theo tài khoản, yêu cầu MFA hoặc đặt lại mật khẩu cho những tài khoản đã đăng nhập thành công trong lúc bị tấn công, và kiểm tra các lần đăng nhập thành công đó có bị lạm dụng không.',
-    },
-    {
-      type: 'exercise',
-      title: 'Độ trễ tăng dần',
-      prompt: 'Trả về số giây người dùng phải chờ sau `failures` lần đăng nhập sai: `0` nếu ít hơn 3 lần, ngược lại là `2 ** (failures - 3)`, nhưng không bao giờ quá `300`.',
-      hint: '`min(2 ** (failures - 3), 300)` sau bước kiểm tra đầu tiên.',
     },
     {
       type: 'exercise',
@@ -1464,7 +1255,6 @@ export const CYBER_HARDENING_VI: LessonVi = {
         '[[hardening|Hardening]] là làm cho hệ thống nhỏ gọn và chặt chẽ hơn để nó có ít [[attack surface|bề mặt tấn công]] hơn: gỡ phần mềm và dịch vụ bạn không dùng, đổi mật khẩu và thiết lập mặc định, và chỉ bật những gì hệ thống cần. Security Misconfiguration đứng thứ 2 trong OWASP Top 10:2025, với các ví dụ như tài khoản mặc định, tính năng bị để bật và trang lỗi hiện quá nhiều thông tin. Bạn không phải tự nghĩ ra các thiết lập: một [[cis benchmark|CIS Benchmark]] là checklist miễn phí, chi tiết cho một hệ điều hành hay sản phẩm.',
       ),
     },
-    { type: 'code', caption: 'So thiết lập SSH của một server với baseline và in ra mọi thiết lập không khớp.' },
     {
       type: 'text',
       md: md(
@@ -1479,7 +1269,6 @@ export const CYBER_HARDENING_VI: LessonVi = {
         'Một mã [[cve|CVE]] như CVE-2021-44228 (Log4Shell, trong thư viện Java Log4j) đặt tên cho một [[vulnerability|lỗ hổng]] đã công khai, để mọi người cùng nói về đúng một lỗi. Điểm [[cvss|CVSS]] từ 0 đến 10 cho biết nó nghiêm trọng thế nào: 0.1–3.9 Low, 4.0–6.9 Medium, 7.0–8.9 High, 9.0–10.0 Critical. Log4Shell được 10 điểm. CVSS đo một lỗi tệ đến đâu, không đo khả năng nó bị dùng để tấn công bạn, nên hãy kiểm tra thêm kẻ tấn công đã khai thác nó chưa, ví dụ trong danh sách Known Exploited Vulnerabilities (KEV) của CISA hoặc bằng xác suất EPSS.',
       ),
     },
-    { type: 'code', caption: 'Đổi điểm CVSS thành mức xếp hạng, theo thang trong đặc tả CVSS.' },
     {
       type: 'text',
       md: md(
@@ -1487,7 +1276,6 @@ export const CYBER_HARDENING_VI: LessonVi = {
         'Một [[patch|bản vá]] sửa một lỗi, nhưng bạn không bao giờ vá được mọi thứ trong cùng một ngày. Vá trước những gì **đang bị khai thác ngoài thực tế** và **truy cập được từ internet**, rồi tới các lỗi critical và high khác, rồi phần còn lại, mỗi loại trong một thời hạn (ví dụ, lỗi critical hướng ra internet trong vài ngày). Bạn chỉ vá được thứ bạn biết mình đang chạy, nên hãy giữ danh sách server và một [[sbom|SBOM]] cho phần mềm. Thử ở staging, triển khai theo từng đợt và giữ đường lui. Nếu chưa có bản vá, hãy giảm rủi ro bằng cách khác: tắt tính năng đó hoặc chặn bằng luật firewall hay WAF. Năm 2017, Equifax bị xâm nhập qua Apache Struts hai tháng sau khi bản sửa đã ra.',
       ),
     },
-    { type: 'code', caption: 'Xếp các lỗ hổng theo thứ tự vá: đang bị khai thác trước, rồi hướng ra internet, rồi theo điểm CVSS. False đứng trước True khi sắp xếp, nên key dùng not.' },
     {
       type: 'callout',
       md: 'Server **Windows** được hardening bằng Group Policy và security baseline của Microsoft; server **Linux** thường bằng Ansible, Chef hoặc Puppet theo một CIS Benchmark. **Container** bắt đầu từ image nhỏ (distroless, Alpine), chạy bằng user không phải root với file system chỉ đọc, và được build lại thay vì vá tại chỗ. Với **dịch vụ managed** như AWS Lambda hay RDS, nhà cung cấp vá hệ điều hành cho bạn, nhưng code và các thư viện của bạn vẫn là việc của bạn: `pip-audit`, `npm audit` và Dependabot tìm các CVE đã biết trong đó.',
@@ -1495,18 +1283,6 @@ export const CYBER_HARDENING_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Một CVE critical trong thư viện bạn dùng được công bố vào tối thứ Sáu. Bạn làm gì?” Tìm xem bạn chạy nó ở đâu (danh sách tài sản, SBOM). Kiểm tra các hệ thống đó có hướng ra internet không và lỗi đã bị khai thác chưa. Nếu có bản vá, thử rồi triển khai cho các hệ thống hướng ra internet trước; nếu chưa có, áp dụng biện pháp giảm thiểu ngay (tắt tính năng, thêm luật WAF). Sau đó xác nhận bằng một lần quét rằng không còn gì bị lỗi, và tìm trong log các lần thử khai thác kể từ khi lỗi được công bố.',
-    },
-    {
-      type: 'exercise',
-      title: 'Các thiết lập không đạt',
-      prompt: 'Trả về danh sách đã sắp xếp các key trong `baseline` có giá trị trong `config` khác đi. Key không có trong `config` cũng tính là không đạt.',
-      hint: '`config.get(key)` trả về `None` cho key không có, và `None` không bao giờ bằng một chuỗi.',
-    },
-    {
-      type: 'exercise',
-      title: 'Bản vá quá hạn',
-      prompt: 'Mỗi phần tử là `(cve, rating, days_open)`. Một bản vá bị quá hạn khi `days_open` lớn hơn số ngày mục tiêu của mức đó trong `sla`. Trả về các mã CVE quá hạn theo thứ tự ban đầu.',
-      hint: 'Lặp với `for cve, rating, days in items` và so `days > sla[rating]`.',
     },
     {
       type: 'quiz',
@@ -1547,7 +1323,6 @@ export const CYBER_ZERO_TRUST_VI: LessonVi = {
   D -->|đạt hết| E["Chỉ được vào đúng app này"]
   D -->|có cái không đạt| F["Từ chối và ghi log"]`,
     },
-    { type: 'code', caption: 'Một policy decision point nhỏ. Địa chỉ IP hay mạng không bao giờ được kiểm tra; danh tính, thiết bị và app thì có.' },
     {
       type: 'text',
       md: md(
@@ -1555,7 +1330,6 @@ export const CYBER_ZERO_TRUST_VI: LessonVi = {
         '[[network segmentation|Phân vùng mạng]] chia một mạng thành các vùng, và traffic giữa các vùng chỉ được phép ở những port cần thiết, mặc định là từ chối. [[microsegmentation|Microsegmentation]] đi xuống tới từng workload: web server được gọi app server ở port 8443, chỉ app server được tới database ở 5432, và không gì khác lọt qua. Trên cloud, việc này làm bằng security group; trong Kubernetes bằng NetworkPolicy. Nếu một web server bị chiếm, kẻ tấn công vẫn không nói chuyện trực tiếp được với database.',
       ),
     },
-    { type: 'code', caption: 'Các luật liệt kê mọi bộ (vùng nguồn, vùng đích, port) được phép. Bất cứ thứ gì không có trong danh sách đều bị từ chối.' },
     {
       type: 'text',
       md: md(
@@ -1570,18 +1344,6 @@ export const CYBER_ZERO_TRUST_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Thiết kế cách truy cập app nội bộ cho 500 nhân viên làm từ xa mà không dùng VPN cổ điển.” Single sign-on với MFA chống phishing cho mọi người. Thiết bị công ty được quản lý, và tình trạng thiết bị là một phần của mọi quyết định. Mỗi app nội bộ đứng sau một identity-aware proxy kiểm tra người dùng, thiết bị và vai trò ở mọi request và chỉ cho vào đúng app đó. Các server được phân vùng để app không tự do gọi nhau, mọi quyết định được ghi vào SIEM, và quyền admin là ngắn hạn, đi qua một điểm vào duy nhất có audit.',
-    },
-    {
-      type: 'exercise',
-      title: 'Kiểm tra một request',
-      prompt: 'Chỉ trả về `"allow"` khi người dùng có MFA, thiết bị đã được vá, và vai trò của người dùng nằm trong các vai trò được phép của app. Ngược lại trả về `"deny"`. `roles` ánh xạ tên app sang một set các vai trò; app không có trong đó luôn bị từ chối.',
-      hint: '`roles.get(app, set())` cho một set rỗng với app không có.',
-    },
-    {
-      type: 'exercise',
-      title: 'Kẻ tấn công đi được bao xa?',
-      prompt: '`links` là danh sách các cặp `(src, dst)`: vùng `src` mở được kết nối tới vùng `dst`. Trả về danh sách đã sắp xếp mọi vùng mà kẻ tấn công tới được từ `start`, kể cả chính `start`.',
-      hint: 'Giữ một set `seen` và một list `todo` bắt đầu bằng `[start]`. Lấy ra một vùng, và thêm mọi `dst` trong các link của nó chưa có trong `seen`.',
     },
     {
       type: 'quiz',
@@ -1612,7 +1374,6 @@ export const CYBER_BACKUPS_VI: LessonVi = {
         '[[3-2-1 rule|Quy tắc 3-2-1]]: giữ **3** bản sao dữ liệu, trên **2** loại lưu trữ khác nhau, với **1** bản ở nơi khác. Ổ đĩa server, một NAS và một bucket cloud đáp ứng quy tắc này; ba thư mục trên cùng một ổ đĩa thì không. Vì ransomware săn lùng backup, nhiều nhóm giờ thêm một số **1** nữa: một bản offline hoặc immutable, và một số **0**: không lỗi nào khi khôi phục thử (3-2-1-1-0).',
       ),
     },
-    { type: 'code', caption: 'Kiểm tra ba phần của quy tắc 3-2-1 cho một danh sách bản sao.' },
     {
       type: 'text',
       md: md(
@@ -1620,7 +1381,6 @@ export const CYBER_BACKUPS_VI: LessonVi = {
         '[[rpo|RPO]] (recovery point objective) là lượng dữ liệu bạn chấp nhận mất, đo bằng thời gian: backup mỗi 6 giờ thì bạn có thể mất tới 6 giờ công việc. [[rto|RTO]] (recovery time objective) là bạn được phép ngừng bao lâu trước khi chạy lại. Bên kinh doanh quyết định cả hai cho từng hệ thống, và con số càng nhỏ càng tốn kém: database thanh toán có thể cần RPO vài phút và RTO một giờ, wiki nội bộ thì 24 giờ và 3 ngày. [[replication|Replication]] không phải backup: một lệnh xóa hay một lần mã hóa được chép sang bản replica trong vài giây.',
       ),
     },
-    { type: 'code', caption: 'Tìm bản backup cuối cùng trước vụ tấn công và lượng công việc bị mất. Khoảng đó không bao giờ được dài hơn RPO, nếu không thì các bản backup cách nhau quá xa.' },
     {
       type: 'text',
       md: md(
@@ -1635,7 +1395,6 @@ export const CYBER_BACKUPS_VI: LessonVi = {
         'Sau một vụ tấn công: ngăn chặn nó, tìm xem kẻ tấn công vào lần đầu khi nào, và chọn một điểm khôi phục từ **trước** lúc đó, nếu không bạn khôi phục luôn cả backdoor của họ. Khôi phục vào một môi trường sạch, cô lập, bịt lỗ hổng và đổi mật khẩu và khóa, rồi đưa các hệ thống trở lại theo thứ tự ưu tiên, danh tính (như Active Directory) trước tiên. Không cách nào trong số này chạy được nếu bạn chưa từng thử: hãy diễn tập khôi phục, đo thời gian thật so với RTO, và kiểm tra dữ liệu khôi phục có đúng không.',
       ),
     },
-    { type: 'code', caption: 'Một buổi diễn tập khôi phục: so SHA-256 của từng file khôi phục với bản gốc. Một file chỉ khác một chút vẫn là sai.' },
     {
       type: 'callout',
       md: '**AWS Backup** có Vault Lock và **S3** có Object Lock; **Azure Backup** có soft delete và immutable vault; **Google Cloud Storage** có bucket lock. Database cần cách riêng: **PostgreSQL** khôi phục tới một thời điểm từ WAL archive (ví dụ bằng pgBackRest), **MySQL** dùng binary log. Với file, các công cụ như **restic** và **BorgBackup** mã hóa và khử trùng lặp backup. Một lệnh `rsync` đơn thuần hay một thư mục đồng bộ không phải backup: nó chép luôn cả thiệt hại.',
@@ -1643,18 +1402,6 @@ export const CYBER_BACKUPS_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Ransomware mã hóa các file server, và server backup bị xóa bằng một tài khoản domain admin. Bạn sẽ thiết kế lại backup thế nào?” Theo 3-2-1-1-0: một bản immutable (Object Lock) hoặc offline. Đặt backup trong một tài khoản riêng với admin riêng, MFA và không liên kết với domain. Giữ các điểm khôi phục đủ lâu để quay về trước khi kẻ tấn công ẩn nấp xuất hiện. Đặt RPO và RTO cho từng hệ thống cùng bên kinh doanh, và diễn tập khôi phục để đo chúng.',
-    },
-    {
-      type: 'exercise',
-      title: 'Có đạt 3-2-1 không?',
-      prompt: 'Mỗi bản sao là một dict có `"media"` và `"offsite"`. Trả về `True` nếu có ít nhất 3 bản sao, ít nhất 2 loại lưu trữ khác nhau, và ít nhất 1 bản ở nơi khác.',
-      hint: 'Kết hợp ba điều kiện bằng `and`: một độ dài, kích thước của một set các loại lưu trữ, và `any(...)`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Chọn điểm khôi phục',
-      prompt: 'Cho các thời điểm backup và thời điểm kẻ tấn công vào lần đầu, tất cả dạng chuỗi `"YYYY-MM-DD HH:MM"`, trả về bản backup muộn nhất mà nằm hẳn **trước** thời điểm bị xâm nhập, dạng chuỗi. Trả về `None` nếu không có.',
-      hint: 'Chuỗi đúng định dạng này sắp xếp theo thứ tự thời gian, nên bạn có thể so chúng bằng `<` và dùng `max`.',
     },
     {
       type: 'quiz',
@@ -1681,12 +1428,11 @@ export const CYBER_PORT_SCANNING_VI: LessonVi = {
         'Số [[port]] cho biết chương trình nào trên máy nhận traffic: 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS, 3389 remote desktop của Windows, 5432 PostgreSQL, 6379 Redis. Nmap hiện mỗi port ở một trạng thái. **open**: có chương trình nhận kết nối. **closed**: máy có trả lời, nhưng không có gì lắng nghe ở đó. **filtered**: không có câu trả lời nào quay về, thường vì [[firewall]] bỏ các gói tin đi. (Nmap có tổng cộng sáu trạng thái; ba trạng thái này là hay gặp nhất.)',
       ),
     },
-    { type: 'code', caption: 'Connect scan trên máy của chính bạn: mở một socket lắng nghe, rồi thử kết nối tới nó trước và sau khi nó đóng. connect_ex trả về 0 khi kết nối thành công.' },
     {
       type: 'text',
       md: md(
         '## SYN scan làm gì',
-        'Nhớ lại [[handshake]] TCP: SYN, SYN-ACK, ACK. Connect scan (`nmap -sT`) hoàn tất cả handshake, như đoạn code trên. [[syn scan|SYN scan]] (`nmap -sS`, mặc định khi bạn chạy nmap bằng root hoặc Administrator) chỉ gửi SYN. Nhận lại SYN-ACK nghĩa là **open**, và nmap gửi reset thay vì ACK cuối. Nhận lại RST nghĩa là **closed**. Không có trả lời, kể cả sau khi thử lại, hoặc nhận lỗi ICMP unreachable nghĩa là **filtered**. Cách này nhanh và không bao giờ mở một kết nối đầy đủ, nhưng firewall và hệ thống phát hiện xâm nhập vẫn thấy nó.',
+        'Nhớ lại [[handshake]] TCP: SYN, SYN-ACK, ACK. Connect scan (`nmap -sT`) hoàn tất cả handshake, như một client bình thường. [[syn scan|SYN scan]] (`nmap -sS`, mặc định khi bạn chạy nmap bằng root hoặc Administrator) chỉ gửi SYN. Nhận lại SYN-ACK nghĩa là **open**, và nmap gửi reset thay vì ACK cuối. Nhận lại RST nghĩa là **closed**. Không có trả lời, kể cả sau khi thử lại, hoặc nhận lỗi ICMP unreachable nghĩa là **filtered**. Cách này nhanh và không bao giờ mở một kết nối đầy đủ, nhưng firewall và hệ thống phát hiện xâm nhập vẫn thấy nó.',
       ),
     },
     {
@@ -1699,7 +1445,6 @@ export const CYBER_PORT_SCANNING_VI: LessonVi = {
   B -->|không có gì, kể cả sau khi thử lại| E["filtered"]
   B -->|ICMP unreachable| E`,
     },
-    { type: 'code', caption: 'Cùng quyết định như sơ đồ, viết bằng code.' },
     {
       type: 'text',
       md: md(
@@ -1707,7 +1452,6 @@ export const CYBER_PORT_SCANNING_VI: LessonVi = {
         '`nmap scanme.nmap.org` quét 1.000 port TCP phổ biến nhất. `-p 22,80,443` chọn port, `-p-` quét cả 65.535 port, `-sV` hỏi mỗi port đang mở xem nó chạy chương trình và phiên bản nào, và `-sU` quét UDP, chậm hơn nhiều. Output là một bảng gồm port, trạng thái và dịch vụ; `-oX` hoặc `-oG` lưu nó ở định dạng mà chương trình khác đọc được. Tên dịch vụ chỉ là đoán từ số port, trừ khi bạn thêm `-sV`.',
       ),
     },
-    { type: 'code', caption: 'Đọc bảng port từ output của nmap và chỉ giữ các port đang mở.' },
     {
       type: 'text',
       md: md(
@@ -1722,18 +1466,6 @@ export const CYBER_PORT_SCANNING_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Lần quét bên ngoài hằng đêm thấy port 6379 mở trên một IP production. Bạn làm gì?” Đó là Redis, thường không có mật khẩu. Xác nhận phát hiện, rồi chặn ngay trong security group hoặc firewall. Kiểm tra log của Redis và log mạng xem có kết nối từ bên ngoài không và dữ liệu có bị đọc hay sửa không, và đổi mọi secret lưu trong đó. Sau đó tìm vì sao nó bị mở (một luật sai, drift khỏi infrastructure as code) và thêm một bước kiểm tra để chuyện này không lặp lại.',
-    },
-    {
-      type: 'exercise',
-      title: 'Những port không ai ngờ',
-      prompt: 'Cho các port đang mở mà một lần quét tìm được và set các port lẽ ra được mở, trả về các port bất ngờ, đã sắp xếp.',
-      hint: 'Một phép hiệu set, `set(found) - expected`, rồi `sorted`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Ai đang quét chúng ta?',
-      prompt: 'Mỗi sự kiện là `(ip, port)`: một lần thử kết nối. Trả về các IP đã sắp xếp đã thử ít nhất `min_ports` port **khác nhau**.',
-      hint: 'Ánh xạ mỗi IP sang một set các port, rồi giữ các IP có set đủ lớn.',
     },
     {
       type: 'quiz',
@@ -1764,7 +1496,6 @@ export const CYBER_PACKET_CAPTURE_VI: LessonVi = {
         '**Capture filter** quyết định cái gì được lưu, trước khi capture. Nó dùng cú pháp tcpdump (BPF), như `host 10.0.0.5 and port 443` hay `port 53`. [[display filter|Display filter]] ẩn gói tin sau khi capture và dùng cú pháp riêng của Wireshark: `ip.addr == 10.0.0.5`, `tcp.port == 443`, `dns`, `http.request`, hoặc `tcp.flags.syn == 1 && tcp.flags.ack == 0` cho gói đầu tiên của mỗi kết nối mới. Hai cú pháp khác nhau, nên `ip.addr` không dùng được làm capture filter.',
       ),
     },
-    { type: 'code', caption: 'Display filter ip.addr == 10.0.0.5 && tcp, viết bằng Python: giữ các gói TCP có địa chỉ đó là nguồn hoặc đích.' },
     {
       type: 'text',
       md: md(
@@ -1772,7 +1503,6 @@ export const CYBER_PACKET_CAPTURE_VI: LessonVi = {
         'Mỗi gói TCP mang các cờ, lưu thành các bit trong một byte: FIN = 1, SYN = 2, RST = 4, ACK = 16. Một kết nối bắt đầu bằng SYN, rồi SYN + ACK, rồi ACK; nó kết thúc bằng FIN, hoặc bằng RST khi một bên từ chối hay hủy ngang. Nhiều SYN tới nhiều port mà không có trả lời trông giống lần quét port ở bài trước. Trong Wireshark, bấm chuột phải vào một gói và chọn **Follow → TCP Stream** để đọc cả cuộc trò chuyện dạng chữ.',
       ),
     },
-    { type: 'code', caption: 'Đọc tên các cờ từ byte cờ bằng phép AND theo bit: flags & bit khác 0 khi bit đó được bật.' },
     {
       type: 'text',
       md: md(
@@ -1795,18 +1525,6 @@ export const CYBER_PACKET_CAPTURE_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Bạn kiểm tra thế nào xem một app nội bộ cũ có gửi mật khẩu dạng chữ thường không?” Xin phép trước, rồi capture trên một máy test trong lúc đăng nhập bằng tài khoản test, lọc theo host của app. Nếu traffic là HTTP thường, xem POST request hoặc header Authorization bằng Follow TCP Stream. Nếu là TLS, kiểm tra phiên bản và chứng chỉ. Báo cáo kết quả, khuyến nghị dùng TLS với HSTS, và xóa bản capture, vì nó chứa mật khẩu test.',
-    },
-    {
-      type: 'exercise',
-      title: 'Những máy nói nhiều nhất',
-      prompt: 'Mỗi gói là `(src, size)`. Trả về `n` địa chỉ nguồn đã gửi nhiều byte nhất, lớn nhất trước. Nếu hai nguồn gửi số byte bằng nhau, nguồn nào đứng trước theo thứ tự chữ cái thì đứng trước.',
-      hint: 'Cộng kích thước vào một dict, rồi sắp xếp với key `(-total, src)` và lấy `n` phần tử đầu.',
-    },
-    {
-      type: 'exercise',
-      title: 'Ai mở kết nối?',
-      prompt: 'Mỗi gói là `(src, flags)` với flags là số nguyên (SYN = 0x02, ACK = 0x10). Trả về các nguồn đã sắp xếp, không trùng lặp, đã gửi một gói có bật SYN và **không** bật ACK, nghĩa là chúng bắt đầu một kết nối.',
-      hint: '`flags & 0x02` khác 0 khi SYN được bật; `flags & 0x10 == 0` nghĩa là ACK không bật (đặt ngoặc quanh phép AND).',
     },
     {
       type: 'quiz',
@@ -1854,7 +1572,6 @@ export const CYBER_SECURITY_REVIEW_VI: LessonVi = {
         'Với mỗi thành phần và ranh giới, hỏi sáu câu [[stride|STRIDE]] và gọi tên biện pháp từ khóa học này. **Spoofing**: mọi bên gọi có được xác thực không (session, OAuth, MFA, mutual TLS)? **Tampering**: dữ liệu có bị sửa được không (chữ ký, HMAC, parameterized query)? **Repudiation**: có chứng minh được ai đã làm gì không (audit log)? **Information disclosure**: dữ liệu có được mã hóa và quyền truy cập có được kiểm tra ở mọi đối tượng không? **Denial of service**: có rate limit và quota không? **Elevation of privilege**: quyền có được kiểm tra trên server, với quyền tối thiểu không?',
       ),
     },
-    { type: 'code', caption: 'Một checklist STRIDE nhỏ dưới dạng dict: mỗi chữ cái ánh xạ tới các biện pháp bạn sẽ tìm.' },
     {
       type: 'text',
       md: md(
@@ -1862,7 +1579,6 @@ export const CYBER_SECURITY_REVIEW_VI: LessonVi = {
         'Một buổi review gọi mọi thứ là critical thì không giúp được ai. Cho mỗi phát hiện một điểm [[risk|rủi ro]], ví dụ khả năng xảy ra × mức ảnh hưởng, mỗi thứ từ 1 đến 3, và sửa cái cao nhất trước. Với mỗi phát hiện, ghi cách sửa, người phụ trách và ngày. Có những rủi ro bên kinh doanh sẽ chấp nhận: cũng ghi lại, kèm lý do, để quyết định đó nhìn thấy được về sau.',
       ),
     },
-    { type: 'code', caption: 'Xếp hạng các phát hiện theo khả năng xảy ra × mức ảnh hưởng. sorted là ổn định (stable), nên hai phát hiện cùng điểm giữ nguyên thứ tự.' },
     {
       type: 'text',
       md: md(
@@ -1877,18 +1593,6 @@ export const CYBER_SECURITY_REVIEW_VI: LessonVi = {
     {
       type: 'callout',
       md: '“Người dùng đặt ảnh đại diện bằng cách đưa một URL, và server tải nó về. Hãy review.” Rủi ro lớn là SSRF: server có thể bị lừa tải `http://169.254.169.254/` (metadata của cloud, chứa thông tin đăng nhập) hoặc các trang admin nội bộ. Chỉ cho phép https, phân giải tên rồi chặn các dải IP riêng và nội bộ, không đi theo redirect một cách mù quáng, giới hạn kích thước và thời gian, kiểm tra file có thật là ảnh, lưu vào một bucket riêng, phục vụ từ một domain riêng, và rate limit tính năng này.',
-    },
-    {
-      type: 'exercise',
-      title: 'Biện pháp còn thiếu',
-      prompt: '`components` ánh xạ tên thành phần sang set các biện pháp nó có. Trả về một dict ánh xạ mọi thành phần còn thiếu ít nhất một biện pháp trong `required` sang danh sách đã sắp xếp các biện pháp còn thiếu. Bỏ qua các thành phần đã có đủ.',
-      hint: '`required - have` cho các biện pháp còn thiếu của một thành phần dưới dạng set.',
-    },
-    {
-      type: 'exercise',
-      title: 'Các rủi ro hàng đầu',
-      prompt: 'Mỗi rủi ro là `(name, likelihood, impact)`. Trả về tên của `n` rủi ro có `likelihood * impact` cao nhất. Khi điểm bằng nhau, sắp xếp các tên đó theo thứ tự chữ cái.',
-      hint: 'Sắp xếp với key `(-likelihood * impact, name)`, rồi cắt `[:n]`.',
     },
     {
       type: 'quiz',

@@ -17,7 +17,6 @@ export const NET_UDP_TLS_VI: LessonVi = {
       ),
     },
     { type: 'visual', caption: 'Cùng một packet bị mất: TCP chờ và giao mọi thứ muộn; UDP giao phần còn lại ngay lập tức.' },
-    { type: 'code', caption: 'Vì sao DNS dùng UDP: một câu hỏi nhỏ, một câu trả lời nhỏ, không cần thiết lập gì.' },
     {
       type: 'text',
       md: md(
@@ -41,7 +40,6 @@ export const NET_UDP_TLS_VI: LessonVi = {
         'Việc thống nhất đó là [[key exchange]] (Diffie–Hellman): mỗi bên giữ một bí mật, gửi một giá trị công khai, và cả hai tính ra **cùng** một key mà người nghe lén không tính được. TLS 1.3 dùng bí mật mới cho mỗi kết nối, nên key bị đánh cắp sau này không giải mã được traffic cũ: [[forward secrecy]].',
       ),
     },
-    { type: 'code', caption: 'Diffie–Hellman đồ chơi với số rất nhỏ (số thật có hàng trăm chữ số). Thử đổi a và b.' },
     { type: 'visual', caption: 'Chuyển giữa TLS 1.3 và 1.2: certificate và key share được gửi trong handshake, trước mọi request.' },
     {
       type: 'diagram',
@@ -61,20 +59,6 @@ export const NET_UDP_TLS_VI: LessonVi = {
     {
       type: 'callout',
       md: '“TCP or UDP?”: nêu trade-off và mỗi bên một ví dụ: TCP khi mọi byte phải tới đủ và đúng thứ tự (API, file); UDP khi dữ liệu tới trễ là vô dụng (gọi điện, game) hoặc trao đổi rất nhỏ (DNS). Với “How does HTTPS work?”, đi lần lượt: kiểm tra certificate → key exchange → mã hóa symmetric nhanh, và nhắc rằng TLS 1.3 chỉ cần một round trip.',
-    },
-    {
-      type: 'exercise',
-      title: 'Tự tay làm Diffie–Hellman',
-      prompt:
-        'Trả về tuple `(A, B, alice_key, bob_key)`: hai giá trị công khai `A = g^a mod p`, `B = g^b mod p`, và key mỗi bên tính ra từ giá trị nó nhận được. Dùng `pow(x, y, p)`. Hai key phải bằng nhau.',
-      hint: 'Alice dùng B và a của mình: `pow(B, a, p)`. Bob dùng A và b của mình.',
-    },
-    {
-      type: 'exercise',
-      title: 'Kiểm tra chuỗi certificate',
-      prompt:
-        '`chain` là list các certificate tính từ trang web đi lên, mỗi cái là một dict có `"subject"`, `"issuer"` và `"expired"`. Chỉ trả về `True` nếu: subject đầu tiên bằng `host`, không certificate nào hết hạn, issuer của mỗi certificate là subject của certificate kế tiếp, và issuer cuối cùng nằm trong `roots`. (Trình duyệt thật còn kiểm tra chữ ký, ở đây bỏ qua.)',
-      hint: 'Kiểm tra host và chain rỗng trước. Lặp theo index: so `chain[i]["issuer"]` với `chain[i + 1]["subject"]`.',
     },
     {
       type: 'quiz',

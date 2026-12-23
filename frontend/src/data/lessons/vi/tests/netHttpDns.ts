@@ -51,8 +51,9 @@ export const NET_HTTP_DNS_TEST_VI: TestVi = {
       explain: 'HTTP/1.1 gửi mỗi lúc một request trên một kết nối, nên trình duyệt mở khoảng 6 kết nối. HTTP/2 chia message thành các frame và trộn chúng trên một kết nối TCP: [[multiplexing]]. Sau đó HTTP/3 chuyển sang QUIC trên UDP.',
     },
     'ttl-b': {
-      options: ['1.1.1.1 ask again', '1.1.1.1 1.1.1.1', 'ask again ask again', 'ask again 1.1.1.1'],
-      explain: 'Ở thời điểm 99, câu trả lời chưa hết hạn. Ở 100, `now < expires` là False: [[ttl|TTL]] đã hết và cache phải hỏi lại.',
+      question: 'Một resolver cache bản ghi A với TTL 300 giây lúc 10:00:00. Người dùng hỏi tên đó lúc 10:03 và 10:06. Chuyện gì xảy ra?',
+      options: ['10:03 được trả lời từ cache; lúc 10:06 resolver phải hỏi lại', 'Cả hai đều trả lời từ cache', 'Cả hai đều làm resolver hỏi lại', '10:03 hỏi lại; 10:06 dùng cache'],
+      explain: 'Câu trả lời được dùng cho tới khi [[ttl|TTL]] hết lúc 10:05:00; sau đó cache phải hỏi lại.',
     },
     'status-401-403-b': {
       question: 'Một request tới API riêng tư hoàn toàn không có header `Authorization`. Status nào phù hợp nhất?',
@@ -90,13 +91,7 @@ export const NET_HTTP_DNS_TEST_VI: TestVi = {
       explain: 'TCP giao byte đúng thứ tự, nên một packet bị thiếu giữ chân mọi stream trên kết nối: [[head-of-line blocking]]. [[quic|QUIC]] giữ thứ tự theo từng stream.',
     },
   },
-  code: {
-    'follow-redirects': {
-      title: 'Đi theo redirect',
-      prompt: '`site` ánh xạ một URL sang `(status, location)`. 301 hoặc 302 nghĩa là “đi tới `location`”; status nào khác là câu trả lời cuối cùng. Bắt đầu từ `url`, trả về `(final_url, hops)`. Nếu cần **nhiều hơn** `max_hops` lần redirect, hoặc bạn ghé một URL hai lần (vòng lặp), trả về `None`.',
-      hint: 'Giữ một set các URL đã ghé và một biến đếm hop. Lặp khi status là 301/302: kiểm tra vòng lặp và giới hạn trước khi chuyển sang `location`.',
-    },
-  },
+  code: {},
   explain: {
     'safe-retry-explain': {
       question: 'Một mobile app gọi `POST /orders` và request bị timeout. Chuyện gì có thể đã xảy ra ở server, và bạn thiết kế API thế nào để người dùng thử lại an toàn?',
@@ -123,7 +118,6 @@ export const NET_HTTP_DNS_TEST_VI: TestVi = {
     idempotent: 'Hỏi: nếu request này chạy **hai lần**, kết quả có giống chạy một lần không? Thay cả profile: có. Cộng thêm 1 hay tạo đơn hàng: không.',
     'cache-headers': '`no-cache` = được giữ, nhưng phải **hỏi** server trước khi dùng. `no-store` = **không bao giờ giữ**. Hỏi lại bằng ETag mà không có gì thay đổi thì nhận 304 không body.',
     http2: 'HTTP/1.1: mỗi lần một request trên một kết nối. HTTP/2: nhiều request cùng lúc trên **một** kết nối TCP. HTTP/3: cùng ý đó nhưng trên QUIC, nên packet mất chỉ chặn stream của nó.',
-    'follow-redirects': 'Vòng lặp: tra URL, và khi status là 301 hoặc 302 thì chuyển sang `location`. Giữ một **set các URL đã đi qua** để bắt vòng lặp, và đếm số bước so với giới hạn.',
     'safe-retry-explain': 'Bắt đầu bằng ý nghĩa thật của timeout (việc có thể đã xong), vì sao POST rủi ro, rồi cách sửa: một **idempotency key** mà server lưu cùng kết quả.',
   },
 }

@@ -106,13 +106,7 @@ export const SD_BASICS_TEST_VI: TestVi = {
       explain: '1.000.000 × 1 MB = 1.000.000 MB = 1.000 GB ≈ 1 TB. Mỗi năm khoảng 365 TB, chưa tính các bản sao.',
     },
   },
-  code: {
-    'route-query': {
-      title: 'Chuyển query tới primary hoặc replica',
-      prompt: 'Trả về `"primary"` với SQL **thay đổi** dữ liệu (bắt đầu bằng `INSERT`, `UPDATE` hoặc `DELETE`, chữ hoa hay thường đều được, có thể có khoảng trắng phía trước) và `"replica"` với mọi thứ khác.',
-      hint: '`first = sql.strip().split()[0].upper()`, rồi kiểm tra nó với một set các từ.',
-    },
-  },
+  code: {},
   explain: {
     'scale-story': {
       question: '“App của bạn chạy trên một server và đang tiến tới một triệu người dùng.” Trình bày cách bạn scale nó, từng bước một, và vì sao có mỗi bước.',

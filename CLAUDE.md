@@ -73,7 +73,10 @@ App học tập cá nhân (PWA), người dùng học hằng ngày trên iPhone 
 Mỗi bài mới phải có đủ:
 - Bài học (`python.ts`, `pythonSyntax.ts`, `dsa.ts`, `cs.ts`), `videos` (YouTube id đã kiểm tra qua oEmbed).
 - Bài viết gọn kiểu w3schools (12/2026, đã áp dụng cho cả khóa DSA): mỗi mục 2–3 câu + 1 ví dụ, tối đa ~3 bài tập,
-  quiz cuối bài 2 câu. Giữ nguyên `## heading` mà primer trỏ tới và id bài.
+  quiz cuối bài 2 câu.
+- Khóa System Design và Cybersecurity: chỉ đưa code (Python hay ngôn ngữ khác) khi chính đoạn code là kỹ năng cần học
+  (vd parameterized query, verify HMAC/JWT, PKCE, escape HTML, kiểm tra owner); còn lại giải thích bằng chữ, ví dụ số, sơ đồ.
+  Bài không có code thì test không có bài code và không có câu “What does this print?”. Giữ nguyên `## heading` mà primer trỏ tới và id bài.
 - Test trong `tests/`: phần trắc nghiệm 6 concept, **mỗi concept 2 câu** (câu thứ hai trong
   `tests/variants.ts` hoặc file variants của bài; làm lại thì đổi câu ở concept làm sai) + 1 bài code
   + 1 câu phỏng vấn; primer 1–3 dòng. (Bài cũ chưa rút gọn còn ~12 concept.) Task "Lesson:" bị khóa cho tới khi qua test.
@@ -119,7 +122,9 @@ Mỗi bài mới phải có đủ:
   vào LESSON_BY_ID / LESSON_TESTS / GLOSSARY / TASK_BY_ID / ngày học (`lib/privateTrackRegistry.ts`). URL
   `/roadmap/track/<id>[/day/<n>]`. Id task = `<track>:<lessonId>` (đổi ngày không mất tiến độ). Track riêng không có
   ghi chú/file (cột `day` là DATE). Không dùng tên khách hay số liệu thật trong nội dung.
-- **Nhiệm vụ (mission) và soi lỗi (spot)** cho track riêng, vd an ninh mạng (`private-tracks/security/`): khối `mission` là mục tiêu mô phỏng
+- Track Ethical Hacking (`security`) đã bỏ 12/2026 vì trùng khóa Cybersecurity; nội dung còn ở `private-tracks/security/` (ngoài repo),
+  link lab thực hành (PortSwigger, Bandit, Wireshark, Juice Shop) đã chuyển vào `furtherReading` của bài Cyber.
+- **Nhiệm vụ (mission) và soi lỗi (spot)** cho track riêng (engine vẫn giữ, từng dùng cho track Ethical Hacking): khối `mission` là mục tiêu mô phỏng
   viết bằng dữ liệu (`lib/missionEngine.ts`: luật đầu tiên khớp sẽ trả lời; `needs`/`id` = bước; `foul` = ra ngoài scope, trừ điểm), không gửi gì ra mạng.
   `missions` trong test = Boss (không bắt buộc nếu test có quiz). `walkthrough` phải ra flag, `build-private-track.ts` chơi thử để kiểm tra. Tên công ty hư cấu, host
   `.example`, IP 203.0.113.x/198.51.100.x. Điểm lưu ở roadmap_code (`<bài>:<mission>`), cấp bậc tính ở `lib/agentRank.ts`. Push app trước, dán SQL sau.

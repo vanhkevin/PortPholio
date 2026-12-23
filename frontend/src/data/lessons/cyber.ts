@@ -27,41 +27,11 @@ export const CYBER_LESSONS: Lesson[] = [
         ),
       },
       {
-        type: 'code',
-        id: 'cia-incidents',
-        caption: 'Every incident breaks at least one of the three. Name the letter first, and the fix becomes clearer.',
-        code: `incidents = [
-    ("A stolen laptop leaks customer emails", "C"),
-    ("An attacker sets the price of a phone to 0", "I"),
-    ("Fake traffic takes the shop offline for 3 hours", "A"),
-]
-for what, letter in incidents:
-    print(letter, "-", what)
-# C - A stolen laptop leaks customer emails
-# I - An attacker sets the price of a phone to 0
-# A - Fake traffic takes the shop offline for 3 hours`,
-      },
-      {
         type: 'text',
         md: md(
           '## Threats, vulnerabilities and risk',
-          'A [[threat]] is something that can cause harm: a thief, a bot, an angry ex-employee. A [[vulnerability]] is a weakness the threat can use: a missing password check, an old library. [[risk|Risk]] is how bad it would be: **likelihood × impact**. You fix the biggest risks first, because you never have time to fix everything.',
+          'A [[threat]] is something that can cause harm: a thief, a bot, an angry ex-employee. A [[vulnerability]] is a weakness the threat can use: a missing password check, an old library. [[risk|Risk]] is how bad it would be: **likelihood × impact**. You fix the biggest risks first, because you never have time to fix everything. A typo on the help page is very likely but harmless; SQL injection on the login form is both likely and harmful, so it goes first.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'risk-scores',
-        caption: 'Likelihood and impact from 1 (low) to 5 (high). The typo is the most likely problem, but it is not the biggest risk.',
-        code: `risks = [
-    ("SQL injection on the login form", 4, 5),
-    ("Admin laptop lost on a train", 2, 4),
-    ("Typo on the help page", 5, 1),
-]
-for name, likelihood, impact in sorted(risks, key=lambda r: r[1] * r[2], reverse=True):
-    print(likelihood * impact, name)
-# 20 SQL injection on the login form
-# 8 Admin laptop lost on a train
-# 5 Typo on the help page`,
       },
       {
         type: 'text',
@@ -74,25 +44,8 @@ for name, likelihood, impact in sorted(risks, key=lambda r: r[1] * r[2], reverse
         type: 'text',
         md: md(
           '## Defense in depth and least privilege',
-          '[[defense in depth|Defense in depth]] means several layers, so one mistake is not the end: a firewall, then a login, then a permission check, then encrypted data. [[least privilege|Least privilege]] means each user and each service gets only the access its job needs. A reporting service that can only **read** the database cannot delete it, even if an attacker takes it over.',
+          '[[defense in depth|Defense in depth]] means several layers, so one mistake is not the end: a firewall, then a login, then a permission check, then encrypted data. [[least privilege|Least privilege]] means each user and each service gets only the access its job needs. A reporting service that can only **read** the database cannot delete it, even if an attacker takes it over. Start from **deny by default**: a role or user that is not on the list gets nothing.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'least-privilege',
-        caption: 'Deny by default: a role that is not in the table gets nothing.',
-        code: `PERMISSIONS = {
-    "viewer": {"read"},
-    "editor": {"read", "write"},
-    "admin": {"read", "write", "delete"},
-}
-
-def can(role, action):
-    return action in PERMISSIONS.get(role, set())
-
-print(can("editor", "write"))    # True
-print(can("editor", "delete"))   # False
-print(can("intern", "read"))     # False`,
       },
       {
         type: 'callout',
@@ -103,46 +56,6 @@ print(can("intern", "read"))     # False`,
         type: 'callout',
         tone: 'interview',
         md: '“How do you think about security for a new feature?” Name what you protect (C, I or A), who might attack and how (threats), where they can get in (attack surface), then the layers you add (defense in depth) and the least access each part needs (least privilege). Fix the highest **likelihood × impact** first.',
-      },
-      {
-        type: 'exercise',
-        id: 'top-risks',
-        title: 'The risks to fix first',
-        prompt: '`risks` is a list of `(name, likelihood, impact)`. Return the **names** of the risks whose score `likelihood * impact` is at least `threshold`, highest score first. When two scores are equal, keep the order of the list.',
-        starter: `def top_risks(risks, threshold):
-    # your code here
-    pass`,
-        tests: `R = [("typo", 5, 1), ("sql injection", 4, 5), ("lost laptop", 2, 4), ("weak admin password", 4, 4)]
-assert top_risks(R, 8) == ["sql injection", "weak admin password", "lost laptop"]
-assert top_risks(R, 20) == ["sql injection"]
-assert top_risks(R, 25) == []
-assert top_risks([("a", 2, 3), ("b", 3, 2)], 6) == ["a", "b"]`,
-        hint: 'Keep the risks with a score of at least `threshold`, then use `sorted(..., key=..., reverse=True)`. Python’s sort is stable, so equal scores keep their order.',
-        solution: `def top_risks(risks, threshold):
-    kept = [r for r in risks if r[1] * r[2] >= threshold]
-    kept = sorted(kept, key=lambda r: r[1] * r[2], reverse=True)
-    return [name for name, likelihood, impact in kept]`,
-      },
-      {
-        type: 'exercise',
-        id: 'open-doors',
-        title: 'Find the open doors',
-        prompt: 'Each endpoint is a dict with `path`, `public` (reachable from the internet) and `auth` (needs a login). Return the paths that are **public and need no login**, sorted. These are the first places to review.',
-        starter: `def open_doors(endpoints):
-    # your code here
-    pass`,
-        tests: `E = [
-    {"path": "/login", "public": True, "auth": False},
-    {"path": "/admin/users", "public": True, "auth": False},
-    {"path": "/orders", "public": True, "auth": True},
-    {"path": "/internal/metrics", "public": False, "auth": False},
-]
-assert open_doors(E) == ["/admin/users", "/login"]
-assert open_doors([]) == []
-assert open_doors([{"path": "/a", "public": False, "auth": False}]) == []`,
-        hint: 'Keep `e["path"]` when `e["public"]` is true and `e["auth"]` is false, then sort.',
-        solution: `def open_doors(endpoints):
-    return sorted(e["path"] for e in endpoints if e["public"] and not e["auth"])`,
       },
       {
         type: 'quiz',
@@ -216,49 +129,11 @@ assert open_doors([{"path": "/a", "public": False, "auth": False}]) == []`,
         ),
       },
       {
-        type: 'code',
-        id: 'stride-table',
-        caption: 'Walk every element and every arrow of the diagram through all six letters.',
-        code: `STRIDE = {
-    "S": "Authentication",
-    "T": "Integrity",
-    "R": "Non-repudiation",
-    "I": "Confidentiality",
-    "D": "Availability",
-    "E": "Authorization",
-}
-for letter in "STRIDE":
-    print(f"Upload arrow, {letter}: what breaks {STRIDE[letter]}?")
-# Upload arrow, S: what breaks Authentication?
-# Upload arrow, T: what breaks Integrity?
-# Upload arrow, R: what breaks Non-repudiation?
-# Upload arrow, I: what breaks Confidentiality?
-# Upload arrow, D: what breaks Availability?
-# Upload arrow, E: what breaks Authorization?`,
-      },
-      {
         type: 'text',
         md: md(
           '## From threats to fixes',
           'Rank the threats by **likelihood × impact**, then give each one a response. **Mitigate**: add a control that makes it less likely (a size limit on uploads). **Eliminate**: remove the feature that causes it. **Transfer**: give the risk to someone else, like a payment provider. **Accept**: write down why you live with it. Every response that needs work becomes a ticket.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'threat-list',
-        caption: 'A threat list for the upload feature, biggest risk first.',
-        code: `threats = [
-    ("D", "Huge files fill the disk", 4, 4, "mitigate: 5 MB limit"),
-    ("E", "User edits photo 42 of another user", 3, 4, "mitigate: owner check"),
-    ("I", "Photo metadata shows home GPS location", 3, 3, "mitigate: strip EXIF"),
-    ("R", "User denies uploading an image", 2, 2, "accept: keep upload log"),
-]
-for letter, what, likelihood, impact, response in sorted(threats, key=lambda t: t[2] * t[3], reverse=True):
-    print(likelihood * impact, letter, what, "->", response)
-# 16 D Huge files fill the disk -> mitigate: 5 MB limit
-# 12 E User edits photo 42 of another user -> mitigate: owner check
-# 9 I Photo metadata shows home GPS location -> mitigate: strip EXIF
-# 4 R User denies uploading an image -> accept: keep upload log`,
       },
       {
         type: 'callout',
@@ -269,39 +144,6 @@ for letter, what, likelihood, impact, response in sorted(threats, key=lambda t: 
         type: 'callout',
         tone: 'interview',
         md: '“Threat model this feature.” Draw the data flow diagram first and mark the trust boundaries out loud. Then go through STRIDE on each boundary crossing, rank by likelihood × impact, and give a response for the top three. Interviewers care more about this order than about finding every threat.',
-      },
-      {
-        type: 'exercise',
-        id: 'boundary-crossings',
-        title: 'Arrows that cross a boundary',
-        prompt: '`zones` maps each element to its trust zone, and `flows` is a list of `(source, target)` arrows. Return the arrows whose two ends are in **different zones**, in the order of `flows`. These are the arrows to check first.',
-        starter: `def boundary_crossings(flows, zones):
-    # your code here
-    pass`,
-        tests: `Z = {"browser": "internet", "api": "company", "db": "company", "worker": "company", "partner": "partner"}
-F = [("browser", "api"), ("api", "db"), ("api", "worker"), ("api", "partner"), ("partner", "api")]
-assert boundary_crossings(F, Z) == [("browser", "api"), ("api", "partner"), ("partner", "api")]
-assert boundary_crossings([("api", "db")], Z) == []
-assert boundary_crossings([], Z) == []`,
-        hint: 'Keep `(a, b)` when `zones[a] != zones[b]`.',
-        solution: `def boundary_crossings(flows, zones):
-    return [(a, b) for a, b in flows if zones[a] != zones[b]]`,
-      },
-      {
-        type: 'exercise',
-        id: 'stride-count',
-        title: 'Which letters are missing?',
-        prompt: 'Each threat in `threats` is a `(letter, description)` pair, where the letter is one of `S`, `T`, `R`, `I`, `D`, `E`. Return the STRIDE letters that have **no** threat yet, in the order `"STRIDE"`, as one string. A missing letter is a question nobody asked.',
-        starter: `def missing_letters(threats):
-    # your code here
-    pass`,
-        tests: `assert missing_letters([("S", "stolen cookie"), ("D", "huge uploads"), ("S", "guessed password")]) == "TRIE"
-assert missing_letters([(c, "x") for c in "STRIDE"]) == ""
-assert missing_letters([]) == "STRIDE"`,
-        hint: 'Put the letters you have in a set, then keep each letter of `"STRIDE"` that is not in it.',
-        solution: `def missing_letters(threats):
-    seen = {letter for letter, _ in threats}
-    return "".join(c for c in "STRIDE" if c not in seen)`,
       },
       {
         type: 'quiz',
@@ -330,20 +172,8 @@ assert missing_letters([]) == "STRIDE"`,
         type: 'text',
         md: md(
           '## A hash is a fingerprint',
-          'A [[cryptographic hash]] like SHA-256 turns any data into a short fingerprint of fixed length. The same input always gives the same fingerprint, a tiny change gives a completely different one, and you cannot go back from the fingerprint to the data.',
+          'A [[cryptographic hash]] like SHA-256 turns any data into a short fingerprint of fixed length. The same input always gives the same fingerprint, a tiny change gives a completely different one, and you cannot go back from the fingerprint to the data. A SHA-256 fingerprint is always 64 hex characters, whether you hash one word or a 4 GB file.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'sha256-fingerprint',
-        caption: 'One digit changed, and the whole fingerprint changed. A SHA-256 hex digest is always 64 characters.',
-        code: `import hashlib
-
-for text in ["Pay An 100 USD", "Pay An 900 USD"]:
-    digest = hashlib.sha256(text.encode()).hexdigest()
-    print(digest[:16], len(digest))
-# aa1197d2e2556286 64
-# 5a3d9c6a1ce015a7 64`,
       },
       {
         type: 'text',
@@ -351,19 +181,6 @@ for text in ["Pay An 100 USD", "Pay An 900 USD"]:
           '## Checking that nothing changed',
           'Hashes protect [[integrity]]. A download page publishes the SHA-256 of the file; after downloading, you hash your copy and compare. If even one byte was changed on the way, by a broken mirror or by an attacker, the fingerprints do not match.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'check-download',
-        caption: 'Hash the copy you got and compare it with the published fingerprint.',
-        code: `import hashlib
-
-published = hashlib.sha256(b"installer v2.1").hexdigest()
-for name, data in [("mirror A", b"installer v2.1"), ("mirror B", b"installer v2.1 + malware")]:
-    ok = hashlib.sha256(data).hexdigest() == published
-    print(name, "OK" if ok else "CHANGED")
-# mirror A OK
-# mirror B CHANGED`,
       },
       {
         type: 'text',
@@ -436,28 +253,6 @@ def verify_webhook(secret, body, signature):
     return hmac.compare_digest(expected, signature)`,
       },
       {
-        type: 'exercise',
-        id: 'changed-files',
-        title: 'Which files changed?',
-        prompt: '`known` maps a file name to the SHA-256 hex digest saved last week. `files` maps a file name to its bytes today. Return the sorted names that are **new** or whose content **changed**.',
-        starter: `import hashlib
-
-def changed_files(known, files):
-    # your code here
-    pass`,
-        tests: `import hashlib
-h = lambda b: hashlib.sha256(b).hexdigest()
-KNOWN = {"app.py": h(b"print(1)"), "config.ini": h(b"debug=false")}
-assert changed_files(KNOWN, {"app.py": b"print(1)", "config.ini": b"debug=false"}) == []
-assert changed_files(KNOWN, {"app.py": b"print(1)", "config.ini": b"debug=true"}) == ["config.ini"]
-assert changed_files(KNOWN, {"app.py": b"print(2)", "backdoor.py": b"x"}) == ["app.py", "backdoor.py"]`,
-        hint: 'For each name, compare `known.get(name)` with `hashlib.sha256(data).hexdigest()`; a missing name gives `None`, which never matches.',
-        solution: `import hashlib
-
-def changed_files(known, files):
-    return sorted(name for name, data in files.items() if known.get(name) != hashlib.sha256(data).hexdigest())`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'Why is a plain SHA-256 of a webhook body not enough to prove it came from Stripe?', answer: 'Anyone who changes the body can compute a new SHA-256. An HMAC needs the shared secret, which the attacker does not have.' },
@@ -491,54 +286,11 @@ def changed_files(known, files):
         ),
       },
       {
-        type: 'code',
-        id: 'xor-symmetric',
-        caption: 'A toy symmetric cipher: XOR with a random key of the same length. The same key encrypts and decrypts.',
-        code: `import secrets
-
-message = b"PAY 100 USD"
-key = secrets.token_bytes(len(message))
-
-ciphertext = bytes(m ^ k for m, k in zip(message, key))
-print(ciphertext == message)                                  # False
-print(bytes(c ^ k for c, k in zip(ciphertext, key)))          # b'PAY 100 USD'`,
-      },
-      {
-        type: 'code',
-        id: 'toy-rsa',
-        caption: 'Toy RSA with tiny primes, only to see the idea. Real keys are 2048 bits or more, and you never write this yourself.',
-        code: `p, q = 61, 53
-n = p * q                          # part of the public key
-phi = (p - 1) * (q - 1)
-e = 17                             # public exponent
-d = pow(e, -1, phi)                # private exponent: needs p and q
-print(n, d)                        # 3233 2753
-
-message = 65
-locked = pow(message, e, n)        # anyone can do this with (e, n)
-print(locked)                      # 2790
-print(pow(locked, d, n))           # 65: only the owner of d can do this`,
-      },
-      {
         type: 'text',
         md: md(
           '## Secret is not enough: detect tampering',
           'Encryption hides the data, but it does not always stop changes. With many ciphers an attacker who guesses the message can flip bits in the ciphertext and change the meaning without the key. That is why you use [[authenticated encryption]] like **AES-GCM** or **ChaCha20-Poly1305**: decryption fails if a single byte was changed.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'bit-flip',
-        caption: 'The attacker never sees the key, but knows the message format. With the toy cipher, they turn 100 into 900.',
-        code: `import secrets
-
-message = b"PAY 100 USD"
-key = secrets.token_bytes(len(message))
-ciphertext = bytes(m ^ k for m, k in zip(message, key))
-
-change = bytes(a ^ b for a, b in zip(b"PAY 100 USD", b"PAY 900 USD"))
-forged = bytes(c ^ x for c, x in zip(ciphertext, change))      # no key needed
-print(bytes(f ^ k for f, k in zip(forged, key)))              # b'PAY 900 USD'`,
       },
       {
         type: 'text',
@@ -575,41 +327,6 @@ print(bytes(f ^ k for f, k in zip(forged, key)))              # b'PAY 900 USD'`,
         md: '“How would you store customers’ ID card numbers?” Store only what you need. Encrypt the field with AES-GCM through a well-known library, a new nonce per value, the key in a key manager (not in the code or the database), access to the key for the one service that needs it, and every decryption logged.',
       },
       {
-        type: 'exercise',
-        id: 'xor-cipher',
-        title: 'One function locks and unlocks',
-        prompt: 'Write `xor_cipher(data, key)` for bytes: XOR each byte of `data` with the key byte at the same position, repeating the key when it is shorter. Calling it twice with the same key must give back the original.',
-        starter: `def xor_cipher(data, key):
-    # your code here
-    pass`,
-        tests: `assert xor_cipher(b"AB", b"\\x01\\x02") == b"@@"
-assert xor_cipher(xor_cipher(b"PAY 100 USD", b"k3y"), b"k3y") == b"PAY 100 USD"
-assert xor_cipher(b"", b"key") == b""
-assert xor_cipher(b"aaaa", b"\\x01") == b"\`\`\`\`"`,
-        hint: 'Use `key[i % len(key)]` for the byte at position `i`, and build the result with `bytes(...)`.',
-        solution: `def xor_cipher(data, key):
-    return bytes(b ^ key[i % len(key)] for i, b in enumerate(data))`,
-      },
-      {
-        type: 'exercise',
-        id: 'forge-ciphertext',
-        title: 'Change the amount without the key',
-        prompt: 'The attacker has `ciphertext` (a toy XOR cipher), knows the original message `known` and wants it to decrypt to `wanted` (same length). Return the forged ciphertext. You do not get the key.',
-        starter: `def forge(ciphertext, known, wanted):
-    # your code here
-    pass`,
-        tests: `import secrets
-msg = b"PAY 100 USD"
-key = secrets.token_bytes(len(msg))
-ct = bytes(m ^ k for m, k in zip(msg, key))
-forged = forge(ct, msg, b"PAY 900 USD")
-assert bytes(f ^ k for f, k in zip(forged, key)) == b"PAY 900 USD"
-assert forge(ct, msg, msg) == ct`,
-        hint: 'XOR each ciphertext byte with `known_byte ^ wanted_byte`. The key cancels out.',
-        solution: `def forge(ciphertext, known, wanted):
-    return bytes(c ^ k ^ w for c, k, w in zip(ciphertext, known, wanted))`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'TLS uses asymmetric keys at the start of a connection and symmetric keys after. Why both?', answer: 'Asymmetric keys let two strangers agree on a secret safely; symmetric encryption is much faster for all the data that follows.' },
@@ -640,24 +357,6 @@ assert forge(ct, msg, msg) == ct`,
         ),
       },
       {
-        type: 'code',
-        id: 'toy-signature',
-        caption: 'The toy RSA key from the last lesson (n = 3233). Sign with d, check with e: the changed message fails.',
-        code: `import hashlib
-
-n, e, d = 3233, 17, 2753              # public (n, e), private d
-
-def fingerprint(message):
-    return int(hashlib.sha256(message).hexdigest(), 16) % n
-
-release = b"Release v2.1 is safe"
-signature = pow(fingerprint(release), d, n)       # only the owner of d
-print(signature)                                  # 53
-
-print(pow(signature, e, n) == fingerprint(release))                         # True
-print(pow(signature, e, n) == fingerprint(b"Release v2.1 is safe + malware"))  # False`,
-      },
-      {
         type: 'text',
         md: md(
           '## Signature or HMAC?',
@@ -668,27 +367,8 @@ print(pow(signature, e, n) == fingerprint(b"Release v2.1 is safe + malware"))  #
         type: 'text',
         md: md(
           '## Certificates are signed public keys',
-          'A [[certificate]] says “this public key belongs to shop.example”, signed by a [[certificate authority]]. Your browser trusts a short list of root CAs and follows the chain of signatures from the site to one of them (you saw this in the TLS lesson). It also checks the name and the dates: a certificate is valid only between `not_before` and `not_after`.',
+          'A [[certificate]] says “this public key belongs to shop.example”, signed by a [[certificate authority]]. Your browser trusts a short list of root CAs and follows the chain of signatures from the site to one of them (you saw this in the TLS lesson). It also checks the name and the dates: a certificate is valid only between `not_before` and `not_after`. An expired certificate makes browsers block the site, and Let’s Encrypt certificates last only 90 days, so renewal must be automatic.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'cert-dates',
-        caption: 'An expired certificate makes browsers block the site. Let’s Encrypt certificates last 90 days, so renewal must be automatic.',
-        code: `from datetime import date
-
-certs = [
-    ("shop.example", date(2027, 11, 1), date(2028, 1, 30)),
-    ("api.shop.example", date(2027, 9, 1), date(2027, 11, 30)),
-]
-today = date(2027, 12, 1)
-for name, not_before, not_after in certs:
-    if not_before <= today <= not_after:
-        print(name, "valid,", (not_after - today).days, "days left")
-    else:
-        print(name, "EXPIRED: browsers will block it")
-# shop.example valid, 60 days left
-# api.shop.example EXPIRED: browsers will block it`,
       },
       {
         type: 'text',
@@ -706,48 +386,6 @@ for name, not_before, not_after in certs:
         type: 'callout',
         tone: 'interview',
         md: '“How do you make sure users install only your real app update?” Sign each release with a private key that lives in a protected signing service, ship the public key inside the app, and make the app refuse any update whose signature does not check. An HMAC would not work: every copy of the app would hold the secret.',
-      },
-      {
-        type: 'exercise',
-        id: 'expiring-soon',
-        title: 'Certificates to renew',
-        prompt: 'Each certificate is `(name, not_after)` with `not_after` a `date`. Return the sorted names of certificates that are **already expired** or expire within `days` days of `today` (inclusive).',
-        starter: `from datetime import date, timedelta
-
-def expiring_soon(certs, today, days):
-    # your code here
-    pass`,
-        tests: `from datetime import date
-C = [("a.example", date(2028, 1, 30)), ("b.example", date(2027, 12, 10)), ("c.example", date(2027, 11, 30)), ("d.example", date(2027, 12, 31))]
-assert expiring_soon(C, date(2027, 12, 1), 30) == ["b.example", "c.example", "d.example"]
-assert expiring_soon(C, date(2027, 12, 1), 5) == ["c.example"]
-assert expiring_soon([], date(2027, 12, 1), 30) == []`,
-        hint: 'A certificate needs renewal when `not_after <= today + timedelta(days=days)`.',
-        solution: `from datetime import date, timedelta
-
-def expiring_soon(certs, today, days):
-    limit = today + timedelta(days=days)
-    return sorted(name for name, not_after in certs if not_after <= limit)`,
-      },
-      {
-        type: 'exercise',
-        id: 'check-chain',
-        title: 'Follow the chain',
-        prompt: '`chain` is a list of certificates from the site up, each a dict with `subject` and `issuer`. Return `True` when each certificate’s `issuer` is the `subject` of the next one, and the last `issuer` is in the set `roots`.',
-        starter: `def check_chain(chain, roots):
-    # your code here
-    pass`,
-        tests: `CHAIN = [{"subject": "shop.example", "issuer": "R11"}, {"subject": "R11", "issuer": "ISRG Root X1"}]
-assert check_chain(CHAIN, {"ISRG Root X1"}) is True
-assert check_chain(CHAIN, {"Other Root"}) is False
-assert check_chain([{"subject": "shop.example", "issuer": "R11"}, {"subject": "R10", "issuer": "ISRG Root X1"}], {"ISRG Root X1"}) is False
-assert check_chain([{"subject": "self.example", "issuer": "self.example"}], {"ISRG Root X1"}) is False`,
-        hint: 'Loop over neighbours with `zip(chain, chain[1:])`, then check `chain[-1]["issuer"] in roots`.',
-        solution: `def check_chain(chain, roots):
-    for cert, parent in zip(chain, chain[1:]):
-        if cert["issuer"] != parent["subject"]:
-            return False
-    return chain[-1]["issuer"] in roots`,
       },
       {
         type: 'quiz',
@@ -785,21 +423,6 @@ assert check_chain([{"subject": "self.example", "issuer": "self.example"}], {"IS
           '## Fast hashes are the wrong tool',
           'SHA-256 is built to be fast, which helps attackers. They hash a list of common passwords once and look up every leaked hash in that table, a [[rainbow table|lookup table]]. Two users with the same password also get the same hash, so cracking one cracks both.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'lookup-table',
-        caption: 'A table of common passwords, built once, cracks every unsalted SHA-256 hash of those passwords in any leak.',
-        code: `import hashlib
-
-common = ["123456", "password", "qwerty", "iloveyou"]
-table = {hashlib.sha256(p.encode()).hexdigest(): p for p in common}   # built once, reused on every leak
-
-leak = {"an": hashlib.sha256(b"qwerty").hexdigest(), "binh": hashlib.sha256(b"tea-kettle-on-mars-77").hexdigest()}
-for user, stored in leak.items():
-    print(user, table.get(stored, "not found"))
-# an qwerty
-# binh not found`,
       },
       {
         type: 'text',
@@ -874,31 +497,6 @@ print(check_password("Correct horse battery staple", record))  # False`,
       },
       {
         type: 'exercise',
-        id: 'password-policy',
-        title: 'A NIST-style password check',
-        prompt: 'Return a list of problems with a new password, in this order: `"too short"` (fewer than 15 characters), `"too common"` (its lowercase form is in `blocklist`), `"contains username"` (the lowercase `username` appears in the lowercase password). Return `[]` when it is fine. Do not add any other rules.',
-        starter: `def password_problems(password, username, blocklist):
-    # your code here
-    pass`,
-        tests: `BL = {"password", "qwerty123", "iloveyou", "passwordpassword"}
-assert password_problems("tea-kettle-on-mars", "an", BL) == []
-assert password_problems("qwerty123", "an", BL) == ["too short", "too common"]
-assert password_problems("PasswordPassword", "binh", BL) == ["too common"]
-assert password_problems("binh-likes-green-tea", "Binh", BL) == ["contains username"]
-assert password_problems("Binh2", "binh", BL) == ["too short", "contains username"]`,
-        hint: 'Build a list and append each problem with three separate `if` checks. Compare with `password.lower()` and `username.lower()`.',
-        solution: `def password_problems(password, username, blocklist):
-    problems = []
-    if len(password) < 15:
-        problems.append("too short")
-    if password.lower() in blocklist:
-        problems.append("too common")
-    if username.lower() in password.lower():
-        problems.append("contains username")
-    return problems`,
-      },
-      {
-        type: 'exercise',
         id: 'needs-rehash',
         title: 'Upgrade old hashes',
         prompt: 'Records look like `"pbkdf2_sha256$<iterations>$<salt>$<hash>"`, or `"sha256$$<salt>$<hash>"` for an old system. Return `True` when a record should be hashed again at the next login: the algorithm is not `"pbkdf2_sha256"`, or its iterations are below `current`.',
@@ -944,27 +542,8 @@ assert needs_rehash("pbkdf2_sha256$900000$ab$cd", 600_000) is False`,
         type: 'text',
         md: md(
           '## Remembering who logged in',
-          'HTTP is [[stateless]]: every request starts from zero. So after a correct password the server gives the browser something to send back each time. There are two styles: a [[session]], a random id that points to data kept on the server, or a signed token like a [[jwt|JWT]] that carries the data itself.',
+          'HTTP is [[stateless]]: every request starts from zero. So after a correct password the server gives the browser something to send back each time. There are two styles: a [[session]], a random id that points to data kept on the server, or a signed token like a [[jwt|JWT]] that carries the data itself. A session id is just a long random value: it means nothing on its own, and a made-up id finds nobody.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'session-store',
-        caption: 'A session id is just a long random value. It means nothing alone; the server looks it up.',
-        code: `import secrets
-
-sessions = {}
-
-def log_in(user):
-    session_id = secrets.token_urlsafe(32)      # 32 random bytes, far more than 64 bits
-    sessions[session_id] = {"user": user}
-    return session_id
-
-sid = log_in("an")
-print(len(sid), sessions[sid])     # 43 {'user': 'an'}
-print(sessions.get("guess-123"))   # None: a made-up id finds nobody
-del sessions[sid]                  # log out: the server forgets it
-print(len(sessions))               # 0`,
       },
       {
         type: 'text',
@@ -979,29 +558,6 @@ print(len(sessions))               # 0`,
           '## JWT: a signed note',
           'A JWT has three parts joined by dots: **header.payload.signature**, each in base64url. The payload holds claims like `sub` (the user) and `exp` (expiry time). It is **signed, not encrypted**: anyone who has the token can read the payload, so never put secrets in it. The signature only proves that nobody changed it.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'make-jwt',
-        caption: 'An HS256 JWT built with the standard library: the signature is an HMAC, as in Module 2. Reading the payload needs no key.',
-        code: `import base64
-import hashlib
-import hmac
-import json
-
-def b64url(data):
-    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
-
-secret = b"server-only-secret"
-header = b64url(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
-payload = b64url(json.dumps({"sub": "user-42", "role": "viewer", "exp": 1798761600}).encode())
-signature = b64url(hmac.new(secret, f"{header}.{payload}".encode(), hashlib.sha256).digest())
-token = f"{header}.{payload}.{signature}"
-print(token.count("."))   # 2
-
-middle = token.split(".")[1]
-print(json.loads(base64.urlsafe_b64decode(middle + "=" * (-len(middle) % 4))))
-# {'sub': 'user-42', 'role': 'viewer', 'exp': 1798761600}`,
       },
       {
         type: 'text',
@@ -1070,23 +626,6 @@ print(verify(f"{head}.{forged_body}.{sig}", now=900))   # None: signature does n
       },
       {
         type: 'exercise',
-        id: 'cookie-problems',
-        title: 'Check a Set-Cookie header',
-        prompt: '`header` is a `Set-Cookie` value like `"session=abc; HttpOnly; Path=/"`. Return the sorted list of attributes that are **missing** from `["HttpOnly", "SameSite", "Secure"]`. Attribute names are not case-sensitive, and `SameSite` has a value (`SameSite=Lax`).',
-        starter: `def cookie_problems(header):
-    # your code here
-    pass`,
-        tests: `assert cookie_problems("session=abc; HttpOnly; Secure; SameSite=Lax; Path=/") == []
-assert cookie_problems("session=abc; Path=/") == ["HttpOnly", "SameSite", "Secure"]
-assert cookie_problems("session=abc; secure; httponly") == ["SameSite"]
-assert cookie_problems("session=abc; samesite=Strict") == ["HttpOnly", "Secure"]`,
-        hint: 'Split on `";"`, skip the first part (`name=value`), and keep the lowercase name before any `"="`.',
-        solution: `def cookie_problems(header):
-    names = {part.split("=")[0].strip().lower() for part in header.split(";")[1:]}
-    return [flag for flag in ["HttpOnly", "SameSite", "Secure"] if flag.lower() not in names]`,
-      },
-      {
-        type: 'exercise',
         id: 'claims-check',
         title: 'Check the claims',
         prompt: 'The signature is already checked. Return `True` only when `claims` has an `exp` greater than `now`, its `iss` equals `issuer`, and `audience` is its `aud`. Missing claims mean `False`.',
@@ -1117,6 +656,7 @@ assert claims_ok({"sub": "u1"}, "https://login.example", "shop-api", 1000) is Fa
       { label: 'MDN: Set-Cookie', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie' },
       { label: 'jwt.io: Introduction to JSON Web Tokens', url: 'https://www.jwt.io/introduction' },
       { label: 'RFC 8725: JWT Best Current Practices', url: 'https://www.rfc-editor.org/rfc/rfc8725' },
+      { label: 'PortSwigger Web Security Academy: JWT attacks (free labs)', url: 'https://portswigger.net/web-security/jwt' },
     ],
   },
   {
@@ -1180,26 +720,6 @@ print(challenge)   # E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM`,
         ),
       },
       {
-        type: 'code',
-        id: 'totp',
-        caption: 'TOTP from RFC 6238 with the standard library. The secret and times are the RFC’s test values, so the codes must match its table.',
-        code: `import hashlib
-import hmac
-import struct
-
-def totp(secret, unix_time, digits=8, step=30):
-    counter = struct.pack(">Q", unix_time // step)
-    mac = hmac.new(secret, counter, hashlib.sha1).digest()
-    offset = mac[-1] & 0x0F
-    number = int.from_bytes(mac[offset:offset + 4], "big") & 0x7FFFFFFF
-    return str(number % 10 ** digits).zfill(digits)
-
-secret = b"12345678901234567890"
-print(totp(secret, 59))             # 94287082
-print(totp(secret, 1111111109))     # 07081804
-print(totp(secret, 59, digits=6))   # 287082`,
-      },
-      {
         type: 'text',
         md: md(
           '## Not all second factors are equal',
@@ -1234,26 +754,6 @@ assert check_callback({"code": "c1"}, "s9") is None`,
     if "error" in params or params.get("state") != saved_state:
         return None
     return params.get("code")`,
-      },
-      {
-        type: 'exercise',
-        id: 'mfa-strength',
-        title: 'Rank the second factors',
-        prompt: 'Return the user’s factors sorted from strongest to weakest by this order: `"passkey"`, `"security key"`, `"totp"`, `"push"`, `"sms"`. Ignore unknown factors.',
-        starter: `RANK = ["passkey", "security key", "totp", "push", "sms"]
-
-def strongest_first(factors):
-    # your code here
-    pass`,
-        tests: `assert strongest_first(["sms", "totp"]) == ["totp", "sms"]
-assert strongest_first(["push", "passkey", "sms", "security key"]) == ["passkey", "security key", "push", "sms"]
-assert strongest_first(["email", "sms"]) == ["sms"]
-assert strongest_first([]) == []`,
-        hint: 'Keep only factors in `RANK`, then `sorted(..., key=RANK.index)`.',
-        solution: `RANK = ["passkey", "security key", "totp", "push", "sms"]
-
-def strongest_first(factors):
-    return sorted((f for f in factors if f in RANK), key=RANK.index)`,
       },
       {
         type: 'quiz',
@@ -1332,23 +832,6 @@ print(db.execute("SELECT name FROM users WHERE name = ?", ("an",)).fetchall())  
         ),
       },
       {
-        type: 'code',
-        id: 'allow-list',
-        caption: 'Only names from the list can reach the SQL text.',
-        code: `SORTABLE = {"name", "price", "created_at"}
-
-def order_by(column, descending=False):
-    if column not in SORTABLE:                  # names cannot be parameters, so allow-list them
-        raise ValueError(f"cannot sort by {column!r}")
-    return f"ORDER BY {column} {'DESC' if descending else 'ASC'}"
-
-print(order_by("price", descending=True))      # ORDER BY price DESC
-try:
-    order_by("price; DROP TABLE users")
-except ValueError as error:
-    print(error)                                # cannot sort by 'price; DROP TABLE users'`,
-      },
-      {
         type: 'text',
         md: md(
           '## Handling input at the edge',
@@ -1387,27 +870,6 @@ assert find_email(db, "chi") is None`,
     return row[0] if row else None`,
       },
       {
-        type: 'exercise',
-        id: 'page-size',
-        title: 'Validate a page size',
-        prompt: 'A query string gives `size` as text. Return it as an `int` when it is made of digits only and between 1 and 100. Otherwise return the default `20`.',
-        starter: `def page_size(size):
-    # your code here
-    pass`,
-        tests: `assert page_size("50") == 50
-assert page_size("100") == 100
-assert page_size("0") == 20
-assert page_size("101") == 20
-assert page_size("10; DROP TABLE users") == 20
-assert page_size("") == 20
-assert page_size("-5") == 20`,
-        hint: '`size.isdigit()` is false for `""` and `"-5"`; check it before calling `int`.',
-        solution: `def page_size(size):
-    if size.isdigit() and 1 <= int(size) <= 100:
-        return int(size)
-    return 20`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'Why does a parameterized query stop SQL injection?', answer: 'The SQL and the values are sent separately, so the database never reads a value as part of the SQL code.' },
@@ -1420,6 +882,7 @@ assert page_size("-5") == 20`,
       { label: 'OWASP Top 10:2025: A05 Injection', url: 'https://owasp.org/Top10/2025/A05_2025-Injection/' },
       { label: 'Python docs: sqlite3 placeholders', url: 'https://docs.python.org/3/library/sqlite3.html#sqlite3-placeholders' },
       { label: 'OWASP: Input Validation Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html' },
+      { label: 'PortSwigger Web Security Academy: SQL injection (free labs)', url: 'https://portswigger.net/web-security/sql-injection' },
     ],
   },
   {
@@ -1472,24 +935,6 @@ print(f"<p>{html.escape(comment)}</p>"[:29])  # <p>&lt;script&gt;fetch(&quot;`,
         ),
       },
       {
-        type: 'code',
-        id: 'csrf-token',
-        caption: 'The synchronizer token pattern: compare the form’s token with the one in the session, in constant time.',
-        code: `import hmac
-import secrets
-
-session = {"user": "an", "csrf": secrets.token_urlsafe(32)}    # stored on the server at login
-
-def transfer_allowed(method, form_token):
-    if method == "GET":
-        return False                                          # GET must never change anything
-    return hmac.compare_digest(session["csrf"], form_token or "")
-
-print(transfer_allowed("POST", session["csrf"]))   # True: the form came from our own page
-print(transfer_allowed("POST", None))              # False: evil.example cannot read the token
-print(transfer_allowed("GET", session["csrf"]))    # False`,
-      },
-      {
         type: 'callout',
         tone: 'compare',
         md: '**React / Vue / Angular** escape text by default; the risky parts are `dangerouslySetInnerHTML`, `v-html` and Angular’s `bypassSecurityTrust…`. **Django** templates escape by default and have `{% csrf_token %}`. **Express** has no built-in CSRF protection, so you add it. **Go**’s `html/template` escapes by context, while `text/template` does not escape at all.',
@@ -1519,24 +964,6 @@ def render_comment(name, text):
     return f"<li><b>{html.escape(name)}</b>: {html.escape(text)}</li>"`,
       },
       {
-        type: 'exercise',
-        id: 'check-origin',
-        title: 'Check the Origin header',
-        prompt: 'For requests that change data, browsers send an `Origin` header like `"https://shop.example"`. Return `True` only when `method` is not `"GET"` or `"HEAD"` **and** `origin` is in the set `allowed`. A missing origin (`None`) is not allowed.',
-        starter: `def write_allowed(method, origin, allowed):
-    # your code here
-    pass`,
-        tests: `A = {"https://shop.example"}
-assert write_allowed("POST", "https://shop.example", A) is True
-assert write_allowed("POST", "https://evil.example", A) is False
-assert write_allowed("POST", None, A) is False
-assert write_allowed("GET", "https://shop.example", A) is False
-assert write_allowed("DELETE", "https://shop.example", A) is True`,
-        hint: 'Two conditions joined with `and`: `method not in ("GET", "HEAD")` and `origin in allowed`.',
-        solution: `def write_allowed(method, origin, allowed):
-    return method not in ("GET", "HEAD") and origin in allowed`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'A React app shows comments with {comment.text}. Is it open to XSS?', answer: 'Not through that line: React escapes text. It becomes risky with dangerouslySetInnerHTML or unchecked URLs.' },
@@ -1549,6 +976,8 @@ assert write_allowed("DELETE", "https://shop.example", A) is True`,
       { label: 'OWASP: CSRF Prevention Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html' },
       { label: 'MDN: Content Security Policy', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP' },
       { label: 'Python docs: html.escape', url: 'https://docs.python.org/3/library/html.html#html.escape' },
+      { label: 'PortSwigger Web Security Academy: Cross-site scripting (free labs)', url: 'https://portswigger.net/web-security/cross-site-scripting' },
+      { label: 'PortSwigger Web Security Academy: CSRF (free labs)', url: 'https://portswigger.net/web-security/csrf' },
     ],
   },
   {
@@ -1594,21 +1023,6 @@ print(get_order("an", 1002))   # 404 Not Found`,
           '## Path traversal',
           'When a file name comes from the user, `../` climbs out of the folder: `../../etc/passwd`. Resolve the full path and check that it is still **inside** the allowed folder, or better, store files under ids you choose and never use the user’s name as a path.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'safe-path',
-        caption: 'resolve() removes the ../ parts; is_relative_to() checks the result is still under the base folder.',
-        code: `from pathlib import Path
-
-BASE = Path("/srv/uploads").resolve()
-
-def safe_path(name):
-    path = (BASE / name).resolve()
-    return path if path.is_relative_to(BASE) else None
-
-print(safe_path("an/photo.png") is not None)   # True
-print(safe_path("../../etc/passwd"))           # None`,
       },
       {
         type: 'text',
@@ -1669,27 +1083,6 @@ assert can_edit({"name": "chi", "role": "member"}, {"owner": "an", "editors": []
     return user["role"] == "admin" or user["name"] == doc["owner"] or user["name"] in doc["editors"]`,
       },
       {
-        type: 'exercise',
-        id: 'safe-url',
-        title: 'A first SSRF check',
-        prompt: '`url` is the URL a user gave and `resolved_ip` is the IP its host resolves to. Return `True` only when the URL starts with `"http://"` or `"https://"` and the IP is public (`ipaddress.ip_address(ip).is_global`).',
-        starter: `import ipaddress
-
-def may_fetch(url, resolved_ip):
-    # your code here
-    pass`,
-        tests: `assert may_fetch("https://news.example/a", "8.8.8.8") is True
-assert may_fetch("https://news.example/a", "127.0.0.1") is False
-assert may_fetch("http://metadata", "169.254.169.254") is False
-assert may_fetch("file:///etc/passwd", "8.8.8.8") is False
-assert may_fetch("https://intranet.example", "10.1.2.3") is False`,
-        hint: '`url.startswith(("http://", "https://"))` accepts a tuple.',
-        solution: `import ipaddress
-
-def may_fetch(url, resolved_ip):
-    return url.startswith(("http://", "https://")) and ipaddress.ip_address(resolved_ip).is_global`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'The order page hides the “view” button for other users’ orders. Is that access control?', answer: 'No. Anyone can call the URL directly. The server must check that the order belongs to the user on every request.' },
@@ -1702,6 +1095,8 @@ def may_fetch(url, resolved_ip):
       { label: 'OWASP: IDOR Prevention Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html' },
       { label: 'OWASP: SSRF Prevention Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html' },
       { label: 'AWS: Instance Metadata Service (IMDSv2)', url: 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html' },
+      { label: 'PortSwigger Web Security Academy: Access control (free labs)', url: 'https://portswigger.net/web-security/access-control' },
+      { label: 'PortSwigger Web Security Academy: SSRF (free labs)', url: 'https://portswigger.net/web-security/ssrf' },
     ],
   },
   {
@@ -1747,20 +1142,6 @@ print(unsafe.check_hostname, unsafe.verify_mode == ssl.CERT_NONE)   # False True
         ),
       },
       {
-        type: 'code',
-        id: 'parse-hsts',
-        caption: 'An HSTS header is a list of directives separated by semicolons.',
-        code: `def parse_hsts(header):
-    result = {}
-    for part in header.split(";"):
-        name, _, value = part.strip().partition("=")
-        result[name.lower()] = value or True
-    return result
-
-print(parse_hsts("max-age=31536000; includeSubDomains"))
-# {'max-age': '31536000', 'includesubdomains': True}`,
-      },
-      {
         type: 'text',
         md: md(
           '## Inside your own network',
@@ -1800,25 +1181,6 @@ assert name_matches("shop.example", "evil-shop.example") is False`,
     return pattern == host`,
       },
       {
-        type: 'exercise',
-        id: 'hsts-check',
-        title: 'Is HSTS strong enough?',
-        prompt: 'Return `True` when the HSTS `header` has a `max-age` of at least `min_age` seconds **and** `includeSubDomains` (any case). Directives are separated by `;` and may have spaces.',
-        starter: `def hsts_ok(header, min_age):
-    # your code here
-    pass`,
-        tests: `assert hsts_ok("max-age=31536000; includeSubDomains", 31536000) is True
-assert hsts_ok("max-age=300; includeSubDomains", 31536000) is False
-assert hsts_ok("max-age=63072000", 31536000) is False
-assert hsts_ok("includesubdomains;max-age=31536000;preload", 31536000) is True
-assert hsts_ok("", 1) is False`,
-        hint: 'Split on `";"`, strip and lowercase each part, then look for `includesubdomains` and a part that starts with `max-age=`.',
-        solution: `def hsts_ok(header, min_age):
-    parts = [p.strip().lower() for p in header.split(";")]
-    ages = [int(p[8:]) for p in parts if p.startswith("max-age=") and p[8:].isdigit()]
-    return "includesubdomains" in parts and bool(ages) and ages[0] >= min_age`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'A developer adds verify=False to fix a certificate error in production. What is the risk?', answer: 'The client now accepts any certificate, so anyone in the middle can read and change the traffic.' },
@@ -1848,27 +1210,8 @@ assert hsts_ok("", 1) is False`,
         type: 'text',
         md: md(
           '## Firewalls: default deny',
-          'A [[firewall]] checks each connection against a list of rules and lets through only what is allowed. The safe default is **deny everything**, then open only what the service needs: 443 for the website, SSH only from the office or a VPN. Cloud “security groups” are the same idea.',
+          'A [[firewall]] checks each connection against a list of rules and lets through only what is allowed. The safe default is **deny everything**, then open only what the service needs: 443 for the website, SSH only from the office or a VPN. Cloud “security groups” are the same idea. Rules are checked in order and the first match wins; if no rule matches, the connection is denied.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'firewall-rules',
-        caption: 'Rules are checked in order; the first match wins, and no match means deny.',
-        code: `RULES = [
-    ("allow", 443, "any"),            # HTTPS from anywhere
-    ("allow", 22, "10.0.0.0/8"),      # SSH only from the office network
-]
-
-def decide(port, source_is_office):
-    for action, rule_port, source in RULES:
-        if rule_port == port and (source == "any" or source_is_office):
-            return action
-    return "deny"                     # default deny: anything not listed is blocked
-
-print(decide(443, False))   # allow
-print(decide(22, False))    # deny
-print(decide(5432, True))   # deny: the database port is never open`,
       },
       {
         type: 'text',
@@ -1892,23 +1235,6 @@ print(decide(5432, True))   # deny: the database port is never open`,
         ),
       },
       {
-        type: 'code',
-        id: 'dns-entropy',
-        caption: 'Normal labels repeat letters and score low; random ones score high. A simple signal, not proof.',
-        code: `import math
-from collections import Counter
-
-def entropy(text):
-    counts = Counter(text)
-    return sum(-c / len(text) * math.log2(c / len(text)) for c in counts.values())
-
-for label in ["www", "mail", "q8xz3kf0p2v9w7m1t4ry6bn5"]:
-    print(label, round(entropy(label), 2))
-# www 0.0
-# mail 2.0
-# q8xz3kf0p2v9w7m1t4ry6bn5 4.58`,
-      },
-      {
         type: 'text',
         md: md(
           '## Surviving a flood: DDoS',
@@ -1924,47 +1250,6 @@ for label in ["www", "mail", "q8xz3kf0p2v9w7m1t4ry6bn5"]:
         type: 'callout',
         tone: 'interview',
         md: '“How would you lay out the network for a web app with a database?” Only the load balancer is public, on 443 (and 80 redirecting to HTTPS). App servers sit in a private subnet and accept traffic only from the load balancer. The database is in another private subnet, reachable only from the app servers on its port. Admin access goes through a VPN or bastion, and outgoing traffic is limited too.',
-      },
-      {
-        type: 'exercise',
-        id: 'risky-rules',
-        title: 'Find risky firewall rules',
-        prompt: 'Each rule is `(port, source)`. Return the sorted list of ports that are open to the whole internet (`source == "0.0.0.0/0"`) and are in `SENSITIVE`.',
-        starter: `SENSITIVE = {22, 3306, 3389, 5432, 6379, 27017}
-
-def risky_ports(rules):
-    # your code here
-    pass`,
-        tests: `R = [(443, "0.0.0.0/0"), (22, "0.0.0.0/0"), (5432, "10.0.0.0/8"), (6379, "0.0.0.0/0"), (22, "0.0.0.0/0")]
-assert risky_ports(R) == [22, 6379]
-assert risky_ports([(443, "0.0.0.0/0"), (80, "0.0.0.0/0")]) == []
-assert risky_ports([]) == []`,
-        hint: 'Use a set comprehension to drop duplicates, then `sorted(...)`.',
-        solution: `SENSITIVE = {22, 3306, 3389, 5432, 6379, 27017}
-
-def risky_ports(rules):
-    return sorted({port for port, source in rules if source == "0.0.0.0/0" and port in SENSITIVE})`,
-      },
-      {
-        type: 'exercise',
-        id: 'first-match',
-        title: 'A first-match firewall',
-        prompt: 'Each rule is `(action, port)` where `port` may be `"*"` for any port. Return the action of the **first** rule that matches `port`, or `"deny"` when none does.',
-        starter: `def decide(rules, port):
-    # your code here
-    pass`,
-        tests: `R = [("deny", 23), ("allow", 443), ("allow", "*")]
-assert decide(R, 443) == "allow"
-assert decide(R, 23) == "deny"
-assert decide(R, 8080) == "allow"
-assert decide([("allow", 443)], 22) == "deny"
-assert decide([], 443) == "deny"`,
-        hint: 'Loop over the rules and return as soon as `rule_port == port or rule_port == "*"`.',
-        solution: `def decide(rules, port):
-    for action, rule_port in rules:
-        if rule_port == port or rule_port == "*":
-            return action
-    return "deny"`,
       },
       {
         type: 'quiz',
@@ -2007,30 +1292,6 @@ assert decide([], 443) == "deny"`,
         ),
       },
       {
-        type: 'code',
-        id: 'evaluate-policy',
-        caption: 'A tiny policy checker. fnmatch compares a name with a pattern where * matches anything.',
-        code: `from fnmatch import fnmatch
-
-POLICY = [
-    {"effect": "Allow", "action": "s3:GetObject", "resource": "reports/*"},
-    {"effect": "Deny",  "action": "s3:*",         "resource": "reports/secret/*"},
-]
-
-def is_allowed(action, resource):
-    allowed = False
-    for s in POLICY:
-        if fnmatch(action, s["action"]) and fnmatch(resource, s["resource"]):
-            if s["effect"] == "Deny":
-                return False          # an explicit deny always wins
-            allowed = True
-    return allowed                    # no matching allow means deny
-
-print(is_allowed("s3:GetObject", "reports/2026.csv"))             # True
-print(is_allowed("s3:DeleteObject", "reports/2026.csv"))          # False
-print(is_allowed("s3:GetObject", "reports/secret/salaries.csv"))  # False`,
-      },
-      {
         type: 'text',
         md: md(
           '## Roles and short-lived credentials',
@@ -2043,23 +1304,6 @@ print(is_allowed("s3:GetObject", "reports/secret/salaries.csv"))  # False`,
           '## Designing narrow access',
           'Start from the job: which actions, on which resources. Avoid `"Action": "*"` and `"Resource": "*"`. Give permissions to roles and groups, not to single people ([[rbac|RBAC]], role-based access control): when someone changes team, you move them between groups instead of editing ten policies. Keep production in a separate account from development, so a mistake in dev cannot touch customer data.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'find-wildcards',
-        caption: 'A first review step: list every Allow that uses a wildcard action or covers every resource.',
-        code: `POLICIES = {
-    "report-reader": [{"effect": "Allow", "action": "s3:GetObject", "resource": "reports/*"}],
-    "deploy-bot":    [{"effect": "Allow", "action": "*", "resource": "*"}],
-    "backup-job":    [{"effect": "Allow", "action": "s3:*", "resource": "backups/*"}],
-}
-
-for name, statements in POLICIES.items():
-    for s in statements:
-        if s["effect"] == "Allow" and (s["action"].endswith("*") or s["resource"] == "*"):
-            print(name, s["action"], s["resource"])
-# deploy-bot * *
-# backup-job s3:* backups/*`,
       },
       {
         type: 'text',
@@ -2077,48 +1321,6 @@ for name, statements in POLICIES.items():
         type: 'callout',
         tone: 'interview',
         md: '“A developer asks for admin rights on production to debug an issue. What do you do?” Do not give permanent admin. Find what they actually need, often read-only access to logs and metrics. If they really need to change something, give time-limited access through an approval step, log everything they do, and remove it automatically afterwards.',
-      },
-      {
-        type: 'exercise',
-        id: 'is-allowed',
-        title: 'Evaluate a policy',
-        prompt: 'Each statement is `(effect, action_pattern, resource_pattern)`. Return `True` only if some Allow statement matches both `action` and `resource` and **no** Deny statement matches. Use `fnmatch` for the patterns.',
-        starter: `from fnmatch import fnmatch
-
-def is_allowed(statements, action, resource):
-    # your code here
-    pass`,
-        tests: `P = [("Allow", "s3:Get*", "reports/*"), ("Deny", "*", "reports/secret/*"), ("Allow", "logs:*", "*")]
-assert is_allowed(P, "s3:GetObject", "reports/a.csv") is True
-assert is_allowed(P, "s3:PutObject", "reports/a.csv") is False
-assert is_allowed(P, "s3:GetObject", "reports/secret/b.csv") is False
-assert is_allowed(P, "logs:PutLogEvents", "app") is True
-assert is_allowed([], "s3:GetObject", "reports/a.csv") is False`,
-        hint: 'Write a small `matches(s)` check, then return `any(Allow matches) and not any(Deny matches)`.',
-        solution: `from fnmatch import fnmatch
-
-def is_allowed(statements, action, resource):
-    def matches(s):
-        return fnmatch(action, s[1]) and fnmatch(resource, s[2])
-    allowed = any(s[0] == "Allow" and matches(s) for s in statements)
-    denied = any(s[0] == "Deny" and matches(s) for s in statements)
-    return allowed and not denied`,
-      },
-      {
-        type: 'exercise',
-        id: 'stale-keys',
-        title: 'Find keys to remove',
-        prompt: 'Each key is a dict with `id` and `last_used_days` (days since it was last used, or `None` if it was never used). Return the sorted ids of keys that were never used or not used for more than `max_days` days.',
-        starter: `def stale_keys(keys, max_days):
-    # your code here
-    pass`,
-        tests: `K = [{"id": "k1", "last_used_days": 3}, {"id": "k2", "last_used_days": None}, {"id": "k3", "last_used_days": 200}, {"id": "k0", "last_used_days": 90}]
-assert stale_keys(K, 90) == ["k2", "k3"]
-assert stale_keys(K, 1) == ["k0", "k1", "k2", "k3"]
-assert stale_keys([], 90) == []`,
-        hint: 'Check `k["last_used_days"] is None` first, so you never compare `None` with a number.',
-        solution: `def stale_keys(keys, max_days):
-    return sorted(k["id"] for k in keys if k["last_used_days"] is None or k["last_used_days"] > max_days)`,
       },
       {
         type: 'quiz',
@@ -2173,43 +1375,11 @@ print(os.environ.get("PAYMENT_API_KEY", "not set"))  # not set`,
         ),
       },
       {
-        type: 'code',
-        id: 'scan-aws-key',
-        caption: 'A very small scanner. Real tools use regular expressions for hundreds of key formats; AKIAIOSFODNN7EXAMPLE is the example key from the AWS docs.',
-        code: `def looks_like_aws_key(word):
-    return len(word) == 20 and word.startswith("AKIA") and word.isalnum() and word.isupper()
-
-lines = [
-    'region = "ap-southeast-1"',
-    'key = "AKIAIOSFODNN7EXAMPLE"',
-    'note = "AKIA is how AWS access keys start"',
-]
-for number, line in enumerate(lines, start=1):
-    for word in line.replace('"', " ").split():
-        if looks_like_aws_key(word):
-            print(number, word)   # 2 AKIAIOSFODNN7EXAMPLE`,
-      },
-      {
         type: 'text',
         md: md(
           '## Your dependencies run as your code',
           'A normal app pulls in hundreds of packages, and each one runs with your app’s permissions. A [[supply chain attack]] goes after that trust: an attacker takes over a maintainer account and publishes a bad version (the npm package event-stream in 2018), spends years earning trust in a project and hides a backdoor (xz utils, CVE-2024-3094), or uploads a package with a name one typo away from a popular one ([[typosquatting]]). OWASP Top 10:2025 lists this as A03, Software Supply Chain Failures.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'typosquat',
-        caption: 'difflib.get_close_matches finds names that are almost the same. Registries and scanners use checks like this to flag lookalikes.',
-        code: `import difflib
-
-POPULAR = ["requests", "numpy", "django", "flask", "urllib3"]
-
-for name in ["reqeusts", "numpy", "djnago", "leftpad"]:
-    close = difflib.get_close_matches(name, POPULAR, n=1, cutoff=0.8)
-    if close and close[0] != name:
-        print(name, "looks like", close[0])
-# reqeusts looks like requests
-# djnago looks like django`,
       },
       {
         type: 'text',
@@ -2245,27 +1415,6 @@ assert mask("") == "****"`,
     if len(secret) <= 4:
         return "****"
     return "*" * (len(secret) - 4) + secret[-4:]`,
-      },
-      {
-        type: 'exercise',
-        id: 'unpinned',
-        title: 'Find unpinned requirements',
-        prompt: 'Given the lines of a `requirements.txt`, return the lines (stripped) that do **not** pin an exact version with `==`. Skip empty lines and comment lines that start with `#`.',
-        starter: `def unpinned(lines):
-    # your code here
-    pass`,
-        tests: `R = ["requests==2.32.3", "flask>=3.0", "  numpy  ", "# dev tools", "", "pytest==8.3.4"]
-assert unpinned(R) == ["flask>=3.0", "numpy"]
-assert unpinned(["a==1", "b==2"]) == []
-assert unpinned([]) == []`,
-        hint: 'Strip each line first, then skip it if it is empty or starts with `#`.',
-        solution: `def unpinned(lines):
-    result = []
-    for line in lines:
-        line = line.strip()
-        if line and not line.startswith("#") and "==" not in line:
-            result.append(line)
-    return result`,
       },
       {
         type: 'quiz',
@@ -2326,26 +1475,6 @@ log_event("2026-12-22T03:15:00Z", "login", "an", "203.0.113.7", False)
         ),
       },
       {
-        type: 'code',
-        id: 'failed-logins',
-        caption: 'A detection rule in a few lines: alert when one user fails five times within five minutes.',
-        code: `from collections import defaultdict
-
-events = [  # (minute, user, success)
-    (1, "an", False), (2, "an", False), (2, "binh", True),
-    (3, "an", False), (4, "an", False), (4, "an", False),
-    (30, "binh", False),
-]
-
-failures = defaultdict(list)
-for minute, user, success in events:
-    if not success:
-        failures[user].append(minute)
-        recent = [m for m in failures[user] if minute - m < 5]
-        if len(recent) >= 5:
-            print("ALERT", user, "at minute", minute)   # ALERT an at minute 4`,
-      },
-      {
         type: 'text',
         md: md(
           '## Signals, noise and false positives',
@@ -2389,25 +1518,6 @@ assert redact({}) == {}`,
 
 def redact(entry):
     return {k: ("[REDACTED]" if k in SENSITIVE else v) for k, v in entry.items()}`,
-      },
-      {
-        type: 'exercise',
-        id: 'many-failures',
-        title: 'Users with many failed logins',
-        prompt: 'Each event is `(user, success)`. Return the sorted list of users with at least `limit` failed logins in total.',
-        starter: `def many_failures(events, limit):
-    # your code here
-    pass`,
-        tests: `E = [("an", False), ("an", False), ("binh", True), ("an", False), ("chi", False), ("chi", False)]
-assert many_failures(E, 3) == ["an"]
-assert many_failures(E, 2) == ["an", "chi"]
-assert many_failures([("binh", True)], 1) == []`,
-        hint: 'Count failures per user with `collections.Counter`, then keep users whose count is `>= limit`.',
-        solution: `from collections import Counter
-
-def many_failures(events, limit):
-    counts = Counter(user for user, success in events if not success)
-    return sorted(user for user, n in counts.items() if n >= limit)`,
       },
       {
         type: 'quiz',
@@ -2466,22 +1576,6 @@ def many_failures(events, limit):
         ),
       },
       {
-        type: 'code',
-        id: 'timeline',
-        caption: 'Events from different log sources, sorted into one timeline. ISO 8601 times in UTC sort correctly as plain strings.',
-        code: `events = [
-    ("2026-12-20T09:14Z", "cloudtrail", "new access key created for deploy-bot"),
-    ("2026-12-20T08:55Z", "github", "deploy-bot token used from 198.51.100.23"),
-    ("2026-12-20T09:40Z", "s3", "10,000 files downloaded from backups/"),
-]
-
-for time, source, what in sorted(events):
-    print(time, source, what)
-# 2026-12-20T08:55Z github deploy-bot token used from 198.51.100.23
-# 2026-12-20T09:14Z cloudtrail new access key created for deploy-bot
-# 2026-12-20T09:40Z s3 10,000 files downloaded from backups/`,
-      },
-      {
         type: 'text',
         md: md(
           '## Contain, eradicate, recover',
@@ -2504,42 +1598,6 @@ for time, source, what in sorted(events):
         type: 'callout',
         tone: 'interview',
         md: '“At 2 a.m. an alert says a production server is sending a lot of traffic to an unknown IP. Walk me through it.” Confirm it in the flow logs, declare an incident and start a timeline. Contain: isolate the server (a security group that blocks everything except your access), but keep it running and take a disk and memory snapshot for evidence. Revoke any credentials the server had. Find how they got in and what else they touched, then rebuild from a clean image, patch, and write the postmortem.',
-      },
-      {
-        type: 'exercise',
-        id: 'severity',
-        title: 'Rate an incident',
-        prompt: 'An incident is a dict with `data_exposed` (bool), `systems` (int) and `customer_facing` (bool). Return `"SEV1"` if data was exposed or 10 or more systems are affected, otherwise `"SEV2"` if it is customer facing, otherwise `"SEV3"`.',
-        starter: `def severity(incident):
-    # your code here
-    pass`,
-        tests: `assert severity({"data_exposed": True, "systems": 1, "customer_facing": False}) == "SEV1"
-assert severity({"data_exposed": False, "systems": 12, "customer_facing": False}) == "SEV1"
-assert severity({"data_exposed": False, "systems": 2, "customer_facing": True}) == "SEV2"
-assert severity({"data_exposed": False, "systems": 1, "customer_facing": False}) == "SEV3"`,
-        hint: 'Check the rules from the most serious to the least, and return as soon as one matches.',
-        solution: `def severity(incident):
-    if incident["data_exposed"] or incident["systems"] >= 10:
-        return "SEV1"
-    if incident["customer_facing"]:
-        return "SEV2"
-    return "SEV3"`,
-      },
-      {
-        type: 'exercise',
-        id: 'affected-hosts',
-        title: 'Find the affected hosts',
-        prompt: 'Each event is `(host, destination)`. Return the sorted list of hosts (without duplicates) that contacted any destination in `bad`, the indicators of compromise from the investigation.',
-        starter: `def affected_hosts(events, bad):
-    # your code here
-    pass`,
-        tests: `E = [("web-1", "198.51.100.23"), ("web-2", "8.8.8.8"), ("db-1", "198.51.100.23"), ("web-1", "198.51.100.23")]
-assert affected_hosts(E, {"198.51.100.23"}) == ["db-1", "web-1"]
-assert affected_hosts(E, {"203.0.113.9"}) == []
-assert affected_hosts([], {"198.51.100.23"}) == []`,
-        hint: 'A set comprehension removes the duplicates; `sorted` turns it into a list.',
-        solution: `def affected_hosts(events, bad):
-    return sorted({host for host, destination in events if destination in bad})`,
       },
       {
         type: 'quiz',
@@ -2576,26 +1634,8 @@ assert affected_hosts([], {"198.51.100.23"}) == []`,
         type: 'text',
         md: md(
           '## Phishing and its relatives',
-          '[[phishing|Phishing]] is a fake message that gets you to click, log in or open a file. It comes by email, by SMS (smishing) and by phone (vishing). [[spear phishing|Spear phishing]] targets one person with researched details, like a real project name and a real colleague. Warning signs: pressure to act now, a request to skip the normal process, an unexpected attachment, and a link whose real domain is not the one you expect.',
+          '[[phishing|Phishing]] is a fake message that gets you to click, log in or open a file. It comes by email, by SMS (smishing) and by phone (vishing). [[spear phishing|Spear phishing]] targets one person with researched details, like a real project name and a real colleague. Warning signs: pressure to act now, a request to skip the normal process, an unexpected attachment, and a link whose real domain is not the one you expect. Read a domain from the right: `bank.example.evil.example` belongs to evil.example, whatever the start says.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'is-ours',
-        caption: 'Read the domain from the right. bank.example.evil.example belongs to evil.example, whatever the start says.',
-        code: `from urllib.parse import urlparse
-
-def is_ours(url):
-    host = urlparse(url).hostname
-    return host == "bank.example" or host.endswith(".bank.example")
-
-for url in ["https://bank.example/login", "https://login.bank.example/",
-            "https://bank.example.evil.example/login", "https://bank-example.com/reset"]:
-    print(is_ours(url), urlparse(url).hostname)
-# True bank.example
-# True login.bank.example
-# False bank.example.evil.example
-# False bank-example.com`,
       },
       {
         type: 'text',
@@ -2603,16 +1643,6 @@ for url in ["https://bank.example/login", "https://login.bank.example/",
           '## Lookalike domains',
           'Attackers register [[lookalike domain|lookalike domains]]: `bank-example.com`, `rn` in place of `m`, or letters from another alphabet that look the same. The Cyrillic `а` looks exactly like the Latin `a`, but it is a different character, so the domain is different too. Behind the scenes such names are stored as punycode, starting with `xn--`, and browsers show that form when a name mixes alphabets. Another trick: in `https://bank.example@evil.example/`, everything before `@` is just a user name, and the real host is evil.example.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'punycode',
-        caption: 'chr(0x430) is the Cyrillic letter а. It looks like a Latin a, but the domain is not the same.',
-        code: `fake = "b" + chr(0x430) + "nk.example"   # on screen: bаnk.example
-
-print(fake == "bank.example")  # False
-print(fake.isascii())          # False
-print(fake.encode("idna"))     # b'xn--bnk-6cd.example'`,
       },
       {
         type: 'text',
@@ -2625,18 +1655,8 @@ print(fake.encode("idna"))     # b'xn--bnk-6cd.example'`,
         type: 'text',
         md: md(
           '## Defenses that work',
-          'Technical: publish **SPF**, **DKIM** and **DMARC** for your domain so other servers can reject mail that pretends to be from you, mark mail from outside the company, and scan links and attachments. The strongest one is **phishing-resistant MFA** ([[passkey|passkeys]] or security keys): the key is tied to the real domain, so a fake site gets nothing to replay. People: short, regular training with real examples and a one-click “Report phishing” button. Never punish people who report, even if they clicked.',
+          'Technical: publish **SPF**, **DKIM** and **DMARC** for your domain so other servers can reject mail that pretends to be from you, mark mail from outside the company, and scan links and attachments. The strongest one is **phishing-resistant MFA** ([[passkey|passkeys]] or security keys): the key is tied to the real domain, so a fake site gets nothing to replay. People: short, regular training with real examples and a one-click “Report phishing” button. Never punish people who report, even if they clicked. DMARC is a DNS TXT record such as `v=DMARC1; p=reject`; its `p` tag says what to do with mail that fails: none (only report), quarantine or reject.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'dmarc',
-        caption: 'A DMARC record is a DNS TXT record of tag=value pairs. p is the policy: none (only report), quarantine or reject.',
-        code: `record = "v=DMARC1; p=reject; rua=mailto:dmarc@bank.example"
-
-tags = dict(part.strip().split("=", 1) for part in record.split(";"))
-print(tags["p"])     # reject
-print(tags["rua"])   # mailto:dmarc@bank.example`,
       },
       {
         type: 'callout',
@@ -2647,56 +1667,6 @@ print(tags["rua"])   # mailto:dmarc@bank.example`,
         type: 'callout',
         tone: 'interview',
         md: '“How would you protect the finance team from a fake ‘we changed our bank account’ email?” A process rule: bank details are changed only after a call-back to a number already on file, and big payments need a second approver. Technical support: DMARC on your own domain, an “External” banner on outside mail, and alerts for lookalike domains. And training that shows this exact scam.',
-      },
-      {
-        type: 'exercise',
-        id: 'is-our-domain',
-        title: 'Is this link ours?',
-        prompt: 'Return `True` if the host of `url` is exactly `domain` or a subdomain of it (it ends with `"." + domain`). Use `urlparse(url).hostname`.',
-        starter: `from urllib.parse import urlparse
-
-def is_our_domain(url, domain):
-    # your code here
-    pass`,
-        tests: `assert is_our_domain("https://shop.example/cart", "shop.example") is True
-assert is_our_domain("https://pay.shop.example/", "shop.example") is True
-assert is_our_domain("https://shop.example.evil.example/", "shop.example") is False
-assert is_our_domain("https://evilshop.example/", "shop.example") is False
-assert is_our_domain("https://shop.example@evil.example/", "shop.example") is False`,
-        hint: 'Checking `host.endswith(domain)` is not enough: `evilshop.example` ends with `shop.example` too. Check for the dot.',
-        solution: `from urllib.parse import urlparse
-
-def is_our_domain(url, domain):
-    host = urlparse(url).hostname
-    return host == domain or host.endswith("." + domain)`,
-      },
-      {
-        type: 'exercise',
-        id: 'phish-score',
-        title: 'Score a suspicious email',
-        prompt: 'An email is a dict with `sender_domain`, `reply_to_domain` and `subject`. Add 2 points if the sender domain is not in `TRUSTED`, 2 points if the reply-to domain differs from the sender domain, and 1 point for each word of `URGENT` that appears in the subject (ignore case). Return the score.',
-        starter: `TRUSTED = {"bank.example", "partner.example"}
-URGENT = ["urgent", "immediately", "suspended", "password"]
-
-def phish_score(email):
-    # your code here
-    pass`,
-        tests: `assert phish_score({"sender_domain": "bank.example", "reply_to_domain": "bank.example", "subject": "Monthly report"}) == 0
-assert phish_score({"sender_domain": "bank-example.com", "reply_to_domain": "mail.ru.example", "subject": "URGENT: account suspended"}) == 6
-assert phish_score({"sender_domain": "partner.example", "reply_to_domain": "partner.example", "subject": "Reset your password immediately"}) == 2`,
-        hint: 'Lower-case the subject once, then `sum(1 for word in URGENT if word in subject)`.',
-        solution: `TRUSTED = {"bank.example", "partner.example"}
-URGENT = ["urgent", "immediately", "suspended", "password"]
-
-def phish_score(email):
-    score = 0
-    if email["sender_domain"] not in TRUSTED:
-        score += 2
-    if email["reply_to_domain"] != email["sender_domain"]:
-        score += 2
-    subject = email["subject"].lower()
-    score += sum(1 for word in URGENT if word in subject)
-    return score`,
       },
       {
         type: 'quiz',
@@ -2763,37 +1733,11 @@ def phish_score(email):
         ),
       },
       {
-        type: 'code',
-        id: 'beacon',
-        caption: 'The gaps between connections from one host to one address. Almost equal gaps look like a timer, not like a person.',
-        code: `times = [0, 60, 120, 181, 240, 300]   # seconds when a host contacted 198.51.100.9
-
-gaps = [b - a for a, b in zip(times, times[1:])]
-print(gaps)                          # [60, 60, 61, 59, 60]
-print(max(gaps) - min(gaps) <= 5)    # True`,
-      },
-      {
         type: 'text',
         md: md(
           '## Finding malware: fingerprints and behavior',
           'Classic antivirus uses **signatures**: hashes or byte patterns of known malware. It is fast and precise, but a single changed byte gives a new hash, so new variants slip through. [[edr|EDR]] (endpoint detection and response) watches **behavior** instead: Word starting PowerShell, one process renaming thousands of files in a minute, a new program set to start at boot. It can also cut a machine off the network with one click. Most teams use both, plus hash lookups in threat intelligence services.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'hash-check',
-        caption: 'A signature check with SHA-256 from the hashing lesson. invoice2.exe is the same malware with one byte changed, and the check misses it.',
-        code: `import hashlib
-
-KNOWN_BAD = {hashlib.sha256(b"evil payload v1").hexdigest()}
-
-for name, data in [("report.pdf", b"quarterly report"),
-                   ("invoice.exe", b"evil payload v1"),
-                   ("invoice2.exe", b"evil payload v2")]:
-    print(name, hashlib.sha256(data).hexdigest() in KNOWN_BAD)
-# report.pdf False
-# invoice.exe True
-# invoice2.exe False`,
       },
       {
         type: 'callout',
@@ -2804,47 +1748,6 @@ for name, data in [("report.pdf", b"quarterly report"),
         type: 'callout',
         tone: 'interview',
         md: '“EDR says a laptop is renaming thousands of files to .locked. What do you do first?” Isolate it from the network right away (EDR isolation, or unplug it), but do not switch it off yet if you can avoid it, because memory holds evidence and sometimes keys. Disable the user’s accounts and sessions, check which shares it could write to, look for the same behavior on other machines, then follow the incident response plan.',
-      },
-      {
-        type: 'exercise',
-        id: 'regular-gaps',
-        title: 'Spot a beacon',
-        prompt: 'Return `True` if `times` (sorted seconds) has at least 4 connections and the largest gap minus the smallest gap is at most `tolerance`. Otherwise return `False`.',
-        starter: `def is_beacon(times, tolerance):
-    # your code here
-    pass`,
-        tests: `assert is_beacon([0, 60, 120, 181, 240], 5) is True
-assert is_beacon([0, 5, 300, 320, 900], 5) is False
-assert is_beacon([0, 60, 120], 5) is False
-assert is_beacon([10, 40, 70, 100], 0) is True`,
-        hint: 'Check the length first, then build the gaps with `zip(times, times[1:])`.',
-        solution: `def is_beacon(times, tolerance):
-    if len(times) < 4:
-        return False
-    gaps = [b - a for a, b in zip(times, times[1:])]
-    return max(gaps) - min(gaps) <= tolerance`,
-      },
-      {
-        type: 'exercise',
-        id: 'known-bad',
-        title: 'Check files against known hashes',
-        prompt: '`files` maps a file name to its bytes. Return the sorted names of files whose SHA-256 hex digest is in `bad_hashes`.',
-        starter: `import hashlib
-
-def known_bad(files, bad_hashes):
-    # your code here
-    pass`,
-        tests: `import hashlib
-BAD = {hashlib.sha256(b"evil").hexdigest()}
-F = {"b.exe": b"evil", "a.txt": b"hello", "c.exe": b"evil"}
-assert known_bad(F, BAD) == ["b.exe", "c.exe"]
-assert known_bad({"a.txt": b"hello"}, BAD) == []
-assert known_bad({}, BAD) == []`,
-        hint: '`hashlib.sha256(data).hexdigest()` gives the hex string to look up.',
-        solution: `import hashlib
-
-def known_bad(files, bad_hashes):
-    return sorted(name for name, data in files.items() if hashlib.sha256(data).hexdigest() in bad_hashes)`,
       },
       {
         type: 'quiz',
@@ -2876,18 +1779,8 @@ def known_bad(files, bad_hashes):
         type: 'text',
         md: md(
           '## Three ways to guess',
-          'A [[brute-force attack]] tries many passwords against **one** account. [[password spraying|Password spraying]] does the opposite: it tries one or two common passwords, like `Winter2026!`, against **many** accounts, so no single account gets enough failures to lock. [[credential stuffing|Credential stuffing]] tries username and password pairs leaked from **another** site, because many people reuse passwords. (Cracking stolen hashes offline was the passwords lesson; here the attacker guesses through your login page.)',
+          'A [[brute-force attack]] tries many passwords against **one** account. [[password spraying|Password spraying]] does the opposite: it tries one or two common passwords, like `Winter2026!`, against **many** accounts, so no single account gets enough failures to lock. [[credential stuffing|Credential stuffing]] tries username and password pairs leaked from **another** site, because many people reuse passwords. (Cracking stolen hashes offline was the passwords lesson; here the attacker guesses through your login page.) Online, your server sets the speed, so pure brute force only beats short or common passwords: 4 digits are 10,000 options, 12 random characters from 94 are about 4.8 × 10^23.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'search-space',
-        caption: 'How many passwords exist for a given alphabet and length. Online, the server sets the speed, so only short or common passwords fall to pure brute force.',
-        code: `for alphabet, length in [(10, 4), (26, 8), (94, 12)]:
-    print(alphabet, length, f"{alphabet ** length:.1e}")
-# 10 4 1.0e+04
-# 26 8 2.1e+11
-# 94 12 4.8e+23`,
       },
       {
         type: 'text',
@@ -2902,26 +1795,6 @@ def known_bad(files, bad_hashes):
           '## Each attack leaves a different trace',
           'In the login logs: **brute force** is many failures for one user. **Spraying** is failures spread across many users, often from one IP or a few, with the same few passwords. **Stuffing** is a sudden jump in login traffic from many IPs against many usernames, a very high failure rate, and many usernames that do not exist. Knowing the shape tells you which rule to write.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'spray-detect',
-        caption: 'Count how many different users each IP failed against. One IP failing for many users looks like spraying.',
-        code: `from collections import defaultdict
-
-failures = [  # (ip, user)
-    ("203.0.113.5", "an"), ("203.0.113.5", "binh"), ("203.0.113.5", "chi"),
-    ("203.0.113.5", "dung"), ("198.51.100.7", "an"), ("198.51.100.7", "an"),
-]
-
-users_by_ip = defaultdict(set)
-for ip, user in failures:
-    users_by_ip[ip].add(user)
-
-for ip, users in users_by_ip.items():
-    if len(users) >= 4:
-        print("possible spraying from", ip, "against", len(users), "users")
-# possible spraying from 203.0.113.5 against 4 users`,
       },
       {
         type: 'text',
@@ -2951,25 +1824,6 @@ print(len(suffix))  # 35`,
         type: 'callout',
         tone: 'interview',
         md: '“Failed logins jumped from 200 to 200,000 an hour, from 50,000 IPs and 30,000 usernames. What is happening?” Credential stuffing: many IPs, many users and a high failure rate. Turn on bot protection or a CAPTCHA for the login page, rate limit by IP and by account, require MFA or a reset for accounts that logged in successfully during the attack, and check the successful logins for misuse.',
-      },
-      {
-        type: 'exercise',
-        id: 'login-delay',
-        title: 'Growing delays',
-        prompt: 'Return how many seconds a user must wait after `failures` failed logins: `0` for fewer than 3 failures, otherwise `2 ** (failures - 3)`, but never more than `300`.',
-        starter: `def login_delay(failures):
-    # your code here
-    pass`,
-        tests: `assert login_delay(0) == 0
-assert login_delay(2) == 0
-assert login_delay(3) == 1
-assert login_delay(6) == 8
-assert login_delay(20) == 300`,
-        hint: '`min(2 ** (failures - 3), 300)` after the first check.',
-        solution: `def login_delay(failures):
-    if failures < 3:
-        return 0
-    return min(2 ** (failures - 3), 300)`,
       },
       {
         type: 'exercise',
@@ -3011,6 +1865,7 @@ def pwned_count(password, lines):
       { label: 'MITRE ATT&CK: Brute Force (T1110)', url: 'https://attack.mitre.org/techniques/T1110/' },
       { label: 'NIST SP 800-63B: Authentication and Authenticator Management', url: 'https://pages.nist.gov/800-63-4/sp800-63b.html' },
       { label: 'Have I Been Pwned: Pwned Passwords API', url: 'https://haveibeenpwned.com/API/v3#PwnedPasswords' },
+      { label: 'PortSwigger Web Security Academy: Authentication (free labs)', url: 'https://portswigger.net/web-security/authentication' },
     ],
   },
   {
@@ -3032,20 +1887,6 @@ def pwned_count(password, lines):
         ),
       },
       {
-        type: 'code',
-        id: 'audit-config',
-        caption: 'Compare a server’s SSH settings with a baseline and print every setting that does not match.',
-        code: `config = {"PermitRootLogin": "yes", "PasswordAuthentication": "yes", "X11Forwarding": "no"}
-baseline = {"PermitRootLogin": "no", "PasswordAuthentication": "no", "X11Forwarding": "no"}
-
-for key, want in baseline.items():
-    have = config.get(key)
-    if have != want:
-        print(f"FAIL {key}: {have} (want {want})")
-# FAIL PermitRootLogin: yes (want no)
-# FAIL PasswordAuthentication: yes (want no)`,
-      },
-      {
         type: 'text',
         md: md(
           '## A short hardening checklist',
@@ -3060,49 +1901,11 @@ for key, want in baseline.items():
         ),
       },
       {
-        type: 'code',
-        id: 'cvss-rating',
-        caption: 'Turn a CVSS score into its rating, using the scale from the CVSS specification.',
-        code: `def rating(score):
-    if score == 0:
-        return "None"
-    if score < 4:
-        return "Low"
-    if score < 7:
-        return "Medium"
-    if score < 9:
-        return "High"
-    return "Critical"
-
-for s in [0.0, 3.1, 5.3, 7.5, 10.0]:
-    print(s, rating(s))
-# 0.0 None
-# 3.1 Low
-# 5.3 Medium
-# 7.5 High
-# 10.0 Critical`,
-      },
-      {
         type: 'text',
         md: md(
           '## Patching: what goes first',
           'A [[patch]] fixes a bug, but you can never patch everything on the same day. Patch first what is **exploited in the wild** and **reachable from the internet**, then other critical and high bugs, then the rest, each within a target time (for example, critical internet-facing bugs within days). You can only patch what you know you run, so keep an inventory of servers and an [[sbom|SBOM]] for software. Test in staging, roll out in waves and keep a way back. If no patch exists yet, reduce the risk another way: turn the feature off or block it with a firewall or WAF rule. In 2017 Equifax was breached through Apache Struts two months after the fix was released.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'patch-order',
-        caption: 'Sort vulnerabilities into patch order: exploited first, then internet-facing, then by CVSS score. False sorts before True, which is why the key uses not.',
-        code: `vulns = [
-    {"cve": "CVE-A", "cvss": 9.8, "exploited": False, "internet": False},
-    {"cve": "CVE-B", "cvss": 7.5, "exploited": True, "internet": True},
-    {"cve": "CVE-C", "cvss": 5.3, "exploited": False, "internet": True},
-    {"cve": "CVE-D", "cvss": 9.8, "exploited": False, "internet": True},
-]
-
-order = sorted(vulns, key=lambda v: (not v["exploited"], not v["internet"], -v["cvss"]))
-print([v["cve"] for v in order])
-# ['CVE-B', 'CVE-D', 'CVE-C', 'CVE-A']`,
       },
       {
         type: 'callout',
@@ -3113,39 +1916,6 @@ print([v["cve"] for v in order])
         type: 'callout',
         tone: 'interview',
         md: '“A critical CVE in a library you use is published on Friday evening. What do you do?” Find where you run it (inventory, SBOM). Check whether those systems face the internet and whether the bug is already exploited. If a patch exists, test it and roll it out to internet-facing systems first; if not, apply a mitigation now (turn the feature off, add a WAF rule). Then confirm with a scan that nothing vulnerable is left, and search the logs for exploit attempts since the bug became public.',
-      },
-      {
-        type: 'exercise',
-        id: 'config-findings',
-        title: 'Settings that fail',
-        prompt: 'Return a sorted list of the keys in `baseline` whose value in `config` is different. A key missing from `config` also fails.',
-        starter: `def config_findings(config, baseline):
-    # your code here
-    pass`,
-        tests: `B = {"PermitRootLogin": "no", "PasswordAuthentication": "no", "MaxAuthTries": "3"}
-assert config_findings({"PermitRootLogin": "no", "PasswordAuthentication": "no", "MaxAuthTries": "3"}, B) == []
-assert config_findings({"PermitRootLogin": "yes", "PasswordAuthentication": "no"}, B) == ["MaxAuthTries", "PermitRootLogin"]
-assert config_findings({}, {"A": "1"}) == ["A"]`,
-        hint: '`config.get(key)` returns `None` for a missing key, and `None` is never equal to a string.',
-        solution: `def config_findings(config, baseline):
-    return sorted(key for key, want in baseline.items() if config.get(key) != want)`,
-      },
-      {
-        type: 'exercise',
-        id: 'overdue',
-        title: 'Overdue patches',
-        prompt: 'Each item is `(cve, rating, days_open)`. A patch is overdue when `days_open` is greater than the target days for its rating in `sla`. Return the overdue CVE ids in their original order.',
-        starter: `def overdue(items, sla):
-    # your code here
-    pass`,
-        tests: `SLA = {"Critical": 7, "High": 30, "Medium": 90, "Low": 180}
-items = [("CVE-1", "Critical", 3), ("CVE-2", "Critical", 10), ("CVE-3", "High", 31), ("CVE-4", "Low", 100)]
-assert overdue(items, SLA) == ["CVE-2", "CVE-3"]
-assert overdue([("CVE-5", "Medium", 90)], SLA) == []
-assert overdue([], SLA) == []`,
-        hint: 'Loop with `for cve, rating, days in items` and compare `days > sla[rating]`.',
-        solution: `def overdue(items, sla):
-    return [cve for cve, rating, days in items if days > sla[rating]]`,
       },
       {
         type: 'quiz',
@@ -3160,6 +1930,7 @@ assert overdue([], SLA) == []`,
       { label: 'CIS Benchmarks', url: 'https://www.cisecurity.org/cis-benchmarks' },
       { label: 'FIRST: CVSS v4.0 Specification', url: 'https://www.first.org/cvss/v4.0/specification-document' },
       { label: 'OpenBSD manual: sshd_config', url: 'https://man.openbsd.org/sshd_config' },
+      { label: 'OverTheWire Bandit: Linux command-line practice game', url: 'https://overthewire.org/wargames/bandit/' },
     ],
   },
   {
@@ -3198,42 +1969,11 @@ assert overdue([], SLA) == []`,
   D -->|any fails| F["Deny and log"]`,
       },
       {
-        type: 'code',
-        id: 'decide',
-        caption: 'A tiny policy decision point. The IP address or network is never checked; identity, device and the app are.',
-        code: `def decide(request):
-    if not request["mfa"]:
-        return "deny: no MFA"
-    if not request["device_managed"]:
-        return "deny: unknown device"
-    if request["app"] not in request["allowed_apps"]:
-        return "deny: not allowed"
-    return "allow"
-
-base = {"mfa": True, "device_managed": True, "app": "payroll", "allowed_apps": {"payroll", "wiki"}}
-print(decide(base))                               # allow
-print(decide({**base, "device_managed": False}))  # deny: unknown device
-print(decide({**base, "app": "billing"}))         # deny: not allowed`,
-      },
-      {
         type: 'text',
         md: md(
           '## Network segmentation',
           '[[network segmentation|Network segmentation]] splits a network into zones, and traffic between zones is allowed only on the ports that are needed, with deny by default. [[microsegmentation|Microsegmentation]] goes down to each workload: web servers may call the app servers on port 8443, only the app servers may reach the database on 5432, and nothing else gets through. In the cloud this is done with security groups; in Kubernetes with NetworkPolicy. If one web server is taken over, the attacker still cannot talk to the database directly.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'allowed-flow',
-        caption: 'Rules list every allowed (source zone, destination zone, port). Anything not listed is denied.',
-        code: `rules = {("web", "app", 8443), ("app", "db", 5432)}
-
-def allowed(src, dst, port):
-    return (src, dst, port) in rules
-
-print(allowed("web", "app", 8443))  # True
-print(allowed("web", "db", 5432))   # False
-print(allowed("app", "db", 22))     # False`,
       },
       {
         type: 'text',
@@ -3251,51 +1991,6 @@ print(allowed("app", "db", 22))     # False`,
         type: 'callout',
         tone: 'interview',
         md: '“Design access to internal apps for 500 remote employees without a classic VPN.” Single sign-on with phishing-resistant MFA for everyone. Company devices are managed, and the device’s health is part of every decision. Each internal app sits behind an identity-aware proxy that checks user, device and role on every request and gives access to that app only. Servers are segmented so apps cannot reach each other freely, every decision is logged to the SIEM, and admin access is short-lived and goes through one audited entry point.',
-      },
-      {
-        type: 'exercise',
-        id: 'access-check',
-        title: 'Check one request',
-        prompt: 'Return `"allow"` only when the user has MFA, the device is patched, and the user’s role is in the app’s allowed roles. Otherwise return `"deny"`. `roles` maps app name to a set of roles; an unknown app is always denied.',
-        starter: `def access_check(user, device, app, roles):
-    # your code here
-    pass`,
-        tests: `R = {"payroll": {"hr"}, "wiki": {"hr", "dev"}}
-assert access_check({"mfa": True, "role": "dev"}, {"patched": True}, "wiki", R) == "allow"
-assert access_check({"mfa": True, "role": "dev"}, {"patched": True}, "payroll", R) == "deny"
-assert access_check({"mfa": False, "role": "hr"}, {"patched": True}, "payroll", R) == "deny"
-assert access_check({"mfa": True, "role": "hr"}, {"patched": False}, "payroll", R) == "deny"
-assert access_check({"mfa": True, "role": "hr"}, {"patched": True}, "billing", R) == "deny"`,
-        hint: '`roles.get(app, set())` gives an empty set for an unknown app.',
-        solution: `def access_check(user, device, app, roles):
-    if user["mfa"] and device["patched"] and user["role"] in roles.get(app, set()):
-        return "allow"
-    return "deny"`,
-      },
-      {
-        type: 'exercise',
-        id: 'reachable',
-        title: 'How far can an attacker move?',
-        prompt: '`links` is a list of `(src, dst)` pairs: zone `src` can open connections to zone `dst`. Return a sorted list of every zone an attacker can reach from `start`, including `start` itself.',
-        starter: `def reachable(links, start):
-    # your code here
-    pass`,
-        tests: `L = [("web", "app"), ("app", "db"), ("app", "cache"), ("office", "web")]
-assert reachable(L, "web") == ["app", "cache", "db", "web"]
-assert reachable(L, "db") == ["db"]
-assert reachable(L, "office") == ["app", "cache", "db", "office", "web"]
-assert reachable([("a", "b"), ("b", "a")], "a") == ["a", "b"]`,
-        hint: 'Keep a set `seen` and a list `todo` that starts with `[start]`. Pop a zone, and add every `dst` of its links that is not in `seen` yet.',
-        solution: `def reachable(links, start):
-    seen = {start}
-    todo = [start]
-    while todo:
-        zone = todo.pop()
-        for src, dst in links:
-            if src == zone and dst not in seen:
-                seen.add(dst)
-                todo.append(dst)
-    return sorted(seen)`,
       },
       {
         type: 'quiz',
@@ -3338,38 +2033,11 @@ assert reachable([("a", "b"), ("b", "a")], "a") == ["a", "b"]`,
         ),
       },
       {
-        type: 'code',
-        id: 'check-321',
-        caption: 'Check the three parts of the 3-2-1 rule for a list of copies.',
-        code: `copies = [
-    {"where": "server", "media": "ssd", "offsite": False},
-    {"where": "nas", "media": "hdd", "offsite": False},
-    {"where": "cloud", "media": "object storage", "offsite": True},
-]
-
-print(len(copies) >= 3)                        # True
-print(len({c["media"] for c in copies}) >= 2)  # True
-print(any(c["offsite"] for c in copies))       # True`,
-      },
-      {
         type: 'text',
         md: md(
           '## RPO and RTO',
           '[[rpo|RPO]] (recovery point objective) is how much data you can afford to lose, measured in time: with a backup every 6 hours you can lose up to 6 hours of work. [[rto|RTO]] (recovery time objective) is how long you can be down before you are running again. The business decides both per system, and smaller numbers cost more: a payment database may need an RPO of minutes and an RTO of one hour, an internal wiki 24 hours and 3 days. [[replication|Replication]] is not a backup: a delete or an encryption is copied to the replica within seconds.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'data-loss',
-        caption: 'Find the last backup before the attack and how much work is lost. That gap can never be longer than your RPO, or the backups are too far apart.',
-        code: `from datetime import datetime
-
-backups = ["2026-12-21 00:00", "2026-12-21 06:00", "2026-12-21 12:00"]
-attack = datetime.fromisoformat("2026-12-21 17:30")
-
-last_good = max(datetime.fromisoformat(b) for b in backups if datetime.fromisoformat(b) < attack)
-print(last_good)           # 2026-12-21 12:00:00
-print(attack - last_good)  # 5:30:00`,
       },
       {
         type: 'text',
@@ -3386,21 +2054,6 @@ print(attack - last_good)  # 5:30:00`,
         ),
       },
       {
-        type: 'code',
-        id: 'verify-restore',
-        caption: 'A restore drill: compare the SHA-256 of each restored file with the original. A file that is only slightly different is still wrong.',
-        code: `import hashlib
-
-original = {"orders.csv": b"id,total;1,20", "users.csv": b"id,name;1,An"}
-restored = {"orders.csv": b"id,total;1,20", "users.csv": b"id,name;1,A"}
-
-for name, data in original.items():
-    same = hashlib.sha256(data).hexdigest() == hashlib.sha256(restored[name]).hexdigest()
-    print(name, "OK" if same else "MISMATCH")
-# orders.csv OK
-# users.csv MISMATCH`,
-      },
-      {
         type: 'callout',
         tone: 'compare',
         md: '**AWS Backup** has Vault Lock and **S3** has Object Lock; **Azure Backup** has soft delete and immutable vaults; **Google Cloud Storage** has bucket lock. Databases need their own method: **PostgreSQL** point-in-time recovery from WAL archives (for example with pgBackRest), **MySQL** binary logs. For files, tools like **restic** and **BorgBackup** encrypt and deduplicate backups. A plain `rsync` or a synced folder is not a backup: it copies the damage too.',
@@ -3409,43 +2062,6 @@ for name, data in original.items():
         type: 'callout',
         tone: 'interview',
         md: '“Ransomware encrypted the file servers, and the backup server was deleted with a domain admin account. How would you redesign backups?” Follow 3-2-1-1-0: one copy immutable (Object Lock) or offline. Put backups in a separate account with separate admins, MFA and no link to the domain. Keep restore points long enough to go back before a hidden attacker arrived. Set RPO and RTO per system with the business, and run restore drills that measure them.',
-      },
-      {
-        type: 'exercise',
-        id: 'meets-321',
-        title: 'Does it meet 3-2-1?',
-        prompt: 'Each copy is a dict with `"media"` and `"offsite"`. Return `True` if there are at least 3 copies, at least 2 different media, and at least 1 copy offsite.',
-        starter: `def meets_321(copies):
-    # your code here
-    pass`,
-        tests: `a = {"media": "ssd", "offsite": False}
-b = {"media": "hdd", "offsite": False}
-c = {"media": "tape", "offsite": True}
-assert meets_321([a, b, c]) is True
-assert meets_321([a, b]) is False
-assert meets_321([a, a, {"media": "ssd", "offsite": True}]) is False
-assert meets_321([a, b, b]) is False`,
-        hint: 'Combine three checks with `and`: a length, the size of a set of media, and `any(...)`.',
-        solution: `def meets_321(copies):
-    return len(copies) >= 3 and len({c["media"] for c in copies}) >= 2 and any(c["offsite"] for c in copies)`,
-      },
-      {
-        type: 'exercise',
-        id: 'restore-point',
-        title: 'Pick the restore point',
-        prompt: 'Given backup times and the time the attacker first got in, all as `"YYYY-MM-DD HH:MM"` strings, return the latest backup strictly **before** the compromise, as a string. Return `None` if there is none.',
-        starter: `def restore_point(backups, compromised):
-    # your code here
-    pass`,
-        tests: `B = ["2026-12-01 00:00", "2026-12-08 00:00", "2026-12-15 00:00"]
-assert restore_point(B, "2026-12-10 09:30") == "2026-12-08 00:00"
-assert restore_point(B, "2026-12-08 00:00") == "2026-12-01 00:00"
-assert restore_point(B, "2026-11-30 23:00") is None
-assert restore_point(B, "2027-01-01 00:00") == "2026-12-15 00:00"`,
-        hint: 'Strings in this exact format sort in time order, so you can compare them with `<` and use `max`.',
-        solution: `def restore_point(backups, compromised):
-    earlier = [b for b in backups if b < compromised]
-    return max(earlier) if earlier else None`,
       },
       {
         type: 'quiz',
@@ -3483,30 +2099,10 @@ assert restore_point(B, "2027-01-01 00:00") == "2026-12-15 00:00"`,
         ),
       },
       {
-        type: 'code',
-        id: 'connect-scan',
-        caption: 'A connect scan of your own computer: start a listening socket, then try to connect to it before and after it closes. connect_ex returns 0 when the connection works.',
-        code: `import socket
-
-server = socket.socket()
-server.bind(("127.0.0.1", 0))  # port 0: the OS picks a free port
-server.listen()
-port = server.getsockname()[1]
-
-def is_open(port):
-    with socket.socket() as s:
-        s.settimeout(1)
-        return s.connect_ex(("127.0.0.1", port)) == 0
-
-print(is_open(port))  # True
-server.close()
-print(is_open(port))  # False`,
-      },
-      {
         type: 'text',
         md: md(
           '## What a SYN scan does',
-          'Remember the TCP [[handshake]]: SYN, SYN-ACK, ACK. A connect scan (`nmap -sT`) finishes the whole handshake, like the code above. A [[syn scan|SYN scan]] (`nmap -sS`, the default when you run nmap as root or Administrator) only sends the SYN. A SYN-ACK back means **open**, and nmap sends a reset instead of the final ACK. A RST back means **closed**. No answer, even after retries, or an ICMP unreachable error means **filtered**. It is fast and never opens a full connection, but firewalls and intrusion detection still see it.',
+          'Remember the TCP [[handshake]]: SYN, SYN-ACK, ACK. A connect scan (`nmap -sT`) finishes the whole handshake, like a normal client. A [[syn scan|SYN scan]] (`nmap -sS`, the default when you run nmap as root or Administrator) only sends the SYN. A SYN-ACK back means **open**, and nmap sends a reset instead of the final ACK. A RST back means **closed**. No answer, even after retries, or an ICMP unreachable error means **filtered**. It is fast and never opens a full connection, but firewalls and intrusion detection still see it.',
         ),
       },
       {
@@ -3520,47 +2116,11 @@ print(is_open(port))  # False`,
   B -->|ICMP unreachable| E`,
       },
       {
-        type: 'code',
-        id: 'classify',
-        caption: 'The same decision as the diagram, in code.',
-        code: `def port_state(reply):
-    if reply == "SYN-ACK":
-        return "open"
-    if reply == "RST":
-        return "closed"
-    return "filtered"
-
-for reply in ["SYN-ACK", "RST", None, "ICMP unreachable"]:
-    print(reply, "->", port_state(reply))
-# SYN-ACK -> open
-# RST -> closed
-# None -> filtered
-# ICMP unreachable -> filtered`,
-      },
-      {
         type: 'text',
         md: md(
           '## Reading nmap output',
           '`nmap scanme.nmap.org` scans the 1,000 most common TCP ports. `-p 22,80,443` picks ports, `-p-` scans all 65,535, `-sV` asks each open port which program and version it runs, and `-sU` scans UDP, which is much slower. The output is a table of port, state and service; `-oX` or `-oG` saves it in a format other programs can read. The service name is only a guess from the port number unless you add `-sV`.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'parse-output',
-        caption: 'Read the port table from nmap output and keep only the open ports.',
-        code: `output = """PORT     STATE    SERVICE
-22/tcp   open     ssh
-80/tcp   open     http
-3306/tcp filtered mysql
-6379/tcp open     redis"""
-
-for line in output.splitlines()[1:]:
-    port, state, service = line.split()
-    if state == "open":
-        print(port, service)
-# 22/tcp ssh
-# 80/tcp http
-# 6379/tcp redis`,
       },
       {
         type: 'text',
@@ -3578,42 +2138,6 @@ for line in output.splitlines()[1:]:
         type: 'callout',
         tone: 'interview',
         md: '“The nightly external scan finds port 6379 open on a production IP. What do you do?” That is Redis, often without a password. Confirm the finding, then block it right away in the security group or firewall. Check the Redis and network logs for connections from outside and whether data was read or changed, and rotate any secrets stored there. Then find why it opened (a wrong rule, drift from infrastructure as code) and add a check so it cannot happen again.',
-      },
-      {
-        type: 'exercise',
-        id: 'unexpected-ports',
-        title: 'Ports nobody expected',
-        prompt: 'Given the open ports found by a scan and the set of ports that should be open, return the unexpected ports, sorted.',
-        starter: `def unexpected_ports(found, expected):
-    # your code here
-    pass`,
-        tests: `assert unexpected_ports([443, 22, 6379, 3389], {22, 443}) == [3389, 6379]
-assert unexpected_ports([443], {22, 443}) == []
-assert unexpected_ports([], {80}) == []`,
-        hint: 'A set difference, `set(found) - expected`, then `sorted`.',
-        solution: `def unexpected_ports(found, expected):
-    return sorted(set(found) - expected)`,
-      },
-      {
-        type: 'exercise',
-        id: 'scan-suspects',
-        title: 'Who is scanning us?',
-        prompt: 'Each event is `(ip, port)`: one connection attempt. Return the sorted IPs that tried at least `min_ports` **different** ports.',
-        starter: `def scan_suspects(events, min_ports):
-    # your code here
-    pass`,
-        tests: `E = [("203.0.113.9", 22), ("203.0.113.9", 23), ("203.0.113.9", 80), ("198.51.100.4", 443), ("198.51.100.4", 443), ("198.51.100.4", 443)]
-assert scan_suspects(E, 3) == ["203.0.113.9"]
-assert scan_suspects(E, 1) == ["198.51.100.4", "203.0.113.9"]
-assert scan_suspects([], 2) == []`,
-        hint: 'Map each IP to a set of ports, then keep the IPs whose set is big enough.',
-        solution: `from collections import defaultdict
-
-def scan_suspects(events, min_ports):
-    ports = defaultdict(set)
-    for ip, port in events:
-        ports[ip].add(port)
-    return sorted(ip for ip, p in ports.items() if len(p) >= min_ports)`,
       },
       {
         type: 'quiz',
@@ -3656,41 +2180,11 @@ def scan_suspects(events, min_ports):
         ),
       },
       {
-        type: 'code',
-        id: 'filter-packets',
-        caption: 'The display filter ip.addr == 10.0.0.5 && tcp, written in Python: keep TCP packets where the address is the source or the destination.',
-        code: `packets = [
-    {"no": 1, "src": "10.0.0.5", "dst": "10.0.0.9", "proto": "TCP", "dport": 443},
-    {"no": 2, "src": "10.0.0.5", "dst": "8.8.8.8", "proto": "DNS", "dport": 53},
-    {"no": 3, "src": "10.0.0.7", "dst": "10.0.0.9", "proto": "TCP", "dport": 22},
-    {"no": 4, "src": "10.0.0.9", "dst": "10.0.0.5", "proto": "TCP", "dport": 51000},
-]
-
-matches = [p["no"] for p in packets if "10.0.0.5" in (p["src"], p["dst"]) and p["proto"] == "TCP"]
-print(matches)  # [1, 4]`,
-      },
-      {
         type: 'text',
         md: md(
           '## TCP flags and following a connection',
           'Every TCP packet carries flags, stored as bits in one byte: FIN = 1, SYN = 2, RST = 4, ACK = 16. A connection starts with SYN, then SYN + ACK, then ACK; it ends with FIN, or with RST when one side refuses or aborts. Many SYNs to many ports with no reply look like the port scan from the last lesson. In Wireshark, right-click a packet and choose **Follow → TCP Stream** to read the whole conversation as text.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'tcp-flags',
-        caption: 'Read the flag names from the flags byte with a bitwise AND: flags & bit is not zero when that bit is set.',
-        code: `FLAGS = [("FIN", 0x01), ("SYN", 0x02), ("RST", 0x04), ("ACK", 0x10)]
-
-def names(flags):
-    return [name for name, bit in FLAGS if flags & bit]
-
-for flags in [0x02, 0x12, 0x10, 0x14]:
-    print(hex(flags), names(flags))
-# 0x2 ['SYN']
-# 0x12 ['SYN', 'ACK']
-# 0x10 ['ACK']
-# 0x14 ['RST', 'ACK']`,
       },
       {
         type: 'text',
@@ -3727,43 +2221,6 @@ print(base64.b64decode(token).decode())  # admin:s3cret`,
         md: '“How would you check whether an old internal app sends passwords in clear text?” Get permission, then capture on a test machine while logging in with a test account, filtered to the app’s host. If the traffic is plain HTTP, look at the POST request or the Authorization header with Follow TCP Stream. If it is TLS, check the version and the certificate instead. Report the result, recommend TLS with HSTS, and delete the capture, since it contains the test password.',
       },
       {
-        type: 'exercise',
-        id: 'top-talkers',
-        title: 'Top talkers',
-        prompt: 'Each packet is `(src, size)`. Return the `n` source addresses that sent the most bytes, biggest first. If two sources sent the same number of bytes, the one that comes first alphabetically goes first.',
-        starter: `def top_talkers(packets, n):
-    # your code here
-    pass`,
-        tests: `P = [("10.0.0.5", 1500), ("10.0.0.7", 60), ("10.0.0.5", 1500), ("10.0.0.9", 3000), ("10.0.0.7", 2940)]
-assert top_talkers(P, 1) == ["10.0.0.5"]
-assert top_talkers(P, 3) == ["10.0.0.5", "10.0.0.7", "10.0.0.9"]
-assert top_talkers([], 2) == []`,
-        hint: 'Sum sizes in a dict, then sort with the key `(-total, src)` and take the first `n`.',
-        solution: `from collections import defaultdict
-
-def top_talkers(packets, n):
-    totals = defaultdict(int)
-    for src, size in packets:
-        totals[src] += size
-    return sorted(totals, key=lambda src: (-totals[src], src))[:n]`,
-      },
-      {
-        type: 'exercise',
-        id: 'connection-starts',
-        title: 'Who opens connections?',
-        prompt: 'Each packet is `(src, flags)` with flags as an integer (SYN = 0x02, ACK = 0x10). Return the sorted, unique sources that sent a packet with SYN set and ACK **not** set, which means they started a connection.',
-        starter: `def connection_starts(packets):
-    # your code here
-    pass`,
-        tests: `P = [("10.0.0.5", 0x02), ("10.0.0.9", 0x12), ("10.0.0.5", 0x10), ("10.0.0.7", 0x02), ("10.0.0.5", 0x02)]
-assert connection_starts(P) == ["10.0.0.5", "10.0.0.7"]
-assert connection_starts([("a", 0x12), ("b", 0x10)]) == []
-assert connection_starts([]) == []`,
-        hint: '`flags & 0x02` is not zero when SYN is set; `flags & 0x10 == 0` means ACK is not set (use brackets around the AND).',
-        solution: `def connection_starts(packets):
-    return sorted({src for src, flags in packets if flags & 0x02 and not flags & 0x10})`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'Your capture is full of HTTPS traffic to one IP. Without the keys, what can you still learn?', answer: 'The IP addresses and ports, when and how much data was sent, and usually the server name from the SNI in the TLS handshake. Not the URLs or the content.' },
@@ -3776,6 +2233,7 @@ assert connection_starts([]) == []`,
       { label: 'Wireshark Wiki: Capture Filters', url: 'https://wiki.wireshark.org/CaptureFilters' },
       { label: 'Wireshark Wiki: TLS', url: 'https://wiki.wireshark.org/TLS' },
       { label: 'tcpdump manual', url: 'https://www.tcpdump.org/manpages/tcpdump.1.html' },
+      { label: 'Wireshark Wiki: Sample captures to practice on', url: 'https://wiki.wireshark.org/SampleCaptures' },
     ],
   },
   {
@@ -3821,48 +2279,11 @@ assert connection_starts([]) == []`,
         ),
       },
       {
-        type: 'code',
-        id: 'stride-map',
-        caption: 'A small STRIDE checklist as a dict: each letter maps to the controls you would look for.',
-        code: `CONTROLS = {
-    "S": "authentication: sessions, OAuth, MFA",
-    "T": "integrity: signatures, HMAC, parameterized queries",
-    "R": "audit logs users cannot change",
-    "I": "encryption and an access check on every object",
-    "D": "rate limits and quotas",
-    "E": "server-side authorization and least privilege",
-}
-
-for letter in "SIE":
-    print(letter, "->", CONTROLS[letter])
-# S -> authentication: sessions, OAuth, MFA
-# I -> encryption and an access check on every object
-# E -> server-side authorization and least privilege`,
-      },
-      {
         type: 'text',
         md: md(
           '## Step 3: rank the risks',
           'A review that calls everything critical helps nobody. Give each finding a [[risk]] score, for example likelihood × impact, each from 1 to 3, and fix the highest first. For each finding write the fix, an owner and a date. Some risks the business will accept: write that down too, with the reason, so the decision is visible later.',
         ),
-      },
-      {
-        type: 'code',
-        id: 'rank-risks',
-        caption: 'Rank findings by likelihood × impact. sorted is stable, so two findings with the same score keep their order.',
-        code: `risks = [
-    ("No rate limit on login", 3, 2),
-    ("Share links never expire", 2, 3),
-    ("Debug endpoint is public", 3, 3),
-    ("Logs keep full card numbers", 1, 3),
-]
-
-for name, likelihood, impact in sorted(risks, key=lambda r: r[1] * r[2], reverse=True):
-    print(likelihood * impact, name)
-# 9 Debug endpoint is public
-# 6 No rate limit on login
-# 6 Share links never expire
-# 3 Logs keep full card numbers`,
       },
       {
         type: 'text',
@@ -3882,45 +2303,6 @@ for name, likelihood, impact in sorted(risks, key=lambda r: r[1] * r[2], reverse
         md: '“Users set a profile picture by giving a URL, and the server downloads it. Review this.” The big risk is SSRF: the server could be made to fetch `http://169.254.169.254/` (cloud metadata with credentials) or internal admin pages. Allow only https, resolve the name and block private and internal IP ranges, do not follow redirects blindly, limit size and time, check that the file is really an image, store it in a separate bucket, serve it from a separate domain, and rate limit the feature.',
       },
       {
-        type: 'exercise',
-        id: 'missing-controls',
-        title: 'Missing controls',
-        prompt: '`components` maps a component name to the set of controls it has. Return a dict that maps every component that is missing at least one control from `required` to a sorted list of the missing controls. Leave out components that have everything.',
-        starter: `def missing_controls(components, required):
-    # your code here
-    pass`,
-        tests: `REQ = {"auth", "logging", "rate limit"}
-C = {"api": {"auth", "logging", "rate limit"}, "admin": {"auth"}, "worker": {"logging"}}
-assert missing_controls(C, REQ) == {"admin": ["logging", "rate limit"], "worker": ["auth", "rate limit"]}
-assert missing_controls({"api": {"auth", "logging", "rate limit", "waf"}}, REQ) == {}
-assert missing_controls({}, REQ) == {}`,
-        hint: '`required - have` gives the missing controls of one component as a set.',
-        solution: `def missing_controls(components, required):
-    result = {}
-    for name, have in components.items():
-        missing = required - have
-        if missing:
-            result[name] = sorted(missing)
-    return result`,
-      },
-      {
-        type: 'exercise',
-        id: 'top-risks',
-        title: 'Top risks',
-        prompt: 'Each risk is `(name, likelihood, impact)`. Return the names of the `n` risks with the highest `likelihood * impact`. When scores are equal, sort those names alphabetically.',
-        starter: `def top_risks(risks, n):
-    # your code here
-    pass`,
-        tests: `R = [("b", 3, 2), ("a", 2, 3), ("c", 3, 3), ("d", 1, 1)]
-assert top_risks(R, 1) == ["c"]
-assert top_risks(R, 3) == ["c", "a", "b"]
-assert top_risks([], 2) == []`,
-        hint: 'Sort with the key `(-likelihood * impact, name)`, then slice `[:n]`.',
-        solution: `def top_risks(risks, n):
-    ordered = sorted(risks, key=lambda r: (-r[1] * r[2], r[0]))
-    return [name for name, _, _ in ordered[:n]]`,
-      },
-      {
         type: 'quiz',
         items: [
           { question: 'Where in a design do you look first for problems, and why?', answer: 'At the trust boundaries, where data moves from less trusted to more trusted parts, because that is where checks like authentication, validation and authorization must happen.' },
@@ -3933,6 +2315,7 @@ assert top_risks([], 2) == []`,
       { label: 'Threat Modeling Manifesto', url: 'https://www.threatmodelingmanifesto.org/' },
       { label: 'Microsoft: Threat Modeling Tool threats (STRIDE)', url: 'https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats' },
       { label: 'OWASP: Server-Side Request Forgery Prevention Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html' },
+      { label: 'OWASP Juice Shop: an insecure web app to practice on, run locally', url: 'https://github.com/juice-shop/juice-shop' },
     ],
   },
 ]

@@ -46,7 +46,6 @@ export const NET_HTTP_DNS_VI: LessonVi = {
         'Mỗi câu trả lời kèm một [[ttl|TTL]] tính bằng giây, và cache dùng lại nó trong thời gian đó mà không hỏi lại. Vì vậy sau khi chuyển server, người dùng vẫn tới IP **cũ** cho tới khi bản sao của họ hết hạn. Hãy giảm TTL một ngày trước khi chuyển, rồi tăng lại sau đó.',
       ),
     },
-    { type: 'code', caption: 'Một cache nhỏ có TTL: lần tra thứ hai miễn phí, lần thứ ba đã hết hạn.' },
     {
       type: 'text',
       md: md(
@@ -86,7 +85,6 @@ export const NET_HTTP_DNS_VI: LessonVi = {
         'GET chỉ đọc ([[safe method|safe]]). GET, PUT và DELETE là [[idempotent]]: làm hai lần cũng như một lần. **POST thì không**, và PATCH không được đảm bảo. Điều này quan trọng vì mạng có thể hỏng **sau khi** server đã làm xong: thử lại PUT thì vô hại, thử lại POST có thể tạo hai đơn hàng.',
       ),
     },
-    { type: 'code' },
     {
       type: 'callout',
       md: '“How do you make a payment API safe to retry?” Gắn cho mỗi request một **idempotency key** (một id ngẫu nhiên do client tạo). Server lưu key cùng kết quả; lần thử lại với cùng key sẽ nhận kết quả đã lưu thay vì thanh toán lần hai. API của Stripe hoạt động đúng như vậy.',
@@ -118,20 +116,6 @@ export const NET_HTTP_DNS_VI: LessonVi = {
         '## Các phần của một URL',
         '`https://shop.example.com:8443/search?q=shoes#top` = scheme, host (thứ DNS tra), port (mặc định 443), path, query, và fragment **không bao giờ được gửi** lên server.',
       ),
-    },
-    {
-      type: 'exercise',
-      title: 'Có dùng được bản cache không?',
-      prompt:
-        '`cache_control` là giá trị `Cache-Control` như `"public, max-age=60"`; `age` là số giây kể từ khi bạn lưu bản sao. Chỉ trả về `True` nếu bạn được dùng bản sao **mà không cần hỏi server**: có `max-age`, `age < max-age`, và không có `no-cache` hay `no-store`.',
-      hint: 'Tách theo `","` và `strip()` từng phần. Ghi nhớ `max-age` bằng `part.startswith("max-age=")` và `int(part.split("=")[1])`.',
-    },
-    {
-      type: 'exercise',
-      title: 'Chính sách retry',
-      prompt:
-        'Trả về số lần client nên **thử lại** một request bị lỗi (0, 1, 2 hoặc 3). Luật: không bao giờ thử lại 4xx; không bao giờ thử lại method không idempotent (`POST`, `PATCH`) trừ khi `has_key` là `True` (đã gửi idempotency key); với 502, 503 và 504 thử lại 3 lần; với 5xx khác thử lại 1 lần.',
-      hint: 'Kiểm tra 4xx trước, rồi tới method, rồi tới các code 5xx.',
     },
     {
       type: 'quiz',

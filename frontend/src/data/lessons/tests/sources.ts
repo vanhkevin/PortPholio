@@ -229,7 +229,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'keep-alive': hpbn('Benefits of keepalive connections', 'http1x/#benefits-of-keepalive-connections'),
       chatty: hpbn('Primer on latency and bandwidth', 'primer-on-latency-and-bandwidth/'),
       cdn: l('Cloudflare Learning: What is a CDN?', 'https://www.cloudflare.com/learning/cdn/what-is-a-cdn/'),
-      'slow-start-cap': hpbn('Slow-start', 'building-blocks-of-tcp/#slow-start'),
     },
   },
   'dsa-two-pointers': {
@@ -271,7 +270,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'tls-three': hpbn('Encryption, authentication and integrity', 'transport-layer-security-tls/#encryption-authentication-and-integrity'),
       'sym-asym': hpbn('Public vs symmetric key cryptography', 'transport-layer-security-tls/#performance-of-public-vs-symmetric-key-cryptography'),
       'verify-false': hpbn('Chain of trust and certificate authorities', 'transport-layer-security-tls/#chain-of-trust-and-certificate-authorities'),
-      'missing-packets': hpbn('UDP: null protocol services', 'building-blocks-of-udp/#null-protocol-services'),
     },
   },
 
@@ -343,7 +341,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       stateless: l('MDN: An overview of HTTP (stateless, but not sessionless)', `${MDN}/Guides/Overview`),
       'cache-headers': l('MDN: Cache-Control', `${MDN}/Reference/Headers/Cache-Control`),
       http2: hpbn('HTTP/2', 'http2/'),
-      'follow-redirects': l('MDN: Redirections in HTTP', `${MDN}/Guides/Redirections`),
     },
   },
   'dsa-binary-search': {
@@ -414,7 +411,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       race: l('OSTEP ch.26: Shared data and race conditions (PDF)', `${OSTEP}/threads-intro.pdf`),
       lock: l('OSTEP ch.28: Locks (PDF)', `${OSTEP}/threads-locks.pdf`),
       deadlock: l('OSTEP ch.32: Common concurrency bugs (PDF)', `${OSTEP}/threads-bugs.pdf`),
-      'detect-deadlock': l('OSTEP ch.32: Common concurrency bugs (PDF)', `${OSTEP}/threads-bugs.pdf`),
     },
   },
   'sd-basics': {
@@ -434,7 +430,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       cdn: l('Cloudflare Learning: What is a CDN?', 'https://www.cloudflare.com/learning/cdn/what-is-a-cdn/'),
       queue: l('ByteByteGo: Message queue', `${BBG}/scale-from-zero-to-millions-of-users`),
       estimate: l('ByteByteGo: Back-of-the-envelope estimation', `${BBG}/back-of-the-envelope-estimation`),
-      'route-query': l('ByteByteGo: Database replication', `${BBG}/scale-from-zero-to-millions-of-users`),
     },
   },
   'ai-llm-basics': {
@@ -628,7 +623,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'attack-surface': l('OWASP: Attack Surface Analysis Cheat Sheet', `${OWASP_CS}/Attack_Surface_Analysis_Cheat_Sheet.html`),
       'defense-in-depth': l('NIST glossary: Defense in depth', `${NIST}/defense_in_depth`),
       'least-privilege': l('NIST glossary: Least privilege', `${NIST}/least_privilege`),
-      'can-access': l('OWASP: Authorization Cheat Sheet', `${OWASP_CS}/Authorization_Cheat_Sheet.html`),
     },
   },
   'cyber-threat-modeling': {
@@ -644,7 +638,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'stride-r-i': l('Microsoft: STRIDE threat categories', 'https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats'),
       'stride-d-e': l('OWASP: Threat Modeling Cheat Sheet (STRIDE)', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html#threat-identification`),
       'threat-response': l('OWASP: Threat Modeling Cheat Sheet (responses)', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html#response-and-mitigations`),
-      'open-threats': l('OWASP: Threat Modeling Cheat Sheet (ranking threats)', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html#threat-identification`),
     },
   },
   'cyber-hashing': {
@@ -660,7 +653,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'hmac-proof': l('NIST glossary: HMAC', `${NIST}/hmac`),
       'constant-time': l('Python docs: hmac.compare_digest', 'https://docs.python.org/3/library/hmac.html#hmac.compare_digest'),
       'webhook-check': l('GitHub docs: Validating webhook deliveries', 'https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries'),
-      'tampered-records': l('Python docs: hashlib', 'https://docs.python.org/3/library/hashlib.html'),
     },
   },
   'cyber-encryption': {
@@ -676,7 +668,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'nonce': l('cryptography docs: AESGCM', 'https://cryptography.io/en/latest/hazmat/primitives/aead/#cryptography.hazmat.primitives.ciphers.aead.AESGCM'),
       'use-library': l('OWASP: Cryptographic Storage Cheat Sheet', `${OWASP_CS}/Cryptographic_Storage_Cheat_Sheet.html`),
       'encrypt-where': l('OWASP: Key Management Cheat Sheet', `${OWASP_CS}/Key_Management_Cheat_Sheet.html`),
-      'recover-key': l('NIST glossary: Nonce', `${NIST}/nonce`),
     },
   },
   'cyber-signatures': {
@@ -692,7 +683,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'certificate-ca': l('Let’s Encrypt FAQ', 'https://letsencrypt.org/docs/faq/'),
       'cert-expiry': l('Let’s Encrypt: lifetimes go from 90 to 45 days', 'https://letsencrypt.org/2025/12/02/from-90-to-45'),
       'signatures-daily': l('NIST glossary: Digital signature', `${NIST}/digital_signature`),
-      'cert-status': l('Let’s Encrypt FAQ', 'https://letsencrypt.org/docs/faq/'),
     },
   },
   'cyber-passwords': {
@@ -708,7 +698,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'slow-hash': l('OWASP: Password Storage Cheat Sheet (Argon2id)', `${OWASP_CS}/Password_Storage_Cheat_Sheet.html#argon2id`),
       'nist-rules': l('NIST SP 800-63B: Passwords', 'https://pages.nist.gov/800-63-4/sp800-63b.html#password'),
       'password-check': l('OWASP: Password Storage Cheat Sheet (PBKDF2)', `${OWASP_CS}/Password_Storage_Cheat_Sheet.html#pbkdf2`),
-      'crack-unsalted': l('OWASP: Password Storage Cheat Sheet (salting)', `${OWASP_CS}/Password_Storage_Cheat_Sheet.html#salting`),
     },
   },
   'cyber-sessions-jwt': {
@@ -724,7 +713,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'jwt-readable': l('jwt.io: Introduction to JSON Web Tokens', 'https://www.jwt.io/introduction'),
       'jwt-verify': l('RFC 8725: JWT Best Current Practices', 'https://www.rfc-editor.org/rfc/rfc8725'),
       'session-vs-jwt': l('OWASP: Session expiration', `${OWASP_CS}/Session_Management_Cheat_Sheet.html#session-expiration`),
-      'active-sessions': l('OWASP: Automatic session expiration', `${OWASP_CS}/Session_Management_Cheat_Sheet.html#automatic-session-expiration`),
     },
   },
   'cyber-oauth': {
@@ -804,7 +792,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'hsts': l('OWASP: HTTP Strict Transport Security Cheat Sheet', `${OWASP_CS}/HTTP_Strict_Transport_Security_Cheat_Sheet.html`),
       'mtls': l('Wikipedia: Mutual authentication', 'https://en.wikipedia.org/wiki/Mutual_authentication'),
       'pinning': l('OWASP: Pinning Cheat Sheet', `${OWASP_CS}/Pinning_Cheat_Sheet.html`),
-      'insecure-lines': l('OWASP: Transport Layer Security Cheat Sheet', `${OWASP_CS}/Transport_Layer_Security_Cheat_Sheet.html`),
     },
   },
   'cyber-network-defense': {
@@ -820,7 +807,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'dns-spoofing': l('Wikipedia: DNS spoofing', 'https://en.wikipedia.org/wiki/DNS_spoofing'),
       'dns-exfil': l('MITRE ATT&CK: Application Layer Protocol: DNS', 'https://attack.mitre.org/techniques/T1071/004/'),
       'ddos': l('NIST glossary: Denial of service', `${NIST}/denial_of_service`),
-      'long-labels': l('MITRE ATT&CK: Application Layer Protocol: DNS', 'https://attack.mitre.org/techniques/T1071/004/'),
     },
   },
   'cyber-least-privilege': {
@@ -836,7 +822,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'wildcards': l('NIST glossary: Least privilege', `${NIST}/least_privilege`),
       'rbac': l('NIST: Role-based access control', 'https://csrc.nist.gov/projects/role-based-access-control'),
       'access-review': l('AWS: Security best practices in IAM', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html'),
-      'wide-roles': l('AWS: Policy evaluation logic', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html'),
     },
   },
   'cyber-secrets-supply-chain': {
@@ -852,7 +837,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'supply-chain': l('NVD: CVE-2024-3094 (xz utils)', 'https://nvd.nist.gov/vuln/detail/CVE-2024-3094'),
       'typosquatting': l('Wikipedia: Typosquatting', 'https://en.wikipedia.org/wiki/Typosquatting'),
       'lock-file': l('pip: Secure installs (hash-checking mode)', 'https://pip.pypa.io/en/stable/topics/secure-installs/'),
-      'find-keys': l('AWS: Unique ID prefixes', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html#identifiers-prefixes'),
     },
   },
   'cyber-logging-detection': {
@@ -868,7 +852,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'siem-rules': l('NIST glossary: Security information and event management', `${NIST}/security_information_and_event_management`),
       'false-positive': l('NIST glossary: False positive', `${NIST}/false_positive`),
       'log-protection': l('OWASP: Protection of logs', `${OWASP_CS}/Logging_Cheat_Sheet.html#protection`),
-      'new-country': l('OWASP: Which events to log', `${OWASP_CS}/Logging_Cheat_Sheet.html#which-events-to-log`),
     },
   },
   'cyber-incident-response': {
@@ -884,7 +867,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'containment': l('NIST SP 800-61 Rev. 2: Computer Security Incident Handling Guide', 'https://csrc.nist.gov/pubs/sp/800/61/r2/final'),
       'eradicate-before-recover': l('NIST SP 800-61 Rev. 2: Computer Security Incident Handling Guide', 'https://csrc.nist.gov/pubs/sp/800/61/r2/final'),
       'postmortem': l('Google SRE book: Postmortem Culture', 'https://sre.google/sre-book/postmortem-culture/'),
-      'merge-timeline': l('Python docs: Sorting techniques', 'https://docs.python.org/3/howto/sorting.html'),
     },
   },
   'cyber-social-engineering': {
@@ -900,7 +882,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'lookalike': l('Wikipedia: IDN homograph attack', 'https://en.wikipedia.org/wiki/IDN_homograph_attack'),
       'bec-verify': l('Wikipedia: Business email compromise', 'https://en.wikipedia.org/wiki/Business_email_compromise'),
       'phishing-resistant-mfa': l('OWASP: FIDO in the Authentication Cheat Sheet', `${OWASP_CS}/Authentication_Cheat_Sheet.html#fido`),
-      'external-links': l('Python docs: urllib.parse.urlparse', 'https://docs.python.org/3/library/urllib.parse.html#urllib.parse.urlparse'),
     },
   },
   'cyber-malware': {
@@ -916,7 +897,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'ransomware': l('NCSC: Mitigating malware and ransomware attacks', 'https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks'),
       'beaconing': l('MITRE ATT&CK: Command and Control (TA0011)', 'https://attack.mitre.org/tactics/TA0011/'),
       'signature-behavior': l('Wikipedia: Endpoint detection and response', 'https://en.wikipedia.org/wiki/Endpoint_detection_and_response'),
-      'beacon-hosts': l('MITRE ATT&CK: Command and Control (TA0011)', 'https://attack.mitre.org/tactics/TA0011/'),
     },
   },
   'cyber-password-attacks': {
@@ -932,7 +912,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'mfa-defense': l('OWASP: Multi-factor authentication', `${OWASP_CS}/Credential_Stuffing_Prevention_Cheat_Sheet.html#multi-factor-authentication`),
       'breached-check': l('Have I Been Pwned: Searching by range', 'https://haveibeenpwned.com/API/v3#SearchingPwnedPasswordsByRange'),
       'lockout-tradeoff': l('OWASP: Account lockout', `${OWASP_CS}/Authentication_Cheat_Sheet.html#account-lockout`),
-      'spray-ips': l('MITRE ATT&CK: Password Spraying (T1110.003)', 'https://attack.mitre.org/techniques/T1110/003/'),
     },
   },
   'cyber-hardening': {
@@ -948,7 +927,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'exploited-first': l('FIRST: Exploit Prediction Scoring System (EPSS)', 'https://www.first.org/epss/'),
       'inventory': l('Wikipedia: 2017 Equifax data breach', 'https://en.wikipedia.org/wiki/2017_Equifax_data_breach'),
       'mitigate': l('NIST glossary: Patch', `${NIST}/patch`),
-      'patch-queue': l('NVD: Vulnerability Metrics (CVSS)', 'https://nvd.nist.gov/vuln-metrics/cvss'),
     },
   },
   'cyber-zero-trust': {
@@ -964,7 +942,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'segmentation': l('Kubernetes: Network Policies', 'https://kubernetes.io/docs/concepts/services-networking/network-policies/'),
       'lateral': l('MITRE ATT&CK: Lateral Movement (TA0008)', 'https://attack.mitre.org/tactics/TA0008/'),
       'zt-rollout': l('NCSC: Zero trust architecture design principles', 'https://www.ncsc.gov.uk/collection/zero-trust-architecture'),
-      'blocked-flows': l('Wikipedia: Zero trust architecture', 'https://en.wikipedia.org/wiki/Zero_trust_architecture'),
     },
   },
   'cyber-backups': {
@@ -980,7 +957,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'replication': l('Wikipedia: Recovery point objective', 'https://en.wikipedia.org/wiki/Recovery_point_objective'),
       'immutable': l('AWS: Locking objects with Object Lock', 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html'),
       'restore-test': l('Wikipedia: Recovery time objective', 'https://en.wikipedia.org/wiki/Recovery_time_objective'),
-      'backup-gaps': l('NIST glossary: Recovery point objective', `${NIST}/recovery_point_objective`),
     },
   },
   'cyber-port-scanning': {
@@ -996,7 +972,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'nmap-flags': l('Nmap: Port Scanning Techniques', 'https://nmap.org/book/man-port-scanning-techniques.html'),
       'defender-scan': l('Wikipedia: Port scanner', 'https://en.wikipedia.org/wiki/Port_scanner'),
       'service-ports': l('NIST glossary: Port scanning', `${NIST}/port_scanning`),
-      'open-services': l('Nmap: Port Scanning Basics', 'https://nmap.org/book/man-port-scanning-basics.html'),
     },
   },
   'cyber-packet-capture': {
@@ -1012,7 +987,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'tls-visibility': l('Wikipedia: Server Name Indication', 'https://en.wikipedia.org/wiki/Server_Name_Indication'),
       'cleartext': l('RFC 7617: The Basic HTTP Authentication Scheme', 'https://www.rfc-editor.org/rfc/rfc7617.html'),
       'triage': l('Wireshark User’s Guide: Building Display Filter Expressions', 'https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html'),
-      'long-dns-names': l('MITRE ATT&CK: Application Layer Protocol: DNS (T1071.004)', 'https://attack.mitre.org/techniques/T1071/004/'),
     },
   },
   'cyber-security-review': {
@@ -1028,7 +1002,6 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'risk-ranking': l('OWASP: Attack Surface Analysis Cheat Sheet', `${OWASP_CS}/Attack_Surface_Analysis_Cheat_Sheet.html`),
       'review-checklist': l('OWASP: Server-Side Request Forgery Prevention Cheat Sheet', `${OWASP_CS}/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html`),
       'present': l('OWASP Threat Dragon', 'https://owasp.org/www-project-threat-dragon/'),
-      'boundary-flows': l('OWASP: Threat Modeling Cheat Sheet', `${OWASP_CS}/Threat_Modeling_Cheat_Sheet.html`),
     },
   },
 }

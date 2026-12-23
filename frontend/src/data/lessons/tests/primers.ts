@@ -141,13 +141,6 @@ export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
       section: TCP_COST,
       read: 'A new connection pays the TCP and TLS handshakes and then slow start. [[keep-alive|Keep-alive]] and [[connection pool|pools]] keep connections open and “warm”, so that cost is paid once.',
     },
-    'slow-start-cap': {
-      section: 'Slow start',
-      read: md(
-        'Same loop as the lesson, but the window stops growing at a cap. `min` does that in one step:',
-        py('print(min(40 * 2, 64), min(16 * 2, 64))    # 64 32'),
-      ),
-    },
     'type-url': {
       section: BEFORE_FIRST_BYTE,
       read: 'Answer as a **timeline**: DNS, TCP, TLS, request, each with its round trips. Then add slow start for a big response, and pick one RTT (say 50 ms) to total it up.',
@@ -314,16 +307,6 @@ export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
     'verify-false': {
       section: BROWSER_SECTION,
       read: 'A certificate error means one of the checks failed: chain, name or expiry. `verify=False` silences **all** of them, so you may be talking to an attacker. Fix the cause instead.',
-    },
-    'missing-packets': {
-      section: UDP_SECTION,
-      read: md(
-        'Put what arrived in a set, then check every expected number:',
-        py(
-          'got = {1, 2, 4}',
-          'print([n for n in range(1, 5) if n not in got])   # [3]',
-        ),
-      ),
     },
     'tcp-or-udp': {
       section: UDP_SECTION,

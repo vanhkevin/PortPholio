@@ -112,13 +112,7 @@ export const OS_PROCESSES_THREADS_TEST_VI: TestVi = {
       explain: 'Một vòng “tôi giữ một cái, tôi chờ cái của bạn” chính là công thức. Một thứ tự lock cố định sẽ phá vòng đó.',
     },
   },
-  code: {
-    'detect-deadlock': {
-      title: 'Phát hiện deadlock',
-      prompt: '`waits_for` ánh xạ mỗi thread đang bị block sang thread mà nó đang chờ (một thread chờ tối đa một thread khác). Trả về `True` nếu có các thread chờ nhau thành một vòng: một deadlock.',
-      hint: 'Từ mỗi thread, đi theo mũi tên chừng nào còn đi được, giữ một set các thread trên đường đi này. Gặp lại một thread nghĩa là có vòng.',
-    },
-  },
+  code: {},
   explain: {
     'proc-thread-explain': {
       question: '“Process và thread khác nhau thế nào?” Đưa ra một ví dụ thật cho mỗi loại và nói Python thay đổi điều gì.',

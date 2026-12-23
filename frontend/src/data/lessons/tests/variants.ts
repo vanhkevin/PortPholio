@@ -259,9 +259,9 @@ export const CHOICE_VARIANTS: Record<string, ChoiceQuestion[]> = {
       'Recursion uses the [[call stack]] for you. A loop with your own list does the same job — `append` the sub-folders, `pop` the next one — but has no depth limit.'),
   ],
   'net-http-dns': [
-    alt('ttl', PRINT, ['1.1.1.1 ask again', '1.1.1.1 1.1.1.1', 'ask again ask again', 'ask again 1.1.1.1'],
-      'At 99 the answer has not expired yet. At 100 `now < expires` is False: the [[ttl|TTL]] is over and the cache must ask again.',
-      'cache = {"a.com": ("1.1.1.1", 100)}   # (ip, expires_at)\ndef lookup(name, now):\n    ip, expires = cache[name]\n    return ip if now < expires else "ask again"\nprint(lookup("a.com", 99), lookup("a.com", 100))'),
+    alt('ttl', 'A resolver caches an A record with a TTL of 300 seconds at 10:00:00. Users ask for the name at 10:03 and at 10:06. What happens?',
+      ['10:03 is answered from the cache; at 10:06 the resolver must ask again', 'Both are answered from the cache', 'Both make the resolver ask again', '10:03 asks again; 10:06 uses the cache'],
+      'The answer may be used until its [[ttl|TTL]] runs out at 10:05:00; after that the cache must ask again.'),
     alt('status-401-403', 'A request to a private API has no `Authorization` header at all. Which status fits best?',
       ['401 Unauthorized', '403 Forbidden', '400 Bad Request', '500 Internal Server Error'],
       'The server does not know who you are yet: 401 (the name is old — it really means “not authenticated”). 403 is for a known user without permission.'),

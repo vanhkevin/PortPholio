@@ -101,13 +101,7 @@ export const NET_LATENCY_TCP_TEST_VI: TestVi = {
       explain: 'Mỗi kết nối mới phải trả TCP + TLS handshake cộng với bước xác thực: vài round trip, mỗi cái 80 ms. Pool bỏ được các handshake; đặt cùng region làm mỗi round trip chỉ còn khoảng 1 ms.',
     },
   },
-  code: {
-    'slow-start-cap': {
-      title: 'Slow start có window tối đa',
-      prompt: 'Trả về số round trip cần để gửi `size_kb` trên một kết nối mới. Window bắt đầu từ `initial_kb`, gấp đôi sau mỗi round trip, nhưng **không bao giờ vượt quá `max_kb`** (giới hạn của bên nhận).',
-      hint: 'Lặp khi `sent < size_kb`: cộng thêm window, rồi `window = min(window * 2, max_kb)`, và đếm round trip.',
-    },
-  },
+  code: {},
   explain: {
     'type-url': {
       question: '“Chuyện gì xảy ra khi bạn gõ `https://example.com` và nhấn Enter?” Trả lời phần mạng: liệt kê từng bước theo thứ tự và mỗi bước tốn bao nhiêu round trip.',
@@ -142,10 +136,6 @@ export const NET_LATENCY_TCP_TEST_VI: TestVi = {
     ),
     hol: 'TCP giao byte **đúng thứ tự**, nên một packet mất làm mọi thứ phía sau phải chờ, như hàng người đứng sau một người làm mất vé. QUIC giữ thứ tự **theo từng stream**.',
     'keep-alive': 'Kết nối mới phải trả TCP handshake, TLS handshake rồi slow start. [[keep-alive|Keep-alive]] và [[connection pool|pool]] giữ kết nối mở và “ấm”, nên chi phí đó chỉ trả một lần.',
-    'slow-start-cap': md(
-      'Vòng lặp giống trong bài, nhưng window dừng tăng ở một mức trần. `min` làm việc đó trong một bước:',
-      py('print(min(40 * 2, 64), min(16 * 2, 64))    # 64 32'),
-    ),
     'type-url': 'Trả lời theo **dòng thời gian**: DNS, TCP, TLS, request, mỗi bước kèm số round trip. Sau đó thêm slow start cho response lớn, và chọn một RTT (ví dụ 50 ms) để cộng tổng.',
   },
 }

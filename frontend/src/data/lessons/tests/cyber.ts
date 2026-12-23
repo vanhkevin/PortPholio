@@ -28,27 +28,7 @@ export const CYBER_TESTS: Record<string, LessonTest> = {
         ['Read-only access to the tables the report needs', 'Full admin access, to be safe', 'The same access as the main app', 'Write access to every table'],
         '[[least privilege|Least privilege]]: only what the job needs, so a stolen service can do little harm.'),
     ],
-    code: [
-      {
-        id: 'can-access',
-        title: 'Deny by default',
-        prompt: '`roles` maps a user to a list of roles, and `grants` maps a role to a set of actions. Return `True` when **any** of the user’s roles grants `action`. Unknown users and unknown roles get nothing.',
-        starter: `def can_access(user, action, roles, grants):
-    # your code here
-    pass`,
-        tests: `ROLES = {"an": ["viewer"], "binh": ["viewer", "editor"], "chi": ["ghost"]}
-GRANTS = {"viewer": {"read"}, "editor": {"read", "write"}, "admin": {"read", "write", "delete"}}
-assert can_access("an", "read", ROLES, GRANTS) is True
-assert can_access("an", "write", ROLES, GRANTS) is False
-assert can_access("binh", "write", ROLES, GRANTS) is True
-assert can_access("binh", "delete", ROLES, GRANTS) is False
-assert can_access("chi", "read", ROLES, GRANTS) is False
-assert can_access("dung", "read", ROLES, GRANTS) is False`,
-        hint: 'Use `roles.get(user, [])` and `grants.get(role, set())`, so anything unknown becomes empty.',
-        solution: `def can_access(user, action, roles, grants):
-    return any(action in grants.get(role, set()) for role in roles.get(user, []))`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'first-security-review',
@@ -85,30 +65,7 @@ assert can_access("dung", "read", ROLES, GRANTS) is False`,
         ['Eliminate', 'Mitigate', 'Transfer', 'Accept'],
         'Removing the feature that causes the threat eliminates it. Mitigate would add a control and keep the feature.'),
     ],
-    code: [
-      {
-        id: 'open-threats',
-        title: 'The threat list for the next sprint',
-        prompt: 'Each threat is a dict with `name`, `likelihood`, `impact` (1 to 5) and `status` (`"open"` or `"done"`). Return the names of the **open** threats, biggest `likelihood * impact` first. Equal scores are sorted by name.',
-        starter: `def open_threats(threats):
-    # your code here
-    pass`,
-        tests: `T = [
-    {"name": "huge uploads", "likelihood": 4, "impact": 4, "status": "open"},
-    {"name": "no owner check", "likelihood": 3, "impact": 4, "status": "done"},
-    {"name": "gps in photos", "likelihood": 3, "impact": 3, "status": "open"},
-    {"name": "brute force login", "likelihood": 4, "impact": 4, "status": "open"},
-]
-assert open_threats(T) == ["brute force login", "huge uploads", "gps in photos"]
-assert open_threats([{"name": "x", "likelihood": 1, "impact": 1, "status": "done"}]) == []
-assert open_threats([]) == []`,
-        hint: 'Filter on `status == "open"`, then sort with the key `(-score, name)`.',
-        solution: `def open_threats(threats):
-    open_ones = [t for t in threats if t["status"] == "open"]
-    open_ones.sort(key=lambda t: (-t["likelihood"] * t["impact"], t["name"]))
-    return [t["name"] for t in open_ones]`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'threat-model-reset',
@@ -145,29 +102,7 @@ assert open_threats([]) == []`,
         ['Reject it and do nothing with the body', 'Process it but write a warning in the log', 'Process it if the JSON looks valid', 'Ask the sender to send it again with a new secret'],
         'A wrong signature means the request did not come from the provider, or was changed. Never act on it.'),
     ],
-    code: [
-      {
-        id: 'tampered-records',
-        title: 'Find the tampered records',
-        prompt: 'Each record is `(data, saved)`: `data` is bytes and `saved` is the SHA-256 hex digest saved when the record was written. Return the **indexes** of the records whose data no longer matches its saved digest.',
-        starter: `import hashlib
-
-def tampered(records):
-    # your code here
-    pass`,
-        tests: `import hashlib
-h = lambda b: hashlib.sha256(b).hexdigest()
-R = [(b"an:100", h(b"an:100")), (b"binh:900", h(b"binh:90")), (b"chi:50", h(b"chi:50")), (b"dung:1", "0" * 64)]
-assert tampered(R) == [1, 3]
-assert tampered([]) == []
-assert tampered(R[:1]) == []`,
-        hint: 'Loop with `enumerate(records)` and keep `i` when `hashlib.sha256(data).hexdigest() != saved`.',
-        solution: `import hashlib
-
-def tampered(records):
-    return [i for i, (data, saved) in enumerate(records) if hashlib.sha256(data).hexdigest() != saved]`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'webhook-design',
@@ -204,26 +139,7 @@ def tampered(records):
         ['Encryption at rest', 'Encryption in transit (TLS)', 'A strong login password on the website', 'A firewall'],
         'TLS protects data on the network. Data on the disk needs encryption at rest.'),
     ],
-    code: [
-      {
-        id: 'recover-key',
-        title: 'One known message is enough',
-        prompt: 'With a toy XOR cipher, `ciphertext[i] = plain[i] ^ key[i]`. Given one `plain` message and its `ciphertext` (same length), return the key bytes. This is why a one-time key must never be used twice.',
-        starter: `def recover_key(plain, ciphertext):
-    # your code here
-    pass`,
-        tests: `import secrets
-key = secrets.token_bytes(11)
-msg = b"PAY 100 USD"
-ct = bytes(m ^ k for m, k in zip(msg, key))
-assert recover_key(msg, ct) == key
-assert recover_key(b"", b"") == b""
-assert recover_key(b"A", b"@") == b"\\x01"`,
-        hint: 'XOR is its own inverse: `plain ^ key ^ plain == key`.',
-        solution: `def recover_key(plain, ciphertext):
-    return bytes(p ^ c for p, c in zip(plain, ciphertext))`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'protect-backups',
@@ -260,36 +176,7 @@ assert recover_key(b"A", b"@") == b"\\x01"`,
         ['Your phone refusing to install an app update that was changed', 'A password field hiding the characters you type', 'A database index making a query faster', 'A load balancer spreading requests'],
         'App stores and operating systems check signatures before installing anything.'),
     ],
-    code: [
-      {
-        id: 'cert-status',
-        title: 'Certificate status',
-        prompt: 'Each certificate is `(name, not_before, not_after)` with `date` values. Return a dict mapping each name to `"valid"`, `"expired"` (today is after `not_after`) or `"not yet valid"` (today is before `not_before`). Both end dates count as valid.',
-        starter: `from datetime import date
-
-def cert_status(certs, today):
-    # your code here
-    pass`,
-        tests: `from datetime import date
-C = [("a", date(2027, 11, 1), date(2028, 1, 30)), ("b", date(2027, 9, 1), date(2027, 11, 30)), ("c", date(2027, 12, 2), date(2028, 3, 1))]
-assert cert_status(C, date(2027, 12, 1)) == {"a": "valid", "b": "expired", "c": "not yet valid"}
-assert cert_status(C, date(2027, 11, 30)) == {"a": "valid", "b": "valid", "c": "not yet valid"}
-assert cert_status([], date(2027, 12, 1)) == {}`,
-        hint: 'Check `today > not_after` first, then `today < not_before`, otherwise it is valid.',
-        solution: `from datetime import date
-
-def cert_status(certs, today):
-    result = {}
-    for name, not_before, not_after in certs:
-        if today > not_after:
-            result[name] = "expired"
-        elif today < not_before:
-            result[name] = "not yet valid"
-        else:
-            result[name] = "valid"
-    return result`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'cert-outage',
@@ -326,30 +213,7 @@ def cert_status(certs, today):
         ['So you can check old hashes and upgrade them to stronger settings at the next login', 'So the user can see them', 'Because the hash cannot be checked without being decrypted', 'To make the database smaller'],
         'With the settings saved, old records still verify and can be re-hashed with a higher cost.'),
     ],
-    code: [
-      {
-        id: 'crack-unsalted',
-        title: 'Why a salt matters',
-        prompt: '`leak` maps a user to the **unsalted** SHA-256 hex hash of their password. `wordlist` is a list of common passwords. Return a dict of the users you can crack, mapped to their password.',
-        starter: `import hashlib
-
-def crack(leak, wordlist):
-    # your code here
-    pass`,
-        tests: `import hashlib
-h = lambda s: hashlib.sha256(s.encode()).hexdigest()
-LEAK = {"an": h("qwerty"), "binh": h("tea-kettle-on-mars"), "chi": h("123456"), "dung": h("qwerty")}
-assert crack(LEAK, ["123456", "password", "qwerty"]) == {"an": "qwerty", "chi": "123456", "dung": "qwerty"}
-assert crack(LEAK, []) == {}
-assert crack({}, ["qwerty"]) == {}`,
-        hint: 'Build one dict `{hash: word}` from the wordlist first, then look up each user’s hash in it.',
-        solution: `import hashlib
-
-def crack(leak, wordlist):
-    table = {hashlib.sha256(w.encode()).hexdigest(): w for w in wordlist}
-    return {user: table[h] for user, h in leak.items() if h in table}`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'password-leak',
@@ -386,25 +250,7 @@ def crack(leak, wordlist):
         ['Server sessions: delete them on the server', 'Long-lived JWTs: they expire by themselves', 'Both are equally easy', 'Neither can be cancelled'],
         'A JWT stays valid until exp unless you add extra machinery. A session is gone once deleted.'),
     ],
-    code: [
-      {
-        id: 'active-sessions',
-        title: 'End idle sessions',
-        prompt: '`sessions` maps a session id to `(user, last_seen)` in seconds. Return a **new** dict without the sessions that have been idle for more than `idle_limit` seconds at time `now`. A session idle for exactly `idle_limit` stays.',
-        starter: `def active_sessions(sessions, now, idle_limit):
-    # your code here
-    pass`,
-        tests: `S = {"a1": ("an", 1000), "b2": ("binh", 1500), "c3": ("chi", 1900)}
-assert active_sessions(S, 2000, 600) == {"b2": ("binh", 1500), "c3": ("chi", 1900)}
-assert active_sessions(S, 2000, 500) == {"b2": ("binh", 1500), "c3": ("chi", 1900)}
-assert active_sessions(S, 2000, 99) == {}
-assert active_sessions(S, 2000, 100) == {"c3": ("chi", 1900)}
-assert S["a1"] == ("an", 1000)`,
-        hint: 'Use a dict comprehension and keep entries where `now - last_seen <= idle_limit`.',
-        solution: `def active_sessions(sessions, now, idle_limit):
-    return {sid: (user, seen) for sid, (user, seen) in sessions.items() if now - seen <= idle_limit}`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'logout-everywhere',
@@ -669,32 +515,7 @@ assert my_order_ids(O, "chi") == []`,
         ['Rely on normal TLS checks and avoid pinning unless there is a specific need', 'Always pin every certificate', 'Pin and never update the app', 'Pinning replaces TLS'],
         'Pinning adds an availability risk: the app breaks when the certificate changes.'),
     ],
-    code: [
-      {
-        id: 'insecure-lines',
-        title: 'Find code that turns TLS off',
-        prompt: '`lines` is a list of source code lines. Return the line numbers (starting at 1) of lines that contain `verify=False`, `CERT_NONE`, `_create_unverified_context` or `InsecureSkipVerify: true`.',
-        starter: `BAD = ["verify=False", "CERT_NONE", "_create_unverified_context", "InsecureSkipVerify: true"]
-
-def insecure_lines(lines):
-    # your code here
-    pass`,
-        tests: `CODE = [
-    "import requests",
-    "r = requests.get(url, verify=False)",
-    "ctx = ssl.create_default_context()",
-    "ctx.verify_mode = ssl.CERT_NONE",
-    "cfg := &tls.Config{InsecureSkipVerify: true}",
-]
-assert insecure_lines(CODE) == [2, 4, 5]
-assert insecure_lines(["requests.get(url)"]) == []`,
-        hint: '`enumerate(lines, start=1)` and `any(bad in line for bad in BAD)`.',
-        solution: `BAD = ["verify=False", "CERT_NONE", "_create_unverified_context", "InsecureSkipVerify: true"]
-
-def insecure_lines(lines):
-    return [n for n, line in enumerate(lines, start=1) if any(bad in line for bad in BAD)]`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'cert-error-prod',
@@ -731,23 +552,7 @@ def insecure_lines(lines):
         ['A CDN or DDoS protection service in front, with the real server IPs hidden', 'A bigger single server', 'Turning off HTTPS', 'Blocking one attacking IP'],
         'A [[ddos|DDoS]] comes from thousands of IPs; it must be absorbed before it reaches you.'),
     ],
-    code: [
-      {
-        id: 'long-labels',
-        title: 'Suspicious DNS names',
-        prompt: 'Return the queries (in their original order) where **any** label (the parts between dots) is longer than `max_len` characters.',
-        starter: `def suspicious(queries, max_len):
-    # your code here
-    pass`,
-        tests: `Q = ["www.shop.example", "q8xz3kf0p2v9w7m1t4ry6bn5.evil.example", "mail.example", "a.b.c"]
-assert suspicious(Q, 20) == ["q8xz3kf0p2v9w7m1t4ry6bn5.evil.example"]
-assert suspicious(Q, 3) == ["www.shop.example", "q8xz3kf0p2v9w7m1t4ry6bn5.evil.example", "mail.example"]
-assert suspicious([], 10) == []`,
-        hint: '`any(len(label) > max_len for label in q.split("."))`.',
-        solution: `def suspicious(queries, max_len):
-    return [q for q in queries if any(len(label) > max_len for label in q.split("."))]`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'network-layout',
@@ -784,23 +589,7 @@ assert suspicious([], 10) == []`,
         ['Remove it (or disable it first, then remove it)', 'Keep it in case someone needs it', 'Share it with the team', 'Give it wider permissions'],
         'Unused keys are risk with no benefit. Access only shrinks if someone removes it.'),
     ],
-    code: [
-      {
-        id: 'wide-roles',
-        title: 'Roles with wildcard actions',
-        prompt: '`roles` maps a role name to its list of allowed actions. Return the sorted names of roles that allow `"*"` or any action ending with `":*"` (every action of a service).',
-        starter: `def wide_roles(roles):
-    # your code here
-    pass`,
-        tests: `R = {"reader": ["s3:GetObject"], "admin": ["*"], "backup": ["s3:GetObject", "s3:*"], "logs": ["logs:PutLogEvents"]}
-assert wide_roles(R) == ["admin", "backup"]
-assert wide_roles({"reader": ["s3:GetObject"]}) == []
-assert wide_roles({}) == []`,
-        hint: '`any(a == "*" or a.endswith(":*") for a in actions)` for each role.',
-        solution: `def wide_roles(roles):
-    return sorted(name for name, actions in roles.items() if any(a == "*" or a.endswith(":*") for a in actions))`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'cloud-access-design',
@@ -837,28 +626,7 @@ assert wide_roles({}) == []`,
         ['Getting a different or changed version than the one you tested', 'Every bug in the package', 'Secrets in your own code', 'Slow downloads'],
         'A [[lock file]] pins exact versions; hashes reject files that changed.'),
     ],
-    code: [
-      {
-        id: 'find-keys',
-        title: 'Find lines with AWS keys',
-        prompt: 'Return the line numbers (starting at 1) of lines that contain a word that looks like an AWS access key id: 20 characters, starts with `"AKIA"`, only letters and digits, all upper case. Replace `"` with a space before splitting a line into words.',
-        starter: `def find_keys(lines):
-    # your code here
-    pass`,
-        tests: `L = ['key = "AKIAIOSFODNN7EXAMPLE"', 'x = 1', 'old = AKIAI44QH8DHBEXAMPLE and more', 'akia lower AKIASHORT']
-assert find_keys(L) == [1, 3]
-assert find_keys(['akiaiosfodnn7example']) == []
-assert find_keys([]) == []`,
-        hint: '`enumerate(lines, start=1)`, then check each word with `len(w) == 20 and w.startswith("AKIA") and w.isalnum() and w.isupper()`.',
-        solution: `def find_keys(lines):
-    result = []
-    for number, line in enumerate(lines, start=1):
-        words = line.replace('"', " ").split()
-        if any(len(w) == 20 and w.startswith("AKIA") and w.isalnum() and w.isupper() for w in words):
-            result.append(number)
-    return result`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'dependency-policy',
@@ -895,29 +663,7 @@ assert find_keys([]) == []`,
         ['An attacker on the server cannot delete or change them', 'Writing locally is slower', 'Append-only logs need no timestamps', 'So developers can edit them'],
         'An [[audit log]] the app servers cannot change keeps the evidence.'),
     ],
-    code: [
-      {
-        id: 'new-country',
-        title: 'Login from a new country',
-        prompt: 'Each login is `(user, country)`, in time order. Return a list of `"user:country"` for every login from a country that user has not logged in from before. A user’s first login never raises an alert.',
-        starter: `def new_country(logins):
-    # your code here
-    pass`,
-        tests: `L = [("an", "VN"), ("an", "VN"), ("binh", "SG"), ("an", "RU"), ("an", "RU"), ("binh", "VN")]
-assert new_country(L) == ["an:RU", "binh:VN"]
-assert new_country([("an", "VN")]) == []
-assert new_country([]) == []`,
-        hint: 'Keep a dict from user to the set of countries seen. Alert only if the user is already in the dict and the country is not in their set.',
-        solution: `def new_country(logins):
-    seen = {}
-    alerts = []
-    for user, country in logins:
-        if user in seen and country not in seen[user]:
-            alerts.append(f"{user}:{country}")
-        seen.setdefault(user, set()).add(country)
-    return alerts`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'detect-takeover',
@@ -954,24 +700,7 @@ assert new_country([]) == []`,
         ['It looks for causes in systems and processes, not in the person who made a mistake', 'Nobody writes it down', 'It is kept secret', 'It skips the root cause'],
         'A [[blameless postmortem]] makes people report mistakes early.'),
     ],
-    code: [
-      {
-        id: 'merge-timeline',
-        title: 'Build one timeline',
-        prompt: '`sources` maps a log source name to a list of `(time, what)` events, with times as ISO 8601 strings in UTC. Return one list of strings `"time source what"` sorted by time (and by source name when times are equal).',
-        starter: `def merge_timeline(sources):
-    # your code here
-    pass`,
-        tests: `S = {"github": [("2026-12-20T08:55Z", "token used")], "cloudtrail": [("2026-12-20T09:14Z", "key created"), ("2026-12-20T08:50Z", "login")]}
-assert merge_timeline(S) == ["2026-12-20T08:50Z cloudtrail login", "2026-12-20T08:55Z github token used", "2026-12-20T09:14Z cloudtrail key created"]
-assert merge_timeline({"a": []}) == []
-assert merge_timeline({}) == []`,
-        hint: 'Build tuples `(time, source, what)` for all events, sort them, then format each one.',
-        solution: `def merge_timeline(sources):
-    rows = [(time, source, what) for source, events in sources.items() for time, what in events]
-    return [f"{time} {source} {what}" for time, source, what in sorted(rows)]`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'data-leak-response',
@@ -1008,28 +737,7 @@ assert merge_timeline({}) == []`,
         ['A passkey or security key, because it is tied to the real domain', 'An SMS code', 'A TOTP code', 'A security question'],
         'A [[passkey]] is never used on the wrong domain, so there is nothing to steal.'),
     ],
-    code: [
-      {
-        id: 'external-links',
-        title: 'Links that leave our domain',
-        prompt: 'Return the sorted host names (without duplicates) of the links in `hrefs` that are **not** `domain` or one of its subdomains.',
-        starter: `from urllib.parse import urlparse
-
-def external_links(hrefs, domain):
-    # your code here
-    pass`,
-        tests: `H = ["https://shop.example/a", "https://cdn.shop.example/x.js", "https://evil.example/login", "https://shop.example.evil.example/", "https://evil.example/2"]
-assert external_links(H, "shop.example") == ["evil.example", "shop.example.evil.example"]
-assert external_links(["https://shop.example/"], "shop.example") == []
-assert external_links([], "shop.example") == []`,
-        hint: 'Collect `urlparse(h).hostname` in a set, then keep hosts that are not equal to `domain` and do not end with `"." + domain`.',
-        solution: `from urllib.parse import urlparse
-
-def external_links(hrefs, domain):
-    hosts = {urlparse(h).hostname for h in hrefs}
-    return sorted(h for h in hosts if h != domain and not h.endswith("." + domain))`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'phishing-program',
@@ -1066,28 +774,7 @@ def external_links(hrefs, domain):
         ['It watches behavior, so it can catch new malware whose hash is unknown', 'It only checks file hashes', 'It replaces backups', 'It encrypts the disk'],
         '[[edr|EDR]] looks at what programs do, not only at what they are.'),
     ],
-    code: [
-      {
-        id: 'beacon-hosts',
-        title: 'Hosts that beacon',
-        prompt: '`hosts` maps a host name to the sorted times (in seconds) it contacted one address. Return the sorted names of hosts with at least 4 contacts where the largest gap minus the smallest gap is at most `tolerance`.',
-        starter: `def beacon_hosts(hosts, tolerance):
-    # your code here
-    pass`,
-        tests: `H = {"web-1": [0, 60, 120, 180], "laptop-7": [0, 5, 300, 320], "db-1": [0, 30, 60], "ci-2": [10, 70, 131, 190]}
-assert beacon_hosts(H, 2) == ["ci-2", "web-1"]
-assert beacon_hosts(H, 0) == ["web-1"]
-assert beacon_hosts({}, 5) == []`,
-        hint: 'Write a helper that checks one list of times, then use it in a sorted comprehension.',
-        solution: `def beacon_hosts(hosts, tolerance):
-    def regular(times):
-        if len(times) < 4:
-            return False
-        gaps = [b - a for a, b in zip(times, times[1:])]
-        return max(gaps) - min(gaps) <= tolerance
-    return sorted(name for name, times in hosts.items() if regular(times))`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'ransomware-laptop',
@@ -1124,28 +811,7 @@ assert beacon_hosts({}, 5) == []`,
         ['An attacker could lock every user out on purpose', 'Users like being locked out', 'Permanent lockouts are slower', 'NIST forbids any lockout'],
         'Hard [[account lockout]] turns a guessing attack into a denial of service.'),
     ],
-    code: [
-      {
-        id: 'spray-ips',
-        title: 'IPs that spray',
-        prompt: 'Each failure is `(ip, user)`. Return the sorted IPs that failed against at least `min_users` **different** users.',
-        starter: `def spray_ips(failures, min_users):
-    # your code here
-    pass`,
-        tests: `F = [("203.0.113.5", "an"), ("203.0.113.5", "binh"), ("203.0.113.5", "chi"), ("198.51.100.7", "an"), ("198.51.100.7", "an"), ("198.51.100.8", "dung"), ("198.51.100.8", "em")]
-assert spray_ips(F, 3) == ["203.0.113.5"]
-assert spray_ips(F, 2) == ["198.51.100.8", "203.0.113.5"]
-assert spray_ips([], 2) == []`,
-        hint: 'Build a dict from IP to a set of users, then compare the size of each set with `min_users`.',
-        solution: `from collections import defaultdict
-
-def spray_ips(failures, min_users):
-    users = defaultdict(set)
-    for ip, user in failures:
-        users[ip].add(user)
-    return sorted(ip for ip, names in users.items() if len(names) >= min_users)`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'login-protection',
@@ -1182,28 +848,7 @@ def spray_ips(failures, min_users):
         ['Reduce the risk another way: turn the feature off or block it with a firewall or WAF rule', 'Wait for the patch and do nothing', 'Delete the server', 'Lower the CVSS score'],
         'A mitigation buys time until the [[patch]] arrives.'),
     ],
-    code: [
-      {
-        id: 'patch-queue',
-        title: 'Patch queue',
-        prompt: 'Each vulnerability is a dict with `"cve"`, `"cvss"`, `"exploited"` and `"internet"`. Return the CVE ids in patch order: exploited first, then internet-facing, then higher CVSS first. Equal items keep their original order.',
-        starter: `def patch_queue(vulns):
-    # your code here
-    pass`,
-        tests: `V = [
-    {"cve": "A", "cvss": 9.8, "exploited": False, "internet": False},
-    {"cve": "B", "cvss": 6.5, "exploited": True, "internet": False},
-    {"cve": "C", "cvss": 7.0, "exploited": False, "internet": True},
-    {"cve": "D", "cvss": 9.0, "exploited": False, "internet": True},
-]
-assert patch_queue(V) == ["B", "D", "C", "A"]
-assert patch_queue([]) == []`,
-        hint: 'Use `sorted` with a tuple key: `(not exploited, not internet, -cvss)`.',
-        solution: `def patch_queue(vulns):
-    order = sorted(vulns, key=lambda v: (not v["exploited"], not v["internet"], -v["cvss"]))
-    return [v["cve"] for v in order]`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'patch-program',
@@ -1240,24 +885,7 @@ assert patch_queue([]) == []`,
         ['Put every app behind single sign-on with strong MFA', 'Turn off the firewall', 'Buy one product that does everything', 'Give everyone admin rights'],
         'Strong identity comes first; everything else builds on it.'),
     ],
-    code: [
-      {
-        id: 'blocked-flows',
-        title: 'Blocked flows',
-        prompt: '`rules` is a set of allowed `(src, dst, port)` tuples. Return the flows from the list `flows` that are **not** allowed, in their original order.',
-        starter: `def blocked_flows(rules, flows):
-    # your code here
-    pass`,
-        tests: `R = {("web", "app", 8443), ("app", "db", 5432)}
-F = [("web", "app", 8443), ("web", "db", 5432), ("app", "db", 5432), ("app", "db", 22)]
-assert blocked_flows(R, F) == [("web", "db", 5432), ("app", "db", 22)]
-assert blocked_flows(R, []) == []
-assert blocked_flows(set(), [("a", "b", 1)]) == [("a", "b", 1)]`,
-        hint: 'A flow is allowed when the tuple is `in rules`.',
-        solution: `def blocked_flows(rules, flows):
-    return [flow for flow in flows if flow not in rules]`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'remote-access-design',
@@ -1294,23 +922,7 @@ assert blocked_flows(set(), [("a", "b", 1)]) == [("a", "b", 1)]`,
         ['To prove the backups work and to measure the real recovery time against the RTO', 'To make backups smaller', 'Because backups expire otherwise', 'To delete old backups'],
         'An untested backup is only a hope.'),
     ],
-    code: [
-      {
-        id: 'backup-gaps',
-        title: 'Gaps between backups',
-        prompt: '`hours` is a sorted list of times (in hours) when backups ran. Return a list of `(start, end)` pairs for every gap between two backups that is longer than `rpo` hours.',
-        starter: `def backup_gaps(hours, rpo):
-    # your code here
-    pass`,
-        tests: `assert backup_gaps([0, 6, 12, 30, 36], 6) == [(12, 30)]
-assert backup_gaps([0, 6, 12], 6) == []
-assert backup_gaps([0, 10, 25], 8) == [(0, 10), (10, 25)]
-assert backup_gaps([5], 6) == []`,
-        hint: 'Compare each item with the next one: `zip(hours, hours[1:])` gives the pairs.',
-        solution: `def backup_gaps(hours, rpo):
-    return [(a, b) for a, b in zip(hours, hours[1:]) if b - a > rpo]`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'backup-redesign',
@@ -1347,27 +959,7 @@ assert backup_gaps([5], 6) == []`,
         ['Redis', 'SSH', 'HTTPS', 'DNS'],
         '22 SSH, 53 DNS, 443 HTTPS, 6379 Redis, 3389 remote desktop.'),
     ],
-    code: [
-      {
-        id: 'open-services',
-        title: 'Open services from nmap output',
-        prompt: '`lines` are rows of an nmap port table like `"22/tcp   open     ssh"` (no header). Return a dict that maps the port number as an `int` to the service name, for open ports only.',
-        starter: `def open_services(lines):
-    # your code here
-    pass`,
-        tests: `L = ["22/tcp   open     ssh", "80/tcp   closed   http", "3306/tcp filtered mysql", "6379/tcp open     redis"]
-assert open_services(L) == {22: "ssh", 6379: "redis"}
-assert open_services([]) == {}`,
-        hint: '`line.split()` gives three parts; `port.split("/")[0]` gives the number as text.',
-        solution: `def open_services(lines):
-    result = {}
-    for line in lines:
-        port, state, service = line.split()
-        if state == "open":
-            result[int(port.split("/")[0])] = service
-    return result`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'exposure-monitoring',
@@ -1404,23 +996,7 @@ assert open_services([]) == {}`,
         ['Look at Statistics → Conversations to see which hosts exchanged the most data', 'Read every packet from the first one', 'Delete half the packets', 'Turn off the display filter forever'],
         'Start wide, then narrow down with filters.'),
     ],
-    code: [
-      {
-        id: 'long-dns-names',
-        title: 'Suspicious DNS names',
-        prompt: 'Given a list of DNS query names, return the unique names whose **first label** (the part before the first dot) is longer than `limit` characters, sorted. Very long random labels can mean data hidden in DNS.',
-        starter: `def long_dns_names(names, limit):
-    # your code here
-    pass`,
-        tests: `N = ["www.example.com", "a9f3k2m8q1z7x5c4v6b0n2m4l8k3j1h5.evil.example", "api.example.com", "a9f3k2m8q1z7x5c4v6b0n2m4l8k3j1h5.evil.example"]
-assert long_dns_names(N, 20) == ["a9f3k2m8q1z7x5c4v6b0n2m4l8k3j1h5.evil.example"]
-assert long_dns_names(N, 2) == ["a9f3k2m8q1z7x5c4v6b0n2m4l8k3j1h5.evil.example", "api.example.com", "www.example.com"]
-assert long_dns_names([], 5) == []`,
-        hint: '`name.split(".")[0]` gives the first label; collect matches in a set, then sort.',
-        solution: `def long_dns_names(names, limit):
-    return sorted({name for name in names if len(name.split(".")[0]) > limit})`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'investigate-host',
@@ -1457,23 +1033,7 @@ assert long_dns_names([], 5) == []`,
         ['Ask what the system does and what matters most, then draw it', 'List all OWASP Top 10 items at once', 'Say the design is insecure', 'Start writing code'],
         'Clarify, draw, walk the boundaries, then rank.'),
     ],
-    code: [
-      {
-        id: 'boundary-flows',
-        title: 'Flows that cross a boundary',
-        prompt: '`trust` maps each component to a trust level (higher means more trusted). `flows` is a list of `(src, dst)` pairs. Return the flows that go from a **lower** to a **higher** trust level, in their original order. These are the flows to review first.',
-        starter: `def boundary_flows(trust, flows):
-    # your code here
-    pass`,
-        tests: `T = {"browser": 0, "api": 1, "worker": 1, "db": 2}
-F = [("browser", "api"), ("api", "db"), ("api", "worker"), ("db", "api"), ("worker", "db")]
-assert boundary_flows(T, F) == [("browser", "api"), ("api", "db"), ("worker", "db")]
-assert boundary_flows(T, []) == []`,
-        hint: 'Compare `trust[src] < trust[dst]` for each pair.',
-        solution: `def boundary_flows(trust, flows):
-    return [(src, dst) for src, dst in flows if trust[src] < trust[dst]]`,
-      },
-    ],
+    code: [],
     explain: [
       {
         id: 'review-reset',
@@ -1499,26 +1059,26 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('threat-vulnerability', 'Which of these is a threat, not a vulnerability?',
       ['A group of criminals who steal card numbers', 'A login form without a limit on tries', 'An admin password that is “admin”', 'A library with a known bug'],
       'A [[threat]] is who or what can cause harm. The other three are weaknesses they could use.'),
-    alt('risk-score', PRINT, ['lost laptop', 'typo', 'sql injection', 'nothing'],
-      'Only "lost laptop" (2 × 4 = 8) and "sql injection" (4 × 5 = 20) reach 8; sorted from small to big, "lost laptop" comes first.',
-      'risks = [("typo", 5, 1), ("sql injection", 4, 5), ("lost laptop", 2, 4)]\nbig = sorted((l * i, name) for name, l, i in risks if l * i >= 8)\nprint(big[0][1])'),
+    alt('risk-score', 'Risk A has likelihood 2 and impact 4. Risk B has likelihood 5 and impact 1. Which is the bigger risk?',
+      ['A: 2 × 4 = 8 against 5 × 1 = 5', 'B, because it happens more often', 'They are equal', 'You cannot compare them'],
+      'Risk is likelihood × impact, so A scores 8 and B scores 5.'),
     alt('attack-surface', 'What belongs to the attack surface of a web app?',
       ['Every form, API endpoint, upload and library that takes outside input', 'Only the login page', 'Only the database', 'Only the code that the security team wrote'],
       'The [[attack surface]] is every place an attacker can send something in.'),
     alt('defense-in-depth', 'Which setup is an example of defense in depth?',
       ['A login, then a permission check in the API, then encrypted data in the database', 'One very strong password for everyone', 'A hidden admin URL that nobody knows', 'Trusting every request from inside the office'],
       '[[defense in depth|Several layers]]: when one fails, the next still protects the data. A hidden URL is not a layer.'),
-    alt('least-privilege', PRINT, ['False', 'True', 'None', 'delete'],
-      'The role "reporter" only has "read", so asking for "delete" gives False.',
-      'PERMISSIONS = {"reporter": {"read"}, "admin": {"read", "write", "delete"}}\nprint("delete" in PERMISSIONS.get("reporter", set()))'),
+    alt('least-privilege', 'A new role is created for an intern. What should it allow on day one?',
+      ['Nothing by default, then only what the job needs', 'Everything, and remove what is not used later', 'The same access as their manager', 'Admin access for the first week'],
+      'Deny by default, then add only the permissions the job needs: [[least privilege]].'),
   ],
   'cyber-threat-modeling': [
     alt('four-questions', 'Which question is one of the four questions of threat modeling?',
       ['What can go wrong?', 'Which language is fastest?', 'How many users do we have?', 'Who wrote this code?'],
       'The four questions: what are we working on, what can go wrong, what are we going to do about it, did we do a good enough job.'),
-    alt('trust-boundary', PRINT, ['2', '1', '3', '0'],
-      'browser → api changes zone, and api → partner changes zone. api → db stays inside "company".',
-      'zones = {"browser": "internet", "api": "company", "db": "company", "partner": "partner"}\nflows = [("browser", "api"), ("api", "db"), ("api", "partner")]\nprint(sum(1 for a, b in flows if zones[a] != zones[b]))'),
+    alt('trust-boundary', 'Which data flow crosses a trust boundary?',
+      ['A user’s browser sends a form to your API', 'One function calls another inside the same program', 'The API reads its own config file', 'The API writes a line to its local log'],
+      'The browser is on the internet and the API is inside the company: data moves from a less trusted zone to a more trusted one.'),
     alt('stride-s-t', 'A user changes `price=100` to `price=1` in the checkout request and pays 1. Which STRIDE threat is it?',
       ['Tampering', 'Spoofing', 'Information disclosure', 'Elevation of privilege'],
       'Data was changed on its way to the server: tampering breaks integrity. Never trust a price sent by the client.'),
@@ -1533,9 +1093,9 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
       'The risk of storing cards moves to a provider whose job is to handle it: transfer.'),
   ],
   'cyber-hashing': [
-    alt('hash-properties', PRINT, ['64 64', '1 21', '64 128', '32 32'],
-      'A SHA-256 hex digest is always 64 characters, for one byte or a whole book.',
-      'import hashlib\nprint(len(hashlib.sha256(b"a").hexdigest()), len(hashlib.sha256(b"a much longer message").hexdigest()))'),
+    alt('hash-properties', 'Which is NOT a property of a cryptographic hash like SHA-256?',
+      ['You can turn the fingerprint back into the original input', 'The same input always gives the same fingerprint', 'The output always has the same length', 'A tiny change gives a very different fingerprint'],
+      'A [[cryptographic hash]] is one-way: you cannot get the input back from the fingerprint.'),
     alt('hash-integrity', 'You hash a downloaded file and the fingerprint differs from the one on the website. What do you do?',
       ['Do not run it; download again from the official source and check again', 'Run it anyway, hashes are often wrong', 'Rename the file and run it', 'Check only the file size instead'],
       'A different fingerprint means different bytes: the file was damaged or changed on the way.'),
@@ -1556,9 +1116,9 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('sym-asym', 'Which statement about asymmetric encryption is true?',
       ['Anyone can lock a message with the public key, but only the private key can unlock it', 'The private key must be shared with everyone', 'It uses one key for both locking and unlocking', 'It is faster than symmetric encryption'],
       'That is what makes it work between strangers: publishing the [[public key]] is safe.'),
-    alt('hybrid', PRINT, ['42', '17', '3233', '2753'],
-      'Locking with e and unlocking with d gives back the original number.',
-      'n, e, d = 3233, 17, 2753\nprint(pow(pow(42, e, n), d, n))'),
+    alt('hybrid', 'You send a large file to someone whose public key you have. What do real tools do?',
+      ['Encrypt the file with a random symmetric key, then encrypt that key with their public key', 'Encrypt the whole file with their public key, block by block', 'Send the file in plain text and only encrypt its name', 'Encrypt the file with your own public key'],
+      'Hybrid encryption: fast symmetric encryption for the data, slow asymmetric encryption only for the small key.'),
     alt('aead', 'An attacker flips bits in an AES-GCM ciphertext. What happens when your server decrypts it?',
       ['Decryption fails, so the server knows it was changed', 'It decrypts to a slightly different message', 'It decrypts to the original message', 'The key changes'],
       '[[authenticated encryption|Authenticated encryption]] checks the data before giving it back.'),
@@ -1585,9 +1145,9 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('certificate-ca', 'How does a browser decide to trust a site’s certificate?',
       ['It follows the chain of signatures up to a root CA it already trusts, and checks the name and dates', 'It trusts any certificate the site sends', 'It asks the user every time', 'It checks that the site loads fast'],
       'The chain ends at a [[certificate authority|root CA]] built into the browser or operating system.'),
-    alt('cert-expiry', PRINT, ['60', '59', '30', '2'],
-      'Subtracting two dates gives a timedelta; .days is the number of days between them.',
-      'from datetime import date\nprint((date(2028, 1, 30) - date(2027, 12, 1)).days)'),
+    alt('cert-expiry', 'A site’s certificate expired yesterday. What do visitors see today?',
+      ['A browser warning that blocks the page', 'Nothing, the page loads as normal', 'A new certificate, made by the browser', 'The page, but without images'],
+      'Browsers do not accept an expired certificate, so users see a full-page warning until it is renewed.'),
     alt('signatures-daily', 'Why can any service check a signed token without calling the login server?',
       ['It only needs the login server’s public key to check the signature', 'Tokens are encrypted with a password everyone knows', 'Every service has the private key', 'Tokens cannot be changed by anyone'],
       'Checking needs only the public key, which can be shared with every service.'),
@@ -1613,9 +1173,9 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
       'print("pbkdf2_sha256$600000$ab12$cd34".split("$")[1])'),
   ],
   'cyber-sessions-jwt': [
-    alt('session-id', PRINT, ['43', '32', '64', '256'],
-      '32 random bytes in base64url need 43 characters.',
-      'import secrets\nprint(len(secrets.token_urlsafe(32)))'),
+    alt('session-id', 'A site gives out session ids 1001, 1002, 1003 and so on. What can an attacker do?',
+      ['Guess another user’s id and take over their session', 'Nothing, because the id is inside a cookie', 'Only learn how many users there are', 'Make the server slower'],
+      'A [[session]] id must be long and random so nobody can guess another user’s id.'),
     alt('cookie-flags', 'Which cookie flag means “only send this cookie over HTTPS”?',
       ['Secure', 'HttpOnly', 'Path=/', 'Max-Age'],
       'Secure keeps the cookie off plain HTTP, where anyone on the network could read it.'),
@@ -1645,9 +1205,9 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('state-pkce', PRINT, ['43', '32', '64', '44'],
       'SHA-256 gives 32 bytes; base64url without padding needs 43 characters.',
       'import base64\nimport hashlib\nprint(len(base64.urlsafe_b64encode(hashlib.sha256(b"any verifier").digest()).rstrip(b"=")))'),
-    alt('mfa-factors', PRINT, ['287082 081804', '287082 81804', '94287082 07081804', '287082 7081804'],
-      'zfill(6) pads with zeros on the left, so the leading 0 of 081804 is kept.',
-      'print(str(94287082 % 10**6).zfill(6), str(7081804 % 10**6).zfill(6))'),
+    alt('mfa-factors', 'Your password leaks, but you use MFA with an authenticator app. What does the attacker still need?',
+      ['The current code from your phone', 'Nothing more, the password is enough', 'Only your username', 'A faster computer'],
+      'With [[mfa|MFA]] a stolen password alone is not enough: the attacker also needs something you have.'),
     alt('phishing-resistant', 'Why is an SMS code the weakest common second factor?',
       ['An attacker can move the phone number to their own SIM (SIM swap) and receive the code', 'SMS codes are too long', 'Phones cannot read SMS', 'SMS codes never expire'],
       'SIM swap and phone number takeover are known attacks on SMS codes.'),
@@ -1705,9 +1265,9 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('mass-assignment', 'How do you stop mass assignment in a profile update?',
       ['Copy only an allow list of fields, like name and avatar', 'Hide the role field in the form', 'Rename the role column', 'Encrypt the request'],
       'The server decides which fields a user may change.'),
-    alt('path-traversal', PRINT, ['True', 'False', 'None', 'Error'],
-      'normpath removes the ".." parts, and the result /etc/passwd is outside the base folder.',
-      'from pathlib import PurePosixPath\nimport posixpath\nbase = "/srv/uploads"\npath = posixpath.normpath(posixpath.join(base, "../../etc/passwd"))\nprint(not PurePosixPath(path).is_relative_to(base))'),
+    alt('path-traversal', 'A download page takes a file name from the user. Which name should it refuse?',
+      ['../config/secrets.env', 'report-2026.pdf', 'photo_01.jpg', 'notes.txt'],
+      '".." climbs out of the allowed folder: that is path traversal.'),
     alt('ssrf', PRINT, ['False', 'True', '127.0.0.1', 'None'],
       'Loopback is not a public address, so the fetch is refused.',
       'import ipaddress\nprint(ipaddress.ip_address("127.0.0.1").is_global)'),
@@ -1733,9 +1293,9 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
       'That availability risk is why most apps should avoid pinning.'),
   ],
   'cyber-network-defense': [
-    alt('default-deny', PRINT, ['deny', 'allow', 'None', '22'],
-      'No rule matches port 22 from outside the office, so the default deny applies.',
-      'RULES = [("allow", 443, "any"), ("allow", 22, "office")]\ndef decide(port, source):\n    for action, p, s in RULES:\n        if p == port and s in ("any", source):\n            return action\n    return "deny"\nprint(decide(22, "internet"))'),
+    alt('default-deny', 'A firewall has two rules: allow port 443 from anywhere, and allow port 22 from the office. A packet arrives for port 22 from the internet. What happens?',
+      ['It is dropped: no rule matches, so the default deny applies', 'It is allowed by the first rule', 'It is allowed, because port 22 is listed', 'The firewall asks an admin'],
+      'Rules are read in order and the first match wins; a packet that matches no rule is denied.'),
     alt('sensitive-ports', 'Your Redis server must be used by the app servers. Which rule is right?',
       ['Allow 6379 only from the app servers’ security group', 'Allow 6379 from 0.0.0.0/0 with a password', 'Allow all ports from 0.0.0.0/0', 'Allow 6379 from 0.0.0.0/0 on weekdays'],
       'Open a port only to the sources that need it.'),
@@ -1745,9 +1305,9 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('dns-spoofing', 'What does DNSSEC add to DNS?',
       ['Signatures on records, so resolvers can detect fake answers', 'Encryption of all web traffic', 'Faster lookups', 'A firewall'],
       'DNSSEC is about authenticity of DNS data, not privacy.'),
-    alt('dns-exfil', PRINT, ['0.0 2.0', '1.0 2.0', '0.0 4.0', '3.0 4.0'],
-      'All letters the same gives entropy 0; four different letters, once each, give 2 bits.',
-      'import math\nfrom collections import Counter\ndef entropy(t):\n    return sum(-c / len(t) * math.log2(c / len(t)) for c in Counter(t).values())\nprint(entropy("www"), entropy("mail"))'),
+    alt('dns-exfil', 'Which DNS query looks most like data being smuggled out?',
+      ['x7f3k9q2m8z1w4p6v0b5n3j7h2.files.evil.example', 'www.google.com', 'mail.company.example', 'api.github.com'],
+      'A long, random-looking subdomain can carry stolen data; its high entropy is the warning sign.'),
     alt('ddos', 'Why is blocking a single IP useless against a DDoS?',
       ['The traffic comes from thousands of machines at once', 'IPs cannot be blocked', 'DDoS uses no IPs', 'Firewalls are always off during a DDoS'],
       'Distributed means many sources; you need capacity in front, like a CDN.'),
@@ -1756,15 +1316,15 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('iam-idea', 'Authentication and authorization: which is which?',
       ['Authentication checks who you are; authorization checks what you may do', 'Authentication checks what you may do; authorization checks who you are', 'They are two names for the same check', 'Both only check the password'],
       'IAM does both: first who, then what.'),
-    alt('explicit-deny', PRINT, ['False', 'True', 'None', 'Error'],
-      'No statement matches backups/, so the default deny applies.',
-      'from fnmatch import fnmatch\nPOLICY = [("Allow", "s3:GetObject", "reports/*")]\ndef is_allowed(action, resource):\n    return any(e == "Allow" and fnmatch(action, a) and fnmatch(resource, r) for e, a, r in POLICY)\nprint(is_allowed("s3:GetObject", "backups/db.gz"))'),
+    alt('explicit-deny', 'A policy has only Allow s3:GetObject on reports/*. A request reads backups/db.gz. What happens?',
+      ['Denied: nothing allows it, so the default deny applies', 'Allowed, because S3 reads are allowed', 'Allowed, because there is no Deny', 'It depends on the file size'],
+      'Anything an [[iam policy|IAM policy]] does not allow is denied by default.'),
     alt('temp-credentials', 'How should people get into the cloud console?',
       ['Single sign-on with MFA, taking on a role', 'A shared admin password', 'Their own long-lived access keys', 'The root account'],
       'People get short-lived access through SSO, not keys of their own.'),
-    alt('wildcards', PRINT, ['True False', 'False False', 'True True', 'False True'],
-      's3:* matches every S3 action, even deleting a bucket; backups/* does not match reports/.',
-      'from fnmatch import fnmatch\nprint(fnmatch("s3:DeleteBucket", "s3:*"), fnmatch("reports/2026.csv", "backups/*"))'),
+    alt('wildcards', 'Why is Allow s3:* on * risky?',
+      ['It allows every S3 action on every bucket, even deleting them', 'It only allows reading files', 'It makes requests slower', 'It is not valid policy syntax'],
+      'A wildcard gives far more than a job needs, which breaks [[least privilege]].'),
     alt('rbac', 'Why keep production in a separate cloud account from development?',
       ['A mistake or a stolen key in dev cannot touch production data', 'It is always cheaper', 'Production needs no IAM', 'Development accounts cannot have roles'],
       'Separate accounts are a hard wall between environments.'),
@@ -1785,9 +1345,9 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('supply-chain', 'In the xz utils backdoor (CVE-2024-3094), how did the attacker get in?',
       ['By earning trust as a maintainer over years and hiding a backdoor in releases', 'By SQL injection', 'By guessing an SSH password', 'By a DDoS'],
       'The attack went through the project itself, not through the victims’ servers.'),
-    alt('typosquatting', PRINT, ["['django']", '[]', "['flask']", 'django'],
-      'djnago is very close to django, so get_close_matches returns it in a list.',
-      'import difflib\nprint(difflib.get_close_matches("djnago", ["django", "flask", "numpy"], n=1, cutoff=0.8))'),
+    alt('typosquatting', 'What lowers the risk of installing a typosquatted package?',
+      ['Copy the exact name from the official docs and pin versions in a lock file', 'Install packages quickly before the name changes', 'Always run pip install with sudo', 'Prefer packages with short names'],
+      'Exact names and pinned versions mean a mistyped or swapped package does not slip in.'),
     alt('lock-file', 'What is an SBOM?',
       ['A list of every component and version your software ships with', 'A firewall rule', 'A kind of secret', 'A test framework'],
       'An [[sbom|SBOM]] answers “are we affected?” when a new CVE appears.'),
@@ -1819,9 +1379,9 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('preparation', 'What is a runbook?',
       ['Short, step-by-step instructions for a common situation, written before it happens', 'A log of every run of a job', 'A list of attackers', 'A backup schedule'],
       'At 2 a.m. a checklist beats memory.'),
-    alt('evidence', PRINT, ['token used', 'files downloaded', 'key created', '08:55'],
-      'sorted puts the earliest time first, and [1] is its description.',
-      'events = [("09:40", "files downloaded"), ("08:55", "token used"), ("09:14", "key created")]\nprint(sorted(events)[0][1])'),
+    alt('evidence', 'You build the timeline of an incident from logs. How do you order the events?',
+      ['By time, earliest first, to see how the attack unfolded', 'By how serious each one looks', 'Alphabetically by host name', 'By who reported them'],
+      'A timeline in time order shows the first entry point and each step after it.'),
     alt('containment', 'Which is a containment step after a leaked access key?',
       ['Disable the key and end its sessions', 'Write the postmortem', 'Buy a new server', 'Delete all logs'],
       'Containment stops the key from being used any further.'),
@@ -1839,12 +1399,12 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('spear-phishing', 'Which is a warning sign in an email?',
       ['A request to skip the normal process because it is urgent', 'It comes from a colleague about a meeting you planned together', 'It has no attachments', 'It is about a project you know'],
       'Pressure plus “skip the process” is the classic pattern.'),
-    alt('read-domain', PRINT, ['evil.example', 'bank.example', 'bank.example@evil.example', 'login'],
-      'Everything before @ is a user name; the host is evil.example.',
-      'from urllib.parse import urlparse\nprint(urlparse("https://bank.example@evil.example/login").hostname)'),
-    alt('lookalike', PRINT, ['False', 'True', 'None', 'Error'],
-      'chr(0x43E) is the Cyrillic о: it looks like o but it is a different character.',
-      'fake = "sh" + chr(0x43E) + "p.example"\nprint(fake == "shop.example")'),
+    alt('read-domain', 'Which link really belongs to bank.example?',
+      ['https://login.bank.example/', 'https://bank.example.secure-login.example/', 'https://bank-example.com/', 'https://secure.example/bank.example'],
+      'Read the domain from the right: only login.bank.example ends with bank.example.'),
+    alt('lookalike', 'What protects best against a lookalike domain on a fake login page?',
+      ['Passkeys or security keys, because they check the real domain themselves', 'Looking closely at every letter', 'Trusting any site with a padlock', 'An SMS code'],
+      'People miss a swapped letter; a [[passkey]] does not work on a domain it was not made for.'),
     alt('bec-verify', 'Why do spam filters often miss business email compromise?',
       ['The email often has no link or malware, only a convincing request', 'BEC emails are encrypted', 'Filters ignore emails from bosses', 'BEC only comes by SMS'],
       'Nothing technical to catch, so the defense is a process.'),
@@ -1865,12 +1425,12 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('ransomware', 'Which backups help most against ransomware?',
       ['Offline or immutable backups that are tested', 'A copy on the same file share', 'A backup that has never been restored', 'Backups the infected laptop can delete'],
       'If the malware can reach the backup, it can encrypt it too.'),
-    alt('beaconing', PRINT, ['[30, 31, 29] 2', '[30, 61, 90] 60', '[30, 31, 29] 0', '[0, 30, 61] 2'],
-      'The gaps are 30, 31 and 29, so the largest minus the smallest is 2.',
-      'times = [0, 30, 61, 90]\ngaps = [b - a for a, b in zip(times, times[1:])]\nprint(gaps, max(gaps) - min(gaps))'),
-    alt('signature-behavior', PRINT, ['False', 'True', 'None', 'Error'],
-      'One changed byte gives a completely different hash, so a signature for v1 misses v2.',
-      'import hashlib\na = hashlib.sha256(b"payload v1").hexdigest()\nb = hashlib.sha256(b"payload v2").hexdigest()\nprint(a == b)'),
+    alt('beaconing', 'Which traffic pattern looks most like beaconing?',
+      ['Small connections to the same host every 30 seconds, all night', 'One large download in the morning', 'Visits to many news sites at lunch', 'Video calls during work hours'],
+      'Malware checks in with its [[command and control]] server on a steady timer; people do not.'),
+    alt('signature-behavior', 'An attacker changes one byte in their malware. Why can signature-based antivirus now miss it?',
+      ['The file’s hash is completely different, so it no longer matches the known signature', 'Antivirus skips small files', 'One byte changes nothing', 'The change turns off the computer’s firewall'],
+      'One changed byte gives a new hash; behavior-based tools like [[edr|EDR]] still see what it does.'),
   ],
   'cyber-password-attacks': [
     alt('attack-types', 'What is the difference between brute force and password spraying?',
@@ -1879,55 +1439,55 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('stuffing', 'What makes credential stuffing different from guessing?',
       ['The username and password pair is already correct on another site', 'It only uses common passwords', 'It always targets one account', 'It needs the password hash'],
       'Stuffing replays real pairs; it does not guess.'),
-    alt('log-shape', PRINT, ['2 1', '3 1', '2 2', '1 1'],
-      'A set keeps each user once: IP a failed for an and binh, IP b only for an.',
-      'from collections import defaultdict\nusers = defaultdict(set)\nfor ip, user in [("a", "an"), ("a", "binh"), ("b", "an"), ("a", "an")]:\n    users[ip].add(user)\nprint(len(users["a"]), len(users["b"]))'),
+    alt('log-shape', 'One IP tries the password "Winter2026!" once against each of 500 different users. What is it?',
+      ['Password spraying', 'Credential stuffing', 'Brute force against one account', 'A user who forgot their password'],
+      '[[password spraying|Spraying]] tries one common password against many accounts, so each account sees only one failure.'),
     alt('mfa-defense', 'Which check does NIST SP 800-63B require when a user sets a password?',
       ['Compare it with a blocklist of common and compromised passwords', 'Require a symbol and a capital letter', 'Force a change every 30 days', 'Block passwords longer than 16 characters'],
       'Blocklists stop the passwords that spraying and stuffing try first.'),
     alt('breached-check', PRINT, ['CBFDA 40', 'CBFDA 35', 'cbfda 40', 'CBFDA 5'],
       'A SHA-1 hex digest has 40 characters; upper() makes the prefix upper case.',
       'import hashlib\nd = hashlib.sha1(b"password123").hexdigest().upper()\nprint(d[:5], len(d))'),
-    alt('lockout-tradeoff', PRINT, ['0 4 300', '0 8 300', '1 4 300', '0 4 134217728'],
-      'Under 3 failures there is no delay; 5 failures gives 2 ** 2 = 4; the cap is 300.',
-      'def login_delay(failures):\n    return 0 if failures < 3 else min(2 ** (failures - 3), 300)\nprint(login_delay(2), login_delay(5), login_delay(30))'),
+    alt('lockout-tradeoff', 'Which defense slows guessing without letting attackers lock real users out?',
+      ['Growing delays and rate limits per IP and per account, plus MFA', 'Locking the account forever after 3 failures', 'Telling users which usernames exist', 'Allowing unlimited tries'],
+      'Delays and rate limits make guessing slow but end on their own, so they cannot be used to lock everyone out.'),
   ],
   'cyber-hardening': [
-    alt('harden-idea', PRINT, ['PermitRootLogin', 'PasswordAuthentication', 'PermitRootLogin PasswordAuthentication', 'nothing'],
-      'Only PermitRootLogin differs from the baseline; a key missing from the baseline is not checked.',
-      'config = {"PermitRootLogin": "yes", "PasswordAuthentication": "no", "Banner": "none"}\nbaseline = {"PermitRootLogin": "no", "PasswordAuthentication": "no"}\nprint(*[k for k, v in baseline.items() if config.get(k) != v])'),
+    alt('harden-idea', 'Which change is hardening?',
+      ['Turning off root login over SSH and removing unused services', 'Installing extra tools “just in case”', 'Opening every port for easier testing', 'Sharing one admin password with the team'],
+      '[[hardening|Hardening]] removes what is not needed and makes the rest stricter.'),
     alt('cis-benchmark', 'OWASP Top 10:2025 lists Security Misconfiguration as number 2. Which is an example of it?',
       ['A default admin account with its default password left on', 'A bug in a sorting algorithm', 'A slow database query', 'A user choosing a long passphrase'],
       'Default accounts, features left on and error pages that show too much are typical misconfigurations.'),
-    alt('cve-cvss', PRINT, ['Medium High Critical', 'Medium High High', 'Low High Critical', 'Medium Critical Critical'],
-      '4.0–6.9 is Medium, 7.0–8.9 High, 9.0 and up Critical.',
-      'def rating(s):\n    return "Low" if s < 4 else "Medium" if s < 7 else "High" if s < 9 else "Critical"\nprint(rating(6.9), rating(7.0), rating(9.0))'),
+    alt('cve-cvss', 'Which CVSS score is rated Critical?',
+      ['9.8', '6.9', '7.5', '3.1'],
+      '0.1–3.9 Low, 4.0–6.9 Medium, 7.0–8.9 High, 9.0–10.0 Critical.'),
     alt('exploited-first', 'Why is a CVSS score alone not enough to decide what to patch first?',
       ['It measures how severe a bug is, not whether attackers are using it or whether you are exposed', 'It is always wrong', 'It is only for Windows', 'It changes every day'],
       'Check exploitation (KEV, EPSS) and exposure as well.'),
     alt('inventory', 'A new CVE is published for a library. What is the first question to answer?',
       ['Where do we run this library, and which versions?', 'What is the vendor’s stock price?', 'Who found the bug?', 'How long is the CVE id?'],
       'An inventory and SBOM answer it in minutes instead of days.'),
-    alt('mitigate', PRINT, ["['B', 'C', 'A']", "['A', 'B', 'C']", "['C', 'B', 'A']", "['B', 'A', 'C']"],
-      'B is exploited; C is internet-facing; A is neither, despite its high score.',
-      'v = [("A", 9.8, False, False), ("B", 5.0, True, False), ("C", 6.0, False, True)]\nprint([x[0] for x in sorted(v, key=lambda x: (not x[2], not x[3], -x[1]))])'),
+    alt('mitigate', 'Bug A has CVSS 9.8 on an internal server, with no known attacks. Bug B has CVSS 7.5 on an internet-facing server and is in the KEV list. Which do you patch first?',
+      ['B: it is exploited in the wild and reachable from the internet', 'A: the highest score always goes first', 'Neither, until both have patches', 'Both on the same day, sorted by score'],
+      'Patch first what is exploited and exposed, then the rest by severity.'),
   ],
   'cyber-zero-trust': [
     alt('perimeter', 'In the 2013 Target breach, how did the attackers first get in?',
       ['With credentials stolen from a vendor', 'Through a public Redis server', 'By breaking AES', 'Through a USB drive in the CEO’s office'],
       'Vendor credentials led all the way to the payment systems: the castle trusted the inside.'),
-    alt('zt-principle', PRINT, ['deny', 'allow', 'True', 'None'],
-      'The device check fails, so the request is denied even though MFA passed.',
-      'def decide(r):\n    return "allow" if r["mfa"] and r["device_ok"] else "deny"\nprint(decide({"mfa": True, "device_ok": False, "network": "office"}))'),
+    alt('zt-principle', 'A user passes MFA from the office, but their laptop is missing security updates. What does a zero trust check do?',
+      ['Denies or limits access, because device health is part of every decision', 'Allows it, because MFA passed', 'Allows it, because the request comes from the office', 'Locks the account forever'],
+      '[[zero trust|Zero trust]] checks the user, the device and the resource on every request; the network alone earns nothing.'),
     alt('policy-signals', 'In NIST SP 800-207 terms, what does the policy enforcement point do?',
       ['It sits in front of the resource and allows or blocks the request based on the decision', 'It stores backups', 'It scans ports', 'It encrypts the database'],
       'The enforcement point (for example an access proxy) asks the decision point and applies the answer.'),
-    alt('segmentation', PRINT, ['True False', 'True True', 'False False', 'False True'],
-      'Only the exact tuple in the rules is allowed; port 22 to the database is not listed.',
-      'rules = {("app", "db", 5432)}\nprint(("app", "db", 5432) in rules, ("app", "db", 22) in rules)'),
-    alt('lateral', PRINT, ["['app', 'db', 'web']", "['app', 'web']", "['web']", "['app', 'cache', 'db', 'web']"],
-      'From web you reach app, and from app you reach db; the only cache link goes from cache to db, so cache is never reached.',
-      'links = [("web", "app"), ("app", "db"), ("cache", "db")]\nseen, todo = {"web"}, ["web"]\nwhile todo:\n    z = todo.pop()\n    for s, d in links:\n        if s == z and d not in seen:\n            seen.add(d)\n            todo.append(d)\nprint(sorted(seen))'),
+    alt('segmentation', 'The rules allow app → db on port 5432 only. The app server tries to reach db on port 22. What happens?',
+      ['It is blocked: only the listed flows are allowed', 'It works, because it is the same two servers', 'It works, because SSH is always open', 'The database restarts'],
+      '[[microsegmentation|Microsegmentation]] allows exact flows and denies everything else.'),
+    alt('lateral', 'Which setup makes lateral movement hardest?',
+      ['Microsegmentation that allows only needed flows, with a separate login for each service', 'One flat network where every server can reach every other', 'A strong firewall at the edge and nothing inside', 'Bigger servers'],
+      'Each server can only reach what it needs, so one hacked server is a dead end.'),
     alt('zt-rollout', 'What is a service mesh such as Istio used for in a zero trust design?',
       ['Adding mutual TLS so services prove who they are to each other', 'Storing passwords', 'Replacing MFA for users', 'Scanning the internet'],
       'Service-to-service identity, plus policies about who may call whom.'),
@@ -1936,21 +1496,21 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('ransomware-backups', 'Which part of the CIA triad do backups mainly protect?',
       ['Availability', 'Confidentiality', 'Integrity only', 'None'],
       'Backups get systems and data back after damage.'),
-    alt('rule-321', PRINT, ['False', 'True', '2', '3'],
-      'There are 3 copies and 2 media, but no copy is offsite.',
-      'copies = [("ssd", False), ("hdd", False), ("hdd", False)]\nprint(len(copies) >= 3 and len({m for m, _ in copies}) >= 2 and any(o for _, o in copies))'),
-    alt('rpo-rto', PRINT, ['3:00:00', '6:00:00', '9:00:00', '15:00:00'],
-      'The last backup before 15:00 is 12:00, so 3 hours of work are lost.',
-      'from datetime import datetime\nb = [datetime(2026, 12, 21, h) for h in (0, 6, 12, 18)]\nattack = datetime(2026, 12, 21, 15)\nprint(attack - max(x for x in b if x < attack))'),
+    alt('rule-321', 'You keep 3 copies on 2 kinds of storage, all in the same office. What does 3-2-1 still ask for?',
+      ['One copy offsite', 'A third copy', 'A second kind of storage', 'Nothing, the rule is met'],
+      'A fire or ransomware in the office can take every copy that sits there.'),
+    alt('rpo-rto', 'Backups run at 00:00, 06:00, 12:00 and 18:00. Ransomware hits at 15:00. How much data can be lost?',
+      ['About 3 hours: everything since the 12:00 backup', 'About 6 hours', 'About 9 hours', 'Nothing'],
+      'You restore the last backup before the attack, from 12:00, so the work from 12:00 to 15:00 is gone. That gap is what [[rpo|RPO]] limits.'),
     alt('replication', 'What does point-in-time recovery for a database give you that replication does not?',
       ['The data as it was at a chosen moment before the damage', 'A faster primary database', 'Fewer servers', 'Automatic patching'],
       'You can go back to just before the bad delete or the encryption.'),
     alt('immutable', 'In Amazon S3 Object Lock compliance mode, who can delete a locked object before its retention ends?',
       ['Nobody, not even the root user of the account', 'Only the root user', 'Any admin with MFA', 'The person who uploaded it'],
       'That is what makes it survive stolen credentials.'),
-    alt('restore-test', PRINT, ['OK MISMATCH', 'OK OK', 'MISMATCH OK', 'MISMATCH MISMATCH'],
-      'The first pair is identical; the second differs by one character, so its hash is completely different.',
-      'import hashlib\nh = lambda b: hashlib.sha256(b).hexdigest()\npairs = [(b"abc", b"abc"), (b"abc", b"abd")]\nprint(*["OK" if h(a) == h(b) else "MISMATCH" for a, b in pairs])'),
+    alt('restore-test', 'In a restore drill, how do you check that a restored file is exactly the original?',
+      ['Compare the SHA-256 hashes of the two files', 'Check that the file names match', 'Check that the file opens', 'Compare the file dates'],
+      'A single changed byte gives a different hash, so equal hashes mean the files are the same.'),
   ],
   'cyber-port-scanning': [
     alt('scan-permission', 'Which host does the Nmap project allow anyone to scan for practice?',
@@ -1959,15 +1519,15 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('port-states', 'nmap shows a port as filtered. What does that usually mean?',
       ['No answer came back, usually because a firewall drops the packets', 'A program is listening', 'The host answered that nothing listens', 'The port number is invalid'],
       'filtered: nmap cannot tell whether anything listens there.'),
-    alt('syn-scan', PRINT, ['open closed filtered', 'open filtered filtered', 'closed closed filtered', 'open closed closed'],
-      'SYN-ACK is open, RST is closed, no reply is filtered.',
-      'def state(r):\n    return {"SYN-ACK": "open", "RST": "closed"}.get(r, "filtered")\nprint(state("SYN-ACK"), state("RST"), state(None))'),
-    alt('nmap-flags', PRINT, ["['22/tcp', '443/tcp']", "['22/tcp', '25/tcp', '443/tcp']", "['443/tcp']", "['25/tcp']"],
-      'Only rows with the state open are kept; 25/tcp is closed.',
-      'rows = ["22/tcp open ssh", "25/tcp closed smtp", "443/tcp open https"]\nprint([r.split()[0] for r in rows if r.split()[1] == "open"])'),
-    alt('defender-scan', PRINT, ['[3389, 6379]', '[22, 443]', '[6379, 3389]', '[22, 443, 3389, 6379]'],
-      'Set difference keeps the unexpected ports, and sorted puts them in order.',
-      'print(sorted({443, 22, 6379, 3389} - {22, 443}))'),
+    alt('syn-scan', 'In a SYN scan, port 25 answers with RST, and port 3389 sends nothing even after retries. What does nmap report?',
+      ['25 closed, 3389 filtered', '25 open, 3389 closed', '25 filtered, 3389 open', 'Both closed'],
+      'RST means closed; no answer usually means a firewall drops the packets, so filtered.'),
+    alt('nmap-flags', 'Which nmap option scans all 65,535 TCP ports instead of the 1,000 most common?',
+      ['-p-', '-sV', '-sU', '-oX'],
+      '-sV asks for versions, -sU scans UDP, -oX saves XML.'),
+    alt('defender-scan', 'Your scan of your own server finds 22 and 443 as expected, and also 6379 (Redis) open to the internet. What do you do?',
+      ['Close or firewall 6379, then find out why it was exposed', 'Nothing, open ports are normal', 'Move SSH to another port', 'Turn off HTTPS'],
+      'An unexpected open port is a finding: fix it, then fix the process that let it happen.'),
     alt('service-ports', 'Which port is used by Windows remote desktop, a common target when left open to the internet?',
       ['3389', '22', '53', '5432'],
       '22 SSH, 53 DNS, 5432 PostgreSQL.'),
@@ -1979,32 +1539,32 @@ export const CYBER_VARIANTS: Record<string, ChoiceQuestion[]> = {
     alt('filter-types', 'Which of these is a Wireshark display filter?',
       ['tcp.port == 443', 'host 10.0.0.5 and port 443', 'port 53', 'dst net 192.168.0.0/24'],
       'The other three are capture filters in the tcpdump (BPF) syntax.'),
-    alt('flag-bits', PRINT, ["['SYN', 'ACK']", "['SYN']", "['ACK']", "['RST', 'ACK']"],
-      '0x12 = 0x10 + 0x02, so ACK and SYN are set.',
-      'FLAGS = [("FIN", 1), ("SYN", 2), ("RST", 4), ("ACK", 16)]\nprint([n for n, b in FLAGS if 0x12 & b])'),
+    alt('flag-bits', 'A client sends SYN to port 8080, and the server answers with RST. What does that tell you?',
+      ['The port is closed: nothing is listening there', 'The connection is now open', 'The data was received', 'TLS has started'],
+      'RST refuses the connection: the host is up, but no program listens on that port.'),
     alt('tls-visibility', 'How can you read your own browser’s TLS traffic in Wireshark?',
       ['Let the browser write its session keys to the SSLKEYLOGFILE file and give that file to Wireshark', 'Turn off TLS on every website', 'Use a capture filter', 'Wireshark decrypts all TLS by itself'],
       'With the keys, Wireshark decrypts that session’s traffic.'),
     alt('cleartext', PRINT, ['bob:pass', 'Ym9iOnBhc3M=', "b'bob:pass'", 'bob'],
       'Base64 decoding gives the user and password; decode() turns the bytes into text.',
       'import base64\nprint(base64.b64decode("Ym9iOnBhc3M=").decode())'),
-    alt('triage', PRINT, ["['10.0.0.9', '10.0.0.5']", "['10.0.0.5', '10.0.0.9']", "['10.0.0.9']", "['10.0.0.5']"],
-      '10.0.0.9 sent 5000 bytes, 10.0.0.5 sent 3000.',
-      'from collections import defaultdict\nt = defaultdict(int)\nfor src, size in [("10.0.0.5", 1500), ("10.0.0.9", 5000), ("10.0.0.5", 1500)]:\n    t[src] += size\nprint(sorted(t, key=lambda s: -t[s]))'),
+    alt('triage', 'Statistics → Conversations shows one office laptop sent 5 GB to an unknown IP at 3 am. What next?',
+      ['Filter on that laptop and IP to see what was sent and when', 'Ignore it, backups are big', 'Delete the capture', 'Restart Wireshark'],
+      'Start wide to find the odd conversation, then narrow down with a display filter.'),
   ],
   'cyber-security-review': [
     alt('review-why', 'Which four questions does the Threat Modeling Manifesto use?',
       ['What are we working on? What can go wrong? What are we going to do about it? Did we do a good enough job?', 'Who, what, where, when?', 'How fast, how big, how cheap, how soon?', 'Plan, do, check, act?'],
       'The same four questions fit any design review.'),
-    alt('trust-boundaries', PRINT, ["[('browser', 'api'), ('api', 'db')]", "[('db', 'api')]", "[('browser', 'api')]", "[('browser', 'api'), ('api', 'db'), ('db', 'api')]"],
-      'Only flows from a lower to a higher trust level are kept.',
-      'trust = {"browser": 0, "api": 1, "db": 2}\nflows = [("browser", "api"), ("api", "db"), ("db", "api")]\nprint([f for f in flows if trust[f[0]] < trust[f[1]]])'),
+    alt('trust-boundaries', 'In a design review, which flow needs input checks the most?',
+      ['From the browser into the API', 'From the API to its own log file', 'Between two functions in one program', 'From a config file the team wrote'],
+      'The browser is the least trusted part; data entering the API from it crosses a [[trust boundary]].'),
     alt('stride-walk', 'Users can call an admin endpoint because the check happens only in the frontend. Which STRIDE letter is it?',
       ['E: Elevation of privilege', 'S: Spoofing', 'R: Repudiation', 'D: Denial of service'],
       'Authorization must be checked on the server.'),
-    alt('risk-ranking', PRINT, ['9 6 6 3', '3 6 6 9', '9 6 3', '6 6 9 3'],
-      'Scores are 6, 6, 9 and 3, sorted from highest to lowest.',
-      'risks = [("a", 3, 2), ("b", 2, 3), ("c", 3, 3), ("d", 1, 3)]\nprint(*sorted([l * i for _, l, i in risks], reverse=True))'),
+    alt('risk-ranking', 'Findings: A has likelihood 3 and impact 3, B has 2 and 3, C has 1 and 3. In what order do you report them?',
+      ['A, B, C', 'C, B, A', 'B, A, C', 'All together, in no order'],
+      'Scores are 9, 6 and 3, so the biggest [[risk]] goes first.'),
     alt('review-checklist', 'In a review of a URL fetch feature, which IP address do you especially want the server to refuse?',
       ['169.254.169.254, the cloud metadata service', '8.8.8.8', '1.1.1.1', 'Any IP with a 4 in it'],
       'Cloud metadata can hand out credentials to an SSRF.'),
