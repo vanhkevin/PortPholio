@@ -19,7 +19,7 @@ const ROUTE_META: RouteMeta[] = [
   {
     route: 'roadmap',
     title: 'Road to Big Tech · Study plan',
-    description: 'Daily study plan: DSA, CS fundamentals, system design and AI engineering — Nov 2026 to Oct 2027.',
+    description: 'Daily study plan from Nov 2026 to Oct 2027: DSA, CS fundamentals, system design, AI engineering and cybersecurity.',
     image: '/og-image.png',
   },
   {
@@ -27,6 +27,12 @@ const ROUTE_META: RouteMeta[] = [
     title: 'Road to Big Tech · Hoang Cao Viet Anh',
     description: 'Learning in public: NeetCode progress, study hours, streaks and milestones, updated daily.',
     image: '/og-image.png',
+  },
+  {
+    route: 'resume',
+    title: 'Resume · Hoang Cao Viet Anh',
+    description: 'Resume of Hoang Cao Viet Anh, full stack product engineer building RegTech and corporate services products with React, TypeScript and Supabase.',
+    image: '/og-portfolio.png',
   },
 ]
 
@@ -51,15 +57,10 @@ function routeMetaPages(): Plugin {
           .replace(/(<meta name="description" content=")[^"]*"/, `$1${description}"`)
           .replace(/(<meta property="og:title" content=")[^"]*"/, `$1${title}"`)
           .replace(/(<meta property="og:description" content=")[^"]*"/, `$1${description}"`)
-          .replace(/<meta name="twitter:card" content="[^"]*" \/>/, '<meta name="twitter:card" content="summary_large_image" />')
-          .replace(
-            '</head>',
-            `  <meta property="og:url" content="${SITE_URL}/${meta.route}" />\n` +
-              `    <meta property="og:image" content="${image}" />\n` +
-              `    <meta property="og:image:width" content="1200" />\n` +
-              `    <meta property="og:image:height" content="630" />\n` +
-              `    <meta name="twitter:image" content="${image}" />\n  </head>`
-          )
+          .replace(/(<meta property="og:url" content=")[^"]*"/, `$1${SITE_URL}/${meta.route}"`)
+          .replace(/(<meta property="og:image" content=")[^"]*"/, `$1${image}"`)
+          .replace(/(<meta name="twitter:image" content=")[^"]*"/, `$1${image}"`)
+          .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${SITE_URL}/${meta.route}"`)
         const dir = path.join(outDir, meta.route)
         fs.mkdirSync(dir, { recursive: true })
         fs.writeFileSync(path.join(dir, 'index.html'), html)

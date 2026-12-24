@@ -43,6 +43,7 @@ export function Footer() {
         </p>
         <div className="flex items-center gap-6">
           {[
+            { label: 'LinkedIn', href: 'https://www.linkedin.com/in/viet-anh-09848441b/', external: true },
             { label: 'GitHub', href: 'https://github.com/vanhkevin', external: true },
             { label: 'Email', href: 'mailto:vanhleg2301@gmail.com', external: false },
           ].map((link) => (

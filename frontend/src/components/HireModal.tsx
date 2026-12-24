@@ -37,6 +37,7 @@ const contacts = [
 ]
 
 const links = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/viet-anh-09848441b/' },
   { label: 'GitHub', href: 'https://github.com/vanhkevin' },
 ]
 
@@ -106,7 +107,7 @@ function HireModal({ open, onClose }: { open: boolean; onClose: () => void }) {
               </div>
 
               <p className="text-sm text-muted-foreground leading-relaxed mb-8">
-                Open to full-time roles, freelance projects, and exciting collaborations.
+                Open to full-time roles, freelance projects and collaborations.
                 I typically reply within 24 hours.
               </p>
 

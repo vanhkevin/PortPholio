@@ -79,6 +79,7 @@ const projects = [
     title: 'NullifyMatter',
     role: 'Company Website & Client Platform',
     tags: ['React', 'TypeScript', 'Supabase'],
+    summary: 'Built from database to UI with Supabase Auth, PostgreSQL and row level security. Responsive, SEO ready and live in production.',
     link: 'https://nullifymatter.com.sg',
     year: '2025',
   },
@@ -87,6 +88,7 @@ const projects = [
     title: 'Gateway of Talent',
     role: 'Work Pass, Recruitment & Payroll Platform with CPF',
     tags: ['React', 'Supabase', 'Edge Functions'],
+    summary: 'Work pass applications, recruitment and payroll with payslips, CPF GIRO emails and Airwallex payments for a Singapore HR firm.',
     link: 'https://gatewayoftalent.com',
     year: '2025',
   },
@@ -95,6 +97,7 @@ const projects = [
     title: 'Gateway of Asia',
     role: 'Corporate Secretarial & Tax Client Portal',
     tags: ['React', 'TypeScript', 'Supabase RLS'],
+    summary: 'Tasks, CRM, invoices, tax letters and compliance reminders for a firm in Singapore and Malaysia. Clients sign in with OTP and 2FA and see only their own company.',
     link: 'https://client.gatewayofasia.com',
     year: '2025',
   },
@@ -103,16 +106,17 @@ const projects = [
     title: 'Road to Big Tech',
     role: 'Study App with Python in the Browser',
     tags: ['React', 'Pyodide', 'Cloudflare Workers'],
+    summary: 'My study app for algorithms, system design, AI engineering and cybersecurity, with Python running in the browser.',
     link: '/roadmap',
     year: '2026',
   },
 ]
 
 const stats = [
-  { value: '4+', label: 'Products Shipped' },
+  { value: '4', label: 'Products shipped' },
+  { value: '3', label: 'Live client platforms' },
   { value: '2+', label: 'Years building products' },
-  { value: '2', label: 'Countries' },
-  { value: '20+', label: 'Technologies' },
+  { value: 'SG · MY', label: 'Markets served' },
 ]
 
 const stack = [
@@ -285,7 +289,8 @@ export default function HomePage() {
                     </h3>
                     <span className="text-[10px] font-mono text-muted-foreground">{project.year}</span>
                   </div>
-                  <p className="text-sm text-muted-foreground mt-1">{project.role}</p>
+                  <p className="text-sm text-foreground/80 mt-1">{project.role}</p>
+                  <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">{project.summary}</p>
                   <div className="flex gap-2 mt-2.5 flex-wrap">
                     {project.tags.map((tag) => (
                       <span
@@ -341,14 +346,7 @@ export default function HomePage() {
                 .
               </p>
               <p className="text-sm text-muted-foreground">
-                Guided by my mentor{' '}
-                <a
-                  href="mailto:dungcaond@gmail.com"
-                  className="text-foreground hover:opacity-60 transition-opacity"
-                >
-                  Dũng
-                </a>{' '}
-                throughout this journey.
+                Guided by my mentor <span className="text-foreground">Dũng</span> throughout this journey.
               </p>
             </motion.div>
 
@@ -431,6 +429,14 @@ export default function HomePage() {
             </a>
 
             <div className="flex items-center gap-5">
+              <a
+                href="https://www.linkedin.com/in/viet-anh-09848441b/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+              >
+                LinkedIn <ArrowUpRight className="h-3 w-3" />
+              </a>
               <a
                 href="https://github.com/vanhkevin"
                 target="_blank"

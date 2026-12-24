@@ -148,10 +148,7 @@ export default function ResumePage() {
                 Full Stack Product Engineer
               </p>
               <p style={{ margin: '0 0 10px', fontSize: '12.5px', color: '#888' }}>
-                Mentored by Dũng:{' '}
-                <a href="mailto:dungcaond@gmail.com" style={{ color: '#555', textDecoration: 'none' }}>
-                  dungcaond@gmail.com
-                </a>
+                Mentored by Dũng
               </p>
             </div>
             </div>
@@ -182,6 +179,9 @@ export default function ResumePage() {
             </a>
             <a href="https://github.com/vanhkevin" style={{ color: '#111', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <GithubIcon className="h-3.5 w-3.5" /> github.com/vanhkevin
+            </a>
+            <a href="https://www.linkedin.com/in/viet-anh-09848441b/" style={{ color: '#111', textDecoration: 'none' }}>
+              linkedin.com/in/viet-anh-09848441b
             </a>
           </div>
         </header>
@@ -244,10 +244,10 @@ export default function ResumePage() {
         <Section title="Education">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px' }}>
             <div>
-              <span style={{ fontWeight: 700, fontSize: '13.5px' }}>Information Technology</span>
-              <span style={{ color: '#444', fontWeight: 500, marginLeft: '10px' }}>University (in progress)</span>
+              <span style={{ fontWeight: 700, fontSize: '13.5px' }}>Bachelor of Software Engineering</span>
+              <span style={{ color: '#444', fontWeight: 500, marginLeft: '10px' }}>FPT University</span>
             </div>
-            <span style={{ color: '#666', fontSize: '12px' }}>2021 – 2025</span>
+            <span style={{ color: '#666', fontSize: '12px' }}>2020 – 2024</span>
           </div>
           <p style={{ color: '#555', margin: '4px 0 0', fontSize: '12.5px' }}>
             Relevant coursework: Web Programming, Database Systems, Computer Networks, Operating Systems
@@ -273,11 +273,7 @@ export default function ResumePage() {
         {/* ── Mentor ── */}
         <Section title="Acknowledgements">
           <p style={{ color: '#333', margin: 0 }}>
-            Principal mentor: <strong>Dũng</strong> (
-            <a href="mailto:dungcaond@gmail.com" style={{ color: '#444', textDecoration: 'none' }}>
-              dungcaond@gmail.com
-            </a>
-            ), whose guidance has been essential to my growth as a developer.
+            Principal mentor: <strong>Dũng</strong>, whose guidance has been essential to my growth as a developer.
           </p>
         </Section>
       </div>

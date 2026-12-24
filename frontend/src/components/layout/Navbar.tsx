@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Moon, Sun, Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useHireModal } from '@/components/HireModal'
+import { useRoadmapProgress } from '@/hooks/useRoadmapProgress'
 
 const navLinks = [
   { label: 'Works', href: '#works' },
@@ -25,6 +26,8 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  // The Journey page only shows logged progress: hide it until there is some, so visitors never land on a page of zeros.
+  const hasProgress = (useRoadmapProgress().data?.length ?? 0) > 0
 
   // Section anchors live on the home page; leave other routes first and wait for the page transition.
   function goToSection(id: string) {
@@ -82,6 +85,7 @@ export function Navbar() {
               {link.label}
             </motion.button>
           ))}
+          {hasProgress && (
           <motion.div
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -97,6 +101,7 @@ export function Navbar() {
               Journey
             </Link>
           </motion.div>
+          )}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -176,6 +181,7 @@ export function Navbar() {
                   {link.label}
                 </motion.button>
               ))}
+              {hasProgress && (
               <Link
                 to="/journey"
                 onClick={() => setMobileOpen(false)}
@@ -183,6 +189,7 @@ export function Navbar() {
               >
                 Journey
               </Link>
+              )}
               <button
                 onClick={() => { openModal(); setMobileOpen(false) }}
                 className="mt-4 flex items-center justify-center gap-2 rounded-full bg-foreground px-5 py-3 text-xs font-semibold uppercase tracking-widest text-background"

@@ -66,7 +66,7 @@ export default function JourneyPage() {
         </h1>
         <div className="mt-8 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <p className="max-w-xl text-sm md:text-base text-muted-foreground leading-relaxed">
-            A year of deliberate practice — data structures and algorithms, CS fundamentals, system design and AI engineering. Every
+            A year of deliberate practice in data structures and algorithms, CS fundamentals, system design, AI engineering and cybersecurity. Every
             number on this page comes from progress I log daily, so it updates as I go.
           </p>
           <Link
