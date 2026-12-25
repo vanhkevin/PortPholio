@@ -248,6 +248,8 @@ interface WeekSpec {
   // Weekdays with their own tasks (date → tasks). They are left out when `dsa` and `study` are
   // spread over the week, so adding a day here never moves the tasks of the other days.
   fixedDays?: Record<string, TaskSeed[]>
+  // Added to a weekday on top of its spread tasks, so a new lesson never changes the ids of the others.
+  extraTasks?: Record<string, TaskSeed[]>
 }
 
 const weekSpecs: WeekSpec[] = [
@@ -416,6 +418,7 @@ const weekSpecs: WeekSpec[] = [
     end: '2027-01-17',
     goal: 'Heap done. Understand threads and locks.',
     dsa: problems('Heap'),
+    extraTasks: { '2027-01-11': [plannedLesson('dsa-heap', 'Heap / priority queue', 'dsa')] },
     study: [
       ostep(26, 'Concurrency: an introduction', 'threads-intro'),
       ostep(27, 'Thread API', 'threads-api'),
@@ -1051,7 +1054,7 @@ function buildWeek(spec: WeekSpec): RoadmapWeek {
     else if (weekday === 6) seeds = spec.saturday ?? [redoMissed]
     else if (weekday === 0) seeds = spec.sunday ?? [weeklyQuiz]
     else {
-      const daySeeds = [...(spec.dailyDsa ? [spec.dailyDsa] : []), ...dsaChunks[weekdayIndex], ...studyChunks[weekdayIndex]]
+      const daySeeds = [...(spec.dailyDsa ? [spec.dailyDsa] : []), ...dsaChunks[weekdayIndex], ...studyChunks[weekdayIndex], ...(spec.extraTasks?.[date] ?? [])]
       const isLessonSeed = (seed: TaskSeed) => seed.title.startsWith('Lesson:')
       seeds = [...daySeeds.filter(isLessonSeed), ...daySeeds.filter((seed) => !isLessonSeed(seed))]
       weekdayIndex++

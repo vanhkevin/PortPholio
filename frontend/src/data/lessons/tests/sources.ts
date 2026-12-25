@@ -413,6 +413,22 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'short-ids': l('Tech Interview Handbook: Trie', 'https://www.techinterviewhandbook.org/algorithms/trie/'),
     },
   },
+  'dsa-heap': {
+    sources: [
+      DOCS.heapq,
+      l('Tech Interview Handbook: Heap', 'https://www.techinterviewhandbook.org/algorithms/heap/'),
+      l('NeetCode 150: Heap / Priority Queue', 'https://neetcode.io/practice'),
+    ],
+    refs: {
+      'heap-order': l('Python docs: heapq, theory', `${PY}/library/heapq.html#theory`),
+      'heap-cost': DOCS.heapify,
+      'heap-ties': DOCS.heapNotes,
+      'top-k': leet('Kth Largest Element in a Stream', 'kth-largest-element-in-a-stream'),
+      'two-heaps': leet('Find Median from Data Stream', 'find-median-from-data-stream'),
+      'heap-or-not': l('Tech Interview Handbook: Heap', 'https://www.techinterviewhandbook.org/algorithms/heap/'),
+      'spread-letters': leet('Reorganize String', 'reorganize-string'),
+    },
+  },
   'os-processes-threads': {
     sources: [
       l('OSTEP ch.4: The abstraction: the process (PDF)', `${OSTEP}/cpu-intro.pdf`),

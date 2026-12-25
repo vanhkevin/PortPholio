@@ -104,6 +104,7 @@ export const CATEGORY_LESSON: Record<string, string> = {
   'Linked List': 'dsa-linked-list',
   Trees: 'dsa-trees',
   Tries: 'dsa-tries',
+  Heap: 'dsa-heap',
 }
 
 export function getExerciseIds(lesson: Lesson): string[] {

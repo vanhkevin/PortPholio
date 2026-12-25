@@ -2306,4 +2306,314 @@ def one_typo(root, word):
       { label: 'Python docs: bisect (the sorted list alternative)', url: 'https://docs.python.org/3/library/bisect.html' },
     ],
   },
+  {
+    id: 'dsa-heap',
+    title: 'Heap / priority queue',
+    summary:
+      'A heap gives you the smallest item again and again, even while new items arrive. Learn how it works inside a list, then the three patterns behind most heap problems: top k, two heaps for the median, and “always take the best one that is ready”.',
+    minutes: 60,
+    videos: [
+      yt('NeetCode: Kth Largest Element in a Stream', 'hOjcdrqMoQ8'),
+      yt('NeetCode: Last Stone Weight', 'B-QCq79-Vfw'),
+      yt('NeetCode: K Closest Points to Origin', 'rI2EBUEMfTk'),
+      yt('NeetCode: Kth Largest Element in an Array', 'XEmy13g1Qxc'),
+      yt('NeetCode: Task Scheduler', 's8p8ukTyA2I'),
+      yt('NeetCode: Design Twitter', 'pNichitDD2E'),
+      yt('NeetCode: Find Median from Data Stream', 'itmhHWaHupI'),
+    ],
+    blocks: [
+      {
+        type: 'text',
+        md: md(
+          '## The best item, while new items keep coming',
+          'If all data is there from the start, sort it once. But often items arrive and leave all the time: jobs, patients, prices. A [[heap]] is made for that. It does not keep everything sorted, only the **top** item in its place, and that is why it is cheap.',
+          '',
+          '| | unsorted list | sorted list | heap |',
+          '| --- | --- | --- | --- |',
+          '| add an item | O(1) | O(n) | **O(log n)** |',
+          '| look at the smallest | O(n) | O(1) | **O(1)** |',
+          '| remove the smallest | O(n) | O(1) at the end | **O(log n)** |',
+          '| find any other item | O(n) | O(log n) | O(n) |',
+          '',
+          '“Priority queue” is the job (the best item leaves first); a heap is the usual way to build it.',
+        ),
+      },
+      {
+        type: 'visual',
+        visual: 'heap',
+        caption: 'Push some numbers, then pop. Count the swaps: never more than the height of the tree.',
+      },
+      {
+        type: 'text',
+        md: md(
+          '## A tree inside a list',
+          'A heap is a [[binary tree]] with one rule: **every parent is ≤ its children**. Left and right have no order. The tree has no gaps, so it fits in a list without pointers: the children of index `i` are at `2i + 1` and `2i + 2`, the parent is at `(i - 1) // 2`.',
+          '',
+          '- **Push**: append at the end, then swap with the parent while it is bigger.',
+          '- **Pop**: take the top, move the last item to the top, then swap it down with its smaller child.',
+          '',
+          'Both follow one path in a tree of height log n: O(log n).',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'heap-push',
+        caption: 'What `heappush` does. The new 1 climbs from index 5 to the top in two swaps.',
+        code: `def push(h, x):
+    h.append(x)
+    i = len(h) - 1
+    while i > 0:
+        parent = (i - 1) // 2
+        if h[parent] <= h[i]:
+            break
+        h[parent], h[i] = h[i], h[parent]
+        i = parent
+
+h = [2, 4, 3, 9, 7]
+#       2
+#     /   \\
+#    4     3
+#   / \\
+#  9   7
+push(h, 1)
+print(h)   # [1, 4, 2, 9, 7, 3]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## heapq in practice',
+          '`heapq.heapify(items)` turns a list into a heap in **O(n)**; n pushes would cost O(n log n). Two things to remember:',
+          '',
+          '- **Priority + data**: push tuples like `(priority, name)`. Python compares the first value, and only for a tie the next one. If the data cannot be compared (two dicts), a tie crashes, so put a counter in between.',
+          '- **Biggest first**: `heapq` is a min-heap, so push `-x`. Python 3.14 adds `heappush_max` and friends, but interviews and older versions still use the minus sign.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'heap-ties',
+        caption: 'The counter also gives a fair order: with equal priority, first come, first served.',
+        code: `import heapq
+from itertools import count
+
+order = count()          # 0, 1, 2, ...
+h = []
+for priority, job in [(2, {"do": "email"}), (1, {"do": "payment"}), (2, {"do": "report"})]:
+    heapq.heappush(h, (priority, next(order), job))
+
+while h:
+    priority, _, job = heapq.heappop(h)
+    print(priority, job["do"])
+# 1 payment
+# 2 email
+# 2 report`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Top k: keep only k items',
+          'To find the k **largest** of n numbers, keep a **min**-heap with the best k so far. Its top is the weakest of them, the only one that a new number has to beat. O(n log k) time and O(k) memory, so it works for a stream that never ends.',
+          '',
+          'For the k smallest or closest, turn it around: a max-heap of size k. Do you need it only once, with all data in memory? `heapq.nlargest(k, nums)` or sorting is fine.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'top-k-stream',
+        caption: 'After every number, the top is the 3rd largest so far.',
+        code: `import heapq
+
+def add(h, x, k):
+    heapq.heappush(h, x)
+    if len(h) > k:
+        heapq.heappop(h)      # the weakest one leaves
+
+h = []
+for x in [50, 20, 90, 60, 10, 80]:
+    add(h, x, 3)
+    if len(h) == 3:
+        print(x, "->", h[0])
+# 90 -> 20
+# 60 -> 50
+# 10 -> 50
+# 80 -> 60`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Two heaps: the running median',
+          'The median is the middle of the sorted numbers, so you only need the numbers **around the middle**. Cut the numbers in two halves: a max-heap for the lower half, a min-heap for the upper half. The middle is at the two tops.',
+          '',
+          'Two rules: every lower number is ≤ every upper number, and the sizes differ by at most one. Each add is O(log n), reading the median is O(1).',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'running-median',
+        caption: 'Each number goes through the lower half first, so the halves never mix. The lower half may have one extra.',
+        code: `import heapq
+
+low, high = [], []       # low: max-heap (negative numbers), high: min-heap
+
+def add(x):
+    heapq.heappush(low, -x)
+    heapq.heappush(high, -heapq.heappop(low))     # the biggest low one moves up
+    if len(high) > len(low):
+        heapq.heappush(low, -heapq.heappop(high)) # and one comes back if needed
+
+def median():
+    if len(low) > len(high):
+        return -low[0]
+    return (-low[0] + high[0]) / 2
+
+for x in [5, 15, 1, 3]:
+    add(x)
+    print(median(), end="  ")   # 5  10.0  5  4.0`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Always take the best one that is ready',
+          'Schedulers have two questions: **what is ready now?** and **which ready one is the best?** Sort everything by the moment it becomes ready, move the ready ones into a heap, and pop the best. Each item is pushed and popped once: O(n log n).',
+          '',
+          'Task Scheduler is the same idea: the heap holds the tasks that may run now (most copies left first), and a queue holds the ones that still have to wait.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'shortest-job',
+        caption: 'One worker takes the shortest job that has arrived. While “report” runs, two more jobs arrive.',
+        code: `import heapq
+
+def run_order(jobs):                      # (arrives, minutes, name)
+    jobs = sorted(jobs)
+    ready, order = [], []
+    time = i = 0
+    while i < len(jobs) or ready:
+        if not ready:
+            time = max(time, jobs[i][0])  # nothing to do: wait for the next job
+        while i < len(jobs) and jobs[i][0] <= time:
+            heapq.heappush(ready, (jobs[i][1], jobs[i][2]))
+            i += 1
+        minutes, name = heapq.heappop(ready)
+        time += minutes
+        order.append(name)
+    return order
+
+print(run_order([(0, 5, "report"), (1, 3, "email"), (2, 1, "ping"), (20, 2, "backup")]))
+# ['report', 'ping', 'email', 'backup']`,
+      },
+      {
+        type: 'callout',
+        tone: 'compare',
+        md: '**Java** `PriorityQueue` is a min-heap and takes a comparator, so “biggest first” needs no minus sign. **C++** `priority_queue` is a **max**-heap by default, a classic surprise. **Go** gives you `container/heap`, where you write five small methods yourself. **JavaScript** has no heap in the language.',
+      },
+      {
+        type: 'callout',
+        tone: 'interview',
+        md: 'Words that suggest a heap: “k largest / closest”, “median of a stream”, “merge k sorted…”, “always the next…”. Say what the heap **holds**, what its **top** means and how **big** it gets, then the cost: “a min-heap of size k, the top is the k-th largest, O(n log k)”.',
+      },
+      {
+        type: 'exercise',
+        id: 'join-ropes',
+        title: 'Join the ropes',
+        prompt: 'Joining two ropes costs the **sum of their lengths** and gives one rope of that length. Return the smallest total cost to join all `ropes` into one. With 0 or 1 rope the cost is 0.',
+        starter: `import heapq
+
+def join_ropes(ropes):
+    # your code here
+    pass`,
+        tests: `assert join_ropes([4, 3, 2, 6]) == 29
+assert join_ropes([1, 2, 3, 4, 5]) == 33
+assert join_ropes([5]) == 0
+assert join_ropes([]) == 0
+data = [3, 1, 2]
+assert join_ropes(data) == 9
+assert data == [3, 1, 2], "do not change the input list"`,
+        hint: 'A rope that is joined early is paid for again in every later join. So which two should you join first? The new rope goes back to the others.',
+        solution: `import heapq
+
+def join_ropes(ropes):
+    h = list(ropes)
+    heapq.heapify(h)
+    total = 0
+    while len(h) > 1:
+        joined = heapq.heappop(h) + heapq.heappop(h)
+        total += joined
+        heapq.heappush(h, joined)
+    return total`,
+      },
+      {
+        type: 'exercise',
+        id: 'merge-k',
+        title: 'Merge k sorted lists',
+        prompt: '`lists` holds k sorted lists with N numbers in total. Return one sorted list in **O(N log k)**. Do not put everything into one list and sort it, and do not use `heapq.merge`.',
+        starter: `import heapq
+
+def merge_k(lists):
+    # your code here
+    pass`,
+        tests: `assert merge_k([[1, 4, 5], [1, 3, 4], [2, 6]]) == [1, 1, 2, 3, 4, 4, 5, 6]
+assert merge_k([[], [1], []]) == [1]
+assert merge_k([]) == []
+assert merge_k([[10, 20], [5], [15, 25, 35]]) == [5, 10, 15, 20, 25, 35]
+assert merge_k([[2, 2], [2]]) == [2, 2, 2]`,
+        hint: 'The next number is always the first unused number of one of the lists, so the heap needs only k items. When you pop a number, how do you know which number to push next?',
+        solution: `import heapq
+
+def merge_k(lists):
+    h = [(items[0], which, 0) for which, items in enumerate(lists) if items]
+    heapq.heapify(h)
+    out = []
+    while h:
+        value, which, i = heapq.heappop(h)
+        out.append(value)
+        if i + 1 < len(lists[which]):
+            heapq.heappush(h, (lists[which][i + 1], which, i + 1))
+    return out`,
+      },
+      {
+        type: 'exercise',
+        id: 'pick-projects',
+        title: 'Pick the best projects',
+        prompt: 'You have `money` and can do at most `k` projects, one after the other. A project `(need, profit)` can start only if you have at least `need`; the money is not spent, and afterwards you have `profit` more. Return the most money you can end with.',
+        starter: `import heapq
+
+def pick_projects(money, k, projects):
+    # your code here
+    pass`,
+        tests: `assert pick_projects(0, 2, [(0, 1), (1, 2), (1, 3)]) == 4
+assert pick_projects(0, 3, [(0, 1), (1, 2), (2, 3)]) == 6
+assert pick_projects(1, 2, [(5, 10)]) == 1
+assert pick_projects(2, 1, [(0, 1), (2, 5), (3, 100)]) == 7
+assert pick_projects(5, 0, [(0, 1)]) == 5`,
+        hint: 'Which projects are ready with the money you have now, and which of them is the best? After each project you have more money, so more of them can become ready.',
+        solution: `import heapq
+
+def pick_projects(money, k, projects):
+    projects = sorted(projects)
+    ready = []
+    i = 0
+    for _ in range(k):
+        while i < len(projects) and projects[i][0] <= money:
+            heapq.heappush(ready, -projects[i][1])
+            i += 1
+        if not ready:
+            break
+        money += -heapq.heappop(ready)
+    return money`,
+      },
+      {
+        type: 'quiz',
+        items: [
+          { question: 'What does a min-heap promise about its list?', answer: 'Every parent is ≤ its children, so `h[0]` is the smallest. The rest is **not** sorted.' },
+          { question: 'Top k of a stream: which heap, how big, what cost?', answer: 'A min-heap of size k for the k largest: O(log k) for each number and O(k) memory.' },
+        ],
+      },
+    ],
+    furtherReading: [
+      { label: 'Python docs: heapq (with notes on priority queues)', url: 'https://docs.python.org/3/library/heapq.html' },
+      { label: 'Tech Interview Handbook: Heap', url: `${TIH}/heap/` },
+      { label: 'Wikipedia: Binary heap', url: 'https://en.wikipedia.org/wiki/Binary_heap' },
+    ],
+  },
 ]

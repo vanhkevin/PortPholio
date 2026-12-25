@@ -40,6 +40,40 @@ const HASH_TABLE = md(
 
 export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
   ...WEEK_3_4_PRIMERS,
+  'dsa-heap': {
+    'heap-order': {
+      section: 'A tree inside a list',
+      read: 'The heap rule speaks only about a parent and its children. Two items next to each other in the list can be in any order. To follow a push, use the index of the parent:\n\n```python\nprint([(i - 1) // 2 for i in range(1, 8)])  # [0, 0, 1, 1, 2, 2, 3]\n```\n\nSo index 5 and index 6 have the same parent, index 2.',
+    },
+    'heap-cost': {
+      section: 'The best item, while new items keep coming',
+      read: 'Look at the table row by row: a heap is fast for one kind of question only. For a plan with several steps, write the cost of each step and keep the biggest. Remember that making a heap from a finished list and pushing the items one by one do not cost the same.',
+    },
+    'heap-ties': {
+      section: 'heapq in practice',
+      read: 'Python compares tuples from left to right and stops at the first difference:\n\n```python\nprint((1, 9) < (2, 0), (2, 5) < (2, 7))  # True True\n```\n\nAsk yourself what is compared when the first values are equal, and whether Python can compare those values at all.',
+    },
+    'top-k': {
+      section: 'Top k: keep only k items',
+      read: 'Think of a team with k places. A new player gets in only by beating the **weakest** player of the team. A min-heap shows you exactly that player. After each step, write down who is in the team.',
+    },
+    'two-heaps': {
+      section: 'Two heaps: the running median',
+      read: 'Take `1, 3, 5, 15` and cut it in the middle: `1, 3` and `5, 15`. Which number of each half is next to the cut? With an odd number of items one half has one more, and the middle belongs to that half.',
+    },
+    'heap-or-not': {
+      section: 'The best item, while new items keep coming',
+      read: 'Ask two questions: do I always want the **best** item, or a certain one? And do items arrive while I am taking others out? A heap needs a yes to the first question, and it is most useful with a yes to the second.',
+    },
+    'spread-letters': {
+      section: 'Always take the best one that is ready',
+      read: 'The heap holds only what you may use **now**. Something you have just used can wait outside for a moment and go back later. To make the largest count come out first, store it as a negative number:\n\n```python\nimport heapq\nh = [(-1, "x"), (-4, "y")]\nheapq.heapify(h)\nprint(h[0])  # (-4, \'y\')\n```',
+    },
+    'heap-explain': {
+      section: 'Two heaps: the running median',
+      read: 'Treat it as two problems and answer the same questions for each: 1. What does the structure hold? 2. What is on its top? 3. What happens when a new score arrives, and what does it cost? 4. How much memory does it need after a year?',
+    },
+  },
   'dsa-tries': {
     'end-flag': {
       section: 'Word or only a prefix?',

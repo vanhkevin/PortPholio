@@ -549,4 +549,81 @@ def short_ids(ids):
       },
     ],
   },
+  'dsa-heap': {
+    choice: [
+      choice('heap-order', 'A min-heap holds many different numbers in a list `h`. Where can the **second** smallest number be?',
+        ['At index 1 or 2: it is a child of the top', 'Always at index 1, because the list is kept in order', 'Anywhere except at index 0, because only the top has a fixed place', 'At the last index of the list'],
+        'Every number except the smallest has a parent that is smaller. Only the smallest is smaller than the second smallest, so its parent must be the top.'),
+      choice('heap-cost', 'A list of 1,000,000 numbers is in memory and you need only the 3 smallest. Which plan is the cheapest?',
+        ['`heapify` the list in O(n), then pop 3 times', '`sorted` in O(n log n), then read 3', 'Push the numbers one by one in O(n log n), then pop 3 times', 'Insert each number into a sorted list, O(n) every time'],
+        '`heapify` is O(n) and each pop is O(log n). Building the heap with n pushes loses exactly this advantage.'),
+      choice('heap-ties', 'You push `(2, {"id": 1})` and then `(2, {"id": 2})` with `heapq`. What happens?',
+        ['`TypeError`: the priorities are equal, so Python compares the dicts', 'Both are stored, and the one that was pushed first comes out first', 'The second one replaces the first one, because the priority is the same', 'Both are stored, and the one with the smaller `id` comes out first'],
+        'Tuples are compared from left to right. 2 == 2, so Python tries `dict < dict`, which is not allowed. A counter in the middle prevents it.'),
+      choice('top-k', 'You keep the 3 largest numbers of a stream in the min-heap `[5, 9, 7]`. The next number is 6. What do you do?',
+        ['Add 6 and remove 5', 'Ignore 6', 'Add 6 and remove 9', 'Add 6 and remove 7, so that the heap stays in order'],
+        'The top, 5, is the weakest of the best three. 6 beats it, so the best three are now 6, 7 and 9.'),
+      choice('two-heaps', 'You keep a running median with two heaps. Which two numbers are on the tops?',
+        ['The largest of the lower half and the smallest of the upper half', 'The smallest and the largest of all the numbers you have added so far', 'The average of the lower half and the average of the upper half', 'The last two numbers that were added'],
+        'Those two are the neighbours in the middle of the sorted order, so the median is one of them or their average.'),
+      choice('heap-or-not', 'Which of these jobs is a **bad** fit for a heap?',
+        ['Find a user by id as fast as possible', 'Always send the message with the highest priority next', 'Show the 10 best scores while new scores arrive', 'Merge 50 sorted log files into one sorted file'],
+        'A heap only knows its top. To find any other item it must look at all of them, O(n). For a lookup by id use a dict.'),
+    ],
+    code: [
+      {
+        id: 'spread-letters',
+        title: 'No equal neighbours',
+        prompt: 'Reorder the letters of `s` so that no two equal letters are next to each other. Return any such string, or `""` if it is impossible.',
+        starter: `import heapq
+from collections import Counter
+
+def spread(s):
+    # your code here
+    pass`,
+        tests: `def ok(s):
+    out = spread(s)
+    return sorted(out) == sorted(s) and all(a != b for a, b in zip(out, out[1:]))
+
+assert ok("aab")
+assert ok("vvvlo")
+assert ok("aabbcc")
+assert ok("a")
+assert ok("aaabbbccd")
+assert spread("aaab") == ""
+assert spread("zz") == ""`,
+        hint: 'Always use the letter with the most copies left, but not the one you used a moment ago: keep that one outside the heap for one step, then push it back.',
+        solution: `import heapq
+from collections import Counter
+
+def spread(s):
+    h = [(-n, ch) for ch, n in Counter(s).items()]
+    heapq.heapify(h)
+    out = []
+    waiting = None
+    while h:
+        n, ch = heapq.heappop(h)
+        out.append(ch)
+        if waiting:
+            heapq.heappush(h, waiting)
+        waiting = (n + 1, ch) if n + 1 < 0 else None
+    return "" if waiting else "".join(out)`,
+      },
+    ],
+    explain: [
+      {
+        id: 'heap-explain',
+        question: 'A game receives millions of scores a day. At any moment you must show the 10 best scores **and** the median score. Which data structures do you use, how do they work, and what do they cost?',
+        points: [
+          'Top 10: a min-heap of size 10; the top is the weakest of the best',
+          'A new score only has to beat the top: O(log 10), memory for 10 scores',
+          'Median: a max-heap for the lower half and a min-heap for the upper half, sizes differ by at most one',
+          'O(log n) for each score, O(1) to read the median, O(n) memory',
+          'Why not sort: O(n log n) again after every change',
+          'With small whole numbers as scores, counting each value needs far less memory',
+        ],
+        answer: 'I treat them as two separate problems. For the 10 best scores I keep a min-heap with 10 items. Its top is the weakest of the best ten, so a new score only has to be compared with the top: if it is bigger, I push it and pop the old top. That is O(log 10), which is constant, and the memory does not grow. For the median I need the middle of all scores, so I use two heaps: a max-heap with the lower half and a min-heap with the upper half. I keep every lower score below every upper score and the sizes equal or one apart. Then the median is the top of the bigger heap, or the average of both tops. Adding a score is O(log n), reading the median is O(1), but the heaps store every score, so the memory is O(n). Sorting after each score would be O(n log n) every time. If the scores are whole numbers in a small range, for example 0 to 1,000, I would count how many times each score appears instead. Then the memory is fixed and I find the median by walking over the counts.',
+      },
+    ],
+  },
 }

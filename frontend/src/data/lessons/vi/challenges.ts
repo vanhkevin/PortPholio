@@ -57,6 +57,18 @@ export const CHALLENGES_VI: Record<string, ChallengeVi> = {
     explain: 'Set tìm được ngay một từ **trọn vẹn**, nhưng không biết gì về phần đầu của từ. Bạn phải kiểm tra mọi từ, và làm lại sau mỗi phím người dùng gõ.',
     lookFor: 'Tìm xem các từ có cùng phần đầu có thể dùng chung công việc thế nào.',
   },
+  'dsa-heap': {
+    title: 'Bệnh nhân nguy cấp nhất',
+    question: 'Một bệnh viện có 1.000 bệnh nhân đang chờ. Bệnh nhân mới liên tục tới, và bác sĩ luôn khám người nguy cấp nhất trước. Làm ít việc nhất có thể mà vẫn đủ là cách nào?',
+    options: [
+      'Luôn biết ai nguy cấp nhất, những người còn lại chỉ cần xếp tương đối',
+      'Giữ cả danh sách xếp đúng thứ tự nguy cấp sau mỗi bệnh nhân mới',
+      'Xem lại cả 1.000 bệnh nhân mỗi khi bác sĩ rảnh',
+      'Phát số cho mỗi bệnh nhân mới rồi gọi theo thứ tự số',
+    ],
+    explain: 'Bác sĩ chỉ hỏi một câu: ai là người tiếp theo? Thứ tự chính xác giữa người thứ 500 và 501 lúc này chưa quan trọng, nên giữ nó là phí công.',
+    lookFor: 'Tìm xem “xếp tương đối” chính xác nghĩa là gì, và mỗi người mới tới tốn bao nhiêu công.',
+  },
   'net-latency-tcp': {
     title: 'Mạng nhanh gấp 10 lần',
     question: 'Bạn mở một trang nhỏ 10 KB từ server ở nửa bên kia trái đất. Một lượt đi và về mất 200 ms. Bạn nâng mạng từ 100 Mbps lên 1.000 Mbps. Trang mở nhanh hơn bao nhiêu?',

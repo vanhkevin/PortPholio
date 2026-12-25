@@ -23,6 +23,7 @@ import { DSA_SLIDING_WINDOW_VI } from './dsaSlidingWindow'
 import { DSA_STACK_VI } from './dsaStack'
 import { DSA_TREES_VI } from './dsaTrees'
 import { DSA_TRIES_VI } from './dsaTries'
+import { DSA_HEAP_VI } from './dsaHeap'
 import { DSA_TWO_POINTERS_VI } from './dsaTwoPointers'
 import { SD_BASICS_VI } from './sdBasics'
 import { CHALLENGES } from '../challenges'
@@ -42,6 +43,7 @@ import { DSA_LINKED_LIST_TEST_VI } from './tests/dsaLinkedList'
 import { DSA_STACK_TEST_VI } from './tests/dsaStack'
 import { DSA_TREES_TEST_VI } from './tests/dsaTrees'
 import { DSA_TRIES_TEST_VI } from './tests/dsaTries'
+import { DSA_HEAP_TEST_VI } from './tests/dsaHeap'
 import { SD_BASICS_TEST_VI } from './tests/sdBasics'
 import { AI_AGENTS_TEST_VI, AI_EVALS_TEST_VI, AI_LLM_BASICS_TEST_VI, AI_PROMPTS_API_TEST_VI, AI_RAG_TEST_VI } from './tests/ai'
 import { CYBER_ACCESS_CONTROL_TEST_VI, CYBER_BACKUPS_TEST_VI, CYBER_CIA_THREATS_TEST_VI, CYBER_ENCRYPTION_TEST_VI, CYBER_HARDENING_TEST_VI, CYBER_HASHING_TEST_VI, CYBER_INCIDENT_RESPONSE_TEST_VI, CYBER_INJECTION_TEST_VI, CYBER_LEAST_PRIVILEGE_TEST_VI, CYBER_LOGGING_DETECTION_TEST_VI, CYBER_MALWARE_TEST_VI, CYBER_NETWORK_DEFENSE_TEST_VI, CYBER_OAUTH_TEST_VI, CYBER_PACKET_CAPTURE_TEST_VI, CYBER_PASSWORDS_TEST_VI, CYBER_PASSWORD_ATTACKS_TEST_VI, CYBER_PORT_SCANNING_TEST_VI, CYBER_SECRETS_SUPPLY_CHAIN_TEST_VI, CYBER_SECURITY_REVIEW_TEST_VI, CYBER_SESSIONS_JWT_TEST_VI, CYBER_SIGNATURES_TEST_VI, CYBER_SOCIAL_ENGINEERING_TEST_VI, CYBER_THREAT_MODELING_TEST_VI, CYBER_TLS_MITM_TEST_VI, CYBER_XSS_CSRF_TEST_VI, CYBER_ZERO_TRUST_TEST_VI } from './tests/cyber'
@@ -62,6 +64,7 @@ const LESSONS_VI: Record<string, LessonVi> = {
   'dsa-linked-list': DSA_LINKED_LIST_VI,
   'dsa-trees': DSA_TREES_VI,
   'dsa-tries': DSA_TRIES_VI,
+  'dsa-heap': DSA_HEAP_VI,
   'ai-llm-basics': AI_LLM_BASICS_VI,
   'ai-prompts-api': AI_PROMPTS_API_VI,
   'ai-rag': AI_RAG_VI,
@@ -116,6 +119,7 @@ const TESTS_VI: Record<string, TestVi> = {
   'dsa-linked-list': DSA_LINKED_LIST_TEST_VI,
   'dsa-trees': DSA_TREES_TEST_VI,
   'dsa-tries': DSA_TRIES_TEST_VI,
+  'dsa-heap': DSA_HEAP_TEST_VI,
   'ai-llm-basics': AI_LLM_BASICS_TEST_VI,
   'ai-prompts-api': AI_PROMPTS_API_TEST_VI,
   'ai-rag': AI_RAG_TEST_VI,
