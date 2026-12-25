@@ -34,7 +34,7 @@ export const AI_LLM_BASICS_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Temperature',
-        'Model gán cho mỗi token có thể đi tiếp một xác suất, rồi chọn một. [[temperature|Temperature]] đổi cách chọn: gần 0 thì gần như luôn lấy token khả năng cao nhất (hợp cho trích xuất và phân loại); cao hơn thì lựa chọn rải đều hơn (hợp cho brainstorm).',
+        'Model gán cho mỗi token có thể đi tiếp một xác suất, rồi chọn một. [[temperature|Temperature]] đổi cách chọn: gần 0 thì gần như luôn lấy token khả năng cao nhất (hợp cho trích xuất và phân loại); cao hơn thì lựa chọn rải đều hơn (hợp cho brainstorm). Không phải API nào cũng cho chỉnh: các model Claude mới nhất báo lỗi với mọi giá trị khác mặc định, nên ở đó bạn có output ổn định nhờ luật rõ ràng, ví dụ và JSON schema.',
       ),
     },
     { type: 'code', caption: 'Temperature thấp làm xác suất nhọn hơn, temperature cao làm chúng phẳng hơn.' },
@@ -72,7 +72,7 @@ export const AI_LLM_BASICS_VI: LessonVi = {
       type: 'quiz',
       items: [
         { question: 'Vì sao một cuộc chat càng nhắn càng đắt?', answer: 'Model stateless nên toàn bộ lịch sử được gửi lại ở mỗi lần gọi. Lịch sử càng dài thì mỗi lần càng nhiều token input.' },
-        { question: 'Bạn dùng temperature nào để trích số đơn hàng từ một email?', answer: 'Gần 0: bạn muốn lần nào cũng ra đáp án khả năng cao nhất, không cần sự đa dạng.' },
+        { question: 'API của bạn cho chỉnh temperature. Bạn dùng giá trị nào để trích số đơn hàng từ một email?', answer: 'Gần 0: bạn muốn lần nào cũng ra đáp án khả năng cao nhất, không cần sự đa dạng.' },
       ],
     },
   ],
@@ -133,7 +133,7 @@ export const AI_PROMPTS_API_VI: LessonVi = {
     },
     {
       type: 'callout',
-      md: '“Làm sao lấy JSON đáng tin từ LLM trên production?” Định dạng rõ kèm ví dụ, temperature 0, output ép theo schema nếu API hỗ trợ, rồi kiểm tra bằng code (parse, field bắt buộc, kiểu, giá trị cho phép), retry một lần kèm thông báo lỗi, và một phương án dự phòng an toàn. Log mọi lần hỏng để sửa prompt.',
+      md: '“Làm sao lấy JSON đáng tin từ LLM trên production?” Định dạng rõ kèm ví dụ, output ép theo schema nếu API hỗ trợ, temperature thấp nếu API cho chỉnh, rồi kiểm tra bằng code (parse, field bắt buộc, kiểu, giá trị cho phép), retry một lần kèm thông báo lỗi, và một phương án dự phòng an toàn. Log mọi lần hỏng để sửa prompt.',
     },
     {
       type: 'exercise',
@@ -221,9 +221,9 @@ export const AI_RAG_VI: LessonVi = {
     },
     {
       type: 'exercise',
-      title: 'k tài liệu gần nhất',
-      prompt: '`docs` ánh xạ tên tài liệu sang embedding của nó. Trả về tên của `k` tài liệu có cosine similarity với `query` cao nhất, tốt nhất trước. Hàm `cosine` đã có sẵn.',
-      hint: '`sorted(docs, key=lambda name: cosine(query, docs[name]), reverse=True)`, rồi lấy `k` cái đầu.',
+      title: 'Lọc trước, tìm sau',
+      prompt: '`docs` ánh xạ một tên sang `{"vec": [...], "roles": [...]}`. Trả về tên của `k` tài liệu giống `query` nhất, tốt nhất trước, nhưng chỉ những tài liệu mà `role` của người dùng **được đọc** và có similarity ít nhất là `min_score`. Ít hơn `k` (hoặc không có gì) cũng được. Hàm `cosine` đã có sẵn.',
+      hint: 'Lọc trước: giữ các tên có `role in doc["roles"]` và điểm đủ cao. Chỉ sắp xếp những cái đó. Nếu lấy top `k` trước rồi mới lọc, người dùng có thể nhận quá ít kết quả.',
     },
     {
       type: 'quiz',
@@ -267,7 +267,7 @@ export const AI_EVALS_VI: LessonVi = {
       type: 'text',
       md: md(
         '## LLM-as-judge',
-        'Với câu trả lời mở (“câu này có hữu ích và đúng không?”), dùng [[llm-as-judge|một model làm giám khảo]]. Đưa cho nó rubric rõ ràng với đạt/không đạt cho từng ý và đáp án tham chiếu, ở temperature 0. Trước khi tin nó, so điểm của nó với khoảng 30 điểm do người chấm; sửa rubric tới khi hai bên khớp.',
+        'Với câu trả lời mở (“câu này có hữu ích và đúng không?”), dùng [[llm-as-judge|một model làm giám khảo]]. Đưa cho nó rubric rõ ràng với đạt/không đạt cho từng ý và đáp án tham chiếu, và yêu cầu nó trả về một nhãn cố định thay vì nhận xét tự do. Trước khi tin nó, so điểm của nó với khoảng 30 điểm do người chấm; sửa rubric tới khi hai bên khớp.',
       ),
     },
     {

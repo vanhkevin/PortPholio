@@ -74,12 +74,16 @@ export const DSA_STACK_VI: LessonVi = {
       md: md(
         '## Car Fleet: sắp xếp trước, rồi stack các thời gian tới đích',
         'Sắp xếp xe **gần đích nhất trước** và tính thời gian tới đích của mỗi xe `(target - p) / speed`. Xe nào tới **muộn hơn** đoàn phía trước thì không bao giờ đuổi kịp: push một đoàn mới. Ngược lại nó nhập vào đoàn đó.',
-        '',
+      ),
+    },
+    { type: 'code' },
+    {
+      type: 'text',
+      md: md(
         '## Largest Rectangle in Histogram (khó)',
         'Giữ `(start, height)` trên một stack tăng dần. Một cột thấp hơn pop mọi cột cao hơn và đo `height * (i - start)`; cột mới lấy start của cột bị pop cuối cùng. Một số `0` ở cuối pop hết phần còn lại. O(n).',
       ),
     },
-    { type: 'code' },
     { type: 'code' },
     {
       type: 'callout',
@@ -91,21 +95,21 @@ export const DSA_STACK_VI: LessonVi = {
     },
     {
       type: 'exercise',
-      title: 'Valid Parentheses',
-      prompt: '`s` chỉ có `()[]{}`. Trả về `True` nếu mọi dấu ngoặc được đóng bởi cùng loại, đúng thứ tự.',
-      hint: 'Ánh xạ mỗi dấu đóng tới dấu mở của nó. Gặp dấu đóng: stack không được rỗng và đỉnh phải là cặp của nó. Cuối cùng: `return not stack`.',
+      title: 'Số dấu ngoặc ít nhất cần thêm',
+      prompt: '`s` chỉ có `(` và `)`. Trả về **số dấu ngoặc ít nhất** phải thêm, ở bất kỳ đâu, để mọi dấu ngoặc đều có cặp. Ví dụ: `"())("` cần 2.',
+      hint: 'Push mỗi dấu `(`. Một dấu `)` lấy đi một `(` khỏi stack; nếu stack rỗng thì dấu `)` đó cần thêm một cặp mới. Cuối cùng mà stack vẫn còn dấu ngoặc thì có nghĩa là gì?',
     },
     {
       type: 'exercise',
-      title: 'Min Stack',
-      prompt: 'Viết class `MinStack` có `push(x)`, `pop()`, `top()` và `get_min()`. Mọi method phải là O(1).',
-      hint: 'Push các cặp `(x, min(x, giá trị nhỏ nhất hiện tại))`. Giá trị nhỏ nhất luôn là phần tử thứ hai của cặp ở đỉnh.',
+      title: 'Xóa các chữ giống nhau đứng cạnh nhau',
+      prompt: 'Hai chữ cái **giống nhau** đứng cạnh nhau sẽ biến mất. Việc này lặp lại cho tới khi không còn hai chữ giống nhau nào cạnh nhau. Trả về chuỗi cuối cùng. O(n). Ví dụ: `"abbaca"` → `"aaca"` → `"ca"`.',
+      hint: 'Giữ các chữ còn sống trên một stack. Chữ mới chỉ cần so với đỉnh stack. Cuối cùng: `"".join(stack)`.',
     },
     {
       type: 'exercise',
-      title: 'Daily Temperatures',
-      prompt: 'Với mỗi ngày, trả về số ngày phải chờ để có nhiệt độ **ấm hơn** (0 nếu không bao giờ). O(n) với monotonic stack.',
-      hint: 'Stack các index. Khi nhiệt độ hiện tại **cao hơn** ngày ở đỉnh, pop nó ra và ghi khoảng cách. Rồi push index hiện tại.',
+      title: 'Ngày gần nhất trước đó có giá cao hơn',
+      prompt: 'Với mỗi ngày `i`, trả về **index** của ngày gần nhất **trước đó** có giá cao hơn hẳn, hoặc `-1` nếu không có. O(n) với monotonic stack.',
+      hint: 'Stack các index. Hôm nay che khuất mọi ngày trước có giá không cao hơn, nên pop các ngày đó ra trước. Phần tử còn ở đỉnh là đáp án của hôm nay. Rồi push hôm nay.',
     },
     {
       type: 'quiz',

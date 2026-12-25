@@ -48,7 +48,12 @@ export const DSA_BINARY_SEARCH_VI: LessonVi = {
       md: md(
         '## Mảng đã sắp xếp bị xoay',
         '`[4, 5, 6, 7, 0, 1, 2]`. Nếu `nums[mid] > nums[hi]`, chỗ tụt (và giá trị nhỏ nhất) nằm bên phải `mid`; ngược lại `mid..hi` đã sắp xếp. Để tìm một target, tìm nửa đã sắp xếp trước, rồi kiểm tra target có nằm trong nửa đó không.',
-        '',
+      ),
+    },
+    { type: 'code' },
+    {
+      type: 'text',
+      md: md(
         '## Ma trận 2 chiều là mảng 1 chiều trá hình',
         'Khi mỗi hàng bắt đầu sau khi hàng trước kết thúc, tìm trên các index `0 … rows*cols - 1` và đổi index `i` thành ô bằng `divmod(i, cols)`.',
         '',
@@ -56,7 +61,6 @@ export const DSA_BINARY_SEARCH_VI: LessonVi = {
         'Timestamp chỉ tăng, nên list `(timestamp, value)` của mỗi key vốn đã sắp xếp. Giá trị cuối cùng có timestamp ≤ t nằm ở `bisect_right(times, t) - 1`.',
       ),
     },
-    { type: 'code' },
     {
       type: 'callout',
       md: 'Trong **Java, C và C++** `(lo + hi) / 2` có thể bị [[overflow]], nên họ viết `lo + (hi - lo) / 2`; số nguyên của Python không bao giờ overflow. Thư viện: Python `bisect`, Java `Arrays.binarySearch`, C++ `std::lower_bound`, Go `sort.Search`.',
@@ -67,15 +71,15 @@ export const DSA_BINARY_SEARCH_VI: LessonVi = {
     },
     {
       type: 'exercise',
-      title: 'Search Insert Position',
-      prompt: 'Trả về index của `target` trong list đã sắp xếp `nums`, hoặc index nơi nó sẽ được chèn để giữ thứ tự. Đây là lower bound: không dùng `bisect`.',
-      hint: '`lo, hi = 0, len(nums)`. Khi `lo < hi`: nếu `nums[mid] >= target` thì `hi = mid`, ngược lại `lo = mid + 1`. Trả về `lo`.',
+      title: 'Đếm một giá trị',
+      prompt: 'Trả về số lần `target` xuất hiện trong list số nguyên đã sắp xếp `nums`. O(log n): không dùng `bisect` hay `count`, và đừng đi qua từng bản sao một.',
+      hint: 'Lower bound cho vị trí đầu tiên có giá trị `>= x`. Khối các bản sao bắt đầu ở đâu, và lower bound của số nào cho biết nó kết thúc ở đâu?',
     },
     {
       type: 'exercise',
-      title: 'Koko Eating Bananas',
-      prompt: 'Mỗi giờ Koko chọn một đống và ăn tối đa `k` quả chuối từ đống đó. Trả về số nguyên `k` **nhỏ nhất** để cô ấy ăn hết mọi `piles` trong `h` giờ (`h >= len(piles)`).',
-      hint: 'Tìm `k` trong `[1, max(piles)]`. Số giờ với tốc độ k: `sum((p + k - 1) // k for p in piles)`.',
+      title: 'Chở hàng kịp hạn',
+      prompt: 'Một con tàu chở tối đa `capacity` kg mỗi ngày. Các kiện hàng trong `weights` phải đi **đúng thứ tự đã cho** và không được tách một kiện. Trả về capacity **nhỏ nhất** để chở hết trong `days` ngày.',
+      hint: 'Binary search trên đáp án. Capacity nhỏ nhất có thể là `max(weights)` và lớn nhất cần tới là `sum(weights)`. Trước hết hãy viết một hàm phụ đếm số ngày cho một capacity.',
     },
     {
       type: 'exercise',

@@ -80,6 +80,8 @@ Mỗi bài mới phải có đủ:
 - Test trong `tests/`: phần trắc nghiệm 6 concept, **mỗi concept 2 câu** (câu thứ hai trong
   `tests/variants.ts` hoặc file variants của bài; làm lại thì đổi câu ở concept làm sai) + 1 bài code
   + 1 câu phỏng vấn; primer 1–3 dòng. (Bài cũ chưa rút gọn còn ~12 concept.) Task "Lesson:" bị khóa cho tới khi qua test.
+- Đáp án đúng không được thường xuyên là câu dài nhất (25/12/2026 đã cân lại toàn bộ, trước đó 81% số câu đoán được theo độ dài);
+  đáp án sai phải nghe hợp lý, dài ngang đáp án đúng, không trùng ý nhau. Bài tập không được chép lại code mẫu trong bài.
 - Nguồn cho từng concept/bài trong `tests/sources.ts`.
 - **Challenge first** (12/2026): mỗi bài có một thử thách ngắn trong `challenges.ts` (bản Việt ở `vi/challenges.ts` cho bài có bản Việt),
   kiểu `guess` (đoán, đáp án đúng đứng đầu) hoặc `code`. Làm được bằng kiến thức có trước bài, không nhắc tên kỹ thuật của bài; `lookFor` = điều cần tìm khi đọc.

@@ -9,34 +9,34 @@ export const NET_UDP_TLS_TEST_VI: TestVi = {
     },
     'dns-udp': {
       question: 'Một DNS lookup qua UDP với RTT 40 ms mất khoảng…',
-      options: ['40 ms: một câu hỏi, một câu trả lời, không cần thiết lập', '80 ms', '120 ms', '0 ms'],
+      options: ['40 ms: một câu hỏi, một câu trả lời, không cần thiết lập', '80 ms: một round trip để kết nối và một round trip để hỏi', '120 ms: ba gói tin, giống như handshake của TCP', '0 ms'],
       explain: 'Không cần handshake, nên một câu hỏi và câu trả lời nhỏ nằm gọn trong một round trip. Qua TCP sẽ là 80 ms; qua một kết nối HTTPS mới là 120 ms.',
     },
     'quic-why': {
       question: 'Vì sao QUIC được xây trên UDP thay vì sửa TCP?',
       options: [
-        'TCP nằm trong mọi hệ điều hành và rất nhiều thiết bị mạng, nên đổi nó mất nhiều năm; UDP đi qua được gần như mọi nơi, nên QUIC có thể ra mắt ngay trong app',
+        'TCP nằm trong mọi OS và thiết bị mạng, nên sửa nó mất nhiều năm',
         'UDP mặc định đã được mã hóa',
-        'TCP không dùng được trên điện thoại',
-        'UDP luôn nhanh hơn TCP',
+        'TCP không dùng được trên điện thoại, vì địa chỉ IP của điện thoại đổi quá thường xuyên',
+        'UDP luôn nhanh hơn TCP, vì các gói của nó đi theo một đường ngắn hơn trên mạng',
       ],
       explain: 'QUIC tự thêm việc gửi lại, thứ tự theo từng stream và TLS 1.3, ở trong app chứ không phải trong hệ điều hành.',
     },
     'tls-three': {
       question: 'TLS mang lại cho kết nối ba thứ gì?',
       options: [
-        'Riêng tư (mã hóa), xác thực (server là ai) và toàn vẹn (phát hiện được thay đổi)',
+        'Riêng tư, xác thực và toàn vẹn',
         'Tốc độ, nén và cache',
         'Chỉ riêng tư',
-        'Thứ tự, gửi lại và flow control',
+        'Sắp thứ tự, gửi lại và flow control cho mọi dữ liệu',
       ],
       explain: 'Thứ tự và gửi lại là của TCP. TLS thêm ba lời hứa về bảo mật ở bên trên.',
     },
     'sym-asym': {
       question: 'Vì sao dữ liệu thật được mã hóa bằng key **symmetric**?',
       options: [
-        'Mã hóa symmetric nhanh hơn rất nhiều; asymmetric key chỉ dùng để chứng minh danh tính và thống nhất key',
-        'Symmetric key an toàn hơn về mọi mặt',
+        'Mã hóa symmetric nhanh hơn nhiều khi có nhiều dữ liệu',
+        'Khóa symmetric an toàn hơn, vì không bao giờ có ai phải chia sẻ chúng với nhau',
         'Mã hóa asymmetric không mã hóa được dữ liệu',
         'Trình duyệt không hỗ trợ asymmetric key',
       ],
@@ -46,8 +46,8 @@ export const NET_UDP_TLS_TEST_VI: TestVi = {
       question: 'Một lập trình viên gặp lỗi certificate và thêm `verify=False`. Tác dụng thật là gì?',
       options: [
         'Xác thực bị tắt: bất kỳ ai đứng giữa cũng có thể giả làm server',
-        'Không có gì quan trọng: dữ liệu vẫn an toàn',
-        'Kết nối nhanh hơn mà vẫn an toàn như cũ',
+        'Không có gì quan trọng: dữ liệu vẫn được mã hóa, nên không ai ở giữa đọc hay sửa được nó',
+        'Kết nối nhanh hơn mà vẫn an toàn y như cũ, vì bước kiểm tra đó chỉ là hình thức thôi',
         'Certificate được gia hạn',
       ],
       explain: 'Dữ liệu vẫn được mã hóa, nhưng có thể là mã hóa gửi cho kẻ tấn công. Hãy sửa vấn đề thật: chuỗi certificate, tên, hoặc ngày hết hạn.',
@@ -66,8 +66,8 @@ export const NET_UDP_TLS_TEST_VI: TestVi = {
       question: 'QUIC tránh head-of-line blocking giữa các request bằng cách nào?',
       options: [
         'Nó giữ thứ tự theo từng stream, nên một packet bị mất chỉ giữ chân stream của chính nó',
-        'Nó không bao giờ mất packet',
-        'Nó gửi mọi thứ hai lần',
+        'Nó không bao giờ mất gói, vì mọi router đều giữ một bản sao cho tới khi gói được giao',
+        'Nó gửi mỗi gói hai lần, nên gần như lúc nào một trong hai bản cũng tới nơi đúng lúc',
         'Nó tắt mã hóa',
       ],
       explain: 'Với HTTP/2 trên TCP, một packet bị mất làm dừng mọi request trên kết nối. QUIC đưa việc giữ thứ tự vào từng stream.',
@@ -76,7 +76,7 @@ export const NET_UDP_TLS_TEST_VI: TestVi = {
       question: 'Vì sao mã hóa mà **không** xác thực thì chưa đủ?',
       options: [
         'Kẻ đứng giữa có thể mã hóa traffic của bạn gửi tới chính hắn và đọc được tất cả',
-        'Thiếu nó thì mã hóa quá chậm',
+        'Không có xác thực thì hai bên không thống nhất được khóa, nên sẽ không có gì được mã hóa cả',
         'Trình duyệt sẽ không hiển thị trang',
         'Như vậy là đủ',
       ],
@@ -86,7 +86,7 @@ export const NET_UDP_TLS_TEST_VI: TestVi = {
       question: '**Private key** của server được dùng vào việc gì trong TLS 1.3 handshake?',
       options: [
         'Để chứng minh nó là server thật (ký), mà không bao giờ gửi key đi',
-        'Để mã hóa từng byte của trang web',
+        'Để mã hóa từng byte của trang web, rồi trình duyệt mở ra bằng public key của server',
         'Nó được gửi cho trình duyệt',
         'Để nén dữ liệu',
       ],
@@ -96,8 +96,8 @@ export const NET_UDP_TLS_TEST_VI: TestVi = {
       question: 'Certificate production của bạn hết hạn lúc nửa đêm và trang web sập. Cách sửa lâu dài đúng là gì?',
       options: [
         'Gia hạn nó, rồi tự động hóa việc gia hạn (ví dụ Let’s Encrypt) và cảnh báo trước khi hết hạn',
-        'Tắt kiểm tra certificate ở mọi client',
-        'Chuyển sang HTTP thường',
+        'Tắt kiểm tra certificate ở mọi client, rồi bật lại khi nào có certificate mới để dùng tiếp',
+        'Chuyển hẳn trang web sang HTTP thường, vì HTTP không có certificate nào để mà hết hạn cả',
         'Đổi địa chỉ IP của server',
       ],
       explain: 'Certificate hết hạn là nguyên nhân sự cố kinh điển. Tự động hóa và theo dõi giúp nó không lặp lại.',

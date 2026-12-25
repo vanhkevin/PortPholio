@@ -4,17 +4,17 @@ export const DSA_BINARY_SEARCH_TEST_VI: TestVi = {
   choice: {
     'bs-plusone': {
       question: 'Trong template cơ bản, vì sao `lo = mid + 1` mà không phải `lo = mid`?',
-      options: ['`mid` đã được kiểm tra; không có `+ 1` thì khoảng có thể ngừng thu hẹp và vòng lặp không bao giờ kết thúc', 'Để bỏ qua phần tử trùng', 'Vì index Python bắt đầu từ 0', 'Chỉ là lựa chọn phong cách'],
+      options: ['`mid` đã được kiểm tra, và khoảng phải nhỏ lại', 'Để bỏ qua các giá trị trùng, vì giá trị bằng `mid` nằm cạnh nó không bao giờ là đáp án', 'Vì index trong Python bắt đầu từ 0, nên index nào cũng cần cộng thêm 1', 'Chỉ là lựa chọn phong cách'],
       explain: 'Khi `lo` và `hi` cạnh nhau, `mid == lo`. `lo = mid` sẽ không đổi gì, mãi mãi.',
     },
     'lower-hi': {
       question: 'Trong template lower bound, vì sao `hi` bắt đầu ở `len(nums)` mà không phải `len(nums) - 1`?',
-      options: ['Target có thể lớn hơn mọi phần tử; khi đó đáp án là `len(nums)`, nên nó phải nằm trong khoảng', 'Để tránh IndexError', 'Vì vòng lặp dùng `<=`', 'Để vòng lặp nhanh hơn'],
+      options: ['Đáp án có thể là `len(nums)`, tức là sau phần tử cuối', 'Để tránh IndexError khi vòng lặp đọc `nums[hi]` ngay lúc bắt đầu', 'Vì vòng lặp dùng `<=`', 'Để vòng lặp nhanh hơn'],
       explain: 'Lower bound trả lời “nó sẽ nằm ở đâu?”, và “sau phần tử cuối” là một đáp án thật. Vòng lặp không bao giờ đọc `nums[len(nums)]` vì luôn có `mid < hi`.',
     },
     'answer-monotonic': {
       question: 'Khi nào bạn binary search được **trên đáp án** (như tốc độ của Koko)?',
-      options: ['Khi “x được” nghĩa là mọi x lớn hơn cũng được (hoặc mọi x nhỏ hơn)', 'Chỉ khi mảng input đã sắp xếp', 'Khi đáp án là số thực', 'Khi n nhỏ'],
+      options: ['Khi “x được” nghĩa là mọi x lớn hơn cũng được (hoặc mọi x nhỏ hơn)', 'Chỉ khi mảng input đã sắp xếp và mọi giá trị trong đó đều khác nhau đôi một', 'Khi đáp án là số thực, vì số thực không có thứ tự chính xác để duyệt lần lượt', 'Khi n nhỏ'],
       explain: 'Các đáp án trông như `không, không, có, có, có`. Binary search tìm “có” đầu tiên trong O(log(khoảng)) lần kiểm tra.',
     },
     'koko-cost': {
@@ -24,12 +24,12 @@ export const DSA_BINARY_SEARCH_TEST_VI: TestVi = {
     },
     'rotated-min': {
       question: 'Find Minimum in Rotated Sorted Array: `nums[mid] > nums[hi]` cho bạn biết gì?',
-      options: ['Điểm tụt, và do đó giá trị nhỏ nhất, nằm bên phải `mid`', 'Giá trị nhỏ nhất ở `mid`', 'Mảng không bị xoay', 'Giá trị nhỏ nhất nằm bên trái `mid`'],
+      options: ['Điểm tụt, và do đó giá trị nhỏ nhất, nằm bên phải `mid`', 'Giá trị nhỏ nhất nằm đúng tại `mid`, nên có thể dừng tìm kiếm ở đó', 'Mảng không bị xoay', 'Giá trị nhỏ nhất nằm bên trái `mid`, vì phía đó là phía chưa được sắp xếp'],
       explain: 'Trong một phần đã sắp xếp (không bị xoay), giá trị bên trái không bao giờ lớn hơn bên phải. Nếu `nums[mid] > nums[hi]`, điểm xoay nằm giữa chúng.',
     },
     'bs-signal': {
       question: 'Bài nào là bài binary search?',
-      options: ['Tìm sức chứa tàu nhỏ nhất để chở mọi kiện hàng trong D ngày', 'Đếm số từ trong một văn bản', 'Kiểm tra dấu ngoặc có cân bằng không', 'Tìm hai số trong một mảng chưa sắp xếp có tổng cho trước'],
+      options: ['Tìm sức chứa tàu nhỏ nhất để chở mọi kiện hàng trong D ngày', 'Đếm số lần mỗi từ xuất hiện trong một văn bản dài rồi trả về 10 từ đầu', 'Kiểm tra dấu ngoặc có cân bằng không', 'Tìm hai số có tổng cho trước trong một mảng chưa sắp xếp, rồi trả về index của chúng'],
       explain: 'Nếu sức chứa c được thì mọi sức chứa lớn hơn cũng được: binary search trên đáp án. Các bài còn lại là hash map, stack và hash map.',
     },
     'bs-plusone-b': {
@@ -39,7 +39,7 @@ export const DSA_BINARY_SEARCH_TEST_VI: TestVi = {
     },
     'lower-hi-b': {
       question: 'Trong lower bound, khi `nums[mid] >= target`, vì sao `hi = mid` mà không phải `hi = mid - 1`?',
-      options: ['Chính `mid` có thể là vị trí đầu tiên phù hợp, nên nó phải ở lại trong khoảng', 'Để vòng lặp ngắn hơn', 'Vì `mid - 1` có thể âm', 'Cách nào cũng như nhau'],
+      options: ['Chính `mid` có thể là vị trí đầu tiên phù hợp, nên nó phải ở lại trong khoảng', 'Vì `mid - 1` có thể là số âm, và index âm sẽ làm Python dừng lại với một lỗi ngay lập tức', 'Vì khi đó vòng lặp sẽ dừng sớm mất một bước và không bao giờ xét tới phần tử đầu tiên', 'Cách nào cũng như nhau'],
       explain: 'Bản tìm kiếm cơ bản bỏ `mid` vì nó đã được kiểm tra và bị loại. Ở đây `mid` phù hợp: nó là một ứng viên đáp án.',
     },
     'answer-monotonic-b': {
@@ -57,7 +57,7 @@ export const DSA_BINARY_SEARCH_TEST_VI: TestVi = {
     },
     'bs-signal-b': {
       question: 'Time Based Key-Value Store: `get(key, t)` trả về giá trị được đặt ở timestamp muộn nhất ≤ t. Làm sao tìm nhanh?',
-      options: ['Binary search trên list timestamp đã sắp xếp của key: `bisect_right(times, t) - 1`', 'Quét mọi timestamp từ đầu', 'Sắp xếp các timestamp ở mỗi lần get', 'Dùng một set các timestamp'],
+      options: ['Binary search trên list timestamp đã sắp xếp của key: `bisect_right(times, t) - 1`', 'Quét mọi timestamp từ đầu', 'Sắp xếp lại các timestamp của key trong mỗi lần `get`, rồi lấy cái cuối cùng trong list', 'Dùng một set các timestamp'],
       explain: 'Timestamp đến theo thứ tự tăng dần, nên list của mỗi key vốn đã sắp xếp: O(log n) cho mỗi `get`.',
     },
   },

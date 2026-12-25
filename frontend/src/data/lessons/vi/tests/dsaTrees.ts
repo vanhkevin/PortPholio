@@ -9,17 +9,17 @@ export const DSA_TREES_TEST_VI: TestVi = {
     },
     'bfs-queue': {
       question: 'BFS trên tree dùng `collections.deque` với `popleft()`. Vì sao không dùng list với `pop(0)`?',
-      options: ['`pop(0)` dịch mọi phần tử, mỗi lần O(n); `popleft()` là O(1)', '`pop(0)` trả về phần tử cuối', 'List không chứa được node', 'Không có khác biệt'],
+      options: ['`pop(0)` dịch mọi phần tử, mỗi lần O(n); `popleft()` là O(1)', '`pop(0)` trả về phần tử cuối, nên các node sẽ đi ra sai thứ tự so với lúc vào', 'List không chứa được node', 'Không có khác biệt'],
       explain: 'Queue lấy từ đầu. Trên list việc đó tốn O(n) mỗi lần pop, làm BFS thành O(n²) trên một tree lớn.',
     },
     'dfs-vs-bfs': {
       question: 'Minimum Depth of Binary Tree (đường ngắn nhất tới một leaf): vì sao BFS hợp?',
-      options: ['BFS tới các node theo từng tầng, nên leaf đầu tiên nó gặp là leaf nông nhất: nó có thể dừng sớm', 'BFS tốn ít bộ nhớ hơn DFS với mọi tree', 'DFS không tìm được leaf', 'BFS sắp xếp các node'],
+      options: ['Leaf đầu tiên mà BFS gặp là leaf nông nhất', 'BFS tốn ít bộ nhớ hơn DFS với mọi tree', 'DFS không tìm được leaf trong một tree không cân bằng', 'BFS sắp xếp các node'],
       explain: 'DFS phải duyệt cả tree mới chắc chắn; BFS có thể trả về ngay khi tìm thấy một leaf.',
     },
     'bst-rule': {
       question: 'Tree nào **không** phải BST hợp lệ?',
-      options: ['Root 5, con trái 3, con phải 7, và 7 có con trái 4', 'Root 5, trái 3, phải 7', 'Root 5, trái 3, và 3 có con phải 4', 'Một node duy nhất 5'],
+      options: ['Root 5, con trái 3, con phải 7, và 7 có con trái 4', 'Root 5, con trái 3, con phải 7, và node 7 có thêm một con phải là 9 của riêng nó', 'Root 5, con trái 3, con phải 7, và node 3 có thêm một con phải là 4 của riêng nó', 'Một node duy nhất 5'],
       explain: '4 nhỏ hơn 7 (ổn với cha của nó) nhưng nó nằm trong subtree **phải** của 5, nơi mọi giá trị phải lớn hơn 5. Chỉ kiểm tra cha và con sẽ bỏ sót điều này.',
     },
     'recursion-cost': {
@@ -29,22 +29,22 @@ export const DSA_TREES_TEST_VI: TestVi = {
     },
     diameter: {
       question: 'Trong Diameter of Binary Tree, hàm đệ quy **trả về** gì, và **ghi lại** gì?',
-      options: ['Nó trả về chiều cao của subtree; nó ghi lại `chiều cao trái + chiều cao phải` tốt nhất tới giờ', 'Nó trả về đường kính và ghi lại chiều cao', 'Nó trả về số node', 'Nó trả về một list các đường đi'],
+      options: ['Nó trả về chiều cao và ghi lại đường kính lớn nhất', 'Nó trả về đường kính lớn nhất và ghi lại chiều cao của mọi node', 'Nó trả về số lượng node và ghi lại leaf nằm sâu nhất trong tree', 'Nó trả về một list các đường đi'],
       explain: 'Node cha cần chiều cao để đi tiếp; đường dài nhất có thể rẽ ở bất kỳ node nào, nên bạn ghi nó lại ở bên ngoài.',
     },
     'inorder-bst-b': {
       question: 'Để xóa một thư mục cùng mọi thư mục con, bạn thăm chúng theo thứ tự nào?',
-      options: ['Post-order: xóa các con trước, rồi mới tới chính thư mục', 'Pre-order: thư mục trước', 'In-order', 'Level order'],
+      options: ['Post-order: xóa các con trước, rồi mới tới chính thư mục', 'Pre-order: xóa chính thư mục đó trước, rồi mới đi xuống xóa các thư mục con của nó', 'In-order: xóa nửa bên trái trước, rồi tới thư mục đó, rồi tới nửa bên phải', 'Level order'],
       explain: 'Một thư mục chỉ xóa được khi nó rỗng, nên các con của nó phải được xử lý trước.',
     },
     'bfs-queue-b': {
       question: 'Trong BFS theo tầng, vì sao đọc `len(queue)` ở đầu mỗi vòng?',
-      options: ['Ở thời điểm đó queue giữ đúng các node của tầng hiện tại', 'Để dừng vòng lặp sớm', 'Để sắp xếp queue', 'Vì deque không có `empty()`'],
+      options: ['Ở thời điểm đó queue giữ đúng các node của tầng hiện tại', 'Để biết tree còn lại bao nhiêu tầng nữa, và dừng vòng lặp khi không còn tầng nào', 'Để sắp xếp queue', 'Vì một deque tự thay đổi độ dài của chính nó mỗi khi bạn đọc nó trong vòng lặp'],
       explain: 'Các con được thêm trong vòng thuộc về tầng tiếp theo; số đếm cố định giữ các tầng tách biệt.',
     },
     'dfs-vs-bfs-b': {
       question: 'Một complete binary tree có 1.000.000 node. BFS cần bao nhiêu bộ nhớ cho queue ở tầng rộng nhất?',
-      options: ['Khoảng 500.000 node: tầng cuối chiếm khoảng một nửa tree', 'Khoảng 20 node', 'Một node', 'Khoảng 1.000 node'],
+      options: ['Khoảng 500.000 node: tầng cuối chiếm khoảng một nửa tree', 'Khoảng 20 node: BFS chỉ giữ đúng một node cho mỗi tầng của tree mà thôi', 'Một node', 'Khoảng 1.000 node'],
       explain: 'Trong một tree đầy, tầng dưới cùng giữ khoảng n / 2 node. DFS chỉ giữ khoảng 20 frame (chiều cao).',
     },
     'bst-rule-b': {
@@ -53,7 +53,7 @@ export const DSA_TREES_TEST_VI: TestVi = {
     },
     'recursion-cost-b': {
       question: 'DFS đệ quy của bạn crash với `RecursionError` trên một tree có hình đường thẳng dài 50.000 node. Cách sửa là gì?',
-      options: ['Viết lại bằng stack của riêng bạn (một list) thay vì đệ quy', 'Dùng BFS với `pop(0)`', 'Sắp xếp tree trước', 'Bắt lỗi và trả về 0'],
+      options: ['Viết lại bằng stack của riêng bạn (một list) thay vì đệ quy', 'Dùng BFS với `pop(0)`', 'Sắp xếp các giá trị trong tree trước, để đệ quy không đi sâu tới như vậy nữa', 'Bắt lỗi đó, trả về 0, rồi gọi lại hàm một lần nữa trên cùng node đó'],
       explain: 'Python dừng ở khoảng 1.000 lời gọi lồng nhau. Vòng lặp với stack tường minh không có giới hạn đó.',
     },
     'diameter-b': {

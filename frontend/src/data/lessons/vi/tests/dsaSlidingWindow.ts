@@ -4,22 +4,22 @@ export const DSA_SLIDING_WINDOW_TEST_VI: TestVi = {
   choice: {
     'sw-cost': {
       question: 'Vì sao sliding window là O(n), dù có vòng `while` bên trong vòng `for`?',
-      options: ['Mỗi index vào cửa sổ một lần (r) và ra tối đa một lần (l): tổng cộng tối đa 2n lần di chuyển', 'Vì vòng while chỉ chạy một lần', 'Vì vòng lặp Python nhanh', 'Nó là O(n²)'],
+      options: ['Mỗi index vào cửa sổ một lần và rời đi tối đa một lần', 'Vòng while chỉ chạy đúng một lần cho cả hàm, ở ký tự cuối cùng của chuỗi', 'Thật ra là O(n²), nhưng vòng lặp trong quá ngắn nên ta bỏ qua nó', 'Vì dùng set thì vòng lặp trong không tốn gì'],
       explain: 'Đếm số lần di chuyển của mỗi pointer trên toàn bộ lần chạy, không phải từng bước. Lập luận “amortized” này là thứ người phỏng vấn muốn nghe.',
     },
     'sw-not': {
       question: 'Đếm các subarray có tổng đúng bằng k, khi các số có thể **âm**. Sliding window có dùng được không?',
-      options: ['Không: thêm hoặc bỏ một số có thể làm tổng tăng hoặc giảm, nên “thu hẹp khi quá lớn” bị hỏng. Dùng prefix sum + hash map', 'Có, như mọi khi', 'Có, nhưng chỉ với kích thước cố định', 'Không, bạn cần một heap'],
+      options: ['Không: tổng có thể tăng hoặc giảm, nên dùng prefix sum + hash map', 'Có: thu hẹp từ bên trái mỗi khi tổng lớn hơn k, giống hệt như mọi bài khác', 'Có, nhưng chỉ khi mọi cửa sổ đều có cùng kích thước cố định như cửa sổ đầu tiên', 'Không, bạn cần một heap'],
       explain: 'Sliding window cần một quy tắc chỉ tệ đi khi cửa sổ lớn lên. Số âm phá vỡ điều đó. Prefix sum + dict (Week 1) giải nó trong O(n).',
     },
     'replace-valid': {
       question: 'Character Replacement với k = 1. Cửa sổ "AABA" có hợp lệ không?',
-      options: ['Có: độ dài 4 − số đếm phổ biến nhất 3 = 1 lần đổi, và 1 ≤ k', 'Không: nó có hai chữ khác nhau', 'Không: 4 > k', 'Có, mọi cửa sổ đều hợp lệ'],
+      options: ['Có: độ dài 4 − số đếm phổ biến nhất 3 = 1 lần đổi, và 1 ≤ k', 'Không: nó có hai chữ cái khác nhau, mà cửa sổ chỉ được chứa đúng một loại chữ', 'Không: 4 > k', 'Có, mọi cửa sổ đều hợp lệ'],
       explain: 'Quy tắc: độ dài cửa sổ − số lần xuất hiện của chữ phổ biến nhất ≤ k. Đó chính là các chữ bạn sẽ đổi.',
     },
     'minwin-shrink': {
       question: 'Minimum Window Substring: khi nào bạn di chuyển `l`?',
-      options: ['Khi cửa sổ chứa mọi thứ trong t: rồi thu hẹp khi nó vẫn còn chứa đủ, lưu lại cửa sổ ngắn nhất', 'Sau mỗi ký tự mới', 'Chỉ ở cuối chuỗi', 'Khi cửa sổ có ký tự lặp'],
+      options: ['Khi cửa sổ chứa đủ mọi thứ trong t, và chừng nào vẫn còn đủ', 'Sau mỗi ký tự mới, để cửa sổ luôn giữ nguyên độ dài đúng bằng độ dài của t', 'Chỉ ở cuối chuỗi', 'Khi ký tự mới đã có sẵn trong cửa sổ, để không chữ cái nào xuất hiện tới hai lần'],
       explain: 'Mở rộng tới khi hợp lệ, rồi thu hẹp khi còn hợp lệ. Mỗi bước thu hẹp thử một đáp án ngắn hơn.',
     },
     'deque-pop': {
@@ -29,7 +29,7 @@ export const DSA_SLIDING_WINDOW_TEST_VI: TestVi = {
     },
     'sw-rule': {
       question: 'Trước khi viết một cửa sổ kích thước thay đổi, bạn nên quyết định gì trước?',
-      options: ['Quy tắc làm cửa sổ hợp lệ (và cập nhật gì khi một ký tự vào hoặc ra)', 'Kích thước cửa sổ', 'Có sắp xếp chuỗi không', 'Dùng hàm hash nào'],
+      options: ['Quy tắc làm cửa sổ hợp lệ (và cập nhật gì khi một ký tự vào hoặc ra)', 'Kích thước chính xác của cửa sổ, vì nó không được thay đổi sau khi vòng lặp chạy xong bước đầu tiên', 'Có sắp xếp chuỗi không', 'Dùng hàm hash nào'],
       explain: 'Có quy tắc hợp lệ rõ ràng thì template tự viết ra: mở rộng, thu hẹp khi không hợp lệ, cập nhật đáp án.',
     },
     'sw-cost-b': {
@@ -44,17 +44,17 @@ export const DSA_SLIDING_WINDOW_TEST_VI: TestVi = {
     },
     'replace-valid-b': {
       question: 'Character Replacement với k = 1. Cửa sổ "ABCA" có hợp lệ không?',
-      options: ['Không: độ dài 4 − số đếm phổ biến nhất 2 = 2 lần đổi, nhiều hơn k', 'Có: nó bắt đầu và kết thúc bằng A', 'Có: mọi cửa sổ dài 4 đều hợp lệ', 'Không: nó quá ngắn'],
+      options: ['Không: độ dài 4 − số đếm phổ biến nhất 2 = 2 lần đổi, nhiều hơn k', 'Có: nó bắt đầu và kết thúc bằng A, nên chỉ cần tính các chữ cái nằm ở giữa', 'Có: với k = 1 thì mọi cửa sổ có tối đa bốn chữ cái đều hợp lệ cả', 'Không: nó quá ngắn'],
       explain: 'Bạn sẽ phải đổi B và C: hai lần đổi, nhưng chỉ được một. Nên `l` phải di chuyển.',
     },
     'minwin-shrink-b': {
       question: 'Trong Minimum Window Substring, vì sao bạn lưu đáp án trong lúc **thu hẹp**?',
-      options: ['Mỗi bước thu hẹp mà cửa sổ vẫn hợp lệ cho một cửa sổ hợp lệ ngắn hơn', 'Vì mở rộng không bao giờ tìm ra cửa sổ hợp lệ', 'Để tiết kiệm bộ nhớ', 'Vì đáp án luôn ở cuối'],
+      options: ['Mỗi bước thu hẹp mà cửa sổ vẫn hợp lệ cho một cửa sổ hợp lệ ngắn hơn', 'Vì một cửa sổ còn đang mở rộng thì không bao giờ chứa đủ mọi chữ cái của t được', 'Để tiết kiệm bộ nhớ', 'Vì cửa sổ tốt nhất lúc nào cũng kết thúc ở ký tự cuối cùng của chuỗi s'],
       explain: 'Mở rộng để thành hợp lệ, thu hẹp để thành ngắn. Cửa sổ tốt nhất được thấy trong lúc thu hẹp.',
     },
     'deque-pop-b': {
       question: 'Vì sao một giá trị ở cuối deque có thể bị bỏ vĩnh viễn khi một giá trị **lớn hơn** đến?',
-      options: ['Giá trị mới lớn hơn và sẽ ở lại trong cửa sổ lâu hơn, nên giá trị cũ không bao giờ là lớn nhất được nữa', 'Vì deque có giới hạn kích thước', 'Vì giá trị cũ luôn sai', 'Không được: có thể sau này cần nó'],
+      options: ['Giá trị mới lớn hơn và ở lại trong cửa sổ lâu hơn', 'Deque chỉ được giữ k giá trị, nên lúc nào cũng phải có một cái rời đi', 'Giá trị cũ lúc đó đã nằm ngoài cửa sổ rồi, nên nó coi như hết hạn', 'Không được: có thể sau này cần nó'],
       explain: 'Đó là điều giữ deque giảm dần, và là lý do mỗi index chỉ được thêm và bỏ một lần: O(n).',
     },
     'sw-rule-b': {

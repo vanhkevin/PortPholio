@@ -61,9 +61,9 @@ export const DSA_TWO_POINTERS_VI: LessonVi = {
     },
     {
       type: 'exercise',
-      title: 'Two Sum II',
-      prompt: '`numbers` đã sắp xếp. Trả về các index **bắt đầu từ 1** `[i, j]` (`i < j`) của hai số có tổng bằng `target`. Có đúng một đáp án. Dùng O(1) bộ nhớ thêm.',
-      hint: 'Pointer ở hai đầu. Quá nhỏ → `l += 1`, quá lớn → `r -= 1`. Cộng 1 vào cả hai index khi trả về.',
+      title: 'Đếm các cặp có tổng nhỏ hơn target',
+      prompt: '`nums` đã sắp xếp. Trả về **số lượng** cặp `i < j` có `nums[i] + nums[j] < target`. O(n) thời gian, O(1) bộ nhớ thêm, nên đừng thử từng cặp.',
+      hint: 'Pointer ở hai đầu. Nếu `nums[l] + nums[r] < target` thì `l` cũng đi được với **mọi** index nằm giữa `l` và `r`. Đó là bao nhiêu cặp? Đếm hết một lần rồi di chuyển `l`.',
     },
     {
       type: 'exercise',

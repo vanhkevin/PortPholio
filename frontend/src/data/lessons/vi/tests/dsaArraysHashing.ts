@@ -14,7 +14,7 @@ export const DSA_ARRAYS_HASHING_TEST_VI: TestVi = {
     },
     'consecutive-start': {
       question: 'Trong Longest Consecutive Sequence, vì sao ta chỉ bắt đầu đếm ở `x` khi `x - 1` không có trong set?',
-      options: ['Để mỗi dãy được đếm một lần từ số đầu tiên của nó, giữ tổng công việc là O(n)', 'Để bỏ qua số âm', 'Vì set đã được sắp xếp', 'Để tìm dãy ngắn nhất trước'],
+      options: ['Để mỗi dãy được đếm một lần từ số đầu tiên của nó, giữ tổng công việc là O(n)', 'Để bỏ qua số âm', 'Vì set giữ các số theo thứ tự tăng dần, nên `x - 1` luôn là phần tử đứng ngay trước `x`', 'Để tìm dãy ngắn nhất trước'],
       explain: 'Nếu bắt đầu đếm từ mọi số, một dãy dài L sẽ bị đi L lần: O(n²). Chỉ bắt đầu ở số đầu tiên của mỗi dãy nghĩa là mỗi số được `while` bên trong thăm tối đa một lần.',
     },
     'bucket-size': {
@@ -24,12 +24,12 @@ export const DSA_ARRAYS_HASHING_TEST_VI: TestVi = {
     },
     'two-sum-sort': {
       question: 'Vì sao “sắp xếp, rồi two pointers” không phải đáp án chuẩn cho Two Sum (trả về index)?',
-      options: ['Sắp xếp làm mất index gốc (trừ khi bạn lưu lại) và tốn O(n log n); hash map là O(n)', 'Two pointers không dùng được trên mảng đã sắp xếp', 'Sắp xếp tốn O(n²) thời gian', 'Hash map tốn ít bộ nhớ hơn'],
+      options: ['Sắp xếp làm mất index gốc và tốn O(n log n)', 'Two pointers chỉ chạy đúng khi mọi số đều dương', 'Sắp xếp tốn O(n²) thời gian, chậm hơn cả việc thử mọi cặp', 'Hash map tốn ít bộ nhớ hơn'],
       explain: 'Two pointers cần dữ liệu đã sắp xếp. Sắp xếp đổi vị trí, nên bạn phải giữ các cặp `(value, index)`, và nó là O(n log n). Hash map là O(n) nhưng tốn O(n) bộ nhớ. Khi input **đã sắp xếp sẵn** (Two Sum II), two pointers thắng: O(n) thời gian và O(1) bộ nhớ.',
     },
     'hash-worst': {
       question: 'Khi nào một lần tra cứu hash map có thể thành O(n)?',
-      options: ['Khi nhiều key va chạm vào cùng một ô (hàm hash tồi, hoặc key do kẻ tấn công chọn)', 'Khi key là chuỗi', 'Khi map có hơn 1.000 key', 'Khi bạn dùng `get` thay vì `[]`'],
+      options: ['Khi nhiều key va chạm vào cùng một ô', 'Khi key là chuỗi', 'Khi map có hơn 1.000 key và phải sắp xếp lại từ đầu', 'Khi bạn dùng `get` thay vì `[]`'],
       explain: 'Với [[collision|va chạm]], một lần tra cứu phải kiểm tra nhiều mục. Hệ thống thật chống kẻ tấn công bằng hash seed ngẫu nhiên: Python ngẫu nhiên hóa hash của chuỗi vì lý do này.',
     },
     'tuple-key-b': {
@@ -52,12 +52,12 @@ export const DSA_ARRAYS_HASHING_TEST_VI: TestVi = {
     },
     'two-sum-sort-b': {
       question: 'Trong Two Sum một lượt, vì sao dict ánh xạ **value → index** chứ không phải index → value?',
-      options: ['Ta tìm theo giá trị (`target - x`) và cần lấy lại index của nó: tra dict theo key là O(1)', 'Index không thể làm key của dict', 'Các giá trị luôn khác nhau', 'Nó tốn ít bộ nhớ hơn'],
+      options: ['Ta tìm theo giá trị và cần lấy lại index của nó', 'Index là số nguyên thường, mà số nguyên thì không làm key của dict được', 'Các giá trị luôn khác nhau', 'Nó tốn ít bộ nhớ hơn'],
       explain: 'Chọn key của dict theo thứ bạn **tra cứu**. Ở đây bạn hỏi “mình đã thấy số `target - x` chưa?”, nên con số là key và index là câu trả lời.',
     },
     'hash-worst-b': {
       question: 'Thời gian trung bình và trường hợp xấu nhất của `x in some_set` là bao nhiêu?',
-      options: ['O(1) trung bình, O(n) xấu nhất', 'Luôn O(1)', 'O(log n) trung bình', 'O(n) trung bình'],
+      options: ['O(1) trung bình, O(n) xấu nhất', 'Luôn O(1)', 'O(log n) trung bình, O(n log n) trường hợp xấu nhất', 'O(n) trung bình, O(n) trường hợp xấu nhất'],
       explain: 'Trường hợp xấu nhất xảy ra khi có nhiều [[collision|va chạm]]. Trong phỏng vấn, hãy nói “O(1) trung bình”.',
     },
   },

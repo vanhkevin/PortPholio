@@ -83,7 +83,7 @@ const DOCS = {
   ranges: l('Python docs: Ranges', `${PY}/library/stdtypes.html#ranges`),
   whileStatement: l('Python reference: The while statement', `${PY}/reference/compound_stmts.html#the-while-statement`),
   walrus: l('Python reference: Assignment expressions', `${PY}/reference/expressions.html#assignment-expressions`),
-  tihBinarySearch: l('Tech Interview Handbook: Binary search', 'https://www.techinterviewhandbook.org/algorithms/binary-search/'),
+  tihBinarySearch: l('Tech Interview Handbook: Sorting and searching', 'https://www.techinterviewhandbook.org/algorithms/sorting-searching/'),
   tihHash: l('Tech Interview Handbook: Hash table', 'https://www.techinterviewhandbook.org/algorithms/hash-table/'),
   tihRecursion: l('Tech Interview Handbook: Recursion', 'https://www.techinterviewhandbook.org/algorithms/recursion/'),
 }
@@ -356,6 +356,7 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'koko-cost': leet('Koko Eating Bananas', 'koko-eating-bananas'),
       'rotated-min': leet('Find Minimum in Rotated Sorted Array', 'find-minimum-in-rotated-sorted-array'),
       'bs-signal': leet('Capacity To Ship Packages Within D Days', 'capacity-to-ship-packages-within-d-days'),
+      'bs-signal-b': leet('Time Based Key-Value Store', 'time-based-key-value-store'),
       'first-bad-version': leet('First Bad Version', 'first-bad-version'),
     },
   },

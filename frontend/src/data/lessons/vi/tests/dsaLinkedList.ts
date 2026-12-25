@@ -4,7 +4,7 @@ export const DSA_LINKED_LIST_TEST_VI: TestVi = {
   choice: {
     'll-cost': {
       question: 'Đọc phần tử ở index `i` của một linked list tốn bao nhiêu?',
-      options: ['O(i): bạn đi từ head, từng node một', 'O(1), như list Python', 'O(log n)', 'O(n²)'],
+      options: ['O(i): bạn đi từ head, từng node một', 'O(1): Python tính được địa chỉ của node từ chính `i`, giống như với list', 'O(log n): các node nằm theo thứ tự, nên có thể nhảy từng nửa một', 'O(n²)'],
       explain: 'Các node không nằm cạnh nhau trong bộ nhớ, nên không có cách nào nhảy tới node i. Đây là cái giá cho việc chèn O(1) tại một node bạn đang giữ.',
     },
     'll-reverse-order': {
@@ -14,27 +14,27 @@ export const DSA_LINKED_LIST_TEST_VI: TestVi = {
     },
     dummy: {
       question: 'Vì sao nhiều lời giải linked list bắt đầu bằng `dummy = ListNode(0)`?',
-      options: ['Head có thể thay đổi hoặc kết quả có thể rỗng; một node đầu giả loại bỏ trường hợp đặc biệt', 'Để list dài thêm một', 'Python cần nó để cấp phát bộ nhớ', 'Để lưu độ dài'],
+      options: ['Nó xóa trường hợp đặc biệt khi head thay đổi', 'Nó làm list dài thêm một node, nên vòng lặp kết thúc muộn hơn', 'Python cần một node có sẵn để giữ chỗ bộ nhớ cho phần còn lại của list', 'Để lưu độ dài'],
       explain: 'Với [[dummy node]] bạn luôn gắn vào `tail.next` và trả về `dummy.next`, kể cả khi head thật đã bị xóa.',
     },
     'cycle-meet': {
       question: 'Trong thuật toán phát hiện chu trình của Floyd, vì sao `fast` phải gặp `slow` nếu có chu trình?',
-      options: ['Bên trong chu trình, fast gần thêm một node mỗi bước, nên khoảng cách giảm một mỗi bước cho tới khi bằng 0', 'Vì fast nhanh gấp đôi, nó gặp slow sau đúng n bước', 'Vì list đã sắp xếp', 'Không phải lúc nào cũng gặp; bạn cũng cần một set'],
+      options: ['Khoảng cách giữa chúng giảm một sau mỗi bước', 'Vì fast nhanh gấp đôi, nó gặp slow sau đúng n bước', 'Vì list đã sắp xếp', 'Không phải lúc nào cũng gặp; bạn cũng cần một set'],
       explain: 'Khi cả hai đã ở trong vòng, hãy nghĩ fast đang đuổi slow: mỗi bước thu hẹp khoảng cách đúng một, nên nó không thể nhảy qua slow.',
     },
     'nth-end': {
       question: 'Xóa node thứ n tính từ cuối trong một lượt. Mẹo là gì?',
-      options: ['Đẩy một pointer đi trước n bước, rồi đẩy cả hai tới khi pointer đầu tới cuối', 'Đảo ngược list hai lần', 'Lưu mọi node vào một dict', 'Đi qua list n lần'],
+      options: ['Đẩy một pointer đi trước n bước, rồi đẩy cả hai tới khi pointer đầu tới cuối', 'Đảo ngược list, xóa node thứ n tính từ đầu, rồi đảo ngược nó trở lại như cũ lần nữa', 'Cho mọi node vào một dict với key là vị trí của nó, rồi xóa số n khỏi dict đó', 'Đi qua list n lần'],
       explain: 'Khoảng cách giữa hai pointer giữ nguyên là n, nên khi pointer trước ở cuối, pointer sau ở ngay trước node cần xóa.',
     },
     'lru-structures': {
       question: 'Một LRU cache cần `get` và `put` trong O(1). Nó dùng cặp cấu trúc nào?',
-      options: ['Một dict (key → node) và một doubly linked list (thứ tự sử dụng)', 'Một list đã sắp xếp và binary search', 'Một heap và một set', 'Hai stack'],
+      options: ['Một dict (key → node) và một doubly linked list (thứ tự sử dụng)', 'Một list key đã sắp xếp và binary search theo thời điểm dùng gần nhất', 'Một heap (xếp theo thời điểm dùng) và một set (các key đang có trong cache)', 'Hai stack'],
       explain: 'Dict tìm node; list đưa nó lên đầu và bỏ node cũ nhất ở cuối, tất cả trong O(1).',
     },
     'll-cost-b': {
       question: 'Thêm một giá trị vào **đầu**: `insert(0, x)` của list Python so với linked list?',
-      options: ['List Python O(n) (nó dịch mọi thứ); linked list O(1) (node mới trỏ tới head cũ)', 'Cả hai O(1)', 'Cả hai O(n)', 'List Python O(1); linked list O(n)'],
+      options: ['Python list O(n), linked list O(1)', 'Cả hai O(1)', 'Cả hai O(n)', 'Python list O(1), linked list O(n) (nó phải đi tới cuối trước)'],
       explain: 'Mảng giữ các phần tử cạnh nhau, nên chèn vào đầu phải dời mọi phần tử. Linked list chỉ đổi một mũi tên.',
     },
     'll-reverse-order-b': {
@@ -53,7 +53,7 @@ export const DSA_LINKED_LIST_TEST_VI: TestVi = {
     },
     'nth-end-b': {
       question: 'Vì sao Remove Nth Node From End dùng dummy node?',
-      options: ['Nếu n bằng độ dài, node cần xóa là head; dummy cho nó một node đứng trước', 'Để đếm độ dài', 'Để tìm điểm giữa', 'Hoàn toàn không cần'],
+      options: ['Node cần xóa có thể chính là head', 'Để đếm độ dài của list trong lượt đi đầu tiên', 'Hai pointer cần có một node chung để chúng gặp nhau ở đó', 'Hoàn toàn không cần'],
       explain: 'Để xóa một node bạn đổi `next` của node **đứng trước** nó. Head không có node nào đứng trước, trừ khi bạn thêm dummy.',
     },
     'lru-structures-b': {

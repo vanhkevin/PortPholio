@@ -34,27 +34,27 @@ export const CYBER_CIA_THREATS_TEST_VI: TestVi = {
     },
     'attack-surface': {
       question: 'Thay đổi nào làm attack surface nhỏ lại?',
-      options: ['Tắt một API endpoint cũ không ai dùng', 'Thêm một trang upload file mới', 'Mở port của database ra internet', 'Cài thêm ba thư viện'],
+      options: ['Tắt một API endpoint cũ không ai dùng', 'Thêm một trang upload file mà chỉ người dùng đã đăng nhập mới mở được', 'Mở port của database ra internet', 'Cài thêm ba thư viện'],
       explain: 'Ít chỗ gửi dữ liệu vào hơn nghĩa là ít cửa hơn. Các thay đổi còn lại đều làm [[attack surface]] lớn thêm.',
     },
     'attack-surface-b': {
       question: 'Cái gì thuộc về attack surface của một web app?',
-      options: ['Mọi form, API endpoint, chỗ upload và thư viện nhận dữ liệu từ bên ngoài', 'Chỉ trang đăng nhập', 'Chỉ database', 'Chỉ phần code do đội bảo mật viết'],
+      options: ['Mọi form, API endpoint, chỗ upload và thư viện nhận dữ liệu từ bên ngoài', 'Chỉ trang đăng nhập, vì kẻ tấn công lúc nào cũng phải bắt đầu từ việc đăng nhập', 'Chỉ database', 'Chỉ phần code do chính đội của bạn viết, vì các thư viện vốn đã được kiểm thử rồi'],
       explain: '[[attack surface|Attack surface]] là mọi chỗ mà kẻ tấn công gửi được thứ gì đó vào.',
     },
     'defense-in-depth': {
       question: 'Vì sao vẫn kiểm tra quyền trong API khi trang web đã giấu nút admin?',
-      options: ['Defense in depth: nếu một lớp hỏng hoặc bị bỏ qua, lớp sau vẫn chặn được kẻ tấn công', 'Vì trang web chạy chậm', 'Để code ngắn hơn', 'Không cần, khi nút đã bị giấu'],
+      options: ['Defense in depth: nếu một lớp hỏng hoặc bị bỏ qua, lớp sau vẫn chặn được kẻ tấn công', 'Vì trang có thể tải chậm, và bước kiểm tra ở API giúp cái nút đó hiện ra nhanh hơn một chút', 'Để code ngắn hơn', 'Không cần, khi nút đã bị giấu'],
       explain: 'Ai cũng gọi được API mà không cần qua trang web của bạn. [[defense in depth|Nhiều lớp]] nghĩa là một sai sót chưa phải là hết.',
     },
     'defense-in-depth-b': {
       question: 'Cách bố trí nào là ví dụ của defense in depth?',
-      options: ['Đăng nhập, rồi kiểm tra quyền trong API, rồi dữ liệu được mã hóa trong database', 'Một mật khẩu thật mạnh dùng chung cho mọi người', 'Một URL admin bí mật không ai biết', 'Tin mọi request đến từ trong văn phòng'],
+      options: ['Đăng nhập, rồi kiểm tra quyền trong API, rồi dữ liệu được mã hóa trong database', 'Một mật khẩu cực mạnh mà cả đội dùng chung, và được thay mới vào cuối mỗi tháng làm việc', 'Một URL admin bí mật không ai biết', 'Một firewall mạnh, và tin hoàn toàn mọi request đi ra từ bên trong mạng văn phòng'],
       explain: '[[defense in depth|Nhiều lớp]]: khi một lớp hỏng, lớp sau vẫn bảo vệ dữ liệu. URL bí mật không phải là một lớp.',
     },
     'least-privilege': {
       question: 'Một service chỉ gửi email báo cáo hằng tuần. Nó nên có quyền gì với database?',
-      options: ['Chỉ đọc các bảng mà báo cáo cần', 'Toàn quyền admin, cho chắc', 'Quyền giống app chính', 'Quyền ghi vào mọi bảng'],
+      options: ['Chỉ đọc các bảng mà báo cáo cần', 'Toàn quyền admin, cho chắc', 'Cùng mức quyền như app chính, để hai bên luôn đồng bộ với nhau', 'Quyền ghi vào mọi bảng, nhưng chỉ được mở mỗi tuần một lần'],
       explain: '[[least privilege|Least privilege]]: chỉ những gì công việc cần, nên service bị chiếm cũng gây được rất ít thiệt hại.',
     },
     'least-privilege-b': {
@@ -84,7 +84,7 @@ export const CYBER_THREAT_MODELING_TEST_VI: TestVi = {
   choice: {
     'four-questions': {
       question: 'Lúc nào là tốt nhất để threat model một tính năng mới?',
-      options: ['Khi nó còn là bản thiết kế, trước khi phần lớn code được viết', 'Sau khi đã bị hack', 'Chỉ mỗi năm một lần', 'Ngay trước khi bán công ty'],
+      options: ['Khi nó còn là bản thiết kế, trước khi phần lớn code được viết', 'Sau lần bị tấn công đầu tiên, vì chỉ khi đó mới biết các mối đe dọa thật', 'Chỉ mỗi năm một lần', 'Ngay sau khi phát hành, khi người dùng thật đã cho thấy vấn đề nằm ở đâu'],
       explain: 'Đổi thiết kế thì rẻ. Đổi code trên production thì đắt. [[threat model|Threat model]] có ích nhất khi làm sớm.',
     },
     'four-questions-b': {
@@ -94,7 +94,7 @@ export const CYBER_THREAT_MODELING_TEST_VI: TestVi = {
     },
     'trust-boundary': {
       question: 'Trong data flow diagram, bạn tìm threat ở đâu trước?',
-      options: ['Nơi mũi tên đi qua trust boundary, ví dụ từ internet vào API', 'Bên trong database', 'Ở màu sắc của sơ đồ', 'Chỉ ở các mũi tên bên trong mạng công ty'],
+      options: ['Nơi mũi tên đi qua trust boundary, ví dụ từ internet vào API', 'Bên trong database, vì đó là nơi lưu trữ toàn bộ dữ liệu của hệ thống', 'Ở màu sắc của sơ đồ', 'Ở các mũi tên bên trong mạng công ty, vì phần internet thì không phải việc của bạn'],
       explain: 'Dữ liệu đi qua [[trust boundary]] đến từ nơi kém tin cậy hơn, nên cần được kiểm tra.',
     },
     'trust-boundary-b': {
@@ -174,12 +174,12 @@ export const CYBER_HASHING_TEST_VI: TestVi = {
     },
     'hash-integrity': {
       question: 'Trang tải về ghi SHA-256 của bộ cài. Kiểm tra nó cho bạn biết điều gì?',
-      options: ['Bản của bạn có giống từng byte với file mà trang mô tả không', 'Chương trình có lỗi hay không', 'Ai viết chương trình', 'Tải về có nhanh không'],
+      options: ['Bản của bạn có giống từng byte với file mà trang mô tả không', 'Chương trình có thật sự không có lỗi và an toàn để cài lên máy của bạn hay không', 'Ai đã viết ra chương trình, vì trong hash có chứa tên của tác giả viết ra nó', 'Tải về có nhanh không'],
       explain: 'Cùng dấu vân tay nghĩa là cùng các byte: hash bảo vệ [[integrity]]. Nó không nói gì về lỗi.',
     },
     'hash-integrity-b': {
       question: 'Bạn hash file vừa tải và dấu vân tay khác với trên website. Bạn làm gì?',
-      options: ['Không chạy nó; tải lại từ nguồn chính thức và kiểm tra lại', 'Cứ chạy, hash hay sai lắm', 'Đổi tên file rồi chạy', 'Chỉ kiểm tra dung lượng file thay vào đó'],
+      options: ['Không chạy nó; tải lại từ nguồn chính thức và kiểm tra lại', 'Cứ chạy nó: dấu vân tay khác một chút chỉ có nghĩa là đường truyền lúc tải bị chậm', 'Đổi tên file rồi chạy', 'Kiểm tra dung lượng file thay thế: nếu dung lượng đúng thì file chắc chắn cũng đúng'],
       explain: 'Dấu vân tay khác nghĩa là các byte khác: file bị hỏng hoặc bị sửa trên đường đi.',
     },
     'weak-hashes': {
@@ -189,12 +189,12 @@ export const CYBER_HASHING_TEST_VI: TestVi = {
     },
     'weak-hashes-b': {
       question: 'Điều gì đã xảy ra với SHA-1 năm 2017?',
-      options: ['Các nhà nghiên cứu tạo ra hai file PDF khác nhau có cùng dấu vân tay SHA-1', 'Nó trở thành chuẩn mới cho mật khẩu', 'Nó bị MD5 thay thế', 'Không có gì, nó vẫn được khuyên dùng'],
+      options: ['Các nhà nghiên cứu tạo ra hai file PDF khác nhau có cùng dấu vân tay SHA-1', 'Nó trở thành tiêu chuẩn mới để lưu mật khẩu, vì không ai phá được nó cả', 'Các nhà nghiên cứu tìm ra cách biến mọi dấu vân tay SHA-1 trở lại thành file gốc của nó', 'Không có gì, nó vẫn được khuyên dùng'],
       explain: 'Một collision thật (SHAttered) nghĩa là kẻ tấn công có thể tráo một file bằng file khác có cùng dấu vân tay.',
     },
     'hmac-proof': {
       question: 'Vì sao Stripe gửi HMAC của mỗi webhook thay vì chỉ SHA-256 của body?',
-      options: ['Chỉ ai biết secret chung mới tạo được HMAC đúng; còn SHA-256 thì ai cũng tính được', 'HMAC ngắn hơn', 'SHA-256 không dùng được với JSON', 'HMAC còn mã hóa luôn body'],
+      options: ['Chỉ ai biết secret dùng chung mới tạo ra được nó', 'HMAC ngắn hơn', 'SHA-256 không dùng được với JSON', 'HMAC còn mã hóa cả phần body, nên không ai khác đọc được nó nữa'],
       explain: 'Kẻ tấn công sửa body thì tính được SHA-256 mới, nhưng không tạo được [[hmac|HMAC]] mới nếu không có secret.',
     },
     'hmac-proof-b': {
@@ -204,7 +204,7 @@ export const CYBER_HASHING_TEST_VI: TestVi = {
     },
     'constant-time': {
       question: 'Vì sao so chữ ký webhook bằng hmac.compare_digest mà không dùng ==?',
-      options: ['== có thể dừng ở ký tự khác đầu tiên, nên thời gian phản hồi làm lộ chữ ký từng bước', '== không dùng được với chuỗi', 'compare_digest nhanh hơn', 'compare_digest còn kiểm tra cả timestamp'],
+      options: ['Thời gian chạy của == có thể làm lộ dần chữ ký', '== không dùng được với chuỗi', 'compare_digest còn kiểm tra cả timestamp, nên các webhook cũ đều bị từ chối', '== chỉ so sánh vài ký tự đầu tiên của hai chuỗi dài với nhau'],
       explain: 'compare_digest mất cùng một khoảng thời gian dù khớp bao nhiêu ký tự, nên thời gian phản hồi không để lộ gì.',
     },
     'constant-time-b': {
@@ -243,27 +243,27 @@ export const CYBER_ENCRYPTION_TEST_VI: TestVi = {
   choice: {
     'sym-asym': {
       question: 'Khác biệt chính giữa mã hóa đối xứng và bất đối xứng là gì?',
-      options: ['Đối xứng dùng một khóa chung; bất đối xứng dùng public key để khóa và private key để mở', 'Đối xứng cho chữ, bất đối xứng cho ảnh', 'Bất đối xứng nhanh hơn', 'Đối xứng không cần khóa'],
+      options: ['Symmetric dùng một khóa chung; asymmetric dùng một cặp khóa', 'Đối xứng cho chữ, bất đối xứng cho ảnh', 'Symmetric dùng một public key; asymmetric dùng một khóa duy nhất mà hai bên cùng giữ', 'Đối xứng không cần khóa'],
       explain: '[[symmetric encryption|Đối xứng]]: một khóa cho cả hai việc. [[asymmetric encryption|Bất đối xứng]]: một cặp khóa.',
     },
     'sym-asym-b': {
       question: 'Câu nào về mã hóa bất đối xứng là đúng?',
-      options: ['Ai cũng khóa được tin nhắn bằng public key, nhưng chỉ private key mở được', 'Private key phải chia sẻ cho mọi người', 'Nó dùng một khóa cho cả khóa lẫn mở', 'Nó nhanh hơn mã hóa đối xứng'],
+      options: ['Ai cũng khóa được tin nhắn bằng public key, nhưng chỉ private key mở được', 'Private key phải được gửi cho mọi người muốn khóa một tin nhắn hoặc đọc nó về sau', 'Nó dùng một khóa cho cả khóa lẫn mở', 'Nó nhanh hơn mã hóa đối xứng'],
       explain: 'Đó là lý do nó dùng được giữa những người lạ: công bố [[public key]] là an toàn.',
     },
     'hybrid': {
       question: 'Vì sao TLS không mã hóa toàn bộ dữ liệu bằng khóa bất đối xứng?',
-      options: ['Mã hóa bất đối xứng chậm; nó dùng để thỏa thuận khóa, rồi mã hóa đối xứng nhanh chở dữ liệu', 'Khóa bất đối xứng không an toàn', 'Trình duyệt không hỗ trợ khóa bất đối xứng', 'Có, nó mã hóa mọi byte như vậy'],
+      options: ['Mã hóa asymmetric quá chậm để dùng cho toàn bộ dữ liệu', 'Khóa asymmetric không đủ an toàn để dùng cho mật khẩu và số thẻ ngân hàng', 'Trình duyệt không hỗ trợ khóa bất đối xứng', 'Có, nó mã hóa mọi byte như vậy'],
       explain: 'Hệ thống thật dùng cả hai: bất đối xứng để lập bí mật, đối xứng để có tốc độ.',
     },
     'hybrid-b': {
       question: 'Bạn gửi một file lớn cho người mà bạn có public key của họ. Công cụ thực tế làm gì?',
-      options: ['Mã hóa file bằng một key đối xứng ngẫu nhiên, rồi mã hóa key đó bằng public key của họ', 'Mã hóa cả file bằng public key của họ, từng khối một', 'Gửi file dạng chữ thường, chỉ mã hóa tên file', 'Mã hóa file bằng public key của chính bạn'],
+      options: ['Mã hóa file bằng một key đối xứng ngẫu nhiên, rồi mã hóa key đó bằng public key của họ', 'Mã hóa cả file bằng public key của họ, từng khối nhỏ một, rồi gửi tất cả các khối đó đi cho họ', 'Gửi file dạng chữ thường, chỉ mã hóa tên file', 'Mã hóa file bằng public key của chính bạn, rồi gửi cho họ private key của bạn trong một email khác'],
       explain: 'Mã hóa lai: mã hóa đối xứng nhanh cho dữ liệu, mã hóa bất đối xứng chậm chỉ dùng cho key nhỏ.',
     },
     'aead': {
       question: 'Vì sao AES-GCM tốt hơn mã hóa không có MAC?',
-      options: ['Nó còn phát hiện thay đổi: giải mã thất bại nếu ciphertext bị sửa', 'Nó làm ciphertext nhỏ hơn', 'Nó không cần khóa', 'Nó giấu được độ dài tin nhắn'],
+      options: ['Nó còn phát hiện thay đổi: giải mã thất bại nếu ciphertext bị sửa', 'Nó làm ciphertext nhỏ đi rất nhiều, nên kẻ tấn công có ít dữ liệu hơn để phân tích', 'Nó không cần khóa', 'Nó giấu độ dài của tin nhắn, nên kẻ tấn công không đoán được bên trong có gì'],
       explain: '[[authenticated encryption|Authenticated encryption]] bảo vệ cả confidentiality lẫn integrity.',
     },
     'aead-b': {
@@ -283,7 +283,7 @@ export const CYBER_ENCRYPTION_TEST_VI: TestVi = {
     },
     'use-library': {
       question: 'Một đồng đội tự viết cipher vì “không ai biết nó hoạt động thế nào, nên không ai phá được”. Bạn nói gì?',
-      options: ['Dùng thư viện nổi tiếng như cryptography; thiết kế bí mật thường dễ bị phá', 'Tuyệt, thuật toán bí mật là an toàn nhất', 'Được, nếu code có unit test', 'Được, nếu khóa đủ dài'],
+      options: ['Dùng thư viện nổi tiếng như cryptography; thiết kế bí mật thường dễ bị phá', 'Rất tốt: thuật toán bí mật là loại an toàn nhất, miễn là không ai trong đội để lộ đoạn code đó', 'Được, nếu code có unit test', 'Ổn thôi, miễn là khóa thật dài: chỉ có độ dài của khóa mới làm cho một cipher trở nên mạnh'],
       explain: 'Cipher mạnh vẫn mạnh kể cả khi ai cũng biết cách nó hoạt động. Cipher tự chế hiếm khi được vậy.',
     },
     'use-library-b': {
@@ -323,7 +323,7 @@ export const CYBER_SIGNATURES_TEST_VI: TestVi = {
   choice: {
     'signature-proof': {
       question: 'Một bản cập nhật phần mềm có chữ ký số hợp lệ của nhà phát hành. Điều đó chứng minh gì?',
-      options: ['Nó đến từ chủ của private key của nhà phát hành và không bị sửa', 'Nó không có lỗi', 'Nó được tải qua TLS', 'Không ai khác đã đọc nó'],
+      options: ['Nó đến từ chủ của private key của nhà phát hành và không bị sửa', 'Nó không có lỗi nào, vì nhà cung cấp kiểm thử mọi bản cập nhật trước khi ký', 'Nó được tải về qua TLS, vì chữ ký số chỉ tồn tại ở trên các trang HTTPS mà thôi', 'Không ai khác đã đọc nó'],
       explain: '[[digital signature|Chữ ký số]] chứng minh ai và cái gì: authenticity và integrity, không phải chất lượng hay tính bí mật.',
     },
     'signature-proof-b': {
@@ -338,12 +338,12 @@ export const CYBER_SIGNATURES_TEST_VI: TestVi = {
     },
     'sign-verify-keys-b': {
       question: 'Private key dùng để ký của bạn bị lộ. Kẻ tấn công làm được gì?',
-      options: ['Ký các bản phát hành giả mà phần mềm của mọi người đều chấp nhận', 'Chỉ đọc được các bản phát hành cũ', 'Không làm gì được, họ còn cần public key', 'Chỉ làm chậm việc tải về'],
+      options: ['Ký các bản phát hành giả mà phần mềm của mọi người đều chấp nhận', 'Chỉ đọc được các bản phát hành cũ từng được ký bằng khóa này', 'Không làm được gì, vì họ còn cần cả public key thì mới ký được một file', 'Chỉ làm chậm việc tải về'],
       explain: 'Private key là quyền ký. Đó là lý do nó nằm trong một dịch vụ ký được bảo vệ.',
     },
     'sig-vs-hmac': {
       question: 'Hàng nghìn điện thoại phải kiểm tra một bản cập nhật là thật. Vì sao dùng chữ ký thay vì HMAC?',
-      options: ['Với HMAC, mọi điện thoại sẽ giữ secret và tạo được bản cập nhật giả; chữ ký chỉ cần public key để kiểm tra', 'HMAC quá chậm trên điện thoại', 'Chữ ký ngắn hơn', 'HMAC không dùng được với file'],
+      options: ['Điện thoại chỉ cần public key, không cần giữ secret', 'HMAC mất quá nhiều thời gian để tính trên CPU chậm của điện thoại', 'Chữ ký ngắn hơn', 'HMAC chỉ dùng được với văn bản chứ không dùng được với file'],
       explain: 'Khóa [[hmac|HMAC]] vừa tạo vừa kiểm tra, nên phải giữ bí mật. Chữ ký tách riêng hai quyền đó.',
     },
     'sig-vs-hmac-b': {
@@ -353,12 +353,12 @@ export const CYBER_SIGNATURES_TEST_VI: TestVi = {
     },
     'certificate-ca': {
       question: 'Cốt lõi của chứng chỉ cho shop.example chứa gì?',
-      options: ['Public key của shop.example, được một certificate authority ký', 'Private key của shop.example', 'Mật khẩu của admin trang web', 'Danh sách mọi người dùng của shop'],
+      options: ['Public key của shop.example, được một certificate authority ký', 'Private key của shop.example, được mã hóa để chỉ có trình duyệt mới đọc được nó', 'Mật khẩu của admin trang web', 'Danh sách mọi trang của shop.example được phép dùng HTTPS khi truy cập'],
       explain: '[[certificate|Chứng chỉ]] là một tuyên bố đã ký: public key này thuộc về tên này. [[certificate authority|Certificate authority]] ký nó.',
     },
     'certificate-ca-b': {
       question: 'Trình duyệt quyết định tin chứng chỉ của một trang web thế nào?',
-      options: ['Lần theo chuỗi chữ ký lên tới một root CA nó đã tin, và kiểm tra tên và ngày', 'Tin mọi chứng chỉ trang web gửi', 'Hỏi người dùng mỗi lần', 'Kiểm tra trang tải có nhanh không'],
+      options: ['Nó đi theo các chữ ký lên tới một root CA mà nó tin', 'Tin mọi chứng chỉ trang web gửi', 'Nó hỏi trang web private key của trang rồi so sánh hai khóa với nhau', 'Kiểm tra trang tải có nhanh không'],
       explain: 'Chuỗi kết thúc ở một [[certificate authority|root CA]] có sẵn trong trình duyệt hoặc hệ điều hành.',
     },
     'cert-expiry': {
@@ -378,7 +378,7 @@ export const CYBER_SIGNATURES_TEST_VI: TestVi = {
     },
     'signatures-daily-b': {
       question: 'Vì sao service nào cũng kiểm tra được token đã ký mà không cần gọi server đăng nhập?',
-      options: ['Nó chỉ cần public key của server đăng nhập để kiểm tra chữ ký', 'Token được mã hóa bằng mật khẩu ai cũng biết', 'Service nào cũng có private key', 'Không ai sửa được token'],
+      options: ['Nó chỉ cần public key của server đăng nhập để kiểm tra chữ ký', 'Token được mã hóa bằng mật khẩu ai cũng biết', 'Mỗi service giữ một bản sao của private key và tự ký lại token đó một lần nữa', 'Không ai sửa được token'],
       explain: 'Kiểm tra chỉ cần public key, thứ có thể chia sẻ cho mọi service.',
     },
   },
@@ -413,17 +413,17 @@ export const CYBER_PASSWORDS_TEST_VI: TestVi = {
     },
     'fast-hash': {
       question: 'Vì sao chỉ SHA-256 là cách tệ để lưu mật khẩu?',
-      options: ['Nó nhanh, nên kẻ tấn công thử được cực nhiều lần đoán và dùng bảng tính sẵn', 'Nó tạo hash quá dài', 'Nó không hash được chữ Unicode', 'Nó không phải một chiều'],
+      options: ['Nó nhanh, nên kẻ tấn công thử được cực nhiều lần đoán và dùng bảng tính sẵn', 'Nó cho ra cùng một độ dài với mọi mật khẩu, nên kẻ tấn công biết mỗi mật khẩu dài bao nhiêu', 'Nó không hash được chữ Unicode', 'Ai có hash cũng giải mã ngược lại được mật khẩu, vì SHA-256 không dùng khóa bí mật nào cả'],
       explain: 'Tốc độ giúp kẻ tấn công. Hash nhanh không có salt sẽ thua một [[rainbow table|bảng tra]] mật khẩu phổ biến.',
     },
     'fast-hash-b': {
       question: 'Tấn công bằng rainbow table, hay bảng tra, là gì?',
-      options: ['Hash sẵn nhiều mật khẩu phổ biến một lần, rồi tra các hash bị lộ trong danh sách đó', 'Đoán mật khẩu theo màu sắc', 'Lấy cắp salt trong database', 'Làm chậm trang đăng nhập'],
+      options: ['Hash sẵn nhiều mật khẩu phổ biến một lần, rồi tra các hash bị lộ trong danh sách đó', 'Đoán mật khẩu theo màu sắc', 'Đánh cắp salt trong database, rồi dùng nó để giải mã mọi hash cùng một lúc với nhau', 'Làm chậm trang đăng nhập'],
       explain: '[[rainbow table|Bảng tra]] chỉ hiệu quả khi hash không có salt.',
     },
     'salt': {
       question: 'Hai người dùng cùng chọn “qwerty123”. Với salt đúng cách, hash đã lưu của họ trông thế nào?',
-      options: ['Khác nhau, vì mỗi người có salt ngẫu nhiên riêng', 'Giống nhau, vì mật khẩu giống nhau', 'Trống, vì salt thay thế hash', 'Giống nhau, nhưng đã mã hóa'],
+      options: ['Khác nhau, vì mỗi người có salt ngẫu nhiên riêng', 'Giống nhau, vì salt chỉ được thêm vào sau khi hash đã được tạo xong', 'Trống, vì salt thay thế hash', 'Giống nhau, nhưng đã mã hóa'],
       explain: 'Mỗi người một [[salt]] làm các mật khẩu giống nhau cho hash khác nhau.',
     },
     'salt-b': {
@@ -437,22 +437,22 @@ export const CYBER_PASSWORDS_TEST_VI: TestVi = {
     },
     'slow-hash-b': {
       question: 'Vì sao hash mật khẩu được cố tình làm chậm?',
-      options: ['Một lần đăng nhập gần như không thấy, nhưng hàng tỷ lần đoán trở nên rất tốn kém', 'Để người dùng không đăng nhập quá thường xuyên', 'Vì hash nhanh không phải một chiều', 'Để tiết kiệm bộ nhớ'],
+      options: ['Một lần đăng nhập gần như không thấy, nhưng hàng tỷ lần đoán trở nên rất tốn kém', 'Để người dùng không đăng nhập quá thường xuyên', 'Hash chậm thì dài hơn, nên hai người dùng không bao giờ có cùng một hash được', 'Để tiết kiệm bộ nhớ'],
       explain: 'Chi phí đó làm khổ kẻ tấn công hơn nhiều so với người dùng.',
     },
     'nist-rules': {
       question: 'Quy tắc nào khớp với NIST SP 800-63B cho mật khẩu là yếu tố duy nhất?',
-      options: ['Ít nhất 15 ký tự, kiểm tra với danh sách mật khẩu phổ biến hoặc đã bị lộ', 'Ít nhất 8 ký tự gồm một chữ số, một ký hiệu và một chữ hoa', 'Bắt đổi mỗi 90 ngày', 'Một gợi ý mật khẩu mà người dùng xem được'],
+      options: ['Ít nhất 15 ký tự, kiểm tra với danh sách mật khẩu phổ biến hoặc đã bị lộ', 'Ít nhất 8 ký tự gồm một chữ số, một ký hiệu và một chữ hoa, và phải đổi lại mỗi 90 ngày một lần', 'Bắt đổi mỗi 90 ngày', 'Một gợi ý mật khẩu mà người dùng xem được'],
       explain: 'NIST bỏ quy tắc thành phần và việc bắt đổi định kỳ, thay bằng độ dài cộng với blocklist.',
     },
     'nist-rules-b': {
       question: 'Mật khẩu của một người dùng đã hai năm không đổi và không có dấu hiệu bị lộ. NIST nói gì?',
-      options: ['Không bắt đổi; chỉ bắt đổi khi có bằng chứng bị lộ', 'Bắt đổi mỗi 90 ngày', 'Khóa tài khoản', 'Yêu cầu người dùng thêm một ký hiệu'],
+      options: ['Không bắt đổi; chỉ bắt đổi khi có bằng chứng bị lộ', 'Bắt đổi ngay bây giờ, rồi từ hôm nay trở đi cứ mỗi 90 ngày lại bắt đổi một lần nữa', 'Khóa tài khoản', 'Yêu cầu người dùng thêm một ký hiệu'],
       explain: 'Bắt đổi định kỳ sinh ra các mẫu yếu như Summer2026!, nên NIST đã bỏ nó.',
     },
     'password-check': {
       question: 'Vì sao lưu thuật toán và số vòng lặp cạnh mỗi hash mật khẩu?',
-      options: ['Để kiểm tra được hash cũ và nâng cấp lên thông số mạnh hơn ở lần đăng nhập tới', 'Để người dùng xem được', 'Vì hash không kiểm tra được nếu không giải mã', 'Để database nhỏ hơn'],
+      options: ['Để kiểm tra được hash cũ và nâng cấp lên thông số mạnh hơn ở lần đăng nhập tới', 'Để người dùng thấy mật khẩu của mình được lưu ra sao và tự chọn một thuật toán mạnh hơn', 'Vì một hash chỉ kiểm tra được sau khi nó được giải mã với đúng số vòng lặp như lúc ban đầu tạo ra', 'Để database nhỏ hơn'],
       explain: 'Có thông số đã lưu, bản ghi cũ vẫn kiểm tra được và có thể hash lại với chi phí cao hơn.',
     },
     'password-check-b': {
@@ -501,17 +501,17 @@ export const CYBER_SESSIONS_JWT_TEST_VI: TestVi = {
     },
     'session-fixation': {
       question: 'Vì sao cấp cho người dùng session id mới ngay sau khi đăng nhập?',
-      options: ['Kẻ tấn công có thể đã cài sẵn id cũ trước khi đăng nhập và sẽ dùng chung session đã đăng nhập', 'Để cookie nhỏ hơn', 'Vì id hết hạn sau mỗi request', 'Để người dùng đăng nhập được hai lần'],
+      options: ['Kẻ tấn công có thể đã cài sẵn id cũ trước khi đăng nhập', 'Để cookie nhỏ hơn', 'Session id hết hạn sau đúng một request, nên id cũ không còn dùng được nữa', 'Nhờ vậy người dùng đăng nhập được trên hai thiết bị với cùng một phiên'],
       explain: 'Đổi id sau khi đăng nhập chặn [[session fixation]].',
     },
     'session-fixation-b': {
       question: 'Kẻ tấn công gửi cho nạn nhân một link đặt session id là "abc", rồi nạn nhân đăng nhập. Điều gì chặn được tấn công này?',
-      options: ['Server cấp session id mới khi đăng nhập, nên "abc" vẫn ở trạng thái chưa đăng nhập', 'Cookie có hạn dùng dài', 'Mật khẩu được hash bằng Argon2id', 'Trang có thiết kế đẹp'],
+      options: ['Server cấp session id mới khi đăng nhập, nên "abc" vẫn ở trạng thái chưa đăng nhập', 'Cookie có thời hạn dài, nên trình duyệt từ chối đổi session id của nó thành "abc"', 'Mật khẩu được lưu bằng Argon2id, nên một session id bị đánh cắp không dùng được nữa', 'Trang có thiết kế đẹp'],
       explain: 'Đổi id sau khi đăng nhập phá được [[session fixation]].',
     },
     'jwt-readable': {
       question: 'Payload của một JWT chứa email người dùng. Ai đọc được nó?',
-      options: ['Bất kỳ ai có token, vì payload chỉ là base64url', 'Chỉ server có secret', 'Không ai, nó đã được mã hóa', 'Chỉ người dùng, bằng mật khẩu của họ'],
+      options: ['Bất kỳ ai có token, vì payload chỉ là base64url', 'Chỉ có server, vì phải có secret thì mới giải mã được phần payload của token', 'Không ai, nó đã được mã hóa', 'Chỉ người dùng đó, vì payload chỉ mở ra được bằng mật khẩu của chính họ'],
       explain: '[[jwt|JWT]] được ký, không được mã hóa. Đừng bao giờ để bí mật trong đó.',
     },
     'jwt-readable-b': {
@@ -520,12 +520,12 @@ export const CYBER_SESSIONS_JWT_TEST_VI: TestVi = {
     },
     'jwt-verify': {
       question: 'Một token tới với "alg": "none" trong header. Server nên làm gì?',
-      options: ['Từ chối: chỉ chấp nhận thuật toán mà server mong đợi', 'Chấp nhận, vì không có chữ ký để kiểm tra', 'Chấp nhận nếu payload trông bình thường', 'Đổi sang thuật toán ghi trong header'],
+      options: ['Từ chối: chỉ chấp nhận thuật toán mà server mong đợi', 'Chấp nhận, vì không có chữ ký để kiểm tra', 'Chấp nhận nếu payload trông bình thường', 'Chuyển sang thuật toán ghi trong header rồi kiểm tra lại token đó'],
       explain: 'Kẻ tấn công đặt alg là none để bỏ qua bước kiểm tra chữ ký. Luôn cố định các thuật toán được phép.',
     },
     'jwt-verify-b': {
       question: 'Người dùng sửa payload JWT của họ từ "role": "viewer" thành "role": "admin". Điều gì làm nó không có tác dụng?',
-      options: ['Chữ ký không còn khớp với payload đã sửa', 'Payload đã được mã hóa', 'Trình duyệt chặn việc sửa', 'Không gì cả, server tin role'],
+      options: ['Chữ ký không còn khớp với payload đã sửa', 'Payload đã được mã hóa, nên người dùng không sửa được role ở bên trong', 'Trình duyệt chặn việc sửa', 'Trình duyệt gửi lại token gốc chứ không gửi token đã bị sửa'],
       explain: 'Không có secret thì người dùng không tạo được chữ ký hợp lệ mới.',
     },
     'session-vs-jwt': {
@@ -535,7 +535,7 @@ export const CYBER_SESSIONS_JWT_TEST_VI: TestVi = {
     },
     'session-vs-jwt-b': {
       question: 'Vì sao access token JWT thường hết hạn sau vài phút?',
-      options: ['Vì chúng khó hủy, đời sống ngắn hạn chế thiệt hại nếu một token bị đánh cắp', 'Vì JWT to dần theo thời gian', 'Vì chữ ký bị mòn', 'Để người dùng đăng nhập nhiều hơn'],
+      options: ['Vì chúng khó hủy, đời sống ngắn hạn chế thiệt hại nếu một token bị đánh cắp', 'Vì chữ ký yếu dần theo thời gian, cho tới lúc ai cũng tạo được một bản sao hợp lệ của nó', 'Vì trình duyệt tự xóa mọi cookie và token sau khoảng mười lăm phút kể từ khi nhận được chúng', 'Để người dùng đăng nhập nhiều hơn'],
       explain: 'Đời sống ngắn cộng với refresh token mà server hủy được giúp lấy lại quyền kiểm soát.',
     },
   },
@@ -565,7 +565,7 @@ export const CYBER_OAUTH_TEST_VI: TestVi = {
     },
     'oauth-roles-b': {
       question: 'Một app lịch hỏi “Cho phép app này xem Google Calendar của bạn?”. Nếu bạn đồng ý, nó nhận được gì?',
-      options: ['Một access token giới hạn ở scope lịch', 'Mật khẩu Google của bạn', 'Toàn quyền tài khoản Google của bạn', 'Một bản sao điện thoại của bạn'],
+      options: ['Một access token giới hạn ở scope lịch', 'Mật khẩu Google của bạn, được lưu ở trong app lịch đó', 'Toàn quyền vào tài khoản Google của bạn cho tới khi bạn đổi mật khẩu', 'Một bản sao điện thoại của bạn'],
       explain: 'Scope giữ quyền truy cập nhỏ: ở đây chỉ có lịch.',
     },
     'oauth-vs-oidc': {
@@ -580,17 +580,17 @@ export const CYBER_OAUTH_TEST_VI: TestVi = {
     },
     'auth-code-flow': {
       question: 'Trong luồng authorization code, thứ gì quay về trình duyệt sau khi đăng nhập?',
-      options: ['Một code sống ngắn, server của app đổi nó lấy token', 'Mật khẩu của người dùng', 'Access token trong URL', 'Client secret'],
+      options: ['Một code sống ngắn, server của app đổi nó lấy token', 'Mật khẩu của người dùng, để sau này app có thể tự đăng nhập lại khi cần', 'Access token nằm ngay trong URL, để trang gọi được API ngay lập tức', 'Client secret'],
       explain: 'Chỉ code đi qua trình duyệt; token tới server của app.',
     },
     'auth-code-flow-b': {
       question: 'Vì sao không nên dùng implicit flow cũ (response_type=token)?',
-      options: ['Nó đặt access token trong URL, nơi token có thể lộ qua lịch sử duyệt web và log', 'Nó quá chậm', 'Nó cần mật khẩu', 'Nó không chạy trong trình duyệt'],
+      options: ['Nó đặt access token trong URL, nơi token có thể lộ qua lịch sử duyệt web và log', 'Nó cần nhiều hơn code flow một lần redirect, nên lần đăng nhập nào cũng lâu hơn hẳn', 'Nó gửi mật khẩu của người dùng cho app, và app phải tự lưu mật khẩu đó ở một nơi an toàn', 'Nó không chạy trong trình duyệt'],
       explain: 'OWASP đánh dấu implicit grant là đã lỗi thời: đừng dùng.',
     },
     'state-pkce': {
       question: 'PKCE bảo vệ chống lại điều gì?',
-      options: ['Ai đó đánh cắp authorization code rồi dùng nó, vì họ không có code verifier', 'Trang đăng nhập chậm', 'Người dùng quên mật khẩu', 'Chứng chỉ hết hạn'],
+      options: ['Ai đó đánh cắp authorization code rồi dùng nó, vì họ không có code verifier', 'Trang đăng nhập chậm', 'Kẻ đoán được mật khẩu của người dùng, vì mỗi lần đăng nhập còn cần thêm cả code verifier nữa', 'Kẻ gửi hàng triệu request đăng nhập, vì mỗi request bây giờ đều cần một code của riêng nó'],
       explain: 'Với [[pkce|PKCE]], code vô dụng nếu không có verifier bí mật mà chỉ app có.',
     },
     'state-pkce-b': {
@@ -604,7 +604,7 @@ export const CYBER_OAUTH_TEST_VI: TestVi = {
     },
     'mfa-factors-b': {
       question: 'Mật khẩu của bạn bị lộ, nhưng bạn dùng MFA với app xác thực. Kẻ tấn công còn cần gì?',
-      options: ['Mã hiện tại trên điện thoại của bạn', 'Không cần gì thêm, có mật khẩu là đủ', 'Chỉ cần username', 'Một máy tính nhanh hơn'],
+      options: ['Mã hiện tại trên điện thoại của bạn', 'Không cần gì thêm, có mật khẩu là đủ', 'Chỉ cần username của bạn, mà cái đó thì dễ tìm ra', 'Một máy tính nhanh hơn'],
       explain: 'Có [[mfa|MFA]] thì chỉ mật khẩu bị lộ là chưa đủ: kẻ tấn công còn cần thứ bạn có.',
     },
     'phishing-resistant': {
@@ -614,7 +614,7 @@ export const CYBER_OAUTH_TEST_VI: TestVi = {
     },
     'phishing-resistant-b': {
       question: 'Vì sao mã SMS là yếu tố thứ hai phổ biến yếu nhất?',
-      options: ['Kẻ tấn công có thể chuyển số điện thoại sang SIM của họ (SIM swap) và nhận mã', 'Mã SMS quá dài', 'Điện thoại không đọc được SMS', 'Mã SMS không bao giờ hết hạn'],
+      options: ['Kẻ tấn công có thể chuyển số điện thoại sang SIM của họ (SIM swap) và nhận mã', 'Mã SMS quá dài', 'Điện thoại không đọc được SMS', 'Mã SMS không bao giờ hết hạn, nên mã trong một tin nhắn cũ vẫn dùng được sau nhiều tháng'],
       explain: 'SIM swap và chiếm số điện thoại là các kiểu tấn công đã biết nhắm vào mã SMS.',
     },
   },
@@ -645,7 +645,7 @@ export const CYBER_INJECTION_TEST_VI: TestVi = {
   choice: {
     'injection-idea': {
       question: 'Nguyên nhân gốc của mọi lỗi injection là gì?',
-      options: ['Dữ liệu người dùng bị ghép vào code, nên dữ liệu có thể đổi việc code làm', 'Server quá chậm', 'Mật khẩu quá ngắn', 'Database không có index'],
+      options: ['Dữ liệu người dùng bị ghép vào code, nên dữ liệu có thể đổi việc code làm', 'Database nhận query từ web server mà không hỏi mật khẩu cho từng query một', 'Mật khẩu quá ngắn, nên kẻ tấn công đoán ra được và đăng nhập thẳng vào database', 'Database không có index'],
       explain: '[[injection|Injection]] = dữ liệu bị coi như code: SQL, lệnh shell, HTML.',
     },
     'injection-idea-b': {
@@ -663,7 +663,7 @@ export const CYBER_INJECTION_TEST_VI: TestVi = {
     },
     'allow-list-names': {
       question: 'Người dùng chọn cột để sắp xếp. Làm sao đưa nó vào SQL an toàn?',
-      options: ['So nó với một allow list cố định các tên cột', 'Truyền nó bằng tham số ?', 'Bỏ hết dấu nháy trong nó', 'Viết hoa nó'],
+      options: ['So nó với một allow list cố định các tên cột', 'Truyền nó vào như một tham số ?, giống mọi giá trị khác trong query', 'Xóa hết dấu nháy trong đó, rồi ghép nó vào chuỗi câu SQL', 'Viết hoa nó'],
       explain: 'Placeholder chỉ dùng cho giá trị, nên tên cần một [[allow list]].',
     },
     'allow-list-names-b': {
@@ -673,7 +673,7 @@ export const CYBER_INJECTION_TEST_VI: TestVi = {
     },
     'validate-input': {
       question: 'Kiểm tra dữ liệu vào (validation) có tác dụng gì?',
-      options: ['Từ chối dữ liệu xấu sớm, như một lớp thêm bên cạnh parameterized query', 'Thay thế hoàn toàn parameterized query', 'Mã hóa dữ liệu vào', 'Làm database nhanh hơn'],
+      options: ['Từ chối dữ liệu xấu sớm, như một lớp thêm bên cạnh parameterized query', 'Thay thế cho parameterized query, vì input đã sạch thì không bao giờ đổi được câu SQL', 'Mã hóa input, để không ai đọc được nó ở trên đường đi tới database', 'Làm database nhanh hơn'],
       explain: 'Validation giảm bất ngờ, nhưng không phải lớp phòng thủ chính chống injection.',
     },
     'validate-input-b': {
@@ -688,17 +688,17 @@ export const CYBER_INJECTION_TEST_VI: TestVi = {
     },
     'command-injection-b': {
       question: 'Vì sao shell=True với dữ liệu người dùng là nguy hiểm?',
-      options: ['Shell đọc ; && | và các ký hiệu khác, nên người dùng chạy được thêm lệnh', 'Nó chậm hơn', 'Nó không chạy được Python', 'Nó cần quyền root'],
+      options: ['Shell đọc ; && | và các ký hiệu khác, nên người dùng chạy được thêm lệnh', 'Nó chậm hơn, vì Python phải mở một shell mới và chờ shell đó chạy xong trong mọi lần gọi', 'Nó không chạy được Python', 'Nó chỉ chạy được với root, nên cả web app của bạn cũng phải chạy bằng quyền root theo'],
       explain: 'Với list đối số, không có shell nào đọc dữ liệu vào.',
     },
     'db-privilege': {
       question: 'Vì sao chỉ cấp cho tài khoản database của app quyền SELECT, INSERT và UPDATE trên bảng của nó?',
-      options: ['Nếu có lỗi injection, kẻ tấn công không xóa được bảng hay đọc database khác', 'Nó làm truy vấn nhanh hơn', 'Parameterized query cần điều đó', 'Database bắt buộc như vậy'],
+      options: ['Nếu có lỗi injection, kẻ tấn công không xóa được bảng hay đọc database khác', 'Nó làm truy vấn nhanh hơn', 'Parameterized query chỉ chạy được khi tài khoản đó có ít hơn bốn loại quyền khác nhau trong database', 'Database bắt buộc như vậy'],
       explain: 'Least privilege hạn chế thiệt hại của lỗi bạn chưa tìm ra.',
     },
     'db-privilege-b': {
       question: 'Phát hiện lỗi injection ở trang báo cáo, mà user database của nó chỉ được SELECT từ hai view. Điều đó hạn chế gì?',
-      options: ['Kẻ tấn công không sửa, xóa hay đọc được gì ngoài hai view đó', 'Không gì cả, lỗi cho toàn quyền', 'Nó khiến lỗi không còn tồn tại', 'Nó khiến truy vấn thành parameterized'],
+      options: ['Kẻ tấn công không sửa, xóa hay đọc được gì ngoài hai view đó', 'Không giới hạn gì: một lỗi ở trang đó cho toàn quyền vào cả database', 'Nó khiến lỗi không còn tồn tại', 'Nó khiến truy vấn thành parameterized'],
       explain: 'Least privilege không sửa lỗi, nhưng giới hạn những gì lỗi làm được.',
     },
   },
@@ -729,12 +729,12 @@ export const CYBER_XSS_CSRF_TEST_VI: TestVi = {
   choice: {
     'xss-idea': {
       question: 'Khi script của kẻ tấn công chạy trong trang của bạn qua XSS, họ làm được gì?',
-      options: ['Mọi thứ người dùng làm được trên trang, như đọc dữ liệu và gửi request thay họ', 'Chỉ đổi màu trang', 'Không gì cả, script không chạy được trên trang khác', 'Chỉ đọc trực tiếp database của server'],
+      options: ['Mọi thứ người dùng làm được trên trang, như đọc dữ liệu và gửi request thay họ', 'Chỉ đổi màu trang', 'Không gì cả, script không chạy được trên trang khác', 'Chỉ đọc trực tiếp database của server, chứ không xem hay sửa được bất cứ thứ gì trên trang'],
       explain: 'Code [[xss|XSS]] chạy dưới danh nghĩa trang của bạn, với quyền của người dùng.',
     },
     'xss-idea-b': {
       question: 'Stored XSS đến từ đâu?',
-      options: ['Dữ liệu của kẻ tấn công được lưu lại, ví dụ trong bình luận, rồi hiện cho người khác mà không escape', 'Một URL gõ nhầm', 'Database chậm', 'Cookie có SameSite=Strict'],
+      options: ['Dữ liệu của kẻ tấn công được lưu lại và hiển thị mà không escape', 'Người dùng mở một link mà trong URL của nó chứa sẵn đoạn script', 'Một database chạy chậm nên hiển thị cho người này trang của người khác', 'Cookie có SameSite=Strict'],
       explain: 'Stored XSS đánh vào mọi người xem nội dung đã lưu.',
     },
     'output-encoding': {
@@ -748,17 +748,17 @@ export const CYBER_XSS_CSRF_TEST_VI: TestVi = {
     },
     'csp': {
       question: 'Content Security Policy thêm được gì?',
-      options: ['Trình duyệt chỉ chạy script từ nguồn bạn cho phép, hạn chế thiệt hại nếu XSS lọt qua', 'Nó mã hóa trang', 'Nó thay thế output encoding', 'Nó chặn mọi JavaScript'],
+      options: ['Trình duyệt chỉ chạy script từ các nguồn bạn cho phép', 'Nó mã hóa cả trang, nên một script bị chèn vào không đọc được trang đó', 'Nó thay thế output encoding', 'Nó chặn toàn bộ JavaScript, nên trang chỉ còn lại HTML và CSS'],
       explain: '[[content security policy|Content Security Policy]] là lớp thứ hai, không phải lớp đầu tiên.',
     },
     'csp-b': {
       question: 'Vì sao chỉ CSP thôi là chưa đủ?',
-      options: ['Nó là lớp thứ hai; output encoding vẫn là lớp phòng thủ chính chống XSS', 'Trình duyệt bỏ qua nó', 'Nó chặn script của chính bạn', 'Nó chỉ chạy trên HTTP'],
+      options: ['Nó là lớp thứ hai; output encoding vẫn là lớp phòng thủ chính chống XSS', 'Trình duyệt bỏ qua nó, trừ khi chính người dùng bật nó lên trong phần cài đặt của trình duyệt', 'Nó chặn script của chính bạn', 'Nó chỉ chạy trên HTTP'],
       explain: 'OWASP cảnh báo không nên chỉ dựa vào CSP.',
     },
     'csrf-idea': {
       question: 'Vì sao tấn công CSRF hoạt động được?',
-      options: ['Trình duyệt thêm cookie của người dùng vào request tới trang của bạn kể cả khi trang khác khởi động nó', 'Kẻ tấn công biết mật khẩu người dùng', 'Kẻ tấn công đọc được trang của bạn', 'Server bị XSS'],
+      options: ['Trình duyệt tự gắn cookie của người dùng vào request', 'Kẻ tấn công biết mật khẩu người dùng', 'Kẻ tấn công đọc được trang của bạn', 'Script của kẻ tấn công chạy ngay bên trong trang của bạn và đọc được token'],
       explain: '[[csrf|CSRF]] lợi dụng cookie mà trình duyệt tự gửi.',
     },
     'csrf-idea-b': {
@@ -768,12 +768,12 @@ export const CYBER_XSS_CSRF_TEST_VI: TestVi = {
     },
     'csrf-defense': {
       question: 'Bộ phòng thủ nào hợp với CSRF?',
-      options: ['Cookie SameSite, CSRF token và không đổi dữ liệu bằng GET', 'Escape HTML và CSP', 'Parameterized query', 'Hash mật khẩu mạnh hơn'],
+      options: ['Cookie SameSite, CSRF token và không đổi dữ liệu bằng GET', 'Escape HTML, một Content Security Policy và dùng React cho trang', 'Parameterized query', 'Hash mật khẩu mạnh hơn'],
       explain: 'Escape và CSP dành cho XSS. CSRF cần bằng chứng request đến từ chính trang của bạn.',
     },
     'csrf-defense-b': {
       question: 'Vì sao hành động “xóa tài khoản” không bao giờ được là một link GET?',
-      options: ['Trang nào cũng kích hoạt được GET, ví dụ bằng thẻ ảnh, nên rất dễ giả mạo', 'GET chậm hơn', 'GET không mang được id', 'Trình duyệt không cho link GET'],
+      options: ['Trang nào cũng kích hoạt được GET, ví dụ bằng thẻ ảnh, nên rất dễ giả mạo', 'GET chậm hơn', 'Một GET request không mang theo cookie được, nên server sẽ không biết đó là người dùng nào cả', 'Trình duyệt không cho link GET'],
       explain: 'GET chỉ nên đọc. Thay đổi cần POST và CSRF token.',
     },
     'xss-vs-csrf': {
@@ -783,7 +783,7 @@ export const CYBER_XSS_CSRF_TEST_VI: TestVi = {
     },
     'xss-vs-csrf-b': {
       question: 'Session cookie có cờ HttpOnly. Điều đó chặn được gì?',
-      options: ['Script XSS đọc giá trị cookie', 'Request CSRF', 'SQL injection', 'Tấn công man-in-the-middle'],
+      options: ['Script XSS đọc giá trị cookie', 'Một CSRF request được gửi đi kèm theo cookie của người dùng đó', 'SQL injection thông qua giá trị nằm trong cookie đó', 'Tấn công man-in-the-middle'],
       explain: 'HttpOnly giấu cookie khỏi JavaScript; nó không chặn trình duyệt gửi cookie.',
     },
   },
@@ -838,22 +838,22 @@ export const CYBER_ACCESS_CONTROL_TEST_VI: TestVi = {
     },
     'deny-default-b': {
       question: 'Dùng UUID ngẫu nhiên thay cho 1, 2, 3 làm id đơn hàng. Có còn cần kiểm tra quyền sở hữu không?',
-      options: ['Có: id bị lộ qua link và log, nên bước kiểm tra mới là lớp bảo vệ thật', 'Không, UUID không đoán được', 'Chỉ với admin', 'Chỉ trên mobile'],
+      options: ['Có: id bị lộ qua link và log, nên bước kiểm tra mới là lớp bảo vệ thật', 'Không: UUID thì không đoán được, nên chỉ có chủ đơn hàng mới biết địa chỉ đó', 'Chỉ cần với trang admin, vì người dùng thường không bao giờ tự gõ link bằng tay', 'Chỉ trên mobile'],
       explain: 'Id khó đoán có giúp, nhưng không thay được access control.',
     },
     'mass-assignment': {
       question: 'Lệnh cập nhật profile lưu mọi trường trong request vào dòng người dùng. Điều gì có thể sai?',
-      options: ['Người dùng gửi "role": "admin" và tự cấp quyền admin', 'Lệnh cập nhật trở nên chậm', 'Mật khẩu ngắn đi', 'Không gì cả, người dùng sở hữu profile của họ'],
+      options: ['Người dùng gửi "role": "admin" và tự cấp quyền admin', 'Việc cập nhật bị chậm, vì database phải kiểm tra lại từng cột một trong bảng', 'Mật khẩu ngắn đi', 'Không sao cả: đó là profile của chính họ, nên mọi trường trong đó đều là của họ'],
       explain: '[[mass assignment|Mass assignment]]: chỉ chép những trường người dùng được phép đổi.',
     },
     'mass-assignment-b': {
       question: 'Làm sao chặn mass assignment trong lệnh cập nhật profile?',
-      options: ['Chỉ chép một allow list các trường, như name và avatar', 'Ẩn trường role trong form', 'Đổi tên cột role', 'Mã hóa request'],
+      options: ['Chỉ chép một allow list các trường, như name và avatar', 'Ẩn trường role ở trong form, để trình duyệt không bao giờ gửi nó đi', 'Đặt cho cột role một cái tên thật dài và khó đoán ra được', 'Mã hóa request'],
       explain: 'Server quyết định người dùng được đổi những trường nào.',
     },
     'path-traversal': {
       question: 'Một URL tải file là /files?name=../../etc/passwd. Đây là kiểu tấn công gì?',
-      options: ['Path traversal: leo ra khỏi thư mục cho phép', 'SSRF', 'CSRF', 'DNS spoofing'],
+      options: ['Path traversal: leo ra khỏi thư mục cho phép', 'SSRF: khiến server tải về một địa chỉ nằm trong mạng nội bộ', 'CSRF: lợi dụng cookie của một người dùng đang đăng nhập', 'DNS spoofing'],
       explain: 'Resolve đường dẫn và kiểm tra nó vẫn nằm trong thư mục gốc.',
     },
     'path-traversal-b': {
@@ -863,7 +863,7 @@ export const CYBER_ACCESS_CONTROL_TEST_VI: TestVi = {
     },
     'ssrf': {
       question: 'Tính năng “nhập từ URL” đi lấy http://169.254.169.254/latest/meta-data/. Chuyện gì đang xảy ra?',
-      options: ['SSRF: kẻ tấn công dùng server của bạn để vào một địa chỉ nội bộ', 'XSS trong trang nhập', 'Tấn công brute force', 'Một lần nhập bình thường'],
+      options: ['SSRF: kẻ tấn công dùng server của bạn để vào một địa chỉ nội bộ', 'XSS trong trang nhập', 'Tấn công brute force', 'Một lần import bình thường: 169.254.169.254 là server công khai của nhà cung cấp cloud'],
       explain: '[[ssrf|SSRF]] vào những chỗ chỉ server của bạn vào được, như metadata của cloud.',
     },
     'ssrf-b': {
@@ -908,7 +908,7 @@ export const CYBER_TLS_MITM_TEST_VI: TestVi = {
     },
     'verify-false': {
       question: 'requests.get(url, verify=False) làm gì?',
-      options: ['Nó chấp nhận mọi chứng chỉ, nên kẻ đứng giữa cũng được chấp nhận', 'Nó làm request nhanh hơn mà vẫn an toàn', 'Nó chỉ bỏ qua kiểm tra ngày hết hạn', 'Nó tắt mã hóa nhưng vẫn kiểm tra chứng chỉ'],
+      options: ['Nó chấp nhận mọi chứng chỉ, nên kẻ đứng giữa cũng được chấp nhận', 'Nó làm request nhanh hơn mà vẫn an toàn', 'Nó chỉ bỏ qua bước kiểm tra ngày hết hạn, nên certificate cũ vẫn dùng được bình thường', 'Nó tắt mã hóa nhưng vẫn kiểm tra chứng chỉ'],
       explain: 'Không có xác minh thì không có bằng chứng bạn đang nói chuyện với server thật.',
     },
     'verify-false-b': {
@@ -917,7 +917,7 @@ export const CYBER_TLS_MITM_TEST_VI: TestVi = {
     },
     'name-check': {
       question: 'Vì sao client kiểm tra tên chứng chỉ khớp với host?',
-      options: ['Nếu không, kẻ tấn công có thể đưa ra một chứng chỉ hợp lệ cho chính domain của họ', 'Để handshake ngắn hơn', 'Vì DNS cần nó', 'Để chọn cipher'],
+      options: ['Nếu không, kẻ tấn công có thể đưa ra một chứng chỉ hợp lệ cho chính domain của họ', 'Để handshake ngắn hơn', 'Vì DNS chỉ trả tên về sau khi certificate đã được trình duyệt chấp nhận xong xuôi', 'Để chọn cipher'],
       explain: 'Chuỗi chứng minh chứng chỉ là thật; tên chứng minh nó dành cho trang này.',
     },
     'name-check-b': {
@@ -927,17 +927,17 @@ export const CYBER_TLS_MITM_TEST_VI: TestVi = {
     },
     'hsts': {
       question: 'Strict-Transport-Security bảo trình duyệt điều gì?',
-      options: ['Chỉ dùng HTTPS cho trang này trong max-age giây', 'Dùng HTTP cho trang này', 'Xóa mọi cookie', 'Tin mọi chứng chỉ'],
+      options: ['Chỉ dùng HTTPS cho trang này trong max-age giây', 'Cho phép dùng HTTP với trang này cho tới khi hết max-age giây', 'Xóa mọi cookie', 'Tin mọi certificate của trang này trong max-age giây kế tiếp'],
       explain: '[[hsts|HSTS]] chặn SSL stripping bằng cách từ chối HTTP thường.',
     },
     'hsts-b': {
       question: 'SSL stripping là gì?',
-      options: ['Giữ người dùng ở HTTP thường trong khi kẻ tấn công nói chuyện HTTPS với trang thật', 'Gỡ chứng chỉ khỏi server', 'Tắt TLS 1.3', 'Xóa cookie'],
+      options: ['Giữ người dùng ở HTTP thường trong khi kẻ tấn công nói chuyện HTTPS với trang thật', 'Xóa certificate khỏi một server, để không còn ai mở được trang web đó bằng trình duyệt nữa', 'Ép dùng một phiên bản TLS cũ, để về sau kẻ tấn công phá được lớp mã hóa yếu của nó', 'Xóa cookie'],
       explain: 'HSTS khiến trình duyệt từ chối HTTP thường, nên stripping thất bại.',
     },
     'mtls': {
       question: 'Trong mutual TLS, điều gì khác với TLS bình thường?',
-      options: ['Client cũng đưa chứng chỉ, nên server biết service nào đang gọi', 'Không có mã hóa', 'Chỉ client có chứng chỉ', 'Nó chạy không cần chứng chỉ'],
+      options: ['Client cũng đưa chứng chỉ, nên server biết service nào đang gọi', 'Không có mã hóa', 'Chỉ có client có certificate, nên server không còn phải chứng minh nó là ai với client nữa', 'Nó chạy không cần chứng chỉ'],
       explain: '[[mutual tls|Mutual TLS]] xác thực cả hai bên.',
     },
     'mtls-b': {
@@ -947,12 +947,12 @@ export const CYBER_TLS_MITM_TEST_VI: TestVi = {
     },
     'pinning': {
       question: 'OWASP, Android và Apple khuyên phần lớn app điều gì về certificate pinning?',
-      options: ['Dựa vào bước kiểm tra TLS bình thường và tránh pin trừ khi có nhu cầu cụ thể', 'Luôn pin mọi chứng chỉ', 'Pin và không bao giờ cập nhật app', 'Pinning thay thế TLS'],
+      options: ['Dựa vào bước kiểm tra TLS bình thường và tránh pin trừ khi có nhu cầu cụ thể', 'Pin mọi certificate, và chỉ thêm pin mới vào app khi có người dùng báo lỗi kết nối', 'Pin và không bao giờ cập nhật app', 'Pin certificate rồi tắt các bước kiểm tra TLS bình thường, vì pinning đã thay thế chúng rồi'],
       explain: 'Pinning thêm rủi ro về tính sẵn sàng: app hỏng khi chứng chỉ đổi.',
     },
     'pinning-b': {
       question: 'Rủi ro chính khi pin chứng chỉ trong mobile app là gì?',
-      options: ['Khi chứng chỉ đổi, app ngừng hoạt động cho tới khi người dùng cập nhật', 'Pinning tắt mã hóa', 'Pinning làm lộ private key', 'Pinning làm TLS chậm hơn'],
+      options: ['Khi chứng chỉ đổi, app ngừng hoạt động cho tới khi người dùng cập nhật', 'Pinning tắt mã hóa', 'Pinning để private key nằm ngay trong app, nên ai cũng chép được nó ra từ đó', 'Request nào cũng chậm hơn, vì app phải tải lại certificate đó thêm một lần nữa'],
       explain: 'Rủi ro về tính sẵn sàng đó là lý do phần lớn app nên tránh pin.',
     },
   },
@@ -977,12 +977,12 @@ export const CYBER_NETWORK_DEFENSE_TEST_VI: TestVi = {
   choice: {
     'default-deny': {
       question: 'Mặc định an toàn cho firewall chiều vào là gì?',
-      options: ['Từ chối tất cả, rồi chỉ cho phép các port dịch vụ cần', 'Cho phép tất cả, rồi chặn kẻ tấn công đã biết', 'Cho phép tất cả từ trong nước', 'Không cần firewall nếu app có mật khẩu'],
+      options: ['Từ chối tất cả, rồi chỉ cho phép các port dịch vụ cần', 'Cho phép tất cả, rồi chặn từng kẻ tấn công ngay khi bạn biết địa chỉ của nó', 'Cho phép mọi thứ đến từ trong nước, và chặn toàn bộ phần còn lại của thế giới', 'Không cần firewall nếu app có mật khẩu'],
       explain: '[[firewall|Firewall]] mặc định từ chối giữ các dịch vụ bị quên luôn đóng.',
     },
     'default-deny-b': {
       question: 'Firewall có hai luật: cho port 443 từ mọi nơi, và cho port 22 từ văn phòng. Một gói tới port 22 từ internet. Chuyện gì xảy ra?',
-      options: ['Bị bỏ: không luật nào khớp, nên áp dụng mặc định từ chối', 'Được cho qua bởi luật đầu tiên', 'Được cho qua, vì port 22 có trong danh sách', 'Firewall hỏi admin'],
+      options: ['Bị bỏ: không luật nào khớp, nên áp dụng mặc định từ chối', 'Nó được cho qua: luật đầu tiên cho mọi người vào, nên luật thứ hai không được đọc tới', 'Nó được cho qua, vì port 22 có xuất hiện trong một trong hai luật đó', 'Firewall hỏi admin'],
       explain: 'Luật được đọc theo thứ tự, luật khớp đầu tiên thắng; gói không khớp luật nào thì bị từ chối.',
     },
     'sensitive-ports': {
@@ -997,7 +997,7 @@ export const CYBER_NETWORK_DEFENSE_TEST_VI: TestVi = {
     },
     'segmentation': {
       question: 'Vì sao chia mạng thành các vùng có luật giữa chúng?',
-      options: ['Để một server bị hack không vào được mọi thứ khác', 'Để mạng nhanh hơn', 'Vì DNS cần nó', 'Để tiết kiệm địa chỉ IP'],
+      options: ['Để một server bị hack không vào được mọi thứ khác', 'Để mạng nhanh hơn, vì mỗi vùng mạng có ít traffic hơn', 'Vì DNS cần nó', 'Để tiết kiệm địa chỉ IP, vì vùng nào cũng dùng lại chúng được'],
       explain: '[[network segmentation|Phân vùng mạng]] giới hạn kẻ tấn công đi được bao xa.',
     },
     'segmentation-b': {
@@ -1007,17 +1007,17 @@ export const CYBER_NETWORK_DEFENSE_TEST_VI: TestVi = {
     },
     'dns-spoofing': {
       question: 'Kẻ tấn công đầu độc một resolver để bank.example trỏ tới IP của họ. Điều gì vẫn bảo vệ người dùng gõ địa chỉ?',
-      options: ['TLS có kiểm tra chứng chỉ: kẻ tấn công không có chứng chỉ hợp lệ cho bank.example', 'Mật khẩu mạnh', 'Rate limiting', 'Không gì cả'],
+      options: ['TLS có kiểm tra chứng chỉ: kẻ tấn công không có chứng chỉ hợp lệ cho bank.example', 'Mật khẩu mạnh', 'Rate limiting', 'Không gì cả: một khi DNS đã sai thì trình duyệt không có cách nào phân biệt được hai trang đó với nhau'],
       explain: '[[dns spoofing|DNS spoofing]] đưa người dùng tới nhầm server, nhưng TLS bắt được bản giả.',
     },
     'dns-spoofing-b': {
       question: 'DNSSEC thêm gì cho DNS?',
-      options: ['Chữ ký trên bản ghi, để resolver phát hiện câu trả lời giả', 'Mã hóa mọi traffic web', 'Tra cứu nhanh hơn', 'Một firewall'],
+      options: ['Chữ ký trên bản ghi, để resolver phát hiện câu trả lời giả', 'Mã hóa, để không ai trên mạng thấy được bạn đang tra cứu những tên miền nào', 'Tra cứu nhanh hơn, vì các câu trả lời được giữ trong cache lâu hơn trước', 'Một firewall'],
       explain: 'DNSSEC là chuyện tính xác thực của dữ liệu DNS, không phải sự riêng tư.',
     },
     'dns-exfil': {
       question: 'Vì sao bên phòng thủ theo dõi các truy vấn DNS có subdomain dài, trông ngẫu nhiên?',
-      options: ['Malware có thể giấu dữ liệu và lệnh trong tên DNS', 'Tên dài chậm', 'Tên ngẫu nhiên làm hỏng DNSSEC', 'Trình duyệt chặn chúng'],
+      options: ['Malware có thể giấu dữ liệu và lệnh trong tên DNS', 'Tên dài chậm', 'Tên ngẫu nhiên làm hỏng DNSSEC và khiến resolver phải khởi động lại', 'Trình duyệt chặn chúng'],
       explain: 'DNS được cho phép gần như ở mọi nơi, nên nó thành một kênh ẩn.',
     },
     'dns-exfil-b': {
@@ -1027,12 +1027,12 @@ export const CYBER_NETWORK_DEFENSE_TEST_VI: TestVi = {
     },
     'ddos': {
       question: 'Cách phòng thủ hiệu quả nhất trước một đợt DDoS lớn là gì?',
-      options: ['Một CDN hoặc dịch vụ chống DDoS phía trước, giấu IP thật của server', 'Một server đơn lớn hơn', 'Tắt HTTPS', 'Chặn một IP đang tấn công'],
+      options: ['Một CDN hoặc dịch vụ chống DDoS phía trước, giấu IP thật của server', 'Một server lớn hơn hẳn, để nó tự mình trả lời được hết mọi request giả gửi tới', 'Tắt HTTPS', 'Một luật firewall ngay trên server để chặn thủ công từng địa chỉ IP đang tấn công'],
       explain: '[[ddos|DDoS]] đến từ hàng nghìn IP; nó phải được hứng trước khi tới bạn.',
     },
     'ddos-b': {
       question: 'Vì sao chặn một IP là vô ích trước DDoS?',
-      options: ['Traffic đến từ hàng nghìn máy cùng lúc', 'Không chặn được IP', 'DDoS không dùng IP', 'Firewall luôn tắt khi bị DDoS'],
+      options: ['Traffic đến từ hàng nghìn máy cùng lúc', 'Không chặn được IP', 'DDoS không dùng IP', 'Một firewall chỉ giữ được đúng một địa chỉ bị chặn trong cùng một lúc'],
       explain: 'Phân tán nghĩa là nhiều nguồn; bạn cần năng lực xử lý phía trước, như một CDN.',
     },
   },
@@ -1072,12 +1072,12 @@ export const CYBER_LEAST_PRIVILEGE_TEST_VI: TestVi = {
     },
     'explicit-deny-b': {
       question: 'Một policy chỉ có Allow s3:GetObject trên reports/*. Một request đọc backups/db.gz. Kết quả?',
-      options: ['Bị từ chối: không có gì cho phép, nên mặc định là từ chối', 'Được phép, vì đọc S3 đã được cho phép', 'Được phép, vì không có Deny nào', 'Tùy dung lượng file'],
+      options: ['Bị từ chối: không có gì cho phép, nên mặc định là từ chối', 'Được phép: một câu Allow cho S3 là mở ra mọi thư mục của bucket đó', 'Được phép: vì không có câu lệnh Deny nào cho thư mục backups cả', 'Tùy dung lượng file'],
       explain: 'Thứ gì [[iam policy|IAM policy]] không cho phép thì mặc định bị từ chối.',
     },
     'temp-credentials': {
       question: 'Vì sao một service trên server cloud nên dùng role thay vì access key trong file cấu hình?',
-      options: ['Credential của role tự hết hạn, và không có key dùng lâu dài nào để lộ', 'Role làm lời gọi API nhanh hơn', 'Access key không gọi được API của cloud', 'Role không cần quyền nào'],
+      options: ['Credential của role tự hết hạn, và không có key dùng lâu dài nào để lộ', 'Role làm lời gọi API nhanh hơn', 'Access key không gọi được API của cloud', 'Role thì không cần quyền nào cả, nên không có policy nào để bạn có thể viết sai được'],
       explain: '[[temporary credentials|Credential tạm thời]] hết hạn, thường trong vòng một giờ, và nền tảng tự đưa cho bạn.',
     },
     'temp-credentials-b': {
@@ -1092,17 +1092,17 @@ export const CYBER_LEAST_PRIVILEGE_TEST_VI: TestVi = {
     },
     'wildcards-b': {
       question: 'Vì sao Allow s3:* trên * nguy hiểm?',
-      options: ['Nó cho phép mọi hành động S3 trên mọi bucket, kể cả xóa', 'Nó chỉ cho phép đọc file', 'Nó làm request chậm hơn', 'Nó sai cú pháp policy'],
+      options: ['Nó cho phép mọi hành động S3 trên mọi bucket, kể cả xóa', 'Nó cho phép đọc mọi file, nhưng không bao giờ sửa hay xóa được file nào', 'Nó làm mọi request chậm đi, vì phải kiểm tra qua tất cả các bucket', 'Nó sai cú pháp policy'],
       explain: 'Wildcard cho nhiều hơn hẳn mức công việc cần, phá vỡ [[least privilege]].',
     },
     'rbac': {
       question: 'Vì sao cấp quyền cho role hay nhóm thay vì cho từng người dùng?',
-      options: ['Khi ai đó đổi nhóm, bạn chuyển họ giữa các nhóm thay vì sửa nhiều policy', 'Người dùng không thể có quyền', 'Nhóm miễn phí còn người dùng thì tốn tiền', 'Nó tắt MFA'],
+      options: ['Khi ai đó chuyển đội, bạn chỉ cần đổi nhóm của họ', 'Các nhà cung cấp cloud không cho một người dùng riêng lẻ có quyền nào cả', 'Mỗi nhóm có mật khẩu riêng, nên người dùng không cần mật khẩu nữa', 'Nó tắt MFA'],
       explain: '[[rbac|RBAC]] gắn quyền với công việc, không với con người.',
     },
     'rbac-b': {
       question: 'Vì sao tách production sang tài khoản cloud riêng với development?',
-      options: ['Một sai sót hay một key bị đánh cắp ở dev không chạm được dữ liệu production', 'Nó luôn rẻ hơn', 'Production không cần IAM', 'Tài khoản development không có role được'],
+      options: ['Một sai sót hay một key bị đánh cắp ở dev không chạm được dữ liệu production', 'Nó luôn rẻ hơn', 'Production không cần IAM', 'Tài khoản development chạy trên máy chậm hơn và sẽ làm chậm cả production'],
       explain: 'Tài khoản riêng là bức tường cứng giữa các môi trường.',
     },
     'access-review': {
@@ -1137,17 +1137,17 @@ export const CYBER_SECRETS_SUPPLY_CHAIN_TEST_VI: TestVi = {
   choice: {
     'secrets-in-git': {
       question: 'Một mật khẩu bị commit, rồi bị xóa ở commit kế tiếp. Điều gì đúng?',
-      options: ['Nó vẫn nằm trong lịch sử git và trong mọi bản clone', 'Nó đã mất vì file đã đổi', 'Git mã hóa các dòng bị xóa', 'Chỉ admin GitHub mới thấy được'],
+      options: ['Nó vẫn nằm trong lịch sử git và trong mọi bản clone', 'Nó đã biến mất, vì commit mới nhất không còn chứa mật khẩu đó nữa', 'Git mã hóa các dòng đã xóa, nên bây giờ không ai đọc được nó nữa', 'Chỉ admin GitHub mới thấy được'],
       explain: 'Git giữ mọi phiên bản. Xóa dòng chỉ giấu nó khỏi phiên bản mới nhất.',
     },
     'secrets-in-git-b': {
       question: 'Vì sao bot quét các repo GitHub công khai suốt ngày?',
-      options: ['Để tìm secret như key cloud, thường chỉ vài phút sau khi push', 'Để đếm sao', 'Để sửa lỗi miễn phí', 'Chỉ để kiểm tra giấy phép'],
+      options: ['Để tìm secret như key cloud, thường chỉ vài phút sau khi push', 'Để đếm sao', 'Để sửa lỗi miễn phí rồi gửi cho chủ repo một pull request chứa thay đổi đó', 'Chỉ để kiểm tra giấy phép'],
       explain: 'Key trong repo công khai bị tìm ra rất nhanh; hãy coi như nó đã bị chép.',
     },
     'secrets-manager': {
       question: 'Một app production nên lấy mật khẩu database từ đâu?',
-      options: ['Từ biến môi trường hoặc một secrets manager lúc khởi động', 'Từ một hằng số trong mã nguồn', 'Từ một comment trong README', 'Từ lịch sử git'],
+      options: ['Từ biến môi trường hoặc một secrets manager lúc khởi động', 'Từ một hằng số trong source code, ở một repo mà chỉ có đội của bạn mở được', 'Từ một ghi chú trong README, để lập trình viên mới tìm ra nó thật nhanh', 'Từ lịch sử git'],
       explain: '[[secrets manager|Secrets manager]] còn kiểm soát ai được đọc secret và ghi log mỗi lần đọc.',
     },
     'secrets-manager-b': {
@@ -1166,17 +1166,17 @@ export const CYBER_SECRETS_SUPPLY_CHAIN_TEST_VI: TestVi = {
     },
     'supply-chain': {
       question: 'Tấn công chuỗi cung ứng là gì?',
-      options: ['Tấn công bạn qua phần mềm bạn phụ thuộc vào, như một package bị chiếm', 'Đánh cắp xe tải giao hàng', 'Một đợt DDoS vào website của bạn', 'SQL injection trong code của chính bạn'],
+      options: ['Tấn công bạn qua phần mềm bạn phụ thuộc vào, như một package bị chiếm', 'Đánh cắp xe tải giao hàng', 'Gửi thật nhiều traffic tới các nhà cung cấp của bạn khiến đơn hàng của bạn tới quá trễ', 'Tấn công các form trên trang của bạn bằng câu SQL mà chính đội của bạn không kiểm tra'],
       explain: '[[supply chain attack|Tấn công chuỗi cung ứng]] lợi dụng sự tin tưởng bạn dành cho dependency.',
     },
     'supply-chain-b': {
       question: 'Trong vụ backdoor xz utils (CVE-2024-3094), kẻ tấn công vào bằng cách nào?',
-      options: ['Bằng cách lấy lòng tin làm maintainer trong nhiều năm rồi giấu backdoor vào các bản phát hành', 'Bằng SQL injection', 'Bằng cách đoán mật khẩu SSH', 'Bằng một đợt DDoS'],
+      options: ['Bằng cách lấy lòng tin làm maintainer trong nhiều năm rồi giấu backdoor vào các bản phát hành', 'Bằng SQL injection ở trang tải về, nhờ đó thay file gốc bằng một file khác hẳn', 'Bằng cách đoán ra mật khẩu SSH của build server rồi sửa các file ở trên đó vào ban đêm', 'Bằng một đợt DDoS'],
       explain: 'Cuộc tấn công đi qua chính dự án, không qua server của nạn nhân.',
     },
     'typosquatting': {
       question: 'Một package tên reqeusts xuất hiện trong một pull request. Vì sao phải lo?',
-      options: ['Nó có thể là typosquat: một package độc hại có tên lệch một lỗi gõ so với requests', 'Nó là phiên bản mới nhất của requests', 'Python tự sửa tên', 'Lỗi gõ làm package chậm hơn'],
+      options: ['Nó có thể là typosquat: một package độc hại có tên lệch một lỗi gõ so với requests', 'Có lẽ nó là phiên bản mới nhất của requests, mà bản mới thì có thể có thêm lỗi mới', 'Python tự sửa lại cái tên đó, nên cùng một package sẽ bị cài vào máy tới hai lần liền', 'Lỗi gõ làm package chậm hơn'],
       explain: '[[typosquatting|Typosquatting]] chờ ai đó gõ nhầm một cái tên phổ biến.',
     },
     'typosquatting-b': {
@@ -1186,12 +1186,12 @@ export const CYBER_SECRETS_SUPPLY_CHAIN_TEST_VI: TestVi = {
     },
     'lock-file': {
       question: 'Cài từ lock file có hash bảo vệ bạn khỏi điều gì?',
-      options: ['Nhận một phiên bản khác hoặc đã bị đổi so với bản bạn đã test', 'Mọi lỗi trong package', 'Secret trong code của chính bạn', 'Tải xuống chậm'],
+      options: ['Nhận một phiên bản khác hoặc đã bị đổi so với bản bạn đã test', 'Mọi lỗi có trong package, vì từng hash đều đã được chính tác giả kiểm tra', 'Secret nằm trong chính code của bạn, vì lock file quét luôn cả repo của bạn nữa', 'Tải xuống chậm'],
       explain: '[[lock file|Lock file]] ghim đúng phiên bản; hash từ chối file đã bị đổi.',
     },
     'lock-file-b': {
       question: 'SBOM là gì?',
-      options: ['Danh sách mọi thành phần và phiên bản phần mềm của bạn phát hành kèm', 'Một luật firewall', 'Một loại secret', 'Một framework test'],
+      options: ['Danh sách mọi thành phần và phiên bản phần mềm của bạn phát hành kèm', 'Một luật firewall', 'Danh sách mọi secret mà phần mềm của bạn cần có trước khi nó khởi động được', 'Một framework test'],
       explain: '[[sbom|SBOM]] trả lời “chúng ta có bị ảnh hưởng không?” khi có CVE mới.',
     },
   },
@@ -1235,7 +1235,7 @@ export const CYBER_LOGGING_DETECTION_TEST_VI: TestVi = {
     },
     'structured-logs': {
       question: 'Vì sao viết log dưới dạng JSON với tên trường cố định?',
-      options: ['Công cụ tìm và đếm được sự kiện, như event=login AND success=false', 'Dòng JSON được mã hóa', 'JSON luôn nhỏ hơn văn bản thường', 'Trình duyệt cần nó'],
+      options: ['Công cụ tìm và đếm được sự kiện, như event=login AND success=false', 'Các dòng JSON đều được mã hóa, nên kẻ tấn công ở trên server không đọc được dòng nào', 'JSON lúc nào cũng nhỏ hơn văn bản thường, nên lưu log nhiều năm sẽ tốn ít tiền hơn', 'Trình duyệt cần nó'],
       explain: 'Log có cấu trúc biến câu hỏi thành truy vấn.',
     },
     'structured-logs-b': {
@@ -1244,12 +1244,12 @@ export const CYBER_LOGGING_DETECTION_TEST_VI: TestVi = {
     },
     'siem-rules': {
       question: 'SIEM làm gì?',
-      options: ['Gom log từ nhiều hệ thống về một chỗ và chạy luật phát hiện để tạo cảnh báo', 'Mã hóa database', 'Chặn mọi traffic', 'Thay thế firewall'],
+      options: ['Gom log về một chỗ và báo động theo các luật', 'Mã hóa database và cất các khóa ở một nơi khác an toàn hơn', 'Chặn mọi traffic', 'Thay thế firewall và chặn traffic xấu trước khi nó tới được hệ thống'],
       explain: '[[siem|SIEM]] là nơi log trở thành cảnh báo.',
     },
     'siem-rules-b': {
       question: 'Luật phát hiện nào bắt được việc đoán mật khẩu trên một tài khoản?',
-      options: ['Từ năm lần đăng nhập sai trở lên cho một người dùng trong vòng năm phút', 'Mọi lần đăng nhập thành công', 'Mọi request tới trang chủ', 'Mọi dòng log có địa chỉ IP'],
+      options: ['Từ năm lần đăng nhập sai trở lên cho một người dùng trong vòng năm phút', 'Mọi lần đăng nhập thành công từ một địa chỉ mà người dùng từng dùng trước đây', 'Mọi request tới trang chủ mà mất nhiều hơn năm giây mới trả lời xong', 'Mọi dòng log có địa chỉ IP'],
       explain: 'Một luật tốt khớp với cuộc tấn công và rất ít thứ khác.',
     },
     'false-positive': {
@@ -1259,12 +1259,12 @@ export const CYBER_LOGGING_DETECTION_TEST_VI: TestVi = {
     },
     'false-positive-b': {
       question: 'Indicator of compromise là gì?',
-      options: ['Một dấu hiệu thấy trong một cuộc tấn công, như IP, tên miền hay hash file đã biết là xấu', 'Một mật khẩu mạnh', 'Một luật firewall', 'Một cảnh báo hóa ra là sai'],
+      options: ['Một dấu hiệu thấy trong một cuộc tấn công, như IP, tên miền hay hash file đã biết là xấu', 'Một mật khẩu đủ dài để chống lại được tấn công brute force trong nhiều năm liền', 'Một luật firewall', 'Một cảnh báo hóa ra là báo nhầm sau khi đã có người xem xét kỹ lại nó'],
       explain: '[[indicator of compromise|IoC]] giúp luật khớp với các cuộc tấn công đã biết.',
     },
     'log-protection': {
       question: 'Vì sao gửi log sang một kho riêng, chỉ ghi thêm?',
-      options: ['Kẻ tấn công trên server không xóa hay sửa được chúng', 'Ghi trên máy chậm hơn', 'Log chỉ ghi thêm không cần timestamp', 'Để lập trình viên sửa được chúng'],
+      options: ['Kẻ tấn công trên server không xóa hay sửa được chúng', 'Ghi trên máy chậm hơn', 'Log chỉ ghi thêm không cần timestamp', 'Để lập trình viên sửa được log về sau mà không làm chậm server'],
       explain: '[[audit log|Audit log]] mà app server không sửa được giữ lại bằng chứng.',
     },
     'log-protection-b': {
@@ -1294,7 +1294,7 @@ export const CYBER_INCIDENT_RESPONSE_TEST_VI: TestVi = {
   choice: {
     'ir-phases': {
       question: 'Thứ tự nào theo đúng vòng đời ứng phó sự cố của NIST?',
-      options: ['Chuẩn bị; phát hiện và phân tích; ngăn chặn, loại bỏ và khôi phục; hoạt động sau sự cố', 'Khôi phục; chuẩn bị; phát hiện; ngăn chặn', 'Phát hiện; postmortem; chuẩn bị; khôi phục', 'Ngăn chặn; chuẩn bị; postmortem; phát hiện'],
+      options: ['Chuẩn bị; phát hiện và phân tích; ngăn chặn, loại bỏ và khôi phục; hoạt động sau sự cố', 'Phát hiện và phân tích; chuẩn bị; hoạt động sau sự cố; ngăn chặn, loại bỏ và khôi phục hệ thống', 'Phát hiện; postmortem; chuẩn bị; khôi phục', 'Ngăn chặn; chuẩn bị; postmortem; phát hiện'],
       explain: '[[incident response|Ứng phó sự cố]] bắt đầu từ rất lâu trước sự cố, bằng việc chuẩn bị.',
     },
     'ir-phases-b': {
@@ -1304,27 +1304,27 @@ export const CYBER_INCIDENT_RESPONSE_TEST_VI: TestVi = {
     },
     'preparation': {
       question: 'Việc nào thuộc phần chuẩn bị, trước mọi sự cố?',
-      options: ['Runbook, danh sách trực và một cách liên lạc vẫn dùng được nếu email bị xâm nhập', 'Xóa sạch server bị hack', 'Viết postmortem', 'Chặn IP của kẻ tấn công'],
+      options: ['Runbook, danh sách trực và một cách liên lạc vẫn dùng được nếu email bị xâm nhập', 'Xóa sạch server bị hack', 'Bản postmortem, kèm timeline và danh sách các việc mà cả đội đã thống nhất sẽ làm', 'Chặn địa chỉ IP của kẻ tấn công và đổi lại toàn bộ những mật khẩu đã bị đánh cắp'],
       explain: '[[runbook|Runbook]] và danh bạ liên hệ được viết trước khi bạn cần chúng.',
     },
     'preparation-b': {
       question: 'Runbook là gì?',
-      options: ['Hướng dẫn ngắn, từng bước cho một tình huống hay gặp, viết trước khi nó xảy ra', 'Log của mỗi lần chạy một job', 'Danh sách kẻ tấn công', 'Lịch backup'],
+      options: ['Hướng dẫn ngắn, từng bước cho một tình huống hay gặp, viết trước khi nó xảy ra', 'Bản ghi mọi câu lệnh đã được chạy trên server trong suốt sự cố nghiêm trọng gần đây nhất', 'Danh sách kẻ tấn công', 'Lịch backup'],
       explain: 'Lúc 2 giờ sáng, một checklist tốt hơn trí nhớ.',
     },
     'evidence': {
       question: 'Vì sao chụp snapshot một server bị hack trước khi dựng lại nó?',
-      options: ['Snapshot giữ bằng chứng cho thấy kẻ tấn công vào bằng cách nào và đã làm gì', 'Snapshot gỡ được malware', 'Nó làm server nhanh hơn', 'Luật cấm dựng lại server'],
+      options: ['Snapshot giữ bằng chứng cho thấy kẻ tấn công vào bằng cách nào và đã làm gì', 'Bản snapshot xóa malware đi, nên có thể dùng lại server đó ngay lập tức', 'Nó làm server nhanh hơn', 'Luật cấm dựng lại server'],
       explain: 'Xóa sạch trước sẽ phá mất dấu vết bạn cần để bịt lỗ hổng.',
     },
     'evidence-b': {
       question: 'Bạn dựng dòng thời gian của sự cố từ log. Sắp xếp các sự kiện thế nào?',
-      options: ['Theo thời gian, sớm nhất trước, để thấy cuộc tấn công diễn ra ra sao', 'Theo mức nghiêm trọng trông thấy', 'Theo tên host, thứ tự chữ cái', 'Theo người báo cáo'],
+      options: ['Theo thời gian, sớm nhất trước, để thấy cuộc tấn công diễn ra ra sao', 'Theo mức nghiêm trọng của từng cái, sự kiện tệ nhất thì đứng đầu', 'Theo tên host, để các sự kiện của cùng một server nằm cạnh nhau', 'Theo người báo cáo'],
       explain: 'Dòng thời gian theo thứ tự cho thấy điểm vào đầu tiên và từng bước sau đó.',
     },
     'containment': {
       question: 'Malware đang lan từ một laptop. Việc gì làm trước?',
-      options: ['Ngăn chặn: cô lập laptop khỏi mạng', 'Viết postmortem', 'Khôi phục mọi backup', 'Tìm xem ai có lỗi'],
+      options: ['Ngăn chặn: cô lập laptop khỏi mạng', 'Viết bản postmortem, trong lúc mọi người vẫn còn nhớ rõ sự việc', 'Khôi phục mọi laptop trong văn phòng từ bản backup của đêm hôm qua', 'Tìm xem ai có lỗi'],
       explain: '[[containment|Ngăn chặn]] giữ cho thiệt hại không lớn thêm.',
     },
     'containment-b': {
@@ -1339,12 +1339,12 @@ export const CYBER_INCIDENT_RESPONSE_TEST_VI: TestVi = {
     },
     'eradicate-before-recover-b': {
       question: 'Khôi phục (recovery) trong ứng phó sự cố nghĩa là gì?',
-      options: ['Chạy lại dịch vụ từ hệ thống hay backup sạch và theo dõi sát', 'Xóa log', 'Tìm người có lỗi', 'Trả tiền cho kẻ tấn công'],
+      options: ['Chạy lại dịch vụ từ hệ thống hay backup sạch và theo dõi sát', 'Xóa log', 'Tìm ra người đã gây ra sự cố và gỡ bỏ mọi quyền truy cập của người đó khỏi hệ thống', 'Trả tiền cho kẻ tấn công'],
       explain: 'Khôi phục đến sau khi nguyên nhân đã được gỡ bỏ.',
     },
     'postmortem': {
       question: 'Điều gì làm một postmortem blameless?',
-      options: ['Nó tìm nguyên nhân trong hệ thống và quy trình, không trong người đã phạm sai sót', 'Không ai viết nó ra', 'Nó được giữ bí mật', 'Nó bỏ qua nguyên nhân gốc'],
+      options: ['Nó tìm nguyên nhân trong hệ thống và quy trình, không trong người đã phạm sai sót', 'Nó bỏ qua nguyên nhân gốc, để không ai trong đội phải cảm thấy mình có trách nhiệm về sự cố', 'Nó được giữ bí mật', 'Nó nêu tên người đã gây ra lỗi, nhưng chỉ được chia sẻ trong nội bộ của đội mà thôi'],
       explain: '[[blameless postmortem|Blameless postmortem]] khiến người ta báo sai sót sớm.',
     },
     'postmortem-b': {
@@ -1379,12 +1379,12 @@ export const CYBER_SOCIAL_ENGINEERING_TEST_VI: TestVi = {
     },
     'levers-b': {
       question: 'Một người gọi nói họ là IT và cần mã MFA của bạn để sửa tài khoản. Đây là gì?',
-      options: ['Pretexting qua điện thoại, một dạng social engineering', 'Một quy trình IT bình thường', 'Credential stuffing', 'Một worm'],
+      options: ['Pretexting qua điện thoại, một dạng social engineering', 'Một quy trình IT bình thường', 'Credential stuffing, vì họ vốn đã biết mật khẩu của bạn từ trước rồi', 'Một worm'],
       explain: 'Nhân viên IT thật không bao giờ cần mã MFA của bạn.',
     },
     'spear-phishing': {
       question: 'Spear phishing khác phishing thường ở điểm nào?',
-      options: ['Nó nhắm vào một người với chi tiết thật đã tìm hiểu', 'Nó chỉ dùng SMS', 'Nó không bao giờ có link', 'Nó được gửi cho hàng triệu người'],
+      options: ['Nó nhắm vào một người với chi tiết thật đã tìm hiểu', 'Nó chỉ dùng SMS', 'Nó không bao giờ chứa link, chỉ có một số điện thoại để gọi tới', 'Nó được gửi tới hàng triệu người với cùng một nội dung đơn giản'],
       explain: '[[spear phishing|Spear phishing]] là [[phishing]] làm riêng cho một mục tiêu.',
     },
     'spear-phishing-b': {
@@ -1404,32 +1404,32 @@ export const CYBER_SOCIAL_ENGINEERING_TEST_VI: TestVi = {
     },
     'lookalike': {
       question: 'Vì sao “bаnk.example” với chữ а Cyrillic lại nguy hiểm?',
-      options: ['Nó trông giống bank.example nhưng là một tên miền khác mà kẻ tấn công có thể sở hữu', 'Trình duyệt chặn mọi tên miền không phải chữ Latin', 'Nó trỏ tới ngân hàng thật', 'Chữ Cyrillic làm hỏng TLS'],
+      options: ['Nó trông giống bank.example nhưng là một tên miền khác mà kẻ tấn công có thể sở hữu', 'Trình duyệt chặn mọi tên miền không phải chữ Latin', 'Nó trỏ tới đúng ngân hàng thật, nhưng trình duyệt không mã hóa được một chữ cái Cyrillic', 'Chữ Cyrillic làm hỏng TLS, nên trang luôn được gửi đi mà không có lớp mã hóa nào'],
       explain: '[[lookalike domain|Tên miền giả]] đánh lừa mắt, không đánh lừa máy tính.',
     },
     'lookalike-b': {
       question: 'Cách nào bảo vệ tốt nhất trước tên miền giả mạo trên trang đăng nhập giả?',
-      options: ['Passkey hoặc khóa bảo mật, vì chúng tự kiểm tra tên miền thật', 'Nhìn thật kỹ từng chữ cái', 'Tin mọi trang có ổ khóa', 'Mã SMS'],
+      options: ['Passkey hoặc khóa bảo mật, vì chúng tự kiểm tra tên miền thật', 'Nhìn thật kỹ từng chữ cái trong địa chỉ mỗi khi chuẩn bị gõ mật khẩu vào', 'Biểu tượng ổ khóa trên thanh địa chỉ, vì trang giả thì không xin được certificate', 'Mã SMS'],
       explain: 'Con người dễ bỏ sót một chữ bị tráo; [[passkey]] không hoạt động trên tên miền nó không được tạo cho.',
     },
     'bec-verify': {
       question: 'Một email từ nhà cung cấp yêu cầu bạn chuyển khoản tháng này vào một tài khoản ngân hàng mới. Bạn làm gì?',
-      options: ['Gọi nhà cung cấp theo số đã có trong hồ sơ trước khi đổi bất cứ gì', 'Trả lời email để xác nhận', 'Trả nhanh để tránh phí trễ hạn', 'Gọi số trong chữ ký email'],
+      options: ['Gọi nhà cung cấp theo số đã có trong hồ sơ trước khi đổi bất cứ gì', 'Trả lời email để xác nhận', 'Trả nhanh để tránh phí trễ hạn', 'Gọi vào số điện thoại trong chữ ký của chính email đó và hỏi xem có đúng không'],
       explain: '[[business email compromise|BEC]] bị đánh bại bằng cách kiểm tra qua một kênh kẻ tấn công không kiểm soát.',
     },
     'bec-verify-b': {
       question: 'Vì sao bộ lọc spam thường bỏ sót business email compromise?',
-      options: ['Email thường không có link hay malware, chỉ có một yêu cầu thuyết phục', 'Email BEC được mã hóa', 'Bộ lọc bỏ qua email từ sếp', 'BEC chỉ đến qua SMS'],
+      options: ['Email thường không có link hay malware, chỉ có một yêu cầu thuyết phục', 'Những email này được mã hóa, nên bộ lọc không đọc được chút nội dung nào', 'Bộ lọc được cài đặt để bỏ qua mọi email có tên người gửi là quản lý', 'BEC chỉ đến qua SMS'],
       explain: 'Không có gì kỹ thuật để bắt, nên cách phòng thủ là một quy trình.',
     },
     'phishing-resistant-mfa': {
       question: 'Loại MFA nào chặn được một trang phishing giả đăng nhập thay người dùng?',
-      options: ['Passkey hoặc khóa bảo mật, vì nó gắn với tên miền thật', 'Mã SMS', 'Mã TOTP', 'Câu hỏi bảo mật'],
+      options: ['Passkey hoặc khóa bảo mật, vì nó gắn với tên miền thật', 'Mã SMS', 'Mã TOTP, vì nó đổi mới sau mỗi 30 giây và không thể dùng lại được', 'Một câu hỏi bảo mật, vì chỉ có người dùng thật mới biết câu trả lời đúng'],
       explain: '[[passkey|Passkey]] không bao giờ được dùng trên tên miền sai, nên không có gì để đánh cắp.',
     },
     'phishing-resistant-mfa-b': {
       question: 'Vì sao mã TOTP vẫn có thể bị phishing?',
-      options: ['Trang giả có thể xin mã và dùng ngay trên trang thật', 'Mã TOTP không bao giờ hết hạn', 'TOTP gửi mật khẩu của bạn đi', 'Mọi người nhận cùng một mã TOTP'],
+      options: ['Trang giả có thể xin mã và dùng ngay trên trang thật', 'Mã TOTP không bao giờ hết hạn', 'TOTP gửi mật khẩu của bạn đi', 'Mọi người dùng cùng một app đều nhận được cùng một mã vào cùng một thời điểm'],
       explain: 'Mã dùng được trên bất kỳ trang nào nó được gõ vào, trong một thời gian ngắn.',
     },
   },
@@ -1474,17 +1474,17 @@ export const CYBER_MALWARE_TEST_VI: TestVi = {
     },
     'persistence': {
       question: 'Persistence là gì?',
-      options: ['Làm malware tự chạy lại sau khi khởi động lại, ví dụ bằng một mục khởi động', 'Mã hóa file', 'Gửi spam', 'Vá hệ thống'],
+      options: ['Làm malware tự chạy lại sau khi khởi động lại, ví dụ bằng một mục khởi động', 'Mã hóa các file hết lần này tới lần khác, cho tới khi nạn nhân trả số tiền mà kẻ tấn công đòi', 'Gửi spam từ máy đã bị nhiễm tới mọi địa chỉ tìm thấy trong hộp thư và danh bạ của máy đó', 'Vá hệ thống'],
       explain: 'Persistence giúp kẻ tấn công sống sót qua lần khởi động lại và ở lại bên trong.',
     },
     'persistence-b': {
       question: 'Phát hiện nào trên một server gợi ý có persistence?',
-      options: ['Một scheduled task mới chạy một chương trình lạ mỗi lần khởi động', 'Ổ đĩa đầy', 'Một trang web chậm', 'Một chứng chỉ hết hạn'],
+      options: ['Một scheduled task mới chạy một chương trình lạ mỗi lần khởi động', 'Ổ đĩa bị đầy, vì các file log của web server chưa bao giờ được xóa đi', 'Một trang web chậm', 'Một certificate đã hết hạn từ tuần trước mà chưa được gia hạn kịp thời'],
       explain: 'Thứ gì đó được đặt để tự chạy lại là cách malware ở lại.',
     },
     'ransomware': {
       question: 'Vì sao chỉ có backup không giải quyết được ransomware hiện đại?',
-      options: ['Các băng nhóm thường đánh cắp dữ liệu trước và đe dọa công bố nó', 'Backup không bao giờ khôi phục được', 'Ransomware xóa cả internet', 'Backup làm ransomware nhanh hơn'],
+      options: ['Các băng nhóm thường đánh cắp dữ liệu trước và đe dọa công bố nó', 'Bản backup không bao giờ khôi phục được sau khi các file gốc đã bị mã hóa', 'Ransomware xóa cả internet', 'Bản backup vốn cũng được mã hóa, nên kẻ tấn công có sẵn khóa của chúng rồi'],
       explain: 'Double extortion: các băng nhóm [[ransomware]] vừa mã hóa vừa làm lộ dữ liệu.',
     },
     'ransomware-b': {
@@ -1494,22 +1494,22 @@ export const CYBER_MALWARE_TEST_VI: TestVi = {
     },
     'beaconing': {
       question: 'Vì sao một kết nối mỗi 60 giây tới một IP lạ là đáng ngờ?',
-      options: ['Nhịp đều đặn trông giống malware liên lạc với command and control, không giống con người', 'Con người duyệt web đúng mỗi 60 giây', 'Một IP không được liên lạc hai lần', 'Nó có nghĩa là mạng chậm'],
+      options: ['Nhịp đều đặn giống malware hơn là giống con người', 'Con người duyệt web đúng mỗi 60 giây', 'Một máy tính chỉ được phép liên lạc với cùng một địa chỉ IP đúng một lần', 'Nó có nghĩa là mạng chậm'],
       explain: 'Beaconing tới server [[command and control]] thì đều đặn; con người thì không.',
     },
     'beaconing-b': {
       question: 'Mẫu lưu lượng nào giống beaconing nhất?',
-      options: ['Kết nối nhỏ tới cùng một host mỗi 30 giây, suốt đêm', 'Một lần tải file lớn buổi sáng', 'Vào nhiều trang tin tức giờ nghỉ trưa', 'Gọi video trong giờ làm'],
+      options: ['Kết nối nhỏ tới cùng một host mỗi 30 giây, suốt đêm', 'Một lần tải về rất lớn từ một host mới vào lúc chín giờ sáng ngày làm việc', 'Vào nhiều trang tin tức giờ nghỉ trưa', 'Gọi video trong giờ làm'],
       explain: 'Malware liên lạc với server [[command and control]] theo nhịp đều; con người thì không.',
     },
     'signature-behavior': {
       question: 'EDR thêm được gì so với antivirus dựa trên signature?',
-      options: ['Nó theo dõi hành vi, nên bắt được malware mới có hash chưa ai biết', 'Nó chỉ kiểm tra hash của file', 'Nó thay thế backup', 'Nó mã hóa ổ đĩa'],
+      options: ['Nó theo dõi hành vi, nên bắt được malware mới có hash chưa ai biết', 'Nó giữ một danh sách dài hơn gồm các hash đã biết và cập nhật danh sách đó thường xuyên hơn', 'Nó thay thế backup', 'Nó mã hóa ổ đĩa'],
       explain: '[[edr|EDR]] nhìn vào việc chương trình làm, không chỉ vào chương trình là gì.',
     },
     'signature-behavior-b': {
       question: 'Kẻ tấn công đổi một byte trong malware. Vì sao antivirus dựa trên chữ ký có thể bỏ sót?',
-      options: ['Hash của file khác hoàn toàn, nên không còn khớp chữ ký đã biết', 'Antivirus bỏ qua file nhỏ', 'Một byte không thay đổi gì', 'Thay đổi đó tắt firewall của máy'],
+      options: ['Hash của file khác hoàn toàn, nên không còn khớp chữ ký đã biết', 'Phần mềm antivirus chỉ nhìn vào dung lượng và tên của file, mà cả hai thứ đó đều đã thay đổi', 'Một byte không thay đổi gì', 'Thay đổi đó tắt luôn firewall của máy, nên file đó không bao giờ được phần mềm antivirus quét tới'],
       explain: 'Đổi một byte là ra hash mới; công cụ theo hành vi như [[edr|EDR]] vẫn thấy nó làm gì.',
     },
   },
@@ -1539,17 +1539,17 @@ export const CYBER_PASSWORD_ATTACKS_TEST_VI: TestVi = {
     },
     'attack-types-b': {
       question: 'Brute force và password spraying khác nhau thế nào?',
-      options: ['Brute force thử nhiều mật khẩu trên một tài khoản; spraying thử vài mật khẩu trên nhiều tài khoản', 'Chúng giống nhau', 'Spraying dùng các cặp bị lộ từ trang khác', 'Brute force chỉ chạy được offline'],
+      options: ['Nhiều mật khẩu trên một tài khoản so với vài mật khẩu trên nhiều tài khoản', 'Chúng giống nhau', 'Các cặp bị lộ từ một trang khác so với các mật khẩu lấy từ từ điển thử trên trang này', 'Tấn công vào một file hash bị đánh cắp so với tấn công vào mạng Wi-Fi'],
       explain: 'Cùng mục tiêu, ngược hướng.',
     },
     'stuffing': {
       question: 'Vì sao credential stuffing hiệu quả?',
-      options: ['Người ta dùng cùng một mật khẩu cho nhiều trang', 'Hash mật khẩu quá chậm', 'MFA quá mạnh', 'Mật khẩu được lưu trong cookie'],
+      options: ['Người ta dùng cùng một mật khẩu cho nhiều trang', 'Hash của mật khẩu dùng để đăng nhập được ở mọi trang web', 'Các trang có dùng MFA thì không còn kiểm tra mật khẩu nữa', 'Mật khẩu được lưu trong cookie'],
       explain: '[[credential stuffing|Credential stuffing]] dùng lại các cặp bị lộ từ trang khác.',
     },
     'stuffing-b': {
       question: 'Điều gì làm credential stuffing khác với đoán mật khẩu?',
-      options: ['Cặp tên đăng nhập và mật khẩu đã đúng ở một trang khác', 'Nó chỉ dùng mật khẩu phổ biến', 'Nó luôn nhắm vào một tài khoản', 'Nó cần hash của mật khẩu'],
+      options: ['Cặp tên đăng nhập và mật khẩu đã đúng ở một trang khác', 'Nó chỉ thử những mật khẩu phổ biến nhất, trên mọi tài khoản của một trang', 'Nó thử mọi mật khẩu có thể có, nhưng chỉ trên đúng một tài khoản duy nhất', 'Nó cần hash của mật khẩu'],
       explain: 'Stuffing dùng lại cặp thật; nó không đoán.',
     },
     'log-shape': {
@@ -1569,12 +1569,12 @@ export const CYBER_PASSWORD_ATTACKS_TEST_VI: TestVi = {
     },
     'mfa-defense-b': {
       question: 'NIST SP 800-63B yêu cầu kiểm tra gì khi người dùng đặt mật khẩu?',
-      options: ['So nó với một blocklist các mật khẩu phổ biến và đã bị lộ', 'Bắt buộc có ký tự đặc biệt và chữ hoa', 'Bắt đổi mỗi 30 ngày', 'Chặn mật khẩu dài hơn 16 ký tự'],
+      options: ['So nó với một blocklist các mật khẩu phổ biến và đã bị lộ', 'Bắt buộc trong đó phải có ít nhất một ký hiệu, một chữ số và một chữ hoa', 'Bắt đổi mỗi 30 ngày', 'Chặn mật khẩu dài hơn 16 ký tự'],
       explain: 'Blocklist chặn những mật khẩu mà spraying và stuffing thử đầu tiên.',
     },
     'breached-check': {
       question: 'Với range API của Pwned Passwords, bạn gửi đi cái gì?',
-      options: ['Chỉ 5 ký tự đầu của hash SHA-1 của mật khẩu', 'Chính mật khẩu', 'Toàn bộ hash', 'Tên đăng nhập và mật khẩu'],
+      options: ['Chỉ 5 ký tự đầu của hash SHA-1 của mật khẩu', 'Chính mật khẩu', 'Toàn bộ hash SHA-1 của mật khẩu, được gửi qua một kết nối đã mã hóa', 'Username và mật khẩu, để trang đó thử đăng nhập thật giúp bạn luôn'],
       explain: 'k-anonymity: server không bao giờ biết bạn đã kiểm tra mật khẩu nào.',
     },
     'breached-check-b': {
@@ -1588,7 +1588,7 @@ export const CYBER_PASSWORD_ATTACKS_TEST_VI: TestVi = {
     },
     'lockout-tradeoff-b': {
       question: 'Cách phòng thủ nào làm chậm việc đoán mà không để kẻ tấn công khóa người dùng thật?',
-      options: ['Tăng dần thời gian chờ và giới hạn tốc độ theo IP và theo tài khoản, kèm MFA', 'Khóa tài khoản vĩnh viễn sau 3 lần sai', 'Cho biết username nào tồn tại', 'Cho thử không giới hạn'],
+      options: ['Tăng dần thời gian chờ và giới hạn tốc độ theo IP và theo tài khoản, kèm MFA', 'Khóa tài khoản sau 3 lần sai cho tới khi có một admin mở lại bằng tay', 'Báo cho người dùng biết sai tên hay sai mật khẩu, để họ đỡ phải thử lại nhiều lần', 'Cho thử không giới hạn'],
       explain: 'Thời gian chờ và giới hạn tốc độ làm việc đoán chậm lại nhưng tự hết, nên không dùng được để khóa mọi người.',
     },
   },
@@ -1613,27 +1613,27 @@ export const CYBER_HARDENING_TEST_VI: TestVi = {
   choice: {
     'harden-idea': {
       question: 'Ý chính của việc hardening một server là gì?',
-      options: ['Bỏ những gì không cần và làm phần còn lại chặt chẽ hơn, để có ít bề mặt tấn công hơn', 'Cài thêm phần mềm để kẻ tấn công bối rối', 'Giấu địa chỉ IP của server', 'Mua một server nhanh hơn'],
+      options: ['Bỏ những gì không cần và làm phần còn lại chặt chẽ hơn, để có ít bề mặt tấn công hơn', 'Cài thêm nhiều phần mềm bảo mật, để kẻ tấn công trước hết phải vượt qua nhiều sản phẩm khác nhau', 'Giấu địa chỉ IP và số phiên bản của server, để không ai có khả năng tìm ra được server đó', 'Mua một server nhanh hơn'],
       explain: '[[hardening|Hardening]] thu nhỏ [[attack surface|bề mặt tấn công]].',
     },
     'harden-idea-b': {
       question: 'Thay đổi nào là hardening?',
-      options: ['Tắt đăng nhập root qua SSH và gỡ dịch vụ không dùng', 'Cài thêm công cụ “phòng khi cần”', 'Mở mọi port cho dễ test', 'Dùng chung một mật khẩu admin cả nhóm'],
+      options: ['Tắt đăng nhập root qua SSH và gỡ dịch vụ không dùng', 'Cài công cụ debug lên mọi server để phòng khi cần dùng tới chúng', 'Mở mọi port cho dễ test', 'Dùng chung một mật khẩu admin thật mạnh cho tất cả mọi người trong đội'],
       explain: '[[hardening|Hardening]] bỏ những gì không cần và làm phần còn lại chặt hơn.',
     },
     'cis-benchmark': {
       question: 'CIS Benchmark là gì?',
-      options: ['Một checklist miễn phí, chi tiết về các thiết lập an toàn cho một hệ điều hành hay sản phẩm', 'Một bài kiểm tra tốc độ server', 'Một danh sách các CVE đã bị khai thác', 'Một phần mềm diệt virus trả phí'],
+      options: ['Một checklist miễn phí, chi tiết về các thiết lập an toàn cho một hệ điều hành hay sản phẩm', 'Một bài đo tốc độ cho thấy server chậm đi bao nhiêu khi chạy thêm các công cụ bảo mật', 'Một danh sách công khai gồm mọi CVE mà kẻ tấn công đang lợi dụng, sắp xếp theo điểm của chúng', 'Một phần mềm diệt virus trả phí'],
       explain: 'Một [[cis benchmark|CIS Benchmark]] cho bạn biết nên dùng thiết lập nào, để bạn không phải tự nghĩ ra.',
     },
     'cis-benchmark-b': {
       question: 'OWASP Top 10:2025 xếp Security Misconfiguration ở vị trí thứ 2. Đâu là một ví dụ của nó?',
-      options: ['Một tài khoản admin mặc định vẫn để mật khẩu mặc định', 'Một lỗi trong thuật toán sắp xếp', 'Một câu truy vấn database chậm', 'Một người dùng chọn passphrase dài'],
+      options: ['Một tài khoản admin mặc định vẫn để mật khẩu mặc định', 'Một lỗi trong thuật toán sắp xếp', 'Một câu query database chạy chậm vì chưa có ai thêm index cho bảng đó', 'Một người dùng chọn một passphrase dài rồi viết nó ra giấy'],
       explain: 'Tài khoản mặc định, tính năng bị để bật và trang lỗi hiện quá nhiều thông tin là các lỗi cấu hình điển hình.',
     },
     'cve-cvss': {
       question: 'Một lỗi có mã CVE-2021-44228 và điểm CVSS 10. Hai thứ này cho bạn biết gì?',
-      options: ['CVE đặt tên cho lỗi; CVSS cho biết nó nghiêm trọng thế nào, trên thang 0 đến 10', 'CVE là bản vá; CVSS là ngày', 'CVE là mức nghiêm trọng; CVSS là nhà cung cấp', 'Cả hai là cùng một mã ở hai định dạng'],
+      options: ['CVE đặt tên cho lỗi; CVSS cho biết nó nghiêm trọng thế nào, trên thang 0 đến 10', 'CVE là bản vá; CVSS là ngày', 'CVE cho biết lỗi nặng tới mức nào, theo thang từ 0 tới 2021; CVSS cho biết có bao nhiêu hãng bị lỗi đó', 'Cả hai là cùng một mã ở hai định dạng'],
       explain: 'Mỗi lỗi đã biết có một mã [[cve|CVE]], và một điểm [[cvss|CVSS]] cho mức nghiêm trọng.',
     },
     'cve-cvss-b': {
@@ -1643,12 +1643,12 @@ export const CYBER_HARDENING_TEST_VI: TestVi = {
     },
     'exploited-first': {
       question: 'Bạn nên vá lỗi nào trước?',
-      options: ['CVSS 7.5, hướng ra internet, và kẻ tấn công đã đang khai thác nó', 'CVSS 9.8 trên một server test nội bộ, chưa có cách khai thác nào được biết', 'CVSS 5.0 trên một server nội bộ', 'CVSS 3.1 trên một laptop'],
+      options: ['CVSS 7.5, hướng ra internet, và kẻ tấn công đã đang khai thác nó', 'CVSS 9.8, trên một server test nội bộ, và chưa có ai công bố cách khai thác nó', 'CVSS 8.8, trên một server đang tắt và sẽ được gỡ bỏ vào tuần sau', 'CVSS 3.1 trên một laptop'],
       explain: 'Đang bị khai thác và truy cập được thì quan trọng hơn một điểm cao hơn trên giấy.',
     },
     'exploited-first-b': {
       question: 'Vì sao chỉ điểm CVSS là chưa đủ để quyết định vá gì trước?',
-      options: ['Nó đo một lỗi nghiêm trọng thế nào, không đo kẻ tấn công có đang dùng nó không hay bạn có bị phơi bày không', 'Nó luôn sai', 'Nó chỉ dành cho Windows', 'Nó thay đổi mỗi ngày'],
+      options: ['Nó không cho biết kẻ tấn công có đang dùng lỗi đó hay không', 'Nó luôn sai', 'Nó chỉ dành cho Windows', 'Nó thay đổi mỗi ngày, nên thứ tự vá sẽ không bao giờ giữ nguyên được'],
       explain: 'Kiểm tra thêm việc bị khai thác (KEV, EPSS) và mức độ phơi bày.',
     },
     'inventory': {
@@ -1663,12 +1663,12 @@ export const CYBER_HARDENING_TEST_VI: TestVi = {
     },
     'mitigate': {
       question: 'Một lỗi critical đã công khai, nhưng chưa có bản vá. Bạn làm gì?',
-      options: ['Giảm rủi ro bằng cách khác: tắt tính năng đó hoặc chặn bằng luật firewall hay WAF', 'Chờ bản vá và không làm gì', 'Xóa server', 'Hạ điểm CVSS'],
+      options: ['Giảm rủi ro bằng cách khác: tắt tính năng đó hoặc chặn bằng luật firewall hay WAF', 'Chờ bản vá và không làm gì cả, vì mọi thay đổi khác đều có thể khiến lỗi đó dễ bị lợi dụng hơn', 'Xóa server', 'Hạ điểm CVSS'],
       explain: 'Biện pháp giảm thiểu giúp câu giờ cho tới khi [[patch|bản vá]] ra.',
     },
     'mitigate-b': {
       question: 'Lỗi A có CVSS 9.8 trên server nội bộ, chưa thấy bị tấn công. Lỗi B có CVSS 7.5 trên server ra internet và nằm trong danh sách KEV. Vá lỗi nào trước?',
-      options: ['B: nó đang bị khai thác thật và truy cập được từ internet', 'A: điểm cao nhất luôn đi trước', 'Chưa vá cái nào cho tới khi cả hai có bản vá', 'Cả hai cùng ngày, xếp theo điểm'],
+      options: ['B: nó đang bị khai thác thật và truy cập được từ internet', 'A: lỗi có điểm CVSS cao nhất thì lúc nào cũng phải được vá trước tiên', 'Không lỗi nào: chờ tới khi cả hai đều có bản vá rồi cài chung một lượt', 'Cả hai cùng ngày, xếp theo điểm'],
       explain: 'Vá trước lỗi đang bị khai thác và lộ ra ngoài, rồi tới phần còn lại theo mức nghiêm trọng.',
     },
   },
@@ -1693,7 +1693,7 @@ export const CYBER_ZERO_TRUST_TEST_VI: TestVi = {
   choice: {
     'perimeter': {
       question: 'Điểm yếu chính của mô hình lâu đài và hào nước là gì?',
-      options: ['Khi kẻ tấn công đã vào trong mạng, họ được tin và đi lại tự do', 'Firewall quá chậm', 'VPN không dùng được TLS', 'Nó cần quá nhiều mật khẩu'],
+      options: ['Khi kẻ tấn công đã vào trong mạng, họ được tin và đi lại tự do', 'Firewall phải kiểm tra nhiều gói tin tới mức cả mạng công ty trở nên quá chậm để làm việc', 'VPN không dùng được TLS, nên mọi thứ người làm từ xa gửi đi đều có thể bị người khác đọc', 'Nó cần quá nhiều mật khẩu'],
       explain: 'Một laptop bị phishing bên trong lâu đài tới được mọi thứ.',
     },
     'perimeter-b': {
@@ -1703,12 +1703,12 @@ export const CYBER_ZERO_TRUST_TEST_VI: TestVi = {
     },
     'zt-principle': {
       question: 'Câu nào đúng với zero trust?',
-      options: ['Không request nào được tin vì nơi nó đến; mọi request đều được kiểm tra', 'Mọi thứ trong mạng văn phòng đều được tin', 'Chỉ traffic từ internet mới được kiểm tra', 'Người dùng đăng nhập mỗi năm một lần'],
+      options: ['Không request nào được tin vì nơi nó đến; mọi request đều được kiểm tra', 'Mọi thứ trong mạng văn phòng đều được tin, vì firewall đã kiểm tra tất cả từ trước đó rồi', 'Chỉ traffic từ internet mới được kiểm tra', 'Người dùng đã đăng nhập một lần bằng MFA thì được tin trong một năm trên mọi thiết bị'],
       explain: '[[zero trust|Zero trust]]: không bao giờ tin, luôn kiểm tra.',
     },
     'zt-principle-b': {
       question: 'Người dùng qua MFA từ văn phòng, nhưng laptop thiếu bản cập nhật bảo mật. Kiểm tra zero trust làm gì?',
-      options: ['Từ chối hoặc giới hạn truy cập, vì sức khỏe thiết bị là một phần của mọi quyết định', 'Cho phép, vì đã qua MFA', 'Cho phép, vì request từ văn phòng', 'Khóa tài khoản vĩnh viễn'],
+      options: ['Từ chối hoặc giới hạn truy cập, vì sức khỏe thiết bị là một phần của mọi quyết định', 'Hỏi lại mật khẩu thêm một lần nữa, rồi cho toàn quyền truy cập nếu gõ đúng', 'Cho phép, vì mạng văn phòng cộng với MFA là đã đủ để tin một người dùng rồi', 'Khóa tài khoản vĩnh viễn'],
       explain: '[[zero trust|Zero trust]] kiểm tra người dùng, thiết bị và tài nguyên ở mọi request; riêng mạng thì không được tin.',
     },
     'policy-signals': {
@@ -1718,12 +1718,12 @@ export const CYBER_ZERO_TRUST_TEST_VI: TestVi = {
     },
     'policy-signals-b': {
       question: 'Theo NIST SP 800-207, policy enforcement point làm gì?',
-      options: ['Nó đứng trước tài nguyên và cho phép hoặc chặn request dựa trên quyết định', 'Nó lưu backup', 'Nó quét port', 'Nó mã hóa database'],
+      options: ['Nó đứng trước tài nguyên và cho qua hoặc chặn lại', 'Nó lưu backup', 'Nó quét port mở trên mọi thiết bị mỗi ngày một lần rồi gửi báo cáo', 'Nó mã hóa database'],
       explain: 'Enforcement point (ví dụ một access proxy) hỏi decision point và áp dụng câu trả lời.',
     },
     'segmentation': {
       question: 'Web server được gọi app server ở port 8443, và chỉ app server được tới database. Đây là gì?',
-      options: ['Phân vùng mạng (microsegmentation)', 'Cân bằng tải', 'Mã hóa khi lưu', 'Một CDN'],
+      options: ['Phân vùng mạng (microsegmentation)', 'Cân bằng tải', 'Mã hóa dữ liệu lưu trữ giữa hai nhóm server với nhau', 'Một CDN'],
       explain: '[[microsegmentation|Microsegmentation]] chỉ cho phép những luồng cần thiết.',
     },
     'segmentation-b': {
@@ -1738,17 +1738,17 @@ export const CYBER_ZERO_TRUST_TEST_VI: TestVi = {
     },
     'lateral-b': {
       question: 'Cách bố trí nào làm lateral movement khó nhất?',
-      options: ['Microsegmentation chỉ cho các luồng cần thiết, mỗi dịch vụ có đăng nhập riêng', 'Một mạng phẳng, server nào cũng tới được server khác', 'Firewall mạnh ở rìa, bên trong không có gì', 'Server to hơn'],
+      options: ['Microsegmentation chỉ cho các luồng cần thiết, mỗi dịch vụ có đăng nhập riêng', 'Một mạng phẳng, server nào cũng tới được server khác', 'Một firewall mạnh ở rìa của mạng, và một tài khoản admin dùng chung cho mọi server ở bên trong mạng', 'Server to hơn'],
       explain: 'Mỗi server chỉ tới được thứ nó cần, nên một server bị hack là ngõ cụt.',
     },
     'zt-rollout': {
       question: 'Bước đầu tiên hợp lý để tiến tới zero trust là gì?',
-      options: ['Đặt mọi app sau single sign-on với MFA mạnh', 'Tắt firewall', 'Mua một sản phẩm làm được mọi thứ', 'Cho mọi người quyền admin'],
+      options: ['Đặt mọi app sau single sign-on với MFA mạnh', 'Tắt firewall', 'Mua một sản phẩm duy nhất để bật zero trust lên cho cả công ty', 'Cho mọi người quyền admin, để không bước kiểm tra quyền nào bị lỗi'],
       explain: 'Danh tính mạnh đi trước; mọi thứ khác xây trên nó.',
     },
     'zt-rollout-b': {
       question: 'Một service mesh như Istio dùng để làm gì trong thiết kế zero trust?',
-      options: ['Thêm mutual TLS để các service chứng minh danh tính với nhau', 'Lưu mật khẩu', 'Thay MFA cho người dùng', 'Quét internet'],
+      options: ['Thêm mutual TLS để các service chứng minh danh tính với nhau', 'Lưu mật khẩu của người dùng ở cùng một chỗ, để các service dùng chung được với nhau', 'Thay MFA cho người dùng', 'Quét cả internet để tìm những server vẫn còn dùng phiên bản TLS cũ'],
       explain: 'Danh tính giữa các service, cộng với chính sách ai được gọi ai.',
     },
   },
@@ -1773,7 +1773,7 @@ export const CYBER_BACKUPS_TEST_VI: TestVi = {
   choice: {
     'ransomware-backups': {
       question: 'Vì sao các nhóm ransomware hiện đại tìm backup trước khi mã hóa?',
-      options: ['Nếu backup không còn, nạn nhân không khôi phục được và dễ trả tiền hơn', 'Backup mã hóa nhanh hơn', 'Backup chứa khóa mã hóa', 'Backup luôn không được mã hóa'],
+      options: ['Nếu backup không còn, nạn nhân không khôi phục được và dễ trả tiền hơn', 'Backup mã hóa nhanh hơn', 'Bản backup có chứa cái khóa mà chúng cần để mã hóa toàn bộ các server còn lại', 'Backup luôn không được mã hóa'],
       explain: 'Xóa backup trước sẽ lấy mất lối thoát của nạn nhân.',
     },
     'ransomware-backups-b': {
@@ -1798,37 +1798,37 @@ export const CYBER_BACKUPS_TEST_VI: TestVi = {
     },
     'rpo-rto-b': {
       question: 'Backup chạy lúc 00:00, 06:00, 12:00 và 18:00. Ransomware tấn công lúc 15:00. Mất bao nhiêu dữ liệu?',
-      options: ['Khoảng 3 giờ: mọi thứ từ bản backup 12:00', 'Khoảng 6 giờ', 'Khoảng 9 giờ', 'Không mất gì'],
+      options: ['Khoảng 3 giờ: mọi thứ từ bản backup 12:00', 'Khoảng 6 giờ: trọn khoảng thời gian nằm giữa hai lần backup', 'Khoảng 9 giờ: mọi thứ kể từ bản backup lúc 06:00', 'Không mất gì'],
       explain: 'Bạn khôi phục bản backup cuối trước vụ tấn công, lúc 12:00, nên công việc từ 12:00 tới 15:00 mất. Khoảng đó là thứ [[rpo|RPO]] giới hạn.',
     },
     'replication': {
       question: 'Vì sao một replica trực tiếp ở region khác không phải là backup?',
-      options: ['Lệnh xóa và dữ liệu bị mã hóa được chép sang replica trong vài giây', 'Replica quá đắt', 'Replica không đọc được', 'Replica dùng một database engine khác'],
+      options: ['Lệnh xóa và dữ liệu bị mã hóa được chép sang replica trong vài giây', 'Replica quá đắt', 'Replica chỉ lưu những bảng mới nhất, còn những bảng cũ hơn thì bị thiếu mất', 'Replica dùng một loại database engine khác, nên không chép file ngược trở lại được'],
       explain: 'Backup phải giữ các phiên bản cũ mà thiệt hại về sau không chạm tới được.',
     },
     'replication-b': {
       question: 'Khôi phục database tới một thời điểm (point-in-time recovery) cho bạn điều gì mà replication không cho?',
-      options: ['Dữ liệu như ở một thời điểm bạn chọn trước khi có thiệt hại', 'Một database chính nhanh hơn', 'Ít server hơn', 'Tự động vá lỗi'],
+      options: ['Dữ liệu như ở một thời điểm bạn chọn trước khi có thiệt hại', 'Một primary database thứ hai có thể tiếp quản chỉ trong vài giây đồng hồ', 'Ít server hơn', 'Tự động vá lỗi'],
       explain: 'Bạn có thể quay về ngay trước lệnh xóa sai hoặc lần mã hóa.',
     },
     'immutable': {
       question: 'Điều gì làm immutable backup hữu ích trước ransomware?',
-      options: ['Nó không thể bị sửa hay xóa cho tới hết thời gian lưu giữ, kể cả bởi admin', 'Nó được nén', 'Nó được lưu trên SSD', 'Nó khôi phục nhanh hơn'],
+      options: ['Nó không thể bị sửa hay xóa cho tới hết thời gian lưu giữ, kể cả bởi admin', 'Nó được nén và mã hóa, nên malware không có khả năng tìm ra các file nằm ở bên trong', 'Nó được lưu trên SSD', 'Nó được tự động khôi phục mỗi giờ, nên các file bị mã hóa được thay thế ngay tức khắc'],
       explain: 'Một [[immutable backup]] sống sót qua một mật khẩu admin bị đánh cắp.',
     },
     'immutable-b': {
       question: 'Ở compliance mode của Amazon S3 Object Lock, ai có thể xóa một đối tượng bị khóa trước khi hết thời gian lưu giữ?',
-      options: ['Không ai cả, kể cả root user của tài khoản', 'Chỉ root user', 'Bất kỳ admin nào có MFA', 'Người đã tải nó lên'],
+      options: ['Không ai cả, kể cả root user của tài khoản', 'Chỉ root user', 'Bất kỳ admin nào đăng nhập bằng MFA và có ghi lý do rõ ràng', 'Chính người đã upload nó lên, bằng cùng một key đó'],
       explain: 'Đó là điều giúp nó sống sót khi thông tin đăng nhập bị đánh cắp.',
     },
     'restore-test': {
       question: 'Vì sao phải diễn tập khôi phục?',
-      options: ['Để chứng minh backup chạy được và đo thời gian khôi phục thật so với RTO', 'Để làm backup nhỏ hơn', 'Vì nếu không backup sẽ hết hạn', 'Để xóa backup cũ'],
+      options: ['Để chứng minh backup chạy được và đo thời gian khôi phục thật so với RTO', 'Để làm backup nhỏ hơn', 'Vì một bản backup sẽ hết hạn và tự xóa nếu suốt ba tháng liền không có ai khôi phục nó', 'Để xóa backup cũ'],
       explain: 'Một bản backup chưa thử chỉ là một hy vọng.',
     },
     'restore-test-b': {
       question: 'Trong buổi diễn tập khôi phục, làm sao kiểm tra file khôi phục giống hệt bản gốc?',
-      options: ['So sánh hash SHA-256 của hai file', 'Kiểm tra tên file giống nhau', 'Kiểm tra file mở được', 'So sánh ngày của file'],
+      options: ['So sánh hash SHA-256 của hai file', 'Kiểm tra tên file giống nhau', 'Kiểm tra file mở được', 'So sánh tên, kích thước và ngày tháng của hai file đó với nhau'],
       explain: 'Chỉ cần đổi một byte là hash khác, nên hash bằng nhau nghĩa là hai file giống nhau.',
     },
   },
@@ -1853,7 +1853,7 @@ export const CYBER_PORT_SCANNING_TEST_VI: TestVi = {
   choice: {
     'scan-permission': {
       question: 'Khi nào thì quét một server bằng nmap là ổn?',
-      options: ['Khi nó là của bạn, hoặc bạn có giấy phép bằng văn bản và nó nằm trong scope', 'Bất cứ khi nào server ở trên internet', 'Khi bạn chỉ quét vài port', 'Vào ban đêm, khi không ai để ý'],
+      options: ['Khi nó là của bạn, hoặc bạn có giấy phép bằng văn bản và nó nằm trong scope', 'Khi bạn quét thật chậm, vì một lần quét chậm thì không hiện ra trong log', 'Khi nó nằm trên internet công khai, vì ai cũng được phép kết nối tới nó cả', 'Vào ban đêm, khi không ai để ý'],
       explain: 'Chỉ quét những gì bạn sở hữu hoặc được phép kiểm thử, như scanme.nmap.org.',
     },
     'scan-permission-b': {
@@ -1863,17 +1863,17 @@ export const CYBER_PORT_SCANNING_TEST_VI: TestVi = {
     },
     'port-states': {
       question: 'Nmap hiện một port là closed. Điều đó nghĩa là gì?',
-      options: ['Host có trả lời, nhưng không có chương trình nào lắng nghe ở port đó', 'Một firewall đã bỏ các gói tin', 'Có chương trình nhận kết nối', 'Host đang offline'],
+      options: ['Host có trả lời, nhưng không có chương trình nào lắng nghe ở port đó', 'Một firewall đã bỏ các gói tin, nên không có câu trả lời nào quay về', 'Có chương trình nhận kết nối', 'Host đang offline, nên nmap không gửi được gói tin nào tới nó cả'],
       explain: 'closed = tới được, không có gì lắng nghe. filtered = không có trả lời.',
     },
     'port-states-b': {
       question: 'Nmap hiện một port là filtered. Điều đó thường nghĩa là gì?',
-      options: ['Không có trả lời nào quay về, thường vì một firewall bỏ các gói tin', 'Có chương trình đang lắng nghe', 'Host trả lời rằng không có gì lắng nghe', 'Số port không hợp lệ'],
+      options: ['Không có trả lời nào quay về, thường vì một firewall bỏ các gói tin', 'Có chương trình đang lắng nghe', 'Host đã trả lời bằng RST, vì không có chương trình nào lắng nghe ở port đó cả', 'Số port không hợp lệ'],
       explain: 'filtered: nmap không biết có gì lắng nghe ở đó không.',
     },
     'syn-scan': {
       question: 'Trong một SYN scan, máy đích trả lời SYN bằng SYN-ACK. Nmap làm gì và báo gì?',
-      options: ['Báo open và gửi RST thay vì hoàn tất handshake', 'Báo closed và gửi ACK', 'Báo filtered và thử lại', 'Mở một kết nối đầy đủ và gửi dữ liệu'],
+      options: ['Báo open và gửi RST thay vì hoàn tất handshake', 'Báo closed và gửi ACK', 'Báo là filtered, vì một server thật không bao giờ gửi lại SYN-ACK cả', 'Báo là open, hoàn tất handshake rồi gửi tới nó một tin nhắn thử nghiệm'],
       explain: 'Một [[syn scan|SYN scan]] không bao giờ hoàn tất handshake.',
     },
     'syn-scan-b': {
@@ -1893,7 +1893,7 @@ export const CYBER_PORT_SCANNING_TEST_VI: TestVi = {
     },
     'defender-scan': {
       question: 'Vì sao các công ty tự quét các địa chỉ IP public của mình từ bên ngoài?',
-      options: ['Để tìm các dịch vụ bị bỏ quên hay cấu hình sai trước kẻ tấn công', 'Để làm server nhanh hơn', 'Vì nó thay thế được việc vá lỗi', 'Để giấu các port'],
+      options: ['Để tìm các dịch vụ bị bỏ quên hay cấu hình sai trước kẻ tấn công', 'Để làm server nhanh hơn', 'Vì một lần quét port sẽ cài luôn các bản vá còn thiếu lên từng server', 'Để giấu các port đang mở đi, khiến kẻ tấn công không còn tìm ra chúng nữa'],
       explain: 'Kẻ tấn công và các trang như Shodan đã quét mọi thứ rồi.',
     },
     'defender-scan-b': {
@@ -1943,7 +1943,7 @@ export const CYBER_PACKET_CAPTURE_TEST_VI: TestVi = {
     },
     'filter-types': {
       question: 'Capture filter và display filter khác nhau thế nào?',
-      options: ['Capture filter quyết định cái gì được lưu (cú pháp BPF); display filter ẩn gói tin sau khi capture (cú pháp Wireshark)', 'Chúng là một thứ', 'Display filter xóa gói tin khỏi file', 'Capture filter chỉ chạy trên Windows'],
+      options: ['Capture filter quyết định cái gì được lưu; display filter thì cái gì được hiện', 'Chúng là một thứ', 'Display filter xóa các gói khỏi file; còn capture filter thì chỉ ẩn chúng đi khỏi màn hình', 'Capture filter chỉ chạy trên Windows'],
       explain: '`host 10.0.0.5` là capture filter; `ip.addr == 10.0.0.5` là [[display filter]].',
     },
     'filter-types-b': {
@@ -1953,7 +1953,7 @@ export const CYBER_PACKET_CAPTURE_TEST_VI: TestVi = {
     },
     'flag-bits': {
       question: 'Một gói có bật cả SYN và ACK. Nó nằm ở đâu trong một kết nối TCP?',
-      options: ['Gói thứ hai của handshake: server chấp nhận kết nối', 'Gói đầu tiên: client bắt đầu kết nối', 'Cuối kết nối', 'Một kết nối bị từ chối'],
+      options: ['Gói thứ hai của handshake: server chấp nhận kết nối', 'Gói đầu tiên của handshake: client xin được mở một kết nối tới server', 'Lúc kết thúc kết nối: server báo rằng nó không còn dữ liệu nào để gửi nữa cả', 'Một kết nối bị từ chối'],
       explain: 'SYN, rồi SYN-ACK, rồi ACK.',
     },
     'flag-bits-b': {
@@ -1963,17 +1963,17 @@ export const CYBER_PACKET_CAPTURE_TEST_VI: TestVi = {
     },
     'tls-visibility': {
       question: 'Không có session key, bạn vẫn thấy được gì trong traffic TLS?',
-      options: ['Địa chỉ IP, port, thời điểm, kích thước và thường cả tên server (SNI)', 'URL đầy đủ và các trường form', 'Mật khẩu', 'Không gì cả'],
+      options: ['Địa chỉ IP, port, thời điểm, kích thước và thường cả tên server (SNI)', 'Toàn bộ URL và các trường trong form, nhưng không thấy mật khẩu và cookie đâu cả', 'Mật khẩu', 'Không gì cả'],
       explain: '[[tls|TLS]] che nội dung, không che metadata.',
     },
     'tls-visibility-b': {
       question: 'Làm sao để đọc traffic TLS của trình duyệt của chính bạn trong Wireshark?',
-      options: ['Cho trình duyệt ghi session key vào file SSLKEYLOGFILE và đưa file đó cho Wireshark', 'Tắt TLS trên mọi website', 'Dùng capture filter', 'Wireshark tự giải mã mọi TLS'],
+      options: ['Đưa cho Wireshark các session key mà trình duyệt đã lưu ra', 'Tắt TLS trên mọi website', 'Tải certificate của trang web về rồi mở nó ở trong Wireshark', 'Dùng một capture filter cho port 443, vì filter đó giải mã luôn cả traffic'],
       explain: 'Có key, Wireshark giải mã được traffic của phiên đó.',
     },
     'cleartext': {
       question: 'Một bản capture HTTP thường cho thấy Authorization: Basic YWRtaW46czNjcmV0. Mật khẩu này an toàn tới đâu?',
-      options: ['Không an toàn: Base64 chỉ là encoding, nên ai có bản capture đều giải mã được', 'An toàn: nó đã được mã hóa', 'An toàn: nó là một hash', 'An toàn: chỉ server mới đọc được Base64'],
+      options: ['Không an toàn: Base64 chỉ là encoding, nên ai có bản capture đều giải mã được', 'An toàn: nó được mã hóa bằng một khóa mà chỉ trình duyệt và server mới biết được thôi', 'An toàn: nó là một hash', 'An toàn: chỉ server mới đọc được Base64'],
       explain: 'Xác thực Basic cần có TLS bao quanh.',
     },
     'cleartext-b': {
@@ -1982,12 +1982,12 @@ export const CYBER_PACKET_CAPTURE_TEST_VI: TestVi = {
     },
     'triage': {
       question: 'Bạn mở một bản capture lớn và không biết bắt đầu từ đâu. Bước đầu tiên tốt là gì?',
-      options: ['Xem Statistics → Conversations để thấy các máy nào trao đổi nhiều dữ liệu nhất', 'Đọc từng gói từ gói đầu tiên', 'Xóa một nửa số gói', 'Tắt display filter mãi mãi'],
+      options: ['Xem Statistics → Conversations để thấy các máy nào trao đổi nhiều dữ liệu nhất', 'Đọc từng gói tin một từ gói đầu tiên cho tới gói cuối cùng, để không bỏ sót bất cứ thứ gì', 'Xóa một nửa số gói', 'Sắp xếp các gói theo màu sắc, vì Wireshark luôn đánh dấu mọi cuộc tấn công bằng màu đỏ'],
       explain: 'Bắt đầu rộng, rồi thu hẹp bằng filter.',
     },
     'triage-b': {
       question: 'Statistics → Conversations cho thấy một laptop văn phòng gửi 5 GB tới một IP lạ lúc 3 giờ sáng. Bước tiếp theo?',
-      options: ['Lọc theo laptop và IP đó để xem đã gửi gì và lúc nào', 'Bỏ qua, backup thường lớn', 'Xóa bản capture', 'Khởi động lại Wireshark'],
+      options: ['Lọc theo laptop và IP đó để xem đã gửi gì và lúc nào', 'Bỏ qua nó, vì những lần truyền dữ liệu lớn vào ban đêm luôn là backup', 'Xóa bản capture đi, vì nó có thể chứa dữ liệu riêng tư của người dùng', 'Khởi động lại Wireshark'],
       explain: 'Bắt đầu từ bức tranh rộng để tìm cuộc trao đổi lạ, rồi thu hẹp bằng display filter.',
     },
   },
@@ -2012,17 +2012,17 @@ export const CYBER_SECURITY_REVIEW_TEST_VI: TestVi = {
   choice: {
     'review-why': {
       question: 'Vì sao nên review bảo mật ở giai đoạn thiết kế?',
-      options: ['Một lỗi tìm thấy trong thiết kế tốn ít hơn rất nhiều để sửa so với lỗi tìm thấy trên production', 'Vì code không thể có lỗi', 'Vì không được phép kiểm thử', 'Để khỏi phải viết tài liệu'],
+      options: ['Một lỗi tìm thấy trong thiết kế tốn ít hơn rất nhiều để sửa so với lỗi tìm thấy trên production', 'Vì code không thể có lỗi', 'Vì không được phép kiểm thử cho tới khi bản thiết kế đã được một đội bảo mật ký duyệt', 'Để sau này khỏi phải viết tài liệu: buổi review sẽ thay thế cho nó khi code đã xong'],
       explain: 'Một buổi [[security design review|review thiết kế bảo mật]] đưa bảo mật lên sớm hơn.',
     },
     'review-why-b': {
       question: 'Threat Modeling Manifesto dùng bốn câu hỏi nào?',
-      options: ['Chúng ta đang làm gì? Cái gì có thể hỏng? Chúng ta sẽ làm gì với nó? Chúng ta đã làm đủ tốt chưa?', 'Ai, cái gì, ở đâu, khi nào?', 'Nhanh thế nào, lớn thế nào, rẻ thế nào, sớm thế nào?', 'Lập kế hoạch, làm, kiểm tra, hành động?'],
+      options: ['Chúng ta đang làm gì? Cái gì có thể hỏng? Chúng ta sẽ làm gì với nó? Chúng ta đã làm đủ tốt chưa?', 'Ai, cái gì, ở đâu, khi nào?', 'Nó phải nhanh tới mức nào? Nó có thể lớn tới đâu? Nó được tốn bao nhiêu tiền? Ai trả tiền, và khi nào thì xong?', 'Lập kế hoạch, làm, kiểm tra, hành động?'],
       explain: 'Cùng bốn câu hỏi đó phù hợp với mọi buổi review thiết kế.',
     },
     'trust-boundaries': {
       question: 'Bạn tìm vấn đề ở đâu trước trong một data flow diagram?',
-      options: ['Ở các trust boundary, nơi dữ liệu đi từ phần ít đáng tin sang phần đáng tin hơn', 'Ở màu của các hộp', 'Chỉ ở database', 'Ở mũi tên dài nhất'],
+      options: ['Ở các trust boundary, nơi dữ liệu đi từ phần ít đáng tin sang phần đáng tin hơn', 'Ở màu của các hộp', 'Ở database, vì nó giữ dữ liệu và mọi cuộc tấn công đều bắt buộc phải bắt đầu từ chính chỗ đó', 'Ở mũi tên dài nhất trong sơ đồ, vì ở đó dữ liệu phải đi qua quãng đường xa nhất'],
       explain: 'Một [[trust boundary]] là nơi phải có các bước kiểm tra.',
     },
     'trust-boundaries-b': {
@@ -2032,7 +2032,7 @@ export const CYBER_SECURITY_REVIEW_TEST_VI: TestVi = {
     },
     'stride-walk': {
       question: 'Trong STRIDE, biện pháp nào chủ yếu trả lời cho Repudiation?',
-      options: ['Audit log mà người dùng không sửa được', 'Rate limit', 'Mã hóa khi lưu', 'Kiểm tra đầu vào'],
+      options: ['Audit log mà người dùng không sửa được', 'Giới hạn số request ở trang đăng nhập và ở API', 'Mã hóa dữ liệu lưu trữ cho toàn bộ database', 'Kiểm tra đầu vào'],
       explain: 'Repudiation là chuyện chứng minh ai đã làm gì.',
     },
     'stride-walk-b': {
@@ -2052,7 +2052,7 @@ export const CYBER_SECURITY_REVIEW_TEST_VI: TestVi = {
     },
     'review-checklist': {
       question: 'Một thiết kế cho server tải file từ bất kỳ URL nào người dùng đưa. Bạn nêu rủi ro nào trước?',
-      options: ['SSRF: server có thể bị lừa gọi các địa chỉ nội bộ như metadata của cloud', 'XSS ở nút tải về', 'Hash mật khẩu yếu', 'Thiếu CDN'],
+      options: ['SSRF: server có thể bị lừa gọi các địa chỉ nội bộ như metadata của cloud', 'XSS: tên của file có thể chứa một đoạn script chạy ngay trong nút tải về của trang đó', 'Hash mật khẩu yếu', 'Thiếu CDN'],
       explain: '[[ssrf|SSRF]]: chỉ cho phép https và chặn các dải IP nội bộ.',
     },
     'review-checklist-b': {
@@ -2062,7 +2062,7 @@ export const CYBER_SECURITY_REVIEW_TEST_VI: TestVi = {
     },
     'present': {
       question: 'Trong một buổi review lúc phỏng vấn, bạn nên làm gì trước khi gọi tên các mối đe dọa?',
-      options: ['Hỏi hệ thống làm gì và điều gì quan trọng nhất, rồi vẽ nó ra', 'Liệt kê cùng lúc mọi mục OWASP Top 10', 'Nói thiết kế này không an toàn', 'Bắt đầu viết code'],
+      options: ['Hỏi hệ thống làm gì và điều gì quan trọng nhất, rồi vẽ nó ra', 'Liệt kê đủ mười mục của OWASP Top 10, bất kể hệ thống đó làm việc gì', 'Nói thiết kế này không an toàn', 'Bắt đầu viết luôn code cho các bản sửa, để bạn tiết kiệm được thời gian'],
       explain: 'Làm rõ, vẽ, đi qua các ranh giới, rồi xếp hạng.',
     },
     'present-b': {

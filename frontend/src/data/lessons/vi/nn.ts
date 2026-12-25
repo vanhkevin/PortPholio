@@ -515,9 +515,9 @@ export const NN_TOKENIZER_VI: LessonVi = {
     },
     {
       type: 'exercise',
-      title: 'Gộp một cặp',
-      prompt: 'Trả về một list mới trong đó mọi lần xuất hiện của `pair`, quét từ trái sang phải và không chồng nhau, được thay bằng `new_id`.',
-      hint: 'Đi bằng một chỉ số `i`. Nếu `ids[i]` và `ids[i + 1]` tạo thành cặp, thêm `new_id` và nhảy 2 bước, ngược lại thêm `ids[i]` và đi 1 bước.',
+      title: 'Tách lại một cặp đã gộp',
+      prompt: 'Làm ngược lại một merge: trả về một list mới trong đó mỗi `new_id` được thay bằng hai id của `pair`. Mọi id khác giữ nguyên.',
+      hint: 'Đi qua `ids` và dựng một list mới. Một id thường thêm một phần tử, còn `new_id` thêm hai (dùng `extend` cho gọn).',
     },
     {
       type: 'quiz',

@@ -1634,7 +1634,7 @@ total      %{time_total}s
     quiz: [
       {
         question: 'How many round trips before the first HTTP byte on a new HTTPS connection with TLS 1.3?',
-        answer: 'About two: one for the TCP handshake and one for TLS 1.3, then the request goes out — plus a DNS lookup if the name is not cached.',
+        answer: 'Three: one for the TCP handshake, one for TLS 1.3 and one for the request and its first response byte. Add a DNS lookup if the name is not cached.',
       },
       {
         question: 'Why is a brand-new TCP connection slow even on a fast link?',

@@ -27,7 +27,7 @@ export const CS_REFERENCES_VI: Record<string, ReferenceVi> = {
     ],
     when: 'Với "what happens when you type a URL" và "vì sao cái này chậm?", hãy đếm round trip: DNS + TCP + TLS + request. Định lượng được điều đó là thứ tạo nên câu trả lời mạnh.',
     quiz: [
-      ['Trên một kết nối HTTPS mới với TLS 1.3, cần bao nhiêu round trip trước byte HTTP đầu tiên?', 'Khoảng hai: một cho TCP handshake và một cho TLS 1.3, rồi request được gửi đi; cộng thêm DNS lookup nếu tên chưa được cache.'],
+      ['Trên một kết nối HTTPS mới với TLS 1.3, cần bao nhiêu round trip trước byte HTTP đầu tiên?', 'Ba: một cho TCP handshake, một cho TLS 1.3 và một cho request cùng byte trả lời đầu tiên. Cộng thêm DNS lookup nếu tên chưa được cache.'],
       ['Vì sao một kết nối TCP mới tinh lại chậm ngay cả trên đường truyền nhanh?', 'Slow start: congestion window bắt đầu khoảng 14 KB và tăng dần sau mỗi round trip, nên lúc đầu tốc độ bị giới hạn bởi round trip chứ không phải bandwidth.'],
       ['Head-of-line blocking trong TCP là gì?', 'Một packet bị mất giữ chân mọi dữ liệu sau nó trên kết nối cho tới khi được gửi lại, vì TCP giao byte đúng thứ tự.'],
     ],

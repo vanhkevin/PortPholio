@@ -152,7 +152,7 @@ print(f"about {loop_time / sum_time:.0f}x faster")`,
         type: 'text',
         md: md(
           '## The GIL: one thread at a time',
-          'The [[gil|GIL]] lets only **one [[thread]] run Python bytecode at a time** in a [[process]]. Threads still help when the program **waits** (network, disk); for CPU-heavy work on many cores, use several processes. Python 3.13 has an experimental build without the GIL.',
+          'The [[gil|GIL]] lets only **one [[thread]] run Python bytecode at a time** in a [[process]]. Threads still help when the program **waits** (network, disk); for CPU-heavy work on many cores, use several processes. Since Python 3.14 a separate build without the GIL is officially supported, but the standard build still has it.',
         ),
       },
       {
@@ -308,23 +308,23 @@ print(to_int32(2 ** 31))       # -2147483648 (one more: it wrapped around)`,
       },
       {
         type: 'exercise',
-        id: 'to-int32',
-        title: 'Store it like Java would',
-        prompt: 'Return what a 32-bit signed `int` in Java or C would hold after storing `n`: keep `n` modulo 2³², and turn values of 2³¹ or more into negatives. The result must be between −2³¹ and 2³¹ − 1.',
-        starter: `def to_int32(n):
+        id: 'to-signed',
+        title: 'Any number of bits',
+        prompt: 'Return what a signed integer with `bits` bits would hold after storing `n`. With 8 bits the range is −128 to 127, so storing 128 gives −128. It must work for every `bits`, not only 32.',
+        starter: `def to_signed(n, bits):
     # your code here
     pass`,
-        tests: `assert to_int32(5) == 5
-assert to_int32(-1) == -1
-assert to_int32(2 ** 31 - 1) == 2 ** 31 - 1
-assert to_int32(2 ** 31) == -2 ** 31
-assert to_int32(2 ** 32 + 7) == 7
-assert to_int32(-2 ** 31 - 1) == 2 ** 31 - 1`,
-        hint: '`n % 2 ** 32` gives a value from 0 to 2³² − 1 (also for negative n). Then subtract 2³² if it is 2³¹ or more.',
-        solution: `def to_int32(n):
-    n = n % 2 ** 32
-    if n >= 2 ** 31:
-        n -= 2 ** 32
+        tests: `assert to_signed(5, 8) == 5
+assert to_signed(128, 8) == -128
+assert to_signed(-129, 8) == 127
+assert to_signed(300, 8) == 44
+assert to_signed(2 ** 31, 32) == -2 ** 31
+assert to_signed(2 ** 63, 64) == -2 ** 63`,
+        hint: 'Keep `n` modulo `2 ** bits`. The upper half of those values stands for the negative numbers: where does that half start?',
+        solution: `def to_signed(n, bits):
+    n = n % 2 ** bits
+    if n >= 2 ** (bits - 1):
+        n -= 2 ** bits
     return n`,
       },
       {

@@ -287,27 +287,29 @@ print(two_sum_sorted([1, 3, 4, 6, 8, 11], 10))
       },
       {
         type: 'exercise',
-        id: 'two-sum-ii',
-        title: 'Two Sum II',
-        prompt: '`numbers` is sorted. Return the **1-based** indexes `[i, j]` (`i < j`) of the two numbers that add up to `target`. Exactly one answer exists. Use O(1) extra memory.',
-        starter: `def two_sum_ii(numbers, target):
+        id: 'pairs-below',
+        title: 'Count pairs below a target',
+        prompt: '`nums` is sorted. Return **how many** pairs `i < j` have `nums[i] + nums[j] < target`. O(n) time, O(1) extra memory, so do not test every pair.',
+        starter: `def count_pairs(nums, target):
     # your code here
     pass`,
-        tests: `assert two_sum_ii([2, 7, 11, 15], 9) == [1, 2]
-assert two_sum_ii([2, 3, 4], 6) == [1, 3]
-assert two_sum_ii([-1, 0], -1) == [1, 2]
-assert two_sum_ii([1, 2, 3, 4, 4, 9, 56, 90], 8) == [4, 5]`,
-        hint: 'Pointers at both ends. Too small → `l += 1`, too big → `r -= 1`. Add 1 to both indexes when you return.',
-        solution: `def two_sum_ii(numbers, target):
-    l, r = 0, len(numbers) - 1
+        tests: `assert count_pairs([1, 2, 3, 4], 6) == 4
+assert count_pairs([1, 1, 1], 3) == 3
+assert count_pairs([-3, 0, 2, 5], 2) == 2
+assert count_pairs([5, 6], 11) == 0
+assert count_pairs([], 10) == 0
+assert count_pairs(list(range(20000)), 40000) == 199990000`,
+        hint: 'Pointers at both ends. If `nums[l] + nums[r] < target`, then `l` also works with **every** index between `l` and `r`. How many pairs is that? Count them all at once, then move `l`.',
+        solution: `def count_pairs(nums, target):
+    l, r = 0, len(nums) - 1
+    count = 0
     while l < r:
-        s = numbers[l] + numbers[r]
-        if s == target:
-            return [l + 1, r + 1]
-        if s < target:
+        if nums[l] + nums[r] < target:
+            count += r - l
             l += 1
         else:
-            r -= 1`,
+            r -= 1
+    return count`,
       },
       {
         type: 'exercise',
@@ -786,9 +788,6 @@ print(daily_temperatures([73, 74, 75, 71, 69, 72, 76, 73]))
         md: md(
           '## Car Fleet: sort first, then stack the arrival times',
           'Sort cars **closest to the target first** and compute each arrival time `(target - p) / speed`. A car that arrives **later** than the fleet ahead can never catch it: push a new fleet. Otherwise it joins that fleet.',
-          '',
-          '## Largest Rectangle in Histogram (hard)',
-          'Keep `(start, height)` on an increasing stack. A lower bar pops every taller one and measures `height * (i - start)`; the new bar takes the start of the last popped bar. A `0` at the end pops the rest. O(n).',
         ),
       },
       {
@@ -804,6 +803,13 @@ print(daily_temperatures([73, 74, 75, 71, 69, 72, 76, 73]))
     return len(stack)
 
 print(car_fleet(12, [10, 8, 0, 5, 3], [2, 4, 1, 1, 3]))   # 3`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Largest Rectangle in Histogram (hard)',
+          'Keep `(start, height)` on an increasing stack. A lower bar pops every taller one and measures `height * (i - start)`; the new bar takes the start of the last popped bar. A `0` at the end pops the rest. O(n).',
+        ),
       },
       {
         type: 'code',
@@ -834,99 +840,75 @@ print(largest_rectangle([2, 1, 5, 6, 2, 3]))   # 10`,
       },
       {
         type: 'exercise',
-        id: 'valid-parentheses',
-        title: 'Valid Parentheses',
-        prompt: '`s` has only `()[]{}`. Return `True` if every bracket is closed by the same type, in the right order.',
-        starter: `def is_valid(s):
+        id: 'brackets-to-add',
+        title: 'Fewest brackets to add',
+        prompt: '`s` has only `(` and `)`. Return the **smallest number** of brackets you must add, anywhere, so that every bracket has a partner. Example: `"())("` needs 2.',
+        starter: `def brackets_to_add(s):
     # your code here
     pass`,
-        tests: `assert is_valid("()[]{}") is True
-assert is_valid("([{}])") is True
-assert is_valid("(]") is False
-assert is_valid("([)]") is False
-assert is_valid("((") is False
-assert is_valid("){") is False`,
-        hint: 'Map each closer to its opener. On a closer: the stack must not be empty and its top must be the partner. At the end: `return not stack`.',
-        solution: `def is_valid(s):
-    pairs = {")": "(", "]": "[", "}": "{"}
+        tests: `assert brackets_to_add("())") == 1
+assert brackets_to_add("(((") == 3
+assert brackets_to_add("())(") == 2
+assert brackets_to_add(")(") == 2
+assert brackets_to_add("(()())") == 0
+assert brackets_to_add("") == 0`,
+        hint: 'Push each `(`. A `)` takes one `(` off the stack; if the stack is empty, that `)` needs a new partner. What does it mean when brackets are still on the stack at the end?',
+        solution: `def brackets_to_add(s):
+    stack = []
+    missing = 0
+    for ch in s:
+        if ch == "(":
+            stack.append(ch)
+        elif stack:
+            stack.pop()
+        else:
+            missing += 1
+    return missing + len(stack)`,
+      },
+      {
+        type: 'exercise',
+        id: 'remove-pairs',
+        title: 'Remove equal neighbours',
+        prompt: 'Two **equal** letters next to each other disappear. This repeats until no equal neighbours are left. Return the final string. O(n). Example: `"abbaca"` → `"aaca"` → `"ca"`.',
+        starter: `def remove_pairs(s):
+    # your code here
+    pass`,
+        tests: `assert remove_pairs("abbaca") == "ca"
+assert remove_pairs("azxxzy") == "ay"
+assert remove_pairs("aaa") == "a"
+assert remove_pairs("abba") == ""
+assert remove_pairs("") == ""`,
+        hint: 'Keep the letters that survive on a stack. The new letter only has to be compared with the top. At the end: `"".join(stack)`.',
+        solution: `def remove_pairs(s):
     stack = []
     for ch in s:
-        if ch in pairs:
-            if not stack or stack.pop() != pairs[ch]:
-                return False
+        if stack and stack[-1] == ch:
+            stack.pop()
         else:
             stack.append(ch)
-    return not stack`,
+    return "".join(stack)`,
       },
       {
         type: 'exercise',
-        id: 'min-stack-ex',
-        title: 'Min Stack',
-        prompt: 'Write the class `MinStack` with `push(x)`, `pop()`, `top()` and `get_min()`. Every method must be O(1).',
-        starter: `class MinStack:
-    def __init__(self):
-        pass
-
-    def push(self, x):
-        pass
-
-    def pop(self):
-        pass
-
-    def top(self):
-        pass
-
-    def get_min(self):
-        pass`,
-        tests: `s = MinStack()
-s.push(-2)
-s.push(0)
-s.push(-3)
-assert s.get_min() == -3
-s.pop()
-assert s.top() == 0
-assert s.get_min() == -2
-s.push(-2)
-s.pop()
-assert s.get_min() == -2`,
-        hint: 'Push pairs `(x, min(x, current minimum))`. The minimum is always the second value of the top pair.',
-        solution: `class MinStack:
-    def __init__(self):
-        self.items = []
-
-    def push(self, x):
-        smallest = min(x, self.items[-1][1]) if self.items else x
-        self.items.append((x, smallest))
-
-    def pop(self):
-        self.items.pop()
-
-    def top(self):
-        return self.items[-1][0]
-
-    def get_min(self):
-        return self.items[-1][1]`,
-      },
-      {
-        type: 'exercise',
-        id: 'daily-temperatures',
-        title: 'Daily Temperatures',
-        prompt: 'For each day, return how many days you wait for a **warmer** temperature (0 if never). O(n) with a monotonic stack.',
-        starter: `def daily_temperatures(temps):
+        id: 'higher-before',
+        title: 'Last higher price before',
+        prompt: 'For each day `i`, return the **index** of the nearest **earlier** day with a strictly higher price, or `-1` if there is none. O(n) with a monotonic stack.',
+        starter: `def higher_before(prices):
     # your code here
     pass`,
-        tests: `assert daily_temperatures([73, 74, 75, 71, 69, 72, 76, 73]) == [1, 1, 4, 2, 1, 1, 0, 0]
-assert daily_temperatures([30, 40, 50, 60]) == [1, 1, 1, 0]
-assert daily_temperatures([30, 60, 90]) == [1, 1, 0]
-assert daily_temperatures([50, 50, 50]) == [0, 0, 0]`,
-        hint: 'Stack of indexes. While the current temperature is **higher** than the top day’s, pop it and write the distance. Then push the current index.',
-        solution: `def daily_temperatures(temps):
-    answer = [0] * len(temps)
+        tests: `assert higher_before([100, 80, 60, 70, 60, 75, 85]) == [-1, 0, 1, 1, 3, 1, 0]
+assert higher_before([10, 20, 30]) == [-1, -1, -1]
+assert higher_before([30, 20, 10]) == [-1, 0, 1]
+assert higher_before([50, 50, 40]) == [-1, -1, 1]
+assert higher_before([]) == []`,
+        hint: 'Stack of indexes. Today hides every earlier day whose price is not higher, so pop those first. What is on top after that is the answer for today. Then push today.',
+        solution: `def higher_before(prices):
+    answer = []
     stack = []
-    for i, t in enumerate(temps):
-        while stack and temps[stack[-1]] < t:
-            j = stack.pop()
-            answer[j] = i - j
+    for i, price in enumerate(prices):
+        while stack and prices[stack[-1]] <= price:
+            stack.pop()
+        answer.append(stack[-1] if stack else -1)
         stack.append(i)
     return answer`,
       },
@@ -1071,12 +1053,6 @@ print(min_speed([3, 6, 7, 11], 8))                                       # 4`,
         md: md(
           '## Rotated sorted arrays',
           '`[4, 5, 6, 7, 0, 1, 2]`. If `nums[mid] > nums[hi]`, the drop (and the minimum) is right of `mid`; otherwise `mid..hi` is sorted. To search a target, find the sorted half first, then check if the target lies inside it.',
-          '',
-          '## A 2-D matrix is a 1-D array in disguise',
-          'When each row starts after the previous one ends, search indexes `0 … rows*cols - 1` and turn index `i` into a cell with `divmod(i, cols)`.',
-          '',
-          '## Time Based Key-Value Store',
-          'Timestamps only grow, so each key’s list of `(timestamp, value)` is already sorted. The last value with timestamp ≤ t is at `bisect_right(times, t) - 1`.',
         ),
       },
       {
@@ -1095,6 +1071,16 @@ print(min_speed([3, 6, 7, 11], 8))                                       # 4`,
 print(find_min([4, 5, 6, 7, 0, 1, 2]), find_min([1, 2, 3]))   # 0 1`,
       },
       {
+        type: 'text',
+        md: md(
+          '## A 2-D matrix is a 1-D array in disguise',
+          'When each row starts after the previous one ends, search indexes `0 … rows*cols - 1` and turn index `i` into a cell with `divmod(i, cols)`.',
+          '',
+          '## Time Based Key-Value Store',
+          'Timestamps only grow, so each key’s list of `(timestamp, value)` is already sorted. The last value with timestamp ≤ t is at `bisect_right(times, t) - 1`.',
+        ),
+      },
+      {
         type: 'callout',
         tone: 'compare',
         md: 'In **Java, C and C++** `(lo + hi) / 2` can [[overflow]], so they write `lo + (hi - lo) / 2`; Python ints never overflow. Libraries: Python `bisect`, Java `Arrays.binarySearch`, C++ `std::lower_bound`, Go `sort.Search`.',
@@ -1106,47 +1092,59 @@ print(find_min([4, 5, 6, 7, 0, 1, 2]), find_min([1, 2, 3]))   # 0 1`,
       },
       {
         type: 'exercise',
-        id: 'search-insert',
-        title: 'Search Insert Position',
-        prompt: 'Return the index of `target` in the sorted list `nums`, or the index where it would be inserted to keep the order. This is a lower bound — do not use `bisect`.',
-        starter: `def search_insert(nums, target):
+        id: 'count-value',
+        title: 'Count a value',
+        prompt: 'Return how many times `target` appears in the sorted list of integers `nums`. O(log n): do not use `bisect` or `count`, and do not walk over the copies one by one.',
+        starter: `def count_value(nums, target):
     # your code here
     pass`,
-        tests: `assert search_insert([1, 3, 5, 6], 5) == 2
-assert search_insert([1, 3, 5, 6], 2) == 1
-assert search_insert([1, 3, 5, 6], 7) == 4
-assert search_insert([1, 3, 5, 6], 0) == 0
-assert search_insert([], 3) == 0`,
-        hint: '`lo, hi = 0, len(nums)`. While `lo < hi`: if `nums[mid] >= target`, `hi = mid`, else `lo = mid + 1`. Return `lo`.',
-        solution: `def search_insert(nums, target):
-    lo, hi = 0, len(nums)
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if nums[mid] >= target:
-            hi = mid
-        else:
-            lo = mid + 1
-    return lo`,
+        tests: `assert count_value([1, 2, 2, 2, 5], 2) == 3
+assert count_value([1, 2, 2, 2, 5], 3) == 0
+assert count_value([7, 7, 7], 7) == 3
+assert count_value([1, 3, 5], 9) == 0
+assert count_value([], 1) == 0`,
+        hint: 'A lower bound gives the first position with a value `>= x`. Where does the block of copies start, and which lower bound tells you where it ends?',
+        solution: `def count_value(nums, target):
+    def lower_bound(x):
+        lo, hi = 0, len(nums)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if nums[mid] >= x:
+                hi = mid
+            else:
+                lo = mid + 1
+        return lo
+
+    return lower_bound(target + 1) - lower_bound(target)`,
       },
       {
         type: 'exercise',
-        id: 'koko-ex',
-        title: 'Koko Eating Bananas',
-        prompt: 'Each hour Koko picks one pile and eats up to `k` bananas from it. Return the **smallest** integer `k` that lets her eat all `piles` within `h` hours (`h >= len(piles)`).',
-        starter: `def min_eating_speed(piles, h):
+        id: 'ship-days',
+        title: 'Ship packages in time',
+        prompt: 'A ship carries at most `capacity` kilos per day. The packages in `weights` go **in the given order** and a package cannot be split. Return the **smallest** capacity that ships everything within `days` days.',
+        starter: `def min_capacity(weights, days):
     # your code here
     pass`,
-        tests: `assert min_eating_speed([3, 6, 7, 11], 8) == 4
-assert min_eating_speed([30, 11, 23, 4, 20], 5) == 30
-assert min_eating_speed([30, 11, 23, 4, 20], 6) == 23
-assert min_eating_speed([1], 1) == 1
-assert min_eating_speed([1000000000], 2) == 500000000`,
-        hint: 'Search `k` in `[1, max(piles)]`. Hours for speed k: `sum((p + k - 1) // k for p in piles)`.',
-        solution: `def min_eating_speed(piles, h):
-    lo, hi = 1, max(piles)
+        tests: `assert min_capacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5) == 15
+assert min_capacity([3, 2, 2, 4, 1, 4], 3) == 6
+assert min_capacity([1, 2, 3, 1, 1], 4) == 3
+assert min_capacity([5, 5, 5], 1) == 15
+assert min_capacity([7], 3) == 7`,
+        hint: 'Binary search on the answer. The smallest possible capacity is `max(weights)` and the biggest you need is `sum(weights)`. First write a helper that counts the days for one capacity.',
+        solution: `def min_capacity(weights, days):
+    def days_needed(capacity):
+        used, load = 1, 0
+        for w in weights:
+            if load + w > capacity:
+                used += 1
+                load = 0
+            load += w
+        return used
+
+    lo, hi = max(weights), sum(weights)
     while lo < hi:
         mid = (lo + hi) // 2
-        if sum((p + mid - 1) // mid for p in piles) <= h:
+        if days_needed(mid) <= days:
             hi = mid
         else:
             lo = mid + 1
@@ -1415,14 +1413,14 @@ print(list(cache))              # ['c', 'a']`,
       },
       {
         type: 'exercise',
-        id: 'reverse-list',
-        title: 'Reverse Linked List',
-        prompt: 'Reverse the list in place and return the new head. O(n) time, O(1) extra memory.',
+        id: 'reverse-first-k',
+        title: 'Reverse the first k nodes',
+        prompt: 'Reverse only the **first `k`** nodes in place, keep the rest in order and return the new head. If the list has fewer than `k` nodes, reverse all of it. O(1) extra memory.',
         starter: `class ListNode:
     def __init__(self, val, next=None):
         self.val, self.next = val, next
 
-def reverse_list(head):
+def reverse_first_k(head, k):
     # your code here
     pass`,
         tests: `def build(values):
@@ -1438,32 +1436,36 @@ def to_list(head):
         head = head.next
     return out
 
-assert to_list(reverse_list(build([1, 2, 3, 4, 5]))) == [5, 4, 3, 2, 1]
-assert to_list(reverse_list(build([1, 2]))) == [2, 1]
-assert reverse_list(None) is None`,
-        hint: '`prev, cur = None, head`. In the loop: save `cur.next`, point `cur.next` to `prev`, move both. Return `prev`.',
+assert to_list(reverse_first_k(build([1, 2, 3, 4, 5]), 3)) == [3, 2, 1, 4, 5]
+assert to_list(reverse_first_k(build([1, 2, 3]), 1)) == [1, 2, 3]
+assert to_list(reverse_first_k(build([1, 2]), 5)) == [2, 1]
+assert reverse_first_k(None, 2) is None`,
+        hint: 'Run the reversal loop at most `k` times. After it, `prev` is the new head and `cur` is the first node of the rest. Which node must now point to `cur`?',
         solution: `class ListNode:
     def __init__(self, val, next=None):
         self.val, self.next = val, next
 
-def reverse_list(head):
+def reverse_first_k(head, k):
     prev, cur = None, head
-    while cur:
+    while cur and k > 0:
         nxt = cur.next
         cur.next = prev
         prev, cur = cur, nxt
+        k -= 1
+    if head:
+        head.next = cur
     return prev`,
       },
       {
         type: 'exercise',
-        id: 'merge-two',
-        title: 'Merge Two Sorted Lists',
-        prompt: 'Merge two sorted linked lists into one sorted list by re-linking their nodes. Return the head.',
+        id: 'remove-value',
+        title: 'Remove every node with a value',
+        prompt: 'Remove **every** node whose value is `x` and return the head. The nodes to remove can be at the start, next to each other, or the whole list.',
         starter: `class ListNode:
     def __init__(self, val, next=None):
         self.val, self.next = val, next
 
-def merge_two(a, b):
+def remove_value(head, x):
     # your code here
     pass`,
         tests: `def build(values):
@@ -1479,57 +1481,63 @@ def to_list(head):
         head = head.next
     return out
 
-assert to_list(merge_two(build([1, 2, 4]), build([1, 3, 4]))) == [1, 1, 2, 3, 4, 4]
-assert to_list(merge_two(build([]), build([0]))) == [0]
-assert merge_two(None, None) is None`,
-        hint: 'Start with `dummy = tail = ListNode(0)`. Attach the smaller head to `tail.next`, move on. At the end attach whatever is left.',
+assert to_list(remove_value(build([1, 2, 6, 3, 6]), 6)) == [1, 2, 3]
+assert to_list(remove_value(build([6, 6, 1]), 6)) == [1]
+assert to_list(remove_value(build([1, 2]), 9)) == [1, 2]
+assert remove_value(build([7, 7, 7]), 7) is None
+assert remove_value(None, 1) is None`,
+        hint: 'Start with a dummy node before the head and look at `cur.next`. If you remove it, stay where you are: the new `cur.next` may have to go too.',
         solution: `class ListNode:
     def __init__(self, val, next=None):
         self.val, self.next = val, next
 
-def merge_two(a, b):
-    dummy = tail = ListNode(0)
-    while a and b:
-        if a.val <= b.val:
-            tail.next, a = a, a.next
+def remove_value(head, x):
+    dummy = ListNode(0, head)
+    cur = dummy
+    while cur.next:
+        if cur.next.val == x:
+            cur.next = cur.next.next
         else:
-            tail.next, b = b, b.next
-        tail = tail.next
-    tail.next = a or b
+            cur = cur.next
     return dummy.next`,
       },
       {
         type: 'exercise',
-        id: 'has-cycle',
-        title: 'Linked List Cycle',
-        prompt: 'Return `True` if the list has a cycle. Use O(1) extra memory (no set).',
+        id: 'cycle-length',
+        title: 'Cycle length',
+        prompt: 'Return the **number of nodes in the cycle**, or `0` if the list has no cycle. Use O(1) extra memory (no set).',
         starter: `class ListNode:
     def __init__(self, val, next=None):
         self.val, self.next = val, next
 
-def has_cycle(head):
+def cycle_length(head):
     # your code here
     pass`,
         tests: `a, b, c, d = ListNode(3), ListNode(2), ListNode(0), ListNode(-4)
 a.next, b.next, c.next, d.next = b, c, d, b
-assert has_cycle(a) is True
+assert cycle_length(a) == 3
 one = ListNode(1)
 one.next = one
-assert has_cycle(one) is True
-assert has_cycle(ListNode(1, ListNode(2))) is False
-assert has_cycle(None) is False`,
-        hint: '`slow` one step, `fast` two steps, while `fast and fast.next`. If `slow is fast`, there is a cycle.',
+assert cycle_length(one) == 1
+assert cycle_length(ListNode(1, ListNode(2))) == 0
+assert cycle_length(None) == 0`,
+        hint: 'First let `slow` and `fast` meet. The meeting node is always inside the cycle, so walk around once from there and count the steps until you are back.',
         solution: `class ListNode:
     def __init__(self, val, next=None):
         self.val, self.next = val, next
 
-def has_cycle(head):
+def cycle_length(head):
     slow = fast = head
     while fast and fast.next:
         slow, fast = slow.next, fast.next.next
         if slow is fast:
-            return True
-    return False`,
+            steps = 1
+            cur = slow.next
+            while cur is not slow:
+                cur = cur.next
+                steps += 1
+            return steps
+    return 0`,
       },
       {
         type: 'quiz',
@@ -1799,16 +1807,16 @@ def invert(root):
       },
       {
         type: 'exercise',
-        id: 'level-order',
-        title: 'Binary Tree Level Order Traversal',
-        prompt: 'Return the values level by level, left to right: a list of lists. Use BFS with a `deque`.',
+        id: 'right-view',
+        title: 'Right side view',
+        prompt: 'You look at the tree from its **right** side. Return the values you can see, from top to bottom: one value for each level.',
         starter: `from collections import deque
 
 class TreeNode:
     def __init__(self, val, left=None, right=None):
         self.val, self.left, self.right = val, left, right
 
-def level_order(root):
+def right_view(root):
     # your code here
     pass`,
         tests: `def build(values):
@@ -1825,40 +1833,39 @@ def level_order(root):
                 node.right = kids.pop()
     return root
 
-assert level_order(build([3, 9, 20, None, None, 15, 7])) == [[3], [9, 20], [15, 7]]
-assert level_order(build([1])) == [[1]]
-assert level_order(build([])) == []`,
-        hint: 'Queue starts with the root (if any). Each round: `for _ in range(len(queue))`, pop left, record, push its children.',
+assert right_view(build([1, 2, 3, None, 5, None, 4])) == [1, 3, 4]
+assert right_view(build([1, 2, 3, 4])) == [1, 3, 4]
+assert right_view(build([1, 2])) == [1, 2]
+assert right_view(build([])) == []`,
+        hint: 'Go level by level with a `deque`. Which node of a level do you see from the right? Be careful: it can be a **left** child when the right side is shorter.',
         solution: `from collections import deque
 
 class TreeNode:
     def __init__(self, val, left=None, right=None):
         self.val, self.left, self.right = val, left, right
 
-def level_order(root):
-    levels, queue = [], deque([root] if root else [])
+def right_view(root):
+    seen, queue = [], deque([root] if root else [])
     while queue:
-        level = []
+        seen.append(queue[-1].val)
         for _ in range(len(queue)):
             node = queue.popleft()
-            level.append(node.val)
             if node.left:
                 queue.append(node.left)
             if node.right:
                 queue.append(node.right)
-        levels.append(level)
-    return levels`,
+    return seen`,
       },
       {
         type: 'exercise',
-        id: 'valid-bst',
-        title: 'Validate Binary Search Tree',
-        prompt: 'Return `True` if the tree is a valid BST: every value in a left subtree is **smaller** than the node, every value in a right subtree is **bigger** (no duplicates).',
+        id: 'range-sum-bst',
+        title: 'Range sum of a BST',
+        prompt: 'Return the sum of all values between `low` and `high` (both included) in a **BST**. Do not visit subtrees that cannot contain such a value: the last test has a trap there.',
         starter: `class TreeNode:
     def __init__(self, val, left=None, right=None):
         self.val, self.left, self.right = val, left, right
 
-def is_valid_bst(root):
+def range_sum(root, low, high):
     # your code here
     pass`,
         tests: `def build(values):
@@ -1875,22 +1882,31 @@ def is_valid_bst(root):
                 node.right = kids.pop()
     return root
 
-assert is_valid_bst(build([2, 1, 3])) is True
-assert is_valid_bst(build([5, 1, 4, None, None, 3, 6])) is False
-assert is_valid_bst(build([5, 4, 6, None, None, 3, 7])) is False
-assert is_valid_bst(build([2, 2, 2])) is False
-assert is_valid_bst(None) is True`,
-        hint: 'Pass the allowed range down: `check(node, low, high)`. Going left, `high` becomes `node.val`; going right, `low` becomes `node.val`.',
+assert range_sum(build([10, 5, 15, 3, 7, None, 18]), 7, 15) == 32
+assert range_sum(build([10, 5, 15]), 1, 4) == 0
+assert range_sum(build([2, 1, 3]), 1, 3) == 6
+assert range_sum(None, 1, 5) == 0
+
+class Trap:
+    @property
+    def val(self):
+        raise AssertionError("you visited a subtree that cannot help")
+
+root = TreeNode(10, TreeNode(5, Trap(), TreeNode(7)), TreeNode(20, None, Trap()))
+assert range_sum(root, 6, 12) == 17`,
+        hint: 'If `root.val < low`, everything on the left is too small, so only the right side can help. What is the same rule for `high`? If the value is in the range, both sides can help.',
         solution: `class TreeNode:
     def __init__(self, val, left=None, right=None):
         self.val, self.left, self.right = val, left, right
 
-def is_valid_bst(root, low=float("-inf"), high=float("inf")):
+def range_sum(root, low, high):
     if root is None:
-        return True
-    if not (low < root.val < high):
-        return False
-    return is_valid_bst(root.left, low, root.val) and is_valid_bst(root.right, root.val, high)`,
+        return 0
+    if root.val < low:
+        return range_sum(root.right, low, high)
+    if root.val > high:
+        return range_sum(root.left, low, high)
+    return root.val + range_sum(root.left, low, high) + range_sum(root.right, low, high)`,
       },
       {
         type: 'quiz',

@@ -1274,25 +1274,25 @@ assert count_pairs([7]) == {}`,
       },
       {
         type: 'exercise',
-        id: 'nn-ex-merge',
-        title: 'Merge a pair',
-        prompt: 'Return a new list where every occurrence of `pair`, scanning left to right without overlaps, is replaced by `new_id`.',
-        starter: `def merge(ids, pair, new_id):
+        id: 'nn-ex-unmerge',
+        title: 'Undo a merge',
+        prompt: 'The opposite of a merge: return a new list where every `new_id` is replaced by the two ids of `pair`. All other ids stay the same.',
+        starter: `def unmerge(ids, pair, new_id):
     # your code here
     pass`,
-        tests: `assert merge([97, 97, 97, 98], (97, 97), 256) == [256, 97, 98]
-assert merge([1, 2, 1, 2], (1, 2), 9) == [9, 9]
-assert merge([1, 2, 3], (3, 4), 9) == [1, 2, 3]`,
-        hint: 'Walk with an index `i`. If `ids[i]` and `ids[i + 1]` form the pair, append `new_id` and jump by 2, else append `ids[i]` and move by 1.',
-        solution: `def merge(ids, pair, new_id):
-    out, i = [], 0
-    while i < len(ids):
-        if i < len(ids) - 1 and (ids[i], ids[i + 1]) == pair:
-            out.append(new_id)
-            i += 2
+        tests: `assert unmerge([256, 97, 98], (97, 97), 256) == [97, 97, 97, 98]
+assert unmerge([9, 9], (1, 2), 9) == [1, 2, 1, 2]
+assert unmerge([1, 2, 3], (3, 4), 9) == [1, 2, 3]
+assert unmerge([257, 5], (256, 98), 257) == [256, 98, 5]
+assert unmerge([], (1, 2), 9) == []`,
+        hint: 'Walk over `ids` and build a new list. A normal id adds one item, `new_id` adds two (`extend` helps).',
+        solution: `def unmerge(ids, pair, new_id):
+    out = []
+    for i in ids:
+        if i == new_id:
+            out.extend(pair)
         else:
-            out.append(ids[i])
-            i += 1
+            out.append(i)
     return out`,
       },
       {

@@ -1051,7 +1051,7 @@ for ip in ["8.8.8.8", "127.0.0.1", "10.0.0.5", "169.254.169.254"]:
         type: 'text',
         md: md(
           '## Defending against SSRF',
-          'Best: an allow list of the few hosts the feature needs. Otherwise check the **resolved** IP (not only the name), allow only `http`/`https`, do not follow redirects blindly, and block outgoing traffic to internal networks at the firewall too. On AWS, require IMDSv2, which needs a session token that a simple forged request does not have.',
+          'Best: an allow list of the few hosts the feature needs. Otherwise check the **resolved** IP (not only the name) and connect to that same IP: if you look the name up again, the attacker’s DNS can answer with an internal address the second time (DNS rebinding). Allow only `http`/`https`, do not follow redirects blindly, and block outgoing traffic to internal networks at the firewall too. On AWS, require IMDSv2, which needs a session token that a simple forged request does not have.',
         ),
       },
       {
@@ -1062,7 +1062,7 @@ for ip in ["8.8.8.8", "127.0.0.1", "10.0.0.5", "169.254.169.254"]:
       {
         type: 'callout',
         tone: 'interview',
-        md: '“How would you build a link preview feature safely?” Treat it as SSRF risk. Allow only http/https, resolve the host and refuse private, loopback and link-local addresses, re-check after each redirect, set short timeouts and a size limit, run the fetcher in a network zone that cannot reach internal services, and never return raw responses to the user.',
+        md: '“How would you build a link preview feature safely?” Treat it as SSRF risk. Allow only http/https, resolve the host and refuse private, loopback and link-local addresses, connect to the IP you checked, re-check after each redirect, set short timeouts and a size limit, run the fetcher in a network zone that cannot reach internal services, and never return raw responses to the user.',
       },
       {
         type: 'exercise',

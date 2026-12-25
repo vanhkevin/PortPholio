@@ -73,7 +73,7 @@ for turn in range(1, 6):
         type: 'text',
         md: md(
           '## Temperature',
-          'The model gives every possible next token a probability, then picks one. [[temperature|Temperature]] changes how it picks: near 0 it almost always takes the most likely token (good for extraction and classification); higher values spread the choice (good for brainstorming).',
+          'The model gives every possible next token a probability, then picks one. [[temperature|Temperature]] changes how it picks: near 0 it almost always takes the most likely token (good for extraction and classification); higher values spread the choice (good for brainstorming). Not every API lets you set it: the newest Claude models return an error for any value but the default, so there you get stable answers from clear rules, examples and a JSON schema.',
         ),
       },
       {
@@ -153,7 +153,7 @@ assert monthly_cost(0, 500, 500, 3, 15) == 0.0`,
         type: 'quiz',
         items: [
           { question: 'Why does a chat get more expensive with every message?', answer: 'The model is stateless, so the whole history is sent again on every call. More history means more input tokens each time.' },
-          { question: 'Which temperature would you use to extract an order number from an email?', answer: 'Close to 0: you want the most likely answer every time, not variety.' },
+          { question: 'Your API has a temperature setting. Which value would you use to extract an order number from an email?', answer: 'Close to 0: you want the most likely answer every time, not variety.' },
         ],
       },
     ],
@@ -186,7 +186,6 @@ assert monthly_cost(0, 500, 500, 3, 15) == 0.0`,
         code: `request = {
     "model": "claude-sonnet-5-5",
     "max_tokens": 300,
-    "temperature": 0,
     "system": "You are a support assistant for an online shop. Answer in one short paragraph.",
     "messages": [
         {"role": "user", "content": "Where is my order #4512?"},
@@ -312,7 +311,7 @@ print([s for s in [200, 400, 401, 429, 500, 529] if should_retry(s)])     # [429
       {
         type: 'callout',
         tone: 'interview',
-        md: '“How do you get reliable JSON from an LLM in production?” A clear format with an example, temperature 0, schema-forced output if the API has it, then validation in code (parse, required fields, types, allowed values), one retry with the error message, and a safe fallback. Log every failure so you can fix the prompt.',
+        md: '“How do you get reliable JSON from an LLM in production?” A clear format with an example, schema-forced output if the API has it, a low temperature if the API lets you set one, then validation in code (parse, required fields, types, allowed values), one retry with the error message, and a safe fallback. Log every failure so you can fix the prompt.',
       },
       {
         type: 'exercise',
@@ -540,30 +539,43 @@ assert chunk_list([], 3, 1) == []`,
       },
       {
         type: 'exercise',
-        id: 'top-k-docs',
-        title: 'The k closest documents',
-        prompt: '`docs` maps a document name to its embedding. Return the names of the `k` documents with the highest cosine similarity to `query`, best first. `cosine` is given.',
+        id: 'filter-then-search',
+        title: 'Filter, then search',
+        prompt: '`docs` maps a name to `{"vec": [...], "roles": [...]}`. Return the names of the `k` documents most similar to `query`, best first, but only those the user’s `role` **may read** and whose similarity is at least `min_score`. Fewer than `k` (or none) is fine. `cosine` is given.',
         starter: `import math
 
 def cosine(a, b):
     dot = sum(x * y for x, y in zip(a, b))
     return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
 
-def top_k(query, docs, k):
+def search(query, docs, role, k, min_score):
     # your code here
     pass`,
-        tests: `assert top_k([1, 0], {"a": [1, 0], "b": [0, 1], "c": [1, 1]}, 2) == ["a", "c"]
-assert top_k([0, 1], {"a": [1, 0], "b": [0, 1]}, 1) == ["b"]
-assert top_k([1, 1], {"a": [1, 0]}, 3) == ["a"]`,
-        hint: '`sorted(docs, key=lambda name: cosine(query, docs[name]), reverse=True)`, then take the first `k`.',
+        tests: `docs = {
+    "salaries": {"vec": [1, 0], "roles": ["hr"]},
+    "leave": {"vec": [1, 1], "roles": ["hr", "staff"]},
+    "travel": {"vec": [2, 1], "roles": ["staff"]},
+    "menu": {"vec": [0, 1], "roles": ["hr", "staff"]},
+}
+assert search([1, 0], docs, "staff", 2, 0.5) == ["travel", "leave"]
+assert search([1, 0], docs, "hr", 1, 0.5) == ["salaries"]
+assert search([1, 0], docs, "staff", 3, 0.5) == ["travel", "leave"]
+assert search([1, 0], docs, "guest", 3, 0.5) == []`,
+        hint: 'Filter first: keep the names where `role in doc["roles"]` and the score is high enough. Sort only those. If you take the top `k` before the filter, a user can get too few results.',
         solution: `import math
 
 def cosine(a, b):
     dot = sum(x * y for x, y in zip(a, b))
     return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
 
-def top_k(query, docs, k):
-    return sorted(docs, key=lambda name: cosine(query, docs[name]), reverse=True)[:k]`,
+def search(query, docs, role, k, min_score):
+    scores = {}
+    for name, doc in docs.items():
+        if role in doc["roles"]:
+            score = cosine(query, doc["vec"])
+            if score >= min_score:
+                scores[name] = score
+    return sorted(scores, key=scores.get, reverse=True)[:k]`,
       },
       {
         type: 'quiz',
@@ -647,7 +659,7 @@ print(check("Sure! The category is refund."))   # ['not JSON']`,
         type: 'text',
         md: md(
           '## LLM-as-judge',
-          'For open answers (“is this reply helpful and correct?”) use [[llm-as-judge|a model as the judge]]. Give it a clear rubric with pass/fail per point and the reference answer, at temperature 0. Before you trust it, compare its grades with 30 or so grades from a human; fix the rubric until they agree.',
+          'For open answers (“is this reply helpful and correct?”) use [[llm-as-judge|a model as the judge]]. Give it a clear rubric with pass/fail per point and the reference answer, and ask for a fixed label, not a free comment. Before you trust it, compare its grades with 30 or so grades from a human; fix the rubric until they agree.',
         ),
       },
       {

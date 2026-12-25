@@ -13,20 +13,20 @@ export const NET_LATENCY_TCP_TEST_VI: TestVi = {
     'bandwidth-small': {
       question: 'Một API response 20 KB, RTT 150 ms. Bạn nâng từ 50 Mbit/s lên 100 Mbit/s. Thời gian response thay đổi thế nào?',
       options: [
-        'Gần như không đổi: gửi 20 KB mất ~3 ms so với ~1,6 ms, trong khi các round trip tốn hàng trăm ms',
-        'Nhanh hơn khoảng 2 lần',
+        'Gần như không đổi: phần lớn thời gian là các round trip',
+        'Nhanh hơn khoảng 2 lần, vì đường truyền chở được gấp đôi dữ liệu mỗi giây',
         'Nhanh hơn khoảng 4 lần',
-        'Chậm hơn vì congestion',
+        'Nó chậm đi, vì đường truyền nhanh hơn thì lúc nào cũng mất nhiều gói hơn',
       ],
       explain: '20 KB = 160 kbit. Ở 50 Mbit/s mất 3,2 ms; ở 100 Mbit/s mất 1,6 ms. Mỗi round trip tốn 150 ms. Với response nhỏ, [[latency]] quan trọng hơn [[bandwidth]] rất nhiều.',
     },
     'three-way': {
       question: 'Vì sao TCP cần **ba** message (SYN, SYN-ACK, ACK) để mở kết nối, mà không phải hai?',
       options: [
-        'Cả hai bên đều phải gửi sequence number bắt đầu của mình và được xác nhận, nên chiều nào cũng được kiểm tra',
+        'Mỗi bên gửi số thứ tự bắt đầu của mình và được xác nhận',
         'Message thứ ba mang HTTP request',
         'Hai message thì quá nhanh với mạng',
-        'Message thứ ba là certificate của TLS',
+        'Gói thứ ba mang theo TLS certificate để chứng minh server là ai với trình duyệt',
       ],
       explain: 'SYN: “số của tôi bắt đầu từ x”. SYN-ACK: “đã nhận x; số của tôi bắt đầu từ y”. ACK: “đã nhận y”. Sau đó cả hai bên đều biết cả hai chiều đều thông. Cách này còn ngăn các packet SYN cũ, tới muộn, mở ra kết nối giả.',
     },
@@ -38,8 +38,8 @@ export const NET_LATENCY_TCP_TEST_VI: TestVi = {
     hol: {
       question: 'Với TCP, một packet ở giữa stream bị mất. Các packet tới sau nó thì sao?',
       options: [
-        'Chúng chờ trong buffer của bên nhận; app không nhận được gì cho tới khi packet bị mất được gửi lại',
-        'App nhận chúng ngay, còn packet bị mất thì nhận sau',
+        'Chúng chờ trong buffer tới khi gói bị mất được gửi lại',
+        'App nhận chúng ngay lập tức và nhận gói bị mất sau đó, không theo đúng thứ tự',
         'Chúng bị bỏ đi và phải gửi lại toàn bộ',
         'TCP bỏ qua packet bị mất',
       ],
@@ -48,8 +48,8 @@ export const NET_LATENCY_TCP_TEST_VI: TestVi = {
     'keep-alive': {
       question: 'Vì sao [[keep-alive]] và [[connection pool|connection pool]] làm API nhanh hơn?',
       options: [
-        'Chúng dùng lại một kết nối đang mở, nên bỏ qua được TCP và TLS handshake, và slow start chỉ bắt đầu một lần',
-        'Chúng nén dữ liệu',
+        'Kết nối dùng lại bỏ qua được TCP và TLS handshake',
+        'Chúng nén mọi request chung với nhau, nên phải gửi ít byte hơn hẳn',
         'Chúng làm packet đi nhanh hơn',
         'Chúng bỏ được bước DNS',
       ],
@@ -64,8 +64,8 @@ export const NET_LATENCY_TCP_TEST_VI: TestVi = {
       question: 'Thay đổi nào giúp nhiều nhất cho việc tải một video **2 GB**?',
       options: [
         'Thêm bandwidth: với lượng dữ liệu lớn, thời gian đẩy các byte đi chiếm phần lớn',
-        'Bớt một round trip trong handshake',
-        'Chuyển từ TLS 1.2 sang 1.3',
+        'Ít round trip hơn: mỗi handshake bỏ được sẽ tiết kiệm nhiều giây trong lúc tải về',
+        'Chuyển từ TLS 1.2 sang TLS 1.3, vì nó tiết kiệm được trọn một round trip cho mỗi gói tin',
         'Một tên miền ngắn hơn',
       ],
       explain: 'Ở 100 Mbit/s, 2 GB mất khoảng 160 giây. Tiết kiệm 100 ms handshake chẳng thay đổi được gì. Truyền dữ liệu nhỏ thì bị giới hạn bởi latency; truyền dữ liệu lớn thì bị giới hạn bởi bandwidth.',
@@ -83,9 +83,9 @@ export const NET_LATENCY_TCP_TEST_VI: TestVi = {
     'hol-b': {
       question: 'HTTP/3 (QUIC) tránh head-of-line blocking của TCP giữa các request bằng cách nào?',
       options: [
-        'Mỗi stream tự giữ thứ tự riêng trên UDP, nên một packet bị mất chỉ chặn stream của chính nó',
-        'QUIC không bao giờ mất packet',
-        'Nó gửi packet lớn hơn',
+        'Mỗi stream giữ thứ tự riêng, nên các stream khác vẫn chạy',
+        'QUIC chọn một đường mạng mà trên đó không gói tin nào bị mất cả',
+        'Nó gửi mỗi gói hai lần, nên một gói bị mất thì luôn còn một bản sao tới nơi',
         'Nó tắt mã hóa',
       ],
       explain: 'Với HTTP/2 trên TCP, một packet bị mất làm đứng mọi stream trên kết nối. QUIC đưa việc giữ thứ tự vào từng stream, nên các stream khác vẫn chạy tiếp.',
@@ -94,8 +94,8 @@ export const NET_LATENCY_TCP_TEST_VI: TestVi = {
       question: 'App của bạn mở một kết nối database **mới** cho mỗi request, và database ở một region khác (RTT 80 ms). Cách nào giúp nhiều nhất?',
       options: [
         'Một connection pool, và chạy app cùng region với database',
-        'Thêm bandwidth',
-        'Dùng UDP cho các query',
+        'Thêm bandwidth giữa hai region, để mỗi query và câu trả lời của nó tới nơi sớm hơn hẳn',
+        'Gửi các query qua UDP, để database bỏ qua được bước đăng nhập và mọi bước kiểm tra',
         'Gửi query lớn hơn',
       ],
       explain: 'Mỗi kết nối mới phải trả TCP + TLS handshake cộng với bước xác thực: vài round trip, mỗi cái 80 ms. Pool bỏ được các handshake; đặt cùng region làm mỗi round trip chỉ còn khoảng 1 ms.',

@@ -666,7 +666,7 @@ export const CYBER_ACCESS_CONTROL_VI: LessonVi = {
       type: 'text',
       md: md(
         '## Phòng thủ SSRF',
-        'Tốt nhất: một allow list gồm vài host mà tính năng cần. Nếu không, kiểm tra IP **sau khi resolve** (không chỉ tên), chỉ cho `http`/`https`, không đi theo redirect một cách mù quáng, và chặn cả traffic đi ra các mạng nội bộ ở firewall. Trên AWS, bắt buộc IMDSv2, loại cần session token mà một request giả đơn giản không có.',
+        'Tốt nhất: một allow list gồm vài host mà tính năng cần. Nếu không, kiểm tra IP **sau khi resolve** (không chỉ tên) và kết nối tới đúng IP đó: nếu tra tên lần nữa, DNS của kẻ tấn công có thể trả về địa chỉ nội bộ ở lần thứ hai (DNS rebinding). Chỉ cho `http`/`https`, không đi theo redirect một cách mù quáng, và chặn cả traffic đi ra các mạng nội bộ ở firewall. Trên AWS, bắt buộc IMDSv2, loại cần session token mà một request giả đơn giản không có.',
       ),
     },
     {
@@ -675,7 +675,7 @@ export const CYBER_ACCESS_CONTROL_VI: LessonVi = {
     },
     {
       type: 'callout',
-      md: '“Bạn làm tính năng xem trước link an toàn thế nào?” Coi nó là rủi ro SSRF. Chỉ cho http/https, resolve host và từ chối địa chỉ private, loopback và link-local, kiểm tra lại sau mỗi redirect, đặt timeout ngắn và giới hạn dung lượng, chạy bộ tải trong vùng mạng không vào được service nội bộ, và không bao giờ trả nguyên câu trả lời thô cho người dùng.',
+      md: '“Bạn làm tính năng xem trước link an toàn thế nào?” Coi nó là rủi ro SSRF. Chỉ cho http/https, resolve host và từ chối địa chỉ private, loopback và link-local, kết nối tới đúng IP đã kiểm tra, kiểm tra lại sau mỗi redirect, đặt timeout ngắn và giới hạn dung lượng, chạy bộ tải trong vùng mạng không vào được service nội bộ, và không bao giờ trả nguyên câu trả lời thô cho người dùng.',
     },
     {
       type: 'exercise',

@@ -4,17 +4,17 @@ export const DSA_TWO_POINTERS_TEST_VI: TestVi = {
   choice: {
     'tp-why-left': {
       question: 'Mảng đã sắp xếp `[1, 3, 5, 8]`, target 12, `l` ở 1, `r` ở 8: tổng là 9. Vì sao di chuyển `l` là an toàn?',
-      options: ['1 cộng bất kỳ số nào tới 8 tối đa là 9 < 12, nên 1 không bao giờ nằm trong đáp án', 'Vì pointer trái luôn di chuyển trước', 'Vì 9 là số lẻ', 'Không an toàn; ta nên kiểm tra mọi cặp'],
+      options: ['1 cộng bất kỳ số nào tới 8 tối đa là 9 < 12, nên 1 không bao giờ nằm trong đáp án', '9 gần 12 hơn mọi tổng đã thử cho tới giờ, nên phía bên trái không còn gì tốt hơn để thử nữa', 'Tổng đang quá nhỏ nên thay đổi kiểu gì cũng được; di chuyển `r` sang trái cũng đúng', 'Không an toàn; ta nên kiểm tra mọi cặp'],
       explain: 'Đây là [[invariant]]: mọi cặp bị bỏ qua đều đã được chứng minh là quá nhỏ (hoặc quá lớn). Nói điều này ra là thứ làm lời giải thuyết phục.',
     },
     'tp-sorted': {
       question: 'Điều gì sai nếu bạn dùng two pointers hai đầu cho Two Sum trên một mảng **chưa sắp xếp**?',
-      options: ['Di chuyển một pointer có thể bỏ qua đáp án: “quá nhỏ” không còn chứng minh được gì về các số khác', 'Không gì cả: nó chạy y như vậy', 'Nó thành O(n²)', 'Python báo lỗi'],
+      options: ['Di chuyển một pointer có thể bỏ lỡ đáp án', 'Không gì cả: nó chạy y như vậy', 'Vẫn đúng, nhưng thành O(n²) vì hai pointer phải chạy lại từ đầu', 'Python báo lỗi'],
       explain: 'Chứng minh cần thứ tự. Khi chưa sắp xếp, hãy dùng hash map từ Week 1, hoặc sắp xếp trước (và giữ index gốc nếu bạn cần).',
     },
     'three-dupes': {
       question: 'Trong 3Sum, vì sao ta bỏ qua `i` khi `nums[i] == nums[i - 1]` (sau khi sắp xếp)?',
-      options: ['Cùng một số đầu tiên sẽ tìm lại các bộ ba giống hệt → đáp án bị trùng', 'Chỉ để vòng lặp nhanh hơn', 'Vì các số bằng nhau không thể có tổng bằng 0', 'Để tránh IndexError'],
+      options: ['Cùng một số đầu tiên sẽ tìm lại các bộ ba giống hệt → đáp án bị trùng', 'Vòng lặp sẽ chạy quá cuối list nếu nó gặp cùng một số tới lần thứ hai', 'Vì hai số bằng nhau đứng cạnh nhau không bao giờ cùng nằm trong một bộ ba có tổng bằng 0', 'Để tránh IndexError'],
       explain: 'Sắp xếp đặt các giá trị bằng nhau cạnh nhau, nên bỏ qua các lần lặp lại rất dễ. Cùng ý tưởng đó được dùng cho `l` sau khi tìm được một bộ ba.',
     },
     'container-move': {
@@ -24,17 +24,17 @@ export const DSA_TWO_POINTERS_TEST_VI: TestVi = {
     },
     'trap-side': {
       question: 'Trapping Rain Water: `left_max = 3`, `right_max = 5`. Bạn hoàn tất được phía nào ngay bây giờ?',
-      options: ['Phía trái: ở đâu đó bên phải có bức tường 5 > 3, nên nước ở l chỉ phụ thuộc left_max', 'Phía phải, vì 5 lớn hơn', 'Không phía nào: bạn cần mọi cột trước', 'Cả hai phía cùng lúc'],
+      options: ['Bên trái: nước tại l chỉ phụ thuộc left_max', 'Bên phải: 5 là bức tường cao hơn, nên nó quyết định chứa được bao nhiêu nước', 'Không bên nào: phải biết hết mọi cột nằm giữa hai bên trước đã', 'Cả hai phía cùng lúc'],
       explain: 'Giá trị lớn nhất nhỏ hơn là giới hạn. Phía của nó tính được an toàn và pointer đó di chuyển. Đó là lý do một lượt với O(1) bộ nhớ là đủ.',
     },
     'tp-signals': {
       question: 'Dấu hiệu nào chỉ rõ nhất tới two pointers?',
-      options: ['Input đã sắp xếp và bạn tìm một cặp, hoặc bạn phải làm tại chỗ với O(1) bộ nhớ', 'Bạn phải đếm mỗi từ xuất hiện bao nhiêu lần', 'Input là một tree', 'Bạn cần k phần tử lớn nhất'],
+      options: ['Input đã sắp xếp và bạn tìm một cặp, hoặc bạn phải làm tại chỗ với O(1) bộ nhớ', 'Bạn phải đếm số lần mỗi từ xuất hiện trong một văn bản dài rồi trả về các từ phổ biến nhất', 'Input là một tree', 'Bạn cần k phần tử lớn nhất của một list chưa sắp xếp, và phần tử mới vẫn liên tục được thêm vào'],
       explain: 'Đếm là việc của hash map, k lớn nhất là việc của heap. Input đã sắp xếp, hai đầu, hoặc làm tại chỗ là các gợi ý kinh điển của two pointers.',
     },
     'tp-why-left-b': {
       question: 'Mảng đã sắp xếp `[2, 4, 7, 9]`, target 8, `l` ở 2, `r` ở 9: tổng là 11. Vì sao di chuyển `r` là an toàn?',
-      options: ['9 cộng bất kỳ số nào từ 2 trở lên ít nhất là 11 > 8, nên 9 không bao giờ nằm trong đáp án', 'Vì pointer phải luôn di chuyển sau', 'Vì 11 là số lẻ', 'Không an toàn'],
+      options: ['9 cộng bất kỳ số nào từ 2 trở lên ít nhất là 11 > 8, nên 9 không bao giờ nằm trong đáp án', '11 xa 8 hơn tổng ở bước trước đó, nên lúc này hai pointer phải đổi hướng di chuyển', 'Vì 11 là số lẻ', 'Không an toàn'],
       explain: 'Đối xứng với trường hợp “quá nhỏ”: cặp nhỏ nhất có thể đã quá lớn, nên `nums[r]` bị loại.',
     },
     'tp-sorted-b': {
@@ -48,12 +48,12 @@ export const DSA_TWO_POINTERS_TEST_VI: TestVi = {
     },
     'container-move-b': {
       question: 'Container With Most Water: nếu bạn đẩy đường **cao hơn** vào trong, diện tích mới tối đa là…',
-      options: ['Nhỏ hơn hoặc bằng hiện tại: chiều rộng giảm và chiều cao vẫn bị giới hạn bởi đường thấp hơn', 'Lớn hơn, vì đường cao hơn đã đi', 'Đúng bằng như cũ', 'Bất kỳ: ta không biết được'],
+      options: ['Nhỏ hơn hoặc bằng bây giờ', 'Lớn hơn, vì đường cao hơn không còn giới hạn chiều cao nữa', 'Đúng bằng như cũ', 'Bất kỳ: ta không biết được'],
       explain: 'Đó là chứng minh rằng chỉ di chuyển đường thấp hơn mới có thể tìm ra diện tích lớn hơn.',
     },
     'trap-side-b': {
       question: '`left_max = 6`, `right_max = 4`. Bạn di chuyển pointer nào tiếp theo?',
-      options: ['Pointer phải: right_max nhỏ hơn, nên nước ở r được quyết định bởi right_max', 'Pointer trái, vì 6 lớn hơn', 'Cả hai cùng lúc', 'Không cái nào'],
+      options: ['Pointer phải: right_max nhỏ hơn, nên nước ở r được quyết định bởi right_max', 'Bên trái: left_max lớn hơn, nên lượng nước tại l được quyết định bởi left_max trước tiên', 'Cả hai cùng lúc: chúng luôn phải cách đều điểm giữa của list trong suốt quá trình chạy', 'Không cái nào'],
       explain: 'Luôn hoàn tất phía có giá trị lớn nhất nhỏ hơn: phía kia chắc chắn có bức tường cao hơn.',
     },
     'tp-signals-b': {

@@ -56,7 +56,7 @@ export const LESSON_TESTS: Record<string, LessonTest> = Object.fromEntries(
       {
         ...test,
         sources,
-        choice: [...test.choice, ...(VARIANTS[id] ?? [])].map((q) => ({ ...q, ref: refs[q.concept ?? q.id], primer: primer(q.concept ?? q.id) })),
+        choice: [...test.choice, ...(VARIANTS[id] ?? [])].map((q) => ({ ...q, ref: refs[q.id] ?? refs[q.concept ?? q.id], primer: primer(q.concept ?? q.id) })),
         code: test.code.map((q) => ({ ...q, ref: refs[q.id], primer: primer(q.id) })),
         explain: test.explain.map((q) => ({ ...q, primer: primer(q.id) })),
       },

@@ -4,17 +4,17 @@ export const DSA_STACK_TEST_VI: TestVi = {
   choice: {
     'paren-end': {
       question: 'Trong Valid Parentheses, vì sao ta kết thúc bằng `return not stack` thay vì `return True`?',
-      options: ['Một dấu ngoặc mở còn lại trên stack là chưa bao giờ được đóng, như `"(("`', 'Để giải phóng bộ nhớ của stack', 'Vì `pop()` có thể đã thất bại', 'Để xử lý chuỗi có khoảng trắng'],
+      options: ['Một dấu ngoặc mở còn lại trên stack là chưa bao giờ được đóng, như `"(("`', 'Để trả lại bộ nhớ của stack cho Python trước khi hàm kết thúc hẳn', 'Vì `pop()` trên một stack rỗng có thể đã thất bại từ trước mà không báo gì cho ta biết', 'Để xử lý chuỗi có khoảng trắng'],
       explain: 'Mọi dấu đóng đều được kiểm tra trong vòng lặp, nhưng không ai kiểm tra các dấu mở còn đang chờ. Nếu còn sót cái nào, chuỗi không hợp lệ.',
     },
     'minstack-idea': {
       question: 'Min Stack trả về giá trị nhỏ nhất trong O(1) bằng cách nào?',
-      options: ['Mỗi phần tử được lưu cùng giá trị nhỏ nhất của chính nó và mọi thứ bên dưới', 'Nó sắp xếp stack sau mỗi lần push', 'Nó giữ một biến `min` và cập nhật khi push và pop', 'Nó quét stack nhưng dừng sớm'],
+      options: ['Mỗi phần tử được lưu cùng giá trị nhỏ nhất của chính nó và mọi thứ bên dưới', 'Nó luôn giữ stack được sắp xếp sau mỗi lần push, nên phần tử nhỏ nhất luôn nằm trên đỉnh', 'Nó giữ một biến `min`, và mỗi lần pop thì khôi phục giá trị nhỏ nhất cũ từ chính biến đó', 'Nó quét stack nhưng dừng sớm'],
       explain: 'Một biến là không đủ: sau khi pop giá trị nhỏ nhất, bạn sẽ không biết giá trị kế tiếp. Lưu “nhỏ nhất tới giờ” cùng mỗi phần tử nghĩa là đỉnh luôn biết đáp án, kể cả sau các lần pop.',
     },
     'rpn-order': {
       question: 'Trong RPN, các token là `["10", "4", "-"]`. Khi gặp `-`, hai lần pop cho bạn gì?',
-      options: ['Lần pop đầu: 4 (toán hạng bên phải), lần pop hai: 10: tính 10 - 4 = 6', 'Lần pop đầu: 10, lần pop hai: 4: tính 10 - 4', 'Lần pop đầu: 4, lần pop hai: 10: tính 4 - 10', 'Cả hai số cùng lúc, thứ tự bất kỳ'],
+      options: ['Lần pop đầu: 4 (toán hạng bên phải), lần pop hai: 10: tính 10 - 4 = 6', 'Lần pop đầu: 10 (số đứng đầu trong list), lần pop hai: 4: tính 10 - 4 = 6 như bình thường', 'Lần pop đầu: 4 (toán hạng bên trái), lần pop hai: 10 (toán hạng bên phải): tính 4 - 10 = -6', 'Cả hai số cùng lúc, thứ tự bất kỳ'],
       explain: 'Số được push sau cùng nằm trên đỉnh, nên nó ra trước, và nó là vế **phải** của toán tử. Với `+` và `*` thứ tự không quan trọng; với `-` và `/` thì có.',
     },
     'mono-cost': {
@@ -24,7 +24,7 @@ export const DSA_STACK_TEST_VI: TestVi = {
     },
     fleet: {
       question: 'Trong Car Fleet, vì sao ta xét các xe **gần đích nhất trước**?',
-      options: ['Một xe chỉ có thể bị làm chậm bởi các xe phía trước, nên các xe phía trước phải được quyết định trước', 'Vì chúng nhanh nhất', 'Để phép sắp xếp ổn định', 'Vì input đã được sắp xếp như vậy'],
+      options: ['Một xe chỉ có thể bị làm chậm bởi các xe phía trước, nên các xe phía trước phải được quyết định trước', 'Các xe gần đích nhất luôn là các xe nhanh nhất, nên chúng quyết định tốc độ của tất cả các xe còn lại', 'Để phép sắp xếp ổn định', 'Vì input đã được sắp xếp như vậy'],
       explain: 'Một xe có nhập đoàn hay không chỉ phụ thuộc đoàn ngay phía trước. Đi từ đầu về sau, bạn luôn biết thời gian tới đích của đoàn phía trước.',
     },
     'stack-signal': {
@@ -57,7 +57,7 @@ export const DSA_STACK_TEST_VI: TestVi = {
     },
     'stack-signal-b': {
       question: 'Một hàm duyệt cây thư mục bằng đệ quy và crash với `RecursionError` trên một cây rất sâu. Bạn dùng gì để viết lại nó thành vòng lặp?',
-      options: ['Stack của riêng bạn (một list) chứa các thư mục còn phải thăm', 'Chỉ một set các thư mục đã thăm', 'Một list đã sắp xếp', 'Một dict từ độ sâu tới thư mục'],
+      options: ['Stack của riêng bạn (một list) chứa các thư mục còn phải thăm', 'Một set gồm mọi thư mục đã gặp, sắp xếp theo độ sâu của chúng', 'Một list tên thư mục đã sắp xếp, tìm kiếm bằng `bisect`', 'Một dict từ độ sâu tới thư mục'],
       explain: 'Đệ quy dùng [[call stack]] cho bạn. Một vòng lặp với list của riêng bạn làm cùng việc đó (`append` các thư mục con, `pop` thư mục tiếp theo) nhưng không có giới hạn độ sâu.',
     },
   },

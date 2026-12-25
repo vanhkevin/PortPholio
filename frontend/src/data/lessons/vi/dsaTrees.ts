@@ -86,15 +86,15 @@ export const DSA_TREES_VI: LessonVi = {
     },
     {
       type: 'exercise',
-      title: 'Binary Tree Level Order Traversal',
-      prompt: 'Trả về các giá trị theo từng tầng, từ trái sang phải: một list các list. Dùng BFS với `deque`.',
-      hint: 'Queue bắt đầu với root (nếu có). Mỗi vòng: `for _ in range(len(queue))`, pop trái, ghi lại, push các con của nó.',
+      title: 'Nhìn tree từ bên phải',
+      prompt: 'Bạn nhìn tree từ phía **bên phải**. Trả về các giá trị bạn thấy, từ trên xuống dưới: mỗi tầng một giá trị.',
+      hint: 'Đi từng tầng với `deque`. Nhìn từ bên phải thì bạn thấy node nào của mỗi tầng? Cẩn thận: nó có thể là một con **trái** khi phía bên phải ngắn hơn.',
     },
     {
       type: 'exercise',
-      title: 'Validate Binary Search Tree',
-      prompt: 'Trả về `True` nếu tree là BST hợp lệ: mọi giá trị trong subtree trái **nhỏ hơn** node, mọi giá trị trong subtree phải **lớn hơn** (không có trùng lặp).',
-      hint: 'Truyền khoảng cho phép xuống: `check(node, low, high)`. Rẽ trái thì `high` thành `node.val`; rẽ phải thì `low` thành `node.val`.',
+      title: 'Tổng một khoảng trong BST',
+      prompt: 'Trả về tổng mọi giá trị nằm từ `low` tới `high` (tính cả hai đầu) trong một **BST**. Đừng đi vào các subtree không thể chứa giá trị như vậy: test cuối có gài bẫy ở đó.',
+      hint: 'Nếu `root.val < low` thì mọi thứ bên trái đều quá nhỏ, nên chỉ bên phải mới có ích. Quy tắc tương tự với `high` là gì? Nếu giá trị nằm trong khoảng thì cả hai bên đều có ích.',
     },
     {
       type: 'quiz',

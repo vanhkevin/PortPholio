@@ -6,7 +6,7 @@ export const SD_BASICS_TEST_VI: TestVi = {
       question: 'Người dùng bị đăng xuất ngẫu nhiên sau khi bạn thêm app server thứ hai sau load balancer. Vì sao?',
       options: [
         'Session được giữ trong bộ nhớ của từng server; request tiếp theo có thể tới server kia',
-        'Load balancer xóa cookie',
+        'Load balancer xóa cookie phiên đăng nhập mỗi khi nó chuyển một request sang server khác',
         'Database quá chậm',
         'Hai server không dùng chung được một tên miền',
       ],
@@ -16,8 +16,8 @@ export const SD_BASICS_TEST_VI: TestVi = {
       question: 'App của bạn đọc 100 lần cho mỗi lần ghi và database đang ở mức 90% CPU. Cách nào giúp nhiều nhất?',
       options: [
         'Read replica: gửi lệnh đọc tới các bản sao, giữ lệnh ghi ở primary',
-        'Một CDN lớn hơn',
-        'Sharding lệnh ghi',
+        'Một CDN lớn hơn: nó trả lời được các query của database thay bạn, kể cả các lần ghi',
+        'Sharding: chia người dùng ra nhiều primary, để mỗi máy nhận ít lần ghi hơn trước',
         'Thêm app server',
       ],
       explain: 'Điểm nghẽn là lệnh đọc. [[read replica|Replica]] tăng khả năng đọc; app server không phải là vấn đề.',
@@ -26,8 +26,8 @@ export const SD_BASICS_TEST_VI: TestVi = {
       question: 'Trong pattern cache-aside, chuyện gì xảy ra khi cache **miss**?',
       options: [
         'App đọc database, lưu kết quả vào cache kèm TTL, rồi trả về',
-        'Cache tự đọc database và app phải chờ',
-        'Request thất bại',
+        'Cache tự đọc database, còn app thì chờ cho tới khi cache gửi lại giá trị cho nó',
+        'Request bị lỗi, và người dùng phải thử lại cho tới khi cache được nạp đầy dữ liệu trở lại',
         'App ghi vào database',
       ],
       explain: 'App tự quản lý cache: xem cache → khi miss thì đọc DB → nạp vào cache. Lần sau sẽ là hit.',
@@ -35,19 +35,19 @@ export const SD_BASICS_TEST_VI: TestVi = {
     'stale-cache': {
       question: 'Một người dùng đổi tên trong profile, nhưng tên cũ vẫn hiện ra trong vài phút. Cách sửa thường dùng là gì?',
       options: [
-        'Xóa (invalidate) cache key khi dữ liệu được ghi, và giữ TTL làm lưới an toàn',
-        'Làm cache lớn hơn',
+        'Xóa key trong cache mỗi lần ghi, và vẫn giữ TTL',
+        'Cho cache lớn hơn, để tên mới có đủ chỗ nằm cạnh tên cũ',
         'Tắt database',
-        'Thêm một read replica',
+        'Thêm một read replica, để tên mới được đọc từ replica đó',
       ],
       explain: 'Sau lệnh ghi, lần đọc tiếp theo sẽ miss và nạp lại cache bằng giá trị mới.',
     },
     queue: {
       question: 'Tải lên một video còn phải tạo thêm 5 kích thước của nó, mất một phút. Làm sao giữ request upload nhanh?',
       options: [
-        'Đặt một job “xử lý video này” vào message queue và để các worker process làm ở background',
+        'Đưa một job vào message queue để worker làm ở nền',
         'Bắt người dùng chờ 60 giây',
-        'Làm việc đó trên load balancer',
+        'Đổi kích thước video ngay trên load balancer trước khi nó tới app',
         'Cache video',
       ],
       explain: '[[message queue]] đưa việc chậm ra khỏi request. Nếu worker làm không kịp, queue dài thêm chứ trang web không chậm đi.',
@@ -60,7 +60,7 @@ export const SD_BASICS_TEST_VI: TestVi = {
       question: 'Khi có nhiều app server, session đăng nhập nên nằm ở đâu?',
       options: [
         'Trong một kho dùng chung như Redis hoặc database, hoặc trong một token có chữ ký do client gửi lên',
-        'Trong bộ nhớ của từng server',
+        'Trong bộ nhớ của từng server, và cứ vài phút lại chép sang mọi server còn lại một lần',
         'Trong log của load balancer',
         'Trong CDN',
       ],
@@ -83,19 +83,19 @@ export const SD_BASICS_TEST_VI: TestVi = {
     'stale-cache-b': {
       question: 'Vì sao vẫn đặt TTL dù bạn đã xóa key mỗi lần ghi?',
       options: [
-        'Làm lưới an toàn: nếu một lần invalidate bị sót (bug, crash), giá trị cũ vẫn hết hạn',
-        'Để đọc nhanh hơn',
+        'Nếu một lần xóa key bị sót, giá trị cũ vẫn sẽ hết hạn',
+        'Nó làm việc đọc nhanh hơn, vì key có TTL được giữ ở vùng bộ nhớ nhanh hơn',
         'Vì Redis bắt buộc',
-        'Để tiết kiệm dung lượng đĩa',
+        'Nó tiết kiệm ổ đĩa, vì database cũng xóa luôn dòng tương ứng theo',
       ],
       explain: 'Code invalidate có thể lỗi. TTL giới hạn thời gian một giá trị sai còn tồn tại.',
     },
     'queue-b': {
       question: 'Nhà cung cấp email của bạn sập 10 phút, nhưng đăng ký vẫn chạy và email chào mừng tới sau. Vì sao?',
       options: [
-        'Bước đăng ký chỉ đặt một job “gửi email” vào queue; worker thử lại sau khi nhà cung cấp hoạt động lại',
-        'CDN đã gửi các email',
-        'Load balancer đã lưu chúng',
+        'Đăng ký chỉ đưa một job vào queue; worker thử lại sau đó',
+        'CDN giữ sẵn một bản sao của mỗi email và gửi nó đi từ edge',
+        'Load balancer giữ lại các email và tự gửi chúng đi khi có thể gửi được',
         'Database gửi email',
       ],
       explain: 'Queue tách rời các phần của hệ thống: một phần có thể sập mà không chặn phần kia.',
