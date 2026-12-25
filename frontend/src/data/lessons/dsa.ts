@@ -2616,4 +2616,406 @@ def pick_projects(money, k, projects):
       { label: 'Wikipedia: Binary heap', url: 'https://en.wikipedia.org/wiki/Binary_heap' },
     ],
   },
+  {
+    id: 'dsa-backtracking',
+    title: 'Backtracking',
+    summary:
+      'Backtracking builds an answer one choice at a time and takes a choice back when it leads nowhere. Learn the one template behind subsets, permutations, word search and N-Queens, and how to cut bad branches early.',
+    minutes: 60,
+    videos: [
+      yt('NeetCode: Subsets', 'REOH22Xwdkk'),
+      yt('NeetCode: Combination Sum', 'GBKI9VSKdGg'),
+      yt('NeetCode: Combination Sum II', 'rSA3t6BDDwg'),
+      yt('NeetCode: Permutations', 's7AvT7cGdSo'),
+      yt('NeetCode: Subsets II', 'Vn2v6ajA7U0'),
+      yt('NeetCode: Word Search', 'pfiQ_PS1g8E'),
+      yt('NeetCode: Palindrome Partitioning', '3jvWodd7ht0'),
+      yt('NeetCode: Letter Combinations of a Phone Number', '0snEunUacZY'),
+      yt('NeetCode: N-Queens', 'Ph95IHmRp5M'),
+    ],
+    blocks: [
+      {
+        type: 'text',
+        md: md(
+          '## Choose, explore, undo',
+          'Some problems ask for **all** answers: every subset, every order, every way to place the queens. Think of a maze. At each corner you choose a way and walk on. At a dead end you go back to the last corner and take the next way. That is [[backtracking]].',
+          '',
+          'All the choices together form a tree. You walk it with [[dfs|DFS]], and one shared list, the `path`, holds the choices made so far.',
+        ),
+      },
+      {
+        type: 'diagram',
+        caption: 'Every subset of 1, 2, 3 is one box. Going down adds a number, going up removes it.',
+        mermaid: `flowchart TD
+  E["empty"] --> A["1"]
+  E --> B["2"]
+  E --> C["3"]
+  A --> AB["1, 2"]
+  A --> AC["1, 3"]
+  AB --> ABC["1, 2, 3"]
+  B --> BC["2, 3"]`,
+      },
+      {
+        type: 'code',
+        id: 'bt-subsets',
+        caption: 'The three steps are the last three lines. `path[:]` saves a copy, because the path keeps changing.',
+        code: `def subsets(nums):
+    res, path = [], []
+
+    def explore(start):
+        res.append(path[:])            # every box in the tree is an answer
+        for i in range(start, len(nums)):
+            path.append(nums[i])       # choose
+            explore(i + 1)             # explore: only numbers to the right
+            path.pop()                 # undo
+
+    explore(0)
+    return res
+
+print(subsets([1, 2, 3]))
+# [[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Where may the next choice start?',
+          'Most problems use the same template. What changes is which items the next step may use:',
+          '',
+          '| problem | next step may use | number of answers |',
+          '| --- | --- | --- |',
+          '| subsets: order does not matter | items after this one: `explore(i + 1)` | 2ⁿ |',
+          '| the same item again is allowed | this one and later: `explore(i)` | depends on the target |',
+          '| permutations: order matters | every item that is not used yet | n! |',
+          '',
+          'Starting at `i` or `i + 1` never looks back to the left, so `[1, 2]` appears but `[2, 1]` does not.',
+          '',
+          'The last column also tells you what is possible: 2²⁰ is about 1 million, but 12! is already 479 million. Small limits such as n ≤ 20 in a problem are a hint for backtracking.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'bt-permutations',
+        caption: 'Two things are changed before the call, so two things must be undone after it.',
+        code: `def permutations(items):
+    res, path, used = [], [], set()
+
+    def explore():
+        if len(path) == len(items):
+            res.append("".join(path))
+            return
+        for i, item in enumerate(items):
+            if i in used:
+                continue
+            used.add(i)
+            path.append(item)
+            explore()
+            path.pop()
+            used.remove(i)
+
+    explore()
+    return res
+
+print(permutations("abc"))   # ['abc', 'acb', 'bac', 'bca', 'cab', 'cba']`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Stop early: pruning',
+          'If the path is already wrong, everything below it is wrong too. Do not walk there. This is [[pruning]], and it often decides between milliseconds and minutes.',
+          '',
+          'Sorting helps: when one item is too big, all later ones are too big as well, so `break` ends the whole loop. Check that the rule is really true, though. “The sum is too big, stop” fails when negative numbers can bring the sum down again.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'bt-pruning',
+        caption: 'Spend a gift card completely; every price can be used again. One line saves three quarters of the calls.',
+        code: `def spend(prices, money, prune):
+    prices = sorted(prices)
+    res, path = [], []
+    calls = 0
+
+    def explore(start, rest):
+        nonlocal calls
+        calls += 1
+        if rest == 0:
+            res.append(path[:])
+        if rest <= 0:
+            return
+        for i in range(start, len(prices)):
+            if prune and prices[i] > rest:
+                break                        # all later prices are bigger too
+            path.append(prices[i])
+            explore(i, rest - prices[i])     # i: the same price again is allowed
+            path.pop()
+
+    explore(0, money)
+    return len(res), calls
+
+print(spend([3, 5, 8, 13, 20, 30], 16, prune=False))   # (4, 91)
+print(spend([3, 5, 8, 13, 20, 30], 16, prune=True))    # (4, 22)`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## The same answer twice',
+          'With equal values in the input, `[1, 2, 2]`, the first and the second 2 give the same subsets. Sort the input, so equal values stand together. Then use one rule: **in the same loop, try each value only once**.',
+          '',
+          '`i > start` is the important part. It allows the second 2 one level deeper, where the first 2 is already in the path, so `[2, 2]` is still found.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'bt-duplicates',
+        caption: 'Six different subsets instead of eight with repeats.',
+        code: `def unique_subsets(nums):
+    nums = sorted(nums)
+    res, path = [], []
+
+    def explore(start):
+        res.append(path[:])
+        for i in range(start, len(nums)):
+            if i > start and nums[i] == nums[i - 1]:
+                continue               # this loop has tried the value already
+            path.append(nums[i])
+            explore(i + 1)
+            path.pop()
+
+    explore(0)
+    return res
+
+print(unique_subsets([2, 1, 2]))
+# [[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Cut a string into pieces',
+          'Here the choice is **where the next piece ends**. Take a piece from the front, check it, and solve the rest in the same way. When nothing is left, the pieces are an answer. Palindrome Partitioning is this pattern with another check.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'bt-cut',
+        caption: 'Text without spaces can sometimes be read in two ways.',
+        code: `def read_words(text, words):
+    res, path = [], []
+
+    def explore(start):
+        if start == len(text):
+            res.append(" ".join(path))
+            return
+        for end in range(start + 1, len(text) + 1):
+            piece = text[start:end]
+            if piece in words:         # prune: a wrong piece is never followed
+                path.append(piece)
+                explore(end)
+                path.pop()
+
+    explore(0)
+    return res
+
+print(read_words("nowhere", {"no", "now", "here", "where"}))
+# ['no where', 'now here']`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Walk on a grid, and clean up behind you',
+          'In Word Search a path may not use a cell twice. **Mark** the cell, try its four neighbours, then **unmark** it. Another path may need the same cell later.',
+          '',
+          'Compare it with counting the cells of an island: there each cell counts once in total, so the mark stays and nothing is undone. Undo is only for problems with **many separate paths**.',
+          '',
+          'The cost for a word with L letters is about O(rows · columns · 3ᴸ): from each cell there are at most 3 new directions, because you never step back.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'bt-grid',
+        caption: 'All failing cases stand at the top, so the four calls below stay simple.',
+        code: `def has_word(grid, word):
+    rows, cols = len(grid), len(grid[0])
+
+    def explore(r, c, i):
+        if i == len(word):
+            return True
+        if not (0 <= r < rows and 0 <= c < cols) or grid[r][c] != word[i]:
+            return False
+        grid[r][c] = "#"               # mark: this path uses the cell
+        found = (explore(r + 1, c, i + 1) or explore(r - 1, c, i + 1)
+                 or explore(r, c + 1, i + 1) or explore(r, c - 1, i + 1))
+        grid[r][c] = word[i]           # unmark
+        return found
+
+    return any(explore(r, c, 0) for r in range(rows) for c in range(cols))
+
+grid = [list("cat"),
+        list("xre"),
+        list("sod")]
+print(has_word(grid, "card"), has_word(grid, "tact"))   # False False
+print(has_word(grid, "caret"), has_word(grid, "cared"))  # True True`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## N-Queens: check before you place',
+          'Place n queens on an n × n board so that none attacks another. Each row has exactly one queen, so go **row by row** and choose only the column. To see quickly if a place is safe, remember three things in sets:',
+          '',
+          '- the column `c`',
+          '- the diagonal that goes down to the right: `r - c` is the same on all its cells',
+          '- the diagonal that goes down to the left: `r + c` is the same on all its cells',
+          '',
+          'The check is O(1) instead of a look at the whole board. Sudoku works in the same way, with one set for each row, column and box.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'bt-queens',
+        caption: 'For n = 8 there are more than 4 billion ways to choose 8 of 64 cells. With pruning it takes a moment.',
+        code: `def count_queens(n):
+    cols, down, up = set(), set(), set()
+
+    def explore(r):
+        if r == n:
+            return 1
+        total = 0
+        for c in range(n):
+            if c in cols or r - c in down or r + c in up:
+                continue
+            cols.add(c); down.add(r - c); up.add(r + c)
+            total += explore(r + 1)
+            cols.remove(c); down.remove(r - c); up.remove(r + c)
+        return total
+
+    return explore(0)
+
+print([count_queens(n) for n in range(1, 9)])   # [1, 0, 0, 2, 10, 4, 40, 92]`,
+      },
+      {
+        type: 'callout',
+        tone: 'compare',
+        md: 'The copy is needed in every language: `path[:]` in **Python**, `[...path]` in **JavaScript**, `new ArrayList<>(path)` in **Java**. In **Go**, `append(res, path)` stores a slice that shares its memory with `path`, so copy it first with `slices.Clone(path)`. **Python** also has `itertools.combinations` and `permutations`; use them at work, but interviewers want to see the template.',
+      },
+      {
+        type: 'callout',
+        tone: 'interview',
+        md: 'Words that suggest backtracking: “all possible…”, “every way to…”, “place … so that…”, together with a small n. Before you code, say four things: what one **choice** is, when the path is an **answer**, when you can **stop early**, and how **big** the tree is. If the problem asks only for the **number** of ways or the **best** value, mention that dynamic programming may be much faster.',
+      },
+      {
+        type: 'exercise',
+        id: 'letter-case',
+        title: 'Upper or lower case',
+        prompt: 'A system does not tell you if a code uses upper or lower case letters. Return every version of `code`: each letter can be lower or upper case, digits stay the same. Any order is fine.',
+        starter: `def case_versions(code):
+    # your code here
+    pass`,
+        tests: `assert sorted(case_versions("a1b")) == ["A1B", "A1b", "a1B", "a1b"]
+assert sorted(case_versions("3z4")) == ["3Z4", "3z4"]
+assert case_versions("123") == ["123"]
+assert case_versions("") == [""]
+assert len(set(case_versions("abcde"))) == 32
+assert sorted(case_versions("Q")) == ["Q", "q"]`,
+        hint: 'One step decides one character. How many choices does a letter have, and how many does a digit have? The path is an answer when it is as long as the code.',
+        solution: `def case_versions(code):
+    res, path = [], []
+
+    def explore(i):
+        if i == len(code):
+            res.append("".join(path))
+            return
+        ch = code[i]
+        choices = [ch.lower(), ch.upper()] if ch.isalpha() else [ch]
+        for choice in choices:
+            path.append(choice)
+            explore(i + 1)
+            path.pop()
+
+    explore(0)
+    return res`,
+      },
+      {
+        type: 'exercise',
+        id: 'gold-path',
+        title: 'The richest path',
+        prompt: 'Each cell of `grid` holds some gold; 0 means a wall. Start in any cell with gold and move up, down, left or right. You may not visit a cell twice or enter a wall. Return the most gold one path can collect. The grid must be unchanged at the end.',
+        starter: `def most_gold(grid):
+    # your code here
+    pass`,
+        tests: `assert most_gold([[0, 6, 0], [5, 8, 7], [0, 9, 0]]) == 24
+assert most_gold([[1, 0, 7], [2, 0, 6], [3, 4, 5], [0, 3, 0], [9, 0, 20]]) == 28
+assert most_gold([[0, 0], [0, 0]]) == 0
+assert most_gold([[5]]) == 5
+g = [[1, 2], [4, 3]]
+assert most_gold(g) == 10
+assert g == [[1, 2], [4, 3]], "undo every change"`,
+        hint: 'Let `explore(r, c)` return the most gold of a path that starts in this cell: its own gold plus the best of the four neighbours. What must be true about the cell while you look at the neighbours, and what after that?',
+        solution: `def most_gold(grid):
+    rows, cols = len(grid), len(grid[0])
+
+    def explore(r, c):
+        if not (0 <= r < rows and 0 <= c < cols) or grid[r][c] == 0:
+            return 0
+        gold = grid[r][c]
+        grid[r][c] = 0
+        best = max(explore(r + 1, c), explore(r - 1, c),
+                   explore(r, c + 1), explore(r, c - 1))
+        grid[r][c] = gold
+        return gold + best
+
+    return max(explore(r, c) for r in range(rows) for c in range(cols))`,
+      },
+      {
+        type: 'exercise',
+        id: 'fair-teams',
+        title: 'Fair teams',
+        prompt: 'Every player has a skill, a number greater than 0. Can you split **all** players into `k` teams so that every team has the same total skill? Return `True` or `False`. The last test is slow without pruning.',
+        starter: `def can_split(skills, k):
+    # your code here
+    pass`,
+        tests: `assert can_split([4, 3, 2, 3, 5, 2, 1], 4) is True
+assert can_split([1, 2, 3, 4], 3) is False
+assert can_split([2, 2, 2, 2], 2) is True
+assert can_split([6, 6, 2, 2, 2], 3) is True
+assert can_split([5, 5, 5, 1], 2) is False
+assert can_split([5, 9, 6, 4, 6, 8, 8, 6, 10, 10, 8, 10, 6, 9], 5) is False`,
+        hint: 'One step puts one player into one team. First check whether the total can be divided by k at all. Then start with the strongest players, never go over the target, and do not try two teams that have the same total at this moment.',
+        solution: `def can_split(skills, k):
+    total = sum(skills)
+    if total % k:
+        return False
+    target = total // k
+    skills = sorted(skills, reverse=True)
+    teams = [0] * k
+
+    def explore(i):
+        if i == len(skills):
+            return True
+        tried = set()
+        for t in range(k):
+            if teams[t] in tried or teams[t] + skills[i] > target:
+                continue
+            tried.add(teams[t])
+            teams[t] += skills[i]
+            if explore(i + 1):
+                return True
+            teams[t] -= skills[i]
+        return False
+
+    return explore(0)`,
+      },
+      {
+        type: 'quiz',
+        items: [
+          { question: 'What are the three steps inside the loop?', answer: 'Choose (change the path), explore (the recursive call), undo (change it back exactly).' },
+          { question: 'What decides between `explore(i)`, `explore(i + 1)` and a `used` set?', answer: 'May an item be used again? Then `i`. Only once and order does not matter? `i + 1`. Does order matter? A `used` set.' },
+        ],
+      },
+    ],
+    furtherReading: [
+      { label: 'Tech Interview Handbook: Recursion', url: `${TIH}/recursion/` },
+      { label: 'Wikipedia: Backtracking', url: 'https://en.wikipedia.org/wiki/Backtracking' },
+      { label: 'Wikipedia: Eight queens puzzle', url: 'https://en.wikipedia.org/wiki/Eight_queens_puzzle' },
+      { label: 'Python docs: itertools (combinations, permutations)', url: 'https://docs.python.org/3/library/itertools.html' },
+    ],
+  },
 ]

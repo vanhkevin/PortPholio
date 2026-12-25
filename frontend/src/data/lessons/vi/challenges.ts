@@ -69,6 +69,13 @@ export const CHALLENGES_VI: Record<string, ChallengeVi> = {
     explain: 'Bác sĩ chỉ hỏi một câu: ai là người tiếp theo? Thứ tự chính xác giữa người thứ 500 và 501 lúc này chưa quan trọng, nên giữ nó là phí công.',
     lookFor: 'Tìm xem “xếp tương đối” chính xác nghĩa là gì, và mỗi người mới tới tốn bao nhiêu công.',
   },
+  'dsa-backtracking': {
+    title: 'Ổ khóa kêu tách',
+    question: 'Một ổ khóa có 4 vòng số, mỗi vòng có các số 0–9. Bạn chỉnh từ trái sang phải và nghe một tiếng tách ngay khi một vòng đúng số. Nhiều nhất bạn phải thử bao nhiêu số để mở được khóa?',
+    options: ['40', '10.000', '4', '1.000'],
+    explain: 'Nhờ tiếng tách, bạn xong một vòng rồi mới sang vòng kế: mỗi vòng thử nhiều nhất 10 lần, 4 · 10 = 40. Không có nó thì tới cuối bạn mới biết đúng sai, và có 10 · 10 · 10 · 10 = 10.000 mã.',
+    lookFor: 'Tìm “tiếng tách” trong mỗi bài: bạn thấy được một lựa chọn sai sớm tới mức nào?',
+  },
   'net-latency-tcp': {
     title: 'Mạng nhanh gấp 10 lần',
     question: 'Bạn mở một trang nhỏ 10 KB từ server ở nửa bên kia trái đất. Một lượt đi và về mất 200 ms. Bạn nâng mạng từ 100 Mbps lên 1.000 Mbps. Trang mở nhanh hơn bao nhiêu?',

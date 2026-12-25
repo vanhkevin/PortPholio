@@ -626,4 +626,77 @@ def spread(s):
       },
     ],
   },
+  'dsa-backtracking': {
+    choice: [
+      choice('bt-copy', 'A solution saves its results with `res.append(path)` and undoes each step with `path.pop()`. What is in `res` at the end?',
+        ['The same empty list, many times', 'All correct results, but in the reverse order', 'Only the last result, because it replaces the older ones', 'All correct results, because `append` stores a copy'],
+        'Every entry is the same list object as `path`. After the last undo it is empty, so all entries are empty. Save `path[:]`.'),
+      choice('bt-start', 'Each coin can be used **many times**, and `[2, 3]` is the same answer as `[3, 2]`. The loop is `for i in range(start, n)`. What do you pass to the next call?',
+        ['`i`: this coin again, or a later one', '`i + 1`: only the later coins', '`0`: all coins, at every step', '`start`: the same coins as in this step'],
+        '`i` allows the same coin again but never an earlier one, so each group is found once. With `0` or `start` you get `[2, 3]` and `[3, 2]`.'),
+      choice('bt-size', 'A pizza shop has 10 toppings. You may take any number of them, or none. How many different pizzas are there?',
+        ['1,024', '100', '55', '3,628,800'],
+        'For each topping there are two choices, yes or no: 2¹⁰ = 1,024. 10! = 3,628,800 would be the number of **orders** of the toppings.'),
+      choice('bt-prune', 'The prices are **sorted** and you want to spend exactly the money that is left. The current price is higher than that. What is the best next step?',
+        ['`break`: every later price is too high as well', '`continue`: one of the later prices may still fit', 'Take it, and check the total when the path is complete', '`path.pop()`, then try the same price again'],
+        'In a sorted list all later prices are at least as high. `continue` gives the right result too, but looks at each of them for nothing.'),
+      choice('bt-duplicates', '`nums = [1, 2, 2]`. What does the line `if i > start and nums[i] == nums[i - 1]: continue` do?',
+        ['One loop tries the value 2 only once, but `[2, 2]` is still found', 'It removes the second 2, so no result contains two 2s', 'It compares each result with the saved ones and skips repeats', 'It ends the loop at the first value that appears twice'],
+        'For the first item of a loop `i == start`, so the rule does not apply. One level deeper the second 2 is the first item, and it is allowed.'),
+      choice('bt-undo', 'In Word Search you mark a cell, try its neighbours and forget to unmark it. What goes wrong?',
+        ['A later path cannot use the cell, so a word can be missed', 'One path uses the same cell twice, so a wrong word is found', 'The search walks in a circle and never comes to an end', 'Nothing goes wrong, it only needs more memory'],
+        'The mark belongs to one path. If it stays, the next paths see a blocked cell, and words that need it are not found.'),
+    ],
+    code: [
+      {
+        id: 'ip-addresses',
+        title: 'Lost dots',
+        prompt: '`s` was an IP address, but the dots are gone. Return every valid address you can get by putting **three dots** back, in any order. An address has four numbers from 0 to 255, and a number has no leading zero (`"0"` is fine, `"01"` is not).',
+        starter: `def ip_addresses(s):
+    # your code here
+    pass`,
+        tests: `assert sorted(ip_addresses("25525511135")) == ["255.255.11.135", "255.255.111.35"]
+assert ip_addresses("0000") == ["0.0.0.0"]
+assert sorted(ip_addresses("101023")) == ["1.0.10.23", "1.0.102.3", "10.1.0.23", "10.10.2.3", "101.0.2.3"]
+assert ip_addresses("256") == []
+assert ip_addresses("999999999999") == []
+assert ip_addresses("1111") == ["1.1.1.1"]
+assert ip_addresses("1" * 30) == []`,
+        hint: 'One step takes the next number: 1, 2 or 3 digits. Check it before you go on. When do you have an answer? Four numbers **and** no digits left.',
+        solution: `def ip_addresses(s):
+    res, path = [], []
+
+    def explore(start):
+        if len(path) == 4:
+            if start == len(s):
+                res.append(".".join(path))
+            return
+        for end in range(start + 1, min(start + 3, len(s)) + 1):
+            piece = s[start:end]
+            if int(piece) > 255 or (len(piece) > 1 and piece[0] == "0"):
+                break
+            path.append(piece)
+            explore(end)
+            path.pop()
+
+    explore(0)
+    return res`,
+      },
+    ],
+    explain: [
+      {
+        id: 'bt-explain',
+        question: '“Write a program that solves a Sudoku.” Explain your approach: what one step does, how you check it, how you make it fast, and what it costs.',
+        points: [
+          'One step: take an empty cell and try the digits 1–9 that are allowed there',
+          'Choose, explore, undo: write the digit, solve the rest, erase it if the rest cannot be solved',
+          'Return `True` as soon as one solution is found, and do not erase it then',
+          'A set of used digits for each row, column and 3×3 box (`r // 3`, `c // 3`) makes the check O(1)',
+          'Faster: take the empty cell with the fewest possible digits first',
+          'Worst case 9 to the power of the empty cells; the checks cut almost all of it',
+        ],
+        answer: 'I use backtracking. One step looks for an empty cell and tries the digits 1 to 9 in it. For every digit that is allowed, I write it down and call the same function for the rest of the board. If that call returns True, the board is solved, and I return True at once without erasing anything. If it returns False, I erase the digit and try the next one. When no digit works, I return False, which tells the step before me that its choice was wrong. To check a digit quickly, I keep three groups of sets: the used digits of each row, each column and each 3 by 3 box, where the box is `r // 3` and `c // 3`. The check is then O(1), but I must also undo the three sets. To make it faster, I choose the empty cell with the fewest possible digits, not simply the next one: a cell with one option needs no guess, and a cell with none shows a mistake early. In the worst case the tree has 9 to the power of the number of empty cells, which sounds impossible, but the checks cut nearly all branches. The recursion is at most 81 levels deep, so memory is no problem.',
+      },
+    ],
+  },
 }

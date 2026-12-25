@@ -429,6 +429,22 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'spread-letters': leet('Reorganize String', 'reorganize-string'),
     },
   },
+  'dsa-backtracking': {
+    sources: [
+      l('Tech Interview Handbook: Recursion', 'https://www.techinterviewhandbook.org/algorithms/recursion/'),
+      l('Wikipedia: Backtracking', `${WIKI}/Backtracking`),
+      l('NeetCode 150: Backtracking', 'https://neetcode.io/practice'),
+    ],
+    refs: {
+      'bt-copy': leet('Subsets', 'subsets'),
+      'bt-start': leet('Combination Sum', 'combination-sum'),
+      'bt-size': l('Tech Interview Handbook: Recursion', 'https://www.techinterviewhandbook.org/algorithms/recursion/'),
+      'bt-prune': l('Wikipedia: Backtracking', `${WIKI}/Backtracking`),
+      'bt-duplicates': leet('Subsets II', 'subsets-ii'),
+      'bt-undo': leet('Word Search', 'word-search'),
+      'ip-addresses': leet('Restore IP Addresses', 'restore-ip-addresses'),
+    },
+  },
   'os-processes-threads': {
     sources: [
       l('OSTEP ch.4: The abstraction: the process (PDF)', `${OSTEP}/cpu-intro.pdf`),

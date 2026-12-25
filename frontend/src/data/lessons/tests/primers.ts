@@ -40,6 +40,40 @@ const HASH_TABLE = md(
 
 export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
   ...WEEK_3_4_PRIMERS,
+  'dsa-backtracking': {
+    'bt-copy': {
+      section: 'Choose, explore, undo',
+      read: 'A list has one body, and several names can point to it. `a[:]` makes a second body with the same items:\n\n```python\na = [1]\nb = a\nc = a[:]\na.append(2)\nprint(b, c)  # [1, 2] [1]\n```\n\nThere is only one `path` in a backtracking solution. Follow what happens to it after a result was saved.',
+    },
+    'bt-start': {
+      section: 'Where may the next choice start?',
+      read: '`start` says which items the next step may use. Write the first two levels of the tree for `a, b, c` by hand. Then ask: may the item I just used come again? May an **earlier** item come again?',
+    },
+    'bt-size': {
+      section: 'Where may the next choice start?',
+      read: 'Count the choices of one step, then multiply over all steps. Three coins, each heads or tails: 2 · 2 · 2 = 8. Three people in a row: 3 for the first place, 2 for the second, 1 for the last: 3 · 2 · 1 = 6. Which of the two does your question look like?',
+    },
+    'bt-prune': {
+      section: 'Stop early: pruning',
+      read: 'A pruning rule is a promise: “below this point there is no answer”. Try to break the promise with a small example. What can still be added later, and what do you know about the items that come after this one?',
+    },
+    'bt-duplicates': {
+      section: 'The same answer twice',
+      read: 'There are two different situations: two equal values **next to each other in one path**, and two equal values as **alternatives in the same loop**. Draw the tree for `[5, 5]` and write the subset in each box. Which box is there twice?',
+    },
+    'bt-undo': {
+      section: 'Walk on a grid, and clean up behind you',
+      read: 'Ask who the mark is for. If it says “**this path** is using the cell”, it ends together with the path. If it says “the cell is **finished** for the whole task”, it can stay. Read the task and decide which sentence fits.',
+    },
+    'ip-addresses': {
+      section: 'Cut a string into pieces',
+      read: "The choice is where the next piece ends:\n\n```python\ns = \"1921\"\nprint([s[0:end] for end in (1, 2, 3)])  # ['1', '19', '192']\n```\n\nCheck a piece before you follow it. Think about which pieces can never become right by adding one more digit, and about what `int(\"01\")` would hide from you.",
+    },
+    'bt-explain': {
+      section: 'N-Queens: check before you place',
+      read: 'Use the four questions of every backtracking problem: 1. What is **one choice**? 2. When is the path a finished answer? 3. How do I see quickly that a choice is not allowed? 4. How big is the tree? Then add one idea: does it matter **which** empty cell you fill first?',
+    },
+  },
   'dsa-heap': {
     'heap-order': {
       section: 'A tree inside a list',

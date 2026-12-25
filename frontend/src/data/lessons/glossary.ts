@@ -398,6 +398,16 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     en: 'a tree of letters where words with the same beginning share one path; also called a prefix tree',
     example: 'You type "ca" on your phone and it offers "call", "cat" and "car": all three are below the same c → a path.',
   },
+  backtracking: {
+    area: 'DSA',
+    en: 'build an answer one choice at a time, and take the last choice back when it leads nowhere',
+    example: 'In a maze you walk until a dead end, go back to the last corner and take the next way.',
+  },
+  pruning: {
+    area: 'DSA',
+    en: 'skip a whole part of a search because you already know there is no answer in it',
+    example: 'You look for a shirt under $20. A shop says “everything from $50”, so you do not go in.',
+  },
   prefix: {
     area: 'DSA',
     en: 'the start of a sequence: everything before a position',

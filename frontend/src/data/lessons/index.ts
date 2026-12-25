@@ -105,6 +105,7 @@ export const CATEGORY_LESSON: Record<string, string> = {
   Trees: 'dsa-trees',
   Tries: 'dsa-tries',
   Heap: 'dsa-heap',
+  Backtracking: 'dsa-backtracking',
 }
 
 export function getExerciseIds(lesson: Lesson): string[] {

@@ -436,6 +436,7 @@ const weekSpecs: WeekSpec[] = [
     end: '2027-01-24',
     goal: 'Backtracking done. Understand condition variables, semaphores and deadlock.',
     dsa: problems('Backtracking'),
+    extraTasks: { '2027-01-18': [plannedLesson('dsa-backtracking', 'Backtracking', 'dsa')] },
     study: [
       ostep(30, 'Condition variables', 'threads-cv'),
       ostep(31, 'Semaphores', 'threads-sema'),
