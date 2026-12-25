@@ -400,6 +400,7 @@ const weekSpecs: WeekSpec[] = [
     goal: 'Trees + Tries done. Understand CPU scheduling and virtual memory.',
     dsa: [...problems('Trees', 8), ...problems('Tries')],
     study: [
+      plannedLesson('dsa-tries', 'Tries', 'dsa'),
       ostep(7, 'Scheduling: introduction', 'cpu-sched'),
       ostep(8, 'Multi-level feedback queue', 'cpu-sched-mlfq'),
       withReference(ostep(13, 'Address spaces', 'vm-intro'), CS_REFERENCES.virtualMemory),

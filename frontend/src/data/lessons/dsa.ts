@@ -1922,4 +1922,388 @@ def range_sum(root, low, high):
       { label: 'NeetCode 150 (videos for each problem)', url: 'https://neetcode.io/practice' },
     ],
   },
+  {
+    id: 'dsa-tries',
+    title: 'Tries',
+    summary:
+      'A trie stores words letter by letter, so words with the same beginning share one path. It answers “which words start with…?” without looking at the other words. Learn when it beats a set, and when a set is enough.',
+    minutes: 50,
+    videos: [
+      yt('NeetCode: Implement Trie (Prefix Tree)', 'oobqoCJlHA0'),
+      yt('NeetCode: Design Add and Search Words', 'BTf05gs_8iU'),
+      yt('NeetCode: Word Search II', 'asbcE9mZz_U'),
+    ],
+    blocks: [
+      {
+        type: 'text',
+        md: md(
+          '## One path for every shared beginning',
+          'A [[trie]] (say “try”) is a tree of letters. Each edge is one letter, and a path from the root spells a [[prefix]]. `car`, `card` and `care` share the path c → a → r.',
+          '',
+          'A node needs only two things: its **children** (a dict from letter to node) and a **flag** that says “a word ends here”.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'trie-build',
+        caption: 'Four words with 14 letters need only 6 nodes below the root. A star marks the end of a word.',
+        code: `class TrieNode:
+    def __init__(self):
+        self.children = {}      # letter -> TrieNode
+        self.is_word = False    # does a word end here?
+
+def insert(root, word):
+    node = root
+    for ch in word:
+        if ch not in node.children:
+            node.children[ch] = TrieNode()
+        node = node.children[ch]
+    node.is_word = True
+
+#  root ─ c ─ a ─┬─ r* ─┬─ d*
+#                │      └─ e*
+#                └─ t*
+root = TrieNode()
+for w in ["car", "card", "care", "cat"]:
+    insert(root, w)
+
+def count_nodes(node):
+    return 1 + sum(count_nodes(child) for child in node.children.values())
+
+print(count_nodes(root) - 1)   # 6`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Word or only a prefix?',
+          'Searching walks the same path. If a letter is missing, stop: no stored word starts like that. If you reach the last letter, there are two different questions:',
+          '',
+          '- `starts_with("ca")`: the path exists, so **yes**.',
+          '- `search("ca")`: the path exists, but no word **ends** there, so **no**. Check the flag.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'trie-search',
+        caption: 'One helper walks the path; the two methods differ only in the flag.',
+        code: `class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+def insert(root, word):
+    node = root
+    for ch in word:
+        if ch not in node.children:
+            node.children[ch] = TrieNode()
+        node = node.children[ch]
+    node.is_word = True
+
+root = TrieNode()
+for w in ["car", "card", "care", "cat"]:
+    insert(root, w)
+
+def find(root, text):
+    node = root
+    for ch in text:
+        if ch not in node.children:
+            return None
+        node = node.children[ch]
+    return node
+
+def search(root, word):
+    node = find(root, word)
+    return node is not None and node.is_word
+
+def starts_with(root, prefix):
+    return find(root, prefix) is not None
+
+print(starts_with(root, "ca"), search(root, "ca"))    # True False
+print(starts_with(root, "car"), search(root, "car"))  # True True
+print(starts_with(root, "dog"))                       # False`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## What it costs, and when a set is enough',
+          'L is the length of the word or prefix, n the number of stored words.',
+          '',
+          '| | set | sorted list + `bisect` | trie |',
+          '| --- | --- | --- | --- |',
+          '| is this exact word there? | O(L) | O(L log n) | O(L) |',
+          '| does any word start with…? | O(n · L): look at all words | O(L log n) | **O(L)** |',
+          '| add a word | O(L) | O(n): items must move | O(L) |',
+          '| memory | the words | the words | one node per different prefix |',
+          '',
+          'The trie’s cost does **not depend on n**: a 3-letter prefix takes 3 steps with ten words or ten million. The price is memory: in Python every node is an object with its own dict. If you only ask for exact words, use a set.',
+        ),
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Autocomplete: walk down, then collect',
+          'To list the words that start with a prefix: walk to the node of the prefix (L steps), then run a [[dfs|DFS]] **below that node** only. The rest of the trie is never touched.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'trie-autocomplete',
+        caption: 'Carry the letters down as a string. Do not stop at the first word: longer words can sit below it.',
+        code: `class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+def insert(root, word):
+    node = root
+    for ch in word:
+        if ch not in node.children:
+            node.children[ch] = TrieNode()
+        node = node.children[ch]
+    node.is_word = True
+
+root = TrieNode()
+for w in ["car", "card", "care", "cat"]:
+    insert(root, w)
+
+def suggest(root, prefix):
+    node = root
+    for ch in prefix:
+        if ch not in node.children:
+            return []
+        node = node.children[ch]
+
+    words = []
+    def collect(node, text):
+        if node.is_word:
+            words.append(text)
+        for ch in sorted(node.children):      # a → z
+            collect(node.children[ch], text + ch)
+    collect(node, prefix)
+    return words
+
+print(suggest(root, "car"))   # ['car', 'card', 'care']
+print(suggest(root, "x"))     # []`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## A wildcard: try every child',
+          'In Design Add and Search Words, `.` matches any one letter. A normal letter follows one child. A `.` tries **all** children, and one success is enough, so the walk becomes recursive: `match(node, i)` answers “can `pattern[i:]` be found below this node?”.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'trie-wildcard',
+        caption: 'Without dots it is still O(L). With many dots it can visit a large part of the trie.',
+        code: `class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+def insert(root, word):
+    node = root
+    for ch in word:
+        if ch not in node.children:
+            node.children[ch] = TrieNode()
+        node = node.children[ch]
+    node.is_word = True
+
+root = TrieNode()
+for w in ["car", "card", "care", "cat"]:
+    insert(root, w)
+
+def match(node, pattern, i=0):
+    if i == len(pattern):
+        return node.is_word
+    ch = pattern[i]
+    if ch == ".":
+        return any(match(child, pattern, i + 1) for child in node.children.values())
+    return ch in node.children and match(node.children[ch], pattern, i + 1)
+
+print(match(root, "c.t"))    # True
+print(match(root, "ca.."))   # True
+print(match(root, "c."))     # False`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Word Search II: many words, one walk',
+          'Find which of 30,000 words can be spelled on a letter grid. Searching the grid once **per word** is too slow. Put all the words in a trie and walk the grid and the trie **together**: each step on the grid must also be a step in the trie.',
+          '',
+          'If the path spells `xq` and no word starts with `xq`, stop at once. This is called **pruning**, and it is the real power of a trie: one failed step removes thousands of words. The walk itself is backtracking, which gets its own lesson.',
+        ),
+      },
+      {
+        type: 'callout',
+        tone: 'compare',
+        md: '**Java**, **JavaScript** and **Python** have no trie in the standard library, so you write it. In Java and C++ the children are often an array of 26 (`children[ch - \'a\']`): fast, but it wastes space and works only for a–z. A dict or `Map` accepts any character. Java’s sorted `TreeMap` can also find a prefix range with `subMap`.',
+      },
+      {
+        type: 'callout',
+        tone: 'interview',
+        md: 'Say: “The questions are about **prefixes**, so words should share their beginnings.” Draw three words that share letters and mark the word ends. Give the cost as **O(L)**, not O(n). Then say when you would not use it: for exact lookups a set is simpler.',
+      },
+      {
+        type: 'exercise',
+        id: 'count-prefix',
+        title: 'How many words start with…',
+        prompt: 'Write `PrefixCounter` with `insert(word)` and `count(prefix)`: how many inserted words start with `prefix`? The same word can be inserted twice and then counts twice. `count` must be O(length of the prefix), so do **not** collect the words.',
+        starter: `class PrefixCounter:
+    def __init__(self):
+        pass
+
+    def insert(self, word):
+        pass
+
+    def count(self, prefix):
+        pass`,
+        tests: `c = PrefixCounter()
+for w in ["car", "card", "care", "cat", "dog"]:
+    c.insert(w)
+assert c.count("car") == 3
+assert c.count("ca") == 4
+assert c.count("card") == 1
+assert c.count("cards") == 0
+assert c.count("x") == 0
+assert c.count("") == 5
+c.insert("car")
+assert c.count("car") == 4
+assert c.count("ca") == 5`,
+        hint: 'Which nodes does a word pass on its way down? Let every node remember how many words passed through it. Do not forget the root.',
+        solution: `class Node:
+    def __init__(self):
+        self.children = {}
+        self.passed = 0
+
+class PrefixCounter:
+    def __init__(self):
+        self.root = Node()
+
+    def insert(self, word):
+        node = self.root
+        node.passed += 1
+        for ch in word:
+            node = node.children.setdefault(ch, Node())
+            node.passed += 1
+
+    def count(self, prefix):
+        node = self.root
+        for ch in prefix:
+            if ch not in node.children:
+                return 0
+            node = node.children[ch]
+        return node.passed`,
+      },
+      {
+        type: 'exercise',
+        id: 'replace-roots',
+        title: 'Replace words by their root',
+        prompt: 'If a word in `sentence` starts with one of the `roots`, replace the word by that root. If several roots fit, use the **shortest**. Words are separated by one space. Build a trie of the roots.',
+        starter: `def replace_roots(roots, sentence):
+    # your code here
+    pass`,
+        tests: `assert replace_roots(["cat", "bat", "rat"], "the cattle was rattled by the battery") == "the cat was rat by the bat"
+assert replace_roots(["a", "aa", "aaa"], "aadsfasf absbs bbab") == "a a bbab"
+assert replace_roots(["catt", "cat"], "cattle") == "cat"
+assert replace_roots(["cattle"], "cat") == "cat"
+assert replace_roots([], "hello world") == "hello world"`,
+        hint: 'Walk the trie with the letters of the word. What do you know at the first node where a root ends? And what if a letter is missing before that?',
+        solution: `class Node:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+def replace_roots(roots, sentence):
+    root = Node()
+    for r in roots:
+        node = root
+        for ch in r:
+            node = node.children.setdefault(ch, Node())
+        node.is_word = True
+
+    def shorten(word):
+        node = root
+        for i, ch in enumerate(word):
+            if ch not in node.children:
+                return word
+            node = node.children[ch]
+            if node.is_word:
+                return word[:i + 1]
+        return word
+
+    return " ".join(shorten(w) for w in sentence.split(" "))`,
+      },
+      {
+        type: 'exercise',
+        id: 'one-typo',
+        title: 'Exactly one wrong letter',
+        prompt: 'Return `True` if you can change **exactly one** letter of `word` into a different letter and get a word in the trie. The length stays the same. `build` is given.',
+        starter: `class Node:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+def build(words):
+    root = Node()
+    for w in words:
+        node = root
+        for ch in w:
+            node = node.children.setdefault(ch, Node())
+        node.is_word = True
+    return root
+
+def one_typo(root, word):
+    # your code here
+    pass`,
+        tests: `root = build(["hello", "leetcode", "cat", "car"])
+assert one_typo(root, "hhllo") is True
+assert one_typo(root, "hello") is False
+assert one_typo(root, "cat") is True
+assert one_typo(root, "cab") is True
+assert one_typo(root, "cbb") is False
+assert one_typo(root, "ca") is False
+assert one_typo(root, "cats") is False`,
+        hint: 'Like the wildcard, but you may leave the right path only once. Give the recursion one more argument: has a letter been changed already? What must be true at the end?',
+        solution: `class Node:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+def build(words):
+    root = Node()
+    for w in words:
+        node = root
+        for ch in w:
+            node = node.children.setdefault(ch, Node())
+        node.is_word = True
+    return root
+
+def one_typo(root, word):
+    def walk(node, i, changed):
+        if i == len(word):
+            return changed and node.is_word
+        for ch, child in node.children.items():
+            if ch == word[i]:
+                if walk(child, i + 1, changed):
+                    return True
+            elif not changed and walk(child, i + 1, True):
+                return True
+        return False
+    return walk(root, 0, False)`,
+      },
+      {
+        type: 'quiz',
+        items: [
+          { question: 'Name the two things a trie node stores.', answer: 'Its children (letter → node) and a flag that says a word ends here.' },
+          { question: 'You only check whether exact words exist. Trie or set?', answer: 'A set: the same O(L), less code and less memory. A trie pays off with prefixes, wildcards or pruning.' },
+        ],
+      },
+    ],
+    furtherReading: [
+      { label: 'Tech Interview Handbook: Trie', url: `${TIH}/trie/` },
+      { label: 'Wikipedia: Trie', url: 'https://en.wikipedia.org/wiki/Trie' },
+      { label: 'Python docs: bisect (the sorted list alternative)', url: 'https://docs.python.org/3/library/bisect.html' },
+    ],
+  },
 ]

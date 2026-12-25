@@ -40,6 +40,40 @@ const HASH_TABLE = md(
 
 export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
   ...WEEK_3_4_PRIMERS,
+  'dsa-tries': {
+    'end-flag': {
+      section: 'Word or only a prefix?',
+      read: 'A trie is made of paths. After inserting `"tea"`, the letters t, e and a each have a node, so the path t → e exists too. Ask yourself: what in the node could tell you that somebody really inserted a word that stops here?',
+    },
+    'trie-cost': {
+      section: 'What it costs, and when a set is enough',
+      read: 'Follow the code of `find`: how many times does its loop run? Look at what the loop goes over, and at what it never touches.',
+    },
+    'trie-or-set': {
+      section: 'What it costs, and when a set is enough',
+      read: 'A set uses the hash of the **whole** value, and similar strings get completely different hashes. So a set knows only complete strings:\n\n```python\nwords = {"card", "care"}\nprint("card" in words, "car" in words)  # True False\n```\n\nFor each feature ask: is the question about a complete string or about a part of it?',
+    },
+    'autocomplete': {
+      section: 'Autocomplete: walk down, then collect',
+      read: 'Everything below a node starts with the letters on the path to that node. DFS visits the children in the order they are stored and finishes one child before it goes to the next. Remember: a node can be the end of a word and still have children.',
+    },
+    'wildcard': {
+      section: 'A wildcard: try every child',
+      read: 'With a normal letter you know where to go. With a wildcard you do not know, so think of the number of paths that are still possible. If each node has 3 children, how many nodes are there after one unknown letter? After two?',
+    },
+    'prune': {
+      section: 'Word Search II: many words, one walk',
+      read: 'Words with the same beginning share nodes, so the shared part exists only once. Draw `"in"` and `"inn"` on paper: how many nodes are new for the second word? Now think of a walk that reaches a letter with no node.',
+    },
+    'short-ids': {
+      section: 'How many words start with…',
+      read: 'A node can store more than the flag: for example how many words passed through it. Insert `"car"` and `"cat"`: the nodes c and a were passed twice, r and t once. What does a small count tell you about the prefix that ends there?',
+    },
+    'trie-explain': {
+      section: 'What it costs, and when a set is enough',
+      read: 'Structure your answer: 1. What exactly is the question the data structure must answer? 2. For each option: the cost of a prefix lookup, of adding a name, and the memory. 3. Your choice and what could change it. 4. What happens when the user has typed only one letter?',
+    },
+  },
   'dsa-arrays-hashing': {
     'tuple-key': {
       section: CANONICAL,

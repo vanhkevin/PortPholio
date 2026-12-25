@@ -109,6 +109,7 @@ export const GLOSSARY_VI: Record<string, [string, string]> = {
   complement: ['phần còn thiếu để đạt mục tiêu', 'Mục tiêu 10.000 đồng và bạn có 7.000 đồng: phần bù là 3.000. Trong Two Sum, với target 9 và x = 2 bạn tìm 7.'],
   'canonical form': ['một cách viết chuẩn cho những thứ được coi là “giống nhau”, để chúng có cùng key', 'Số điện thoại "0912 345 678" và "+84912345678" được đưa về một dạng chuẩn trước khi so. Với anagram: các chữ cái đã sắp xếp.'],
   'bucket sort': ['đặt các phần tử vào các xô đánh số, rồi đọc các xô theo thứ tự', 'Xếp bài thi: đặt mỗi bài vào chồng 0–10 theo điểm, rồi lấy các chồng từ 10 xuống 0.'],
+  trie: ['cây các chữ cái mà những từ có cùng phần đầu dùng chung một đường đi; còn gọi là prefix tree', 'Bạn gõ "ca" trên điện thoại và nó gợi ý "call", "cat", "car": cả ba đều nằm dưới cùng một đường c → a.'],
   prefix: ['phần đầu của một dãy: mọi thứ trước một vị trí', '"inter" là prefix của "internet". Với [3, 1, 4, 1], prefix trước index 2 là [3, 1].'],
   suffix: ['phần cuối của một dãy: mọi thứ sau một vị trí', '".com" là suffix của "google.com". Với [3, 1, 4, 1], suffix sau index 1 là [4, 1].'],
   delimiter: ['ký tự đánh dấu chỗ một mẩu dữ liệu kết thúc và mẩu tiếp theo bắt đầu', 'Trong dòng CSV "An,25,Hanoi", dấu phẩy là delimiter. `"a,b".split(",")` cho ["a", "b"].'],

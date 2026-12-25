@@ -50,6 +50,13 @@ export const CHALLENGES_VI: Record<string, ChallengeVi> = {
     hint: 'Nếu đã biết tổng của từng thư mục con, bạn còn phải cộng thêm gì?',
     lookFor: 'Tìm đúng khuôn này trong code về tree: giải các tree nhỏ hơn rồi ghép kết quả lại.',
   },
+  'dsa-tries': {
+    title: 'Các từ bắt đầu bằng “pre”',
+    question: 'Một set chứa một triệu từ tiếng Anh. Người dùng gõ `pre`, và bạn phải hiện mọi từ bắt đầu bằng chữ đó. Chương trình phải xem qua bao nhiêu từ?',
+    options: ['Tất cả', 'Chỉ những từ bắt đầu bằng “pre”', 'Khoảng 20', 'Một'],
+    explain: 'Set tìm được ngay một từ **trọn vẹn**, nhưng không biết gì về phần đầu của từ. Bạn phải kiểm tra mọi từ, và làm lại sau mỗi phím người dùng gõ.',
+    lookFor: 'Tìm xem các từ có cùng phần đầu có thể dùng chung công việc thế nào.',
+  },
   'net-latency-tcp': {
     title: 'Mạng nhanh gấp 10 lần',
     question: 'Bạn mở một trang nhỏ 10 KB từ server ở nửa bên kia trái đất. Một lượt đi và về mất 200 ms. Bạn nâng mạng từ 100 Mbps lên 1.000 Mbps. Trang mở nhanh hơn bao nhiêu?',

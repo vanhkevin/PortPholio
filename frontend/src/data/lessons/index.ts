@@ -103,6 +103,7 @@ export const CATEGORY_LESSON: Record<string, string> = {
   'Binary Search': 'dsa-binary-search',
   'Linked List': 'dsa-linked-list',
   Trees: 'dsa-trees',
+  Tries: 'dsa-tries',
 }
 
 export function getExerciseIds(lesson: Lesson): string[] {

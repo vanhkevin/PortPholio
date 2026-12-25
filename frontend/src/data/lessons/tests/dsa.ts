@@ -477,4 +477,76 @@ def is_symmetric(root):
       },
     ],
   },
+  'dsa-tries': {
+    choice: [
+      choice('end-flag', 'A trie holds only the word "apple". What do `starts_with("app")` and `search("app")` return?',
+        ['`True` and `False`: the path exists, but no word ends there', '`True` and `True`: every node on the path is also a stored word', '`False` and `False`: "app" was never inserted, so there is no path', '`False` and `True`: a prefix must be shorter than the word'],
+        'Inserting "apple" creates the nodes a, p, p, l, e. Only the last one has the flag, so "app" is a prefix but not a word.'),
+      choice('trie-cost', 'A trie holds 10 million words. How much work is `starts_with("pre")`?',
+        ['3 steps, one for each letter of the prefix', 'About 23 steps, because each step removes half of the words', '10 million steps in the worst case, one for each word', 'As many steps as there are words that start with "pre"'],
+        'You walk p → r → e and check that the path exists. The number of stored words does not matter: O(L).'),
+      choice('trie-or-set', 'Which feature really needs a trie and not just a set?',
+        ['Show words that start with what the user has typed', 'Check whether a username is already taken', 'Count how many different words a text contains', 'Remove the duplicate lines from a very large file'],
+        'The other three ask about **whole** values, so a set answers them. A set cannot find words by their beginning without looking at all of them.'),
+      choice('autocomplete', 'Autocomplete for "car": you have walked to the node of "car". What next?',
+        ['DFS below that node and record every node with the flag', 'DFS from the root and keep the words that contain "car"', 'Return the children of that node: each one is a word', 'Go down until the first node with the flag, then stop'],
+        'All words with this prefix are below this node, at any depth. "car", "card" and "careful" can all be there, so you must go on after the first word.'),
+      choice('wildcard', 'In a trie search, the pattern has a `.` that matches any letter. What does the search do at the `.`?',
+        ['It tries every child of the node; one success is enough', 'It skips this letter and stays on the same node of the trie', 'It follows only the child that has the most words below it', 'It returns `True`, because a dot matches everything after it'],
+        'The dot stands for exactly one letter, so you go one level down, but you do not know which child is right. Try each with recursion.'),
+      choice('prune', 'Word Search II looks for many words on a letter grid. Why does a trie help so much?',
+        ['A grid path that is no prefix of any word is dropped at once', 'It sorts the words, so binary search can find each one', 'It stores the grid in less memory than a list of lists', 'It lets each cell be used more than once in the same word'],
+        'All words are checked in one walk, and the walk stops at the first letter that leads nowhere in the trie.'),
+    ],
+    code: [
+      {
+        id: 'short-ids',
+        title: 'Shortest unique ids',
+        prompt: 'Git shows a short id like `a1b2` when no other commit starts the same way. For each id in `ids` (all different, none is a prefix of another), return the **shortest prefix** that no other id has, in the same order. Aim for O(total letters).',
+        starter: `def short_ids(ids):
+    # your code here
+    pass`,
+        tests: `assert short_ids(["a1b2", "a1c3", "b7d0"]) == ["a1b", "a1c", "b"]
+assert short_ids(["zebra", "dog", "duck", "dove"]) == ["z", "dog", "du", "dov"]
+assert short_ids(["abc"]) == ["a"]
+assert short_ids([]) == []`,
+        hint: 'Count in every node how many ids pass through it. Then walk each id again: what is the count at the first node that belongs to this id only?',
+        solution: `class Node:
+    def __init__(self):
+        self.children = {}
+        self.passed = 0
+
+def short_ids(ids):
+    root = Node()
+    for text in ids:
+        node = root
+        for ch in text:
+            node = node.children.setdefault(ch, Node())
+            node.passed += 1
+    answer = []
+    for text in ids:
+        node = root
+        for i, ch in enumerate(text):
+            node = node.children[ch]
+            if node.passed == 1:
+                answer.append(text[:i + 1])
+                break
+    return answer`,
+      },
+    ],
+    explain: [
+      {
+        id: 'trie-explain',
+        question: 'You build the search box of an online shop: it suggests product names while the user types. Compare a set, a sorted list and a trie, choose one, and say what it costs.',
+        points: [
+          'Set: O(L) for an exact name, but a prefix means looking at every name',
+          'Sorted list + `bisect`: finds the start of the prefix range in O(L log n); simple and compact, but inserting is O(n)',
+          'Trie: walk the prefix in O(L), then DFS below that node; the cost does not depend on n',
+          'The price of the trie: many nodes, so more memory',
+          'A short prefix matches too many names: limit the results or store the best few in each node',
+        ],
+        answer: 'The question is always “which names start with this text?”. A set is great for exact names, but for a prefix I would have to look at every name, which is O(n) for each key the user presses. A sorted list is better: all names with the same prefix are next to each other, so `bisect` finds the start of the range in O(L log n) and I read from there. It uses little memory, but adding a product means moving items, O(n). In a trie I walk one node per typed letter, O(L), however many products there are, and then collect the words below that node with a DFS. Adding a name is also O(L). The price is memory, because there is one node with its own dict for every different prefix. If the product list changes rarely, I would start with the sorted list because it is so simple. If names are added all the time, I would choose the trie. In both cases one letter can match thousands of names, so I would return only the first ten, or keep the most popular few ready in each node.',
+      },
+    ],
+  },
 }

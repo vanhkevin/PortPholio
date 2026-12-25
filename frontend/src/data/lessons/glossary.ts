@@ -393,6 +393,11 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     en: 'put items into numbered buckets, then read the buckets in order',
     example: 'Sorting exam papers: put each paper in pile 0–10 by its score, then pick up the piles from 10 down to 0.',
   },
+  trie: {
+    area: 'DSA',
+    en: 'a tree of letters where words with the same beginning share one path; also called a prefix tree',
+    example: 'You type "ca" on your phone and it offers "call", "cat" and "car": all three are below the same c → a path.',
+  },
   prefix: {
     area: 'DSA',
     en: 'the start of a sequence: everything before a position',

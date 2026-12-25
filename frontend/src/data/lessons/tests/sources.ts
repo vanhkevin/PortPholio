@@ -397,6 +397,22 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'symmetric-tree': leet('Symmetric Tree', 'symmetric-tree'),
     },
   },
+  'dsa-tries': {
+    sources: [
+      l('NeetCode 150: Tries', 'https://neetcode.io/practice'),
+      l('Tech Interview Handbook: Trie', 'https://www.techinterviewhandbook.org/algorithms/trie/'),
+      l('Wikipedia: Trie', 'https://en.wikipedia.org/wiki/Trie'),
+    ],
+    refs: {
+      'end-flag': leet('Implement Trie (Prefix Tree)', 'implement-trie-prefix-tree'),
+      'trie-cost': l('Tech Interview Handbook: Trie', 'https://www.techinterviewhandbook.org/algorithms/trie/'),
+      'trie-or-set': l('Wikipedia: Trie', 'https://en.wikipedia.org/wiki/Trie'),
+      autocomplete: leet('Search Suggestions System', 'search-suggestions-system'),
+      wildcard: leet('Design Add and Search Words Data Structure', 'design-add-and-search-words-data-structure'),
+      prune: leet('Word Search II', 'word-search-ii'),
+      'short-ids': l('Tech Interview Handbook: Trie', 'https://www.techinterviewhandbook.org/algorithms/trie/'),
+    },
+  },
   'os-processes-threads': {
     sources: [
       l('OSTEP ch.4: The abstraction: the process (PDF)', `${OSTEP}/cpu-intro.pdf`),
