@@ -443,6 +443,7 @@ const weekSpecs: WeekSpec[] = [
       ostep(32, 'Common concurrency bugs', 'threads-bugs'),
       task('cs', 'Write a producer-consumer in Python with threading + queue', link('threading', LINKS.pyThreading)),
     ],
+    sunday: [weekMock],
   },
   {
     label: 'Week 11',
@@ -452,6 +453,7 @@ const weekSpecs: WeekSpec[] = [
     end: '2027-01-31',
     goal: 'Graphs part 1. Understand B-tree indexes.',
     dsa: problems('Graphs', 0, 7),
+    extraTasks: { '2027-01-25': [plannedLesson('dsa-graphs', 'Graphs', 'dsa')] },
     study: [
       task('cs', 'Use The Index, Luke: anatomy of an index', link('Read', LINKS.utilAnatomy)),
       task('cs', 'Use The Index, Luke: the WHERE clause (part 1)', link('Read', LINKS.utilWhere)),

@@ -755,6 +755,71 @@ def furthest(heights, bricks, ladders):
       },
     ],
   },
+  '2027-01-24': {
+    kind: 'week',
+    title: 'Week 10 mock interview',
+    minutes: 40,
+    quizSize: 12,
+    code: [
+      {
+        id: 'unique-letters',
+        title: 'Maximum Length of a Concatenated String with Unique Characters',
+        prompt: 'Choose some of the `words` and join them into one string. No letter may appear twice in it. Return the greatest length you can reach, or 0 if no word can be used. There are at most 16 words. Say how big the tree of choices is before you code.',
+        starter: `def max_letters(words):
+    # your code here
+    pass`,
+        tests: `assert max_letters(["un", "iq", "ue"]) == 4
+assert max_letters(["cha", "r", "act", "ers"]) == 6
+assert max_letters(["a", "abc", "d", "de", "def"]) == 6
+assert max_letters(["abcdefghijklmnopqrstuvwxyz"]) == 26
+assert max_letters(["aa", "bb"]) == 0
+assert max_letters([]) == 0`,
+        hint: 'It is the subsets template: each word is taken or not. A word joins only if it shares no letter with the letters used so far. What about a word like `"aa"`?',
+        solution: `def max_letters(words):
+    options = [set(w) for w in words if len(set(w)) == len(w)]
+    used = set()
+
+    def explore(start):
+        best = len(used)
+        for i in range(start, len(options)):
+            if used & options[i]:
+                continue
+            used.update(options[i])
+            best = max(best, explore(i + 1))
+            used.difference_update(options[i])
+        return best
+
+    return explore(0)`,
+        ref: leet('Maximum Length of a Concatenated String with Unique Characters', 'maximum-length-of-a-concatenated-string-with-unique-characters'),
+      },
+    ],
+    explain: [
+      {
+        id: 'vans',
+        question: 'Your tool puts parcels into 5 vans by trying every way. With 8 parcels it answers at once, with 14 it never finishes. Why, how do you make it faster, and what do you do for 200 parcels?',
+        points: [
+          'Each parcel has 5 choices: 5⁸ is about 390,000 ways, 5¹⁴ is about 6 billion',
+          'Prune: stop as soon as a van is over its limit, and put the biggest parcels first so that this happens early',
+          'Do not try two vans that are in the same state, for example two empty ones',
+          'Remember the best solution so far and give up branches that cannot beat it',
+          'For 200 parcels pruning is not enough: use a good rule such as “biggest parcel first, into the first van with room” and accept a result that is not perfect',
+        ],
+        answer: 'Each parcel can go into one of 5 vans, so every new parcel makes the tree five times bigger. With 8 parcels there are 5 to the power of 8, about 390,000 ways, which is nothing for a computer. With 14 it is about 6 billion. The code is not broken, the tree has exploded. I keep the backtracking but cut branches. First, I stop as soon as a van is over its weight limit, and I sort the parcels from big to small, so bad choices show up near the top of the tree, where a cut saves the most. Second, empty vans are all the same, so I try only one of them; the same goes for any two vans with equal free space. Third, I remember the best solution so far and leave a branch when it cannot be better. That is usually enough for 14 parcels. For 200 parcels it is not, because the growth is still exponential in the worst case. Then I ask if the answer must be perfect. Normally it does not, so I use a simple rule: take the parcels from big to small and put each one into the first van that has room. That takes milliseconds and usually gives a good result. If the company needs a better one, I would try an existing optimisation library before I write my own.',
+      },
+      {
+        id: 'frozen-transfer',
+        question: 'A bank service moves money between accounts. To be safe, each transfer locks the sender’s account, then the receiver’s account. Once a week the service freezes: no errors, and the CPU is idle. What is going on, how do you prove it, and how do you fix it?',
+        points: [
+          'Deadlock: transfer A → B holds A and waits for B, while B → A holds B and waits for A',
+          'The CPU is idle because all threads only wait; more and more requests get stuck behind them',
+          'Proof: look at what every thread is waiting for (a thread dump, or the database’s lock and deadlock log)',
+          'Fix: always take the locks in the same order, for example the smaller account id first, so no circle can form',
+          'Extra safety: a timeout for waiting, then release everything and try again; keep locked parts short',
+        ],
+        answer: 'It sounds like a deadlock. Imagine that at the same moment Anna sends money to Ben and Ben sends money to Anna. The first transfer locks Anna’s account and waits for Ben’s. The second has locked Ben’s and waits for Anna’s. Each holds what the other one needs, and neither gives up, so they wait forever. That explains the idle CPU and the missing errors: waiting is not an error and costs nothing. Every later request for one of these accounts gets stuck too, until all threads are used up. It happens only once a week because the two transfers must cross at exactly the wrong moment. To prove it I take a thread dump while the service is frozen: it shows two threads, each waiting for a lock that the other one holds. If the locks are database row locks, the database log shows it. The fix is a fixed order: I always lock the account with the smaller id first, no matter who sends. Then the second transfer waits at the first lock, holding nothing, and a circle cannot form. As a second safety net I use a timeout: if a lock does not come in a few seconds, I release everything and try again after a short random pause.',
+      },
+    ],
+  },
 }
 
 // A mock item's primer always names its lesson (the test spans several).

@@ -699,4 +699,80 @@ assert ip_addresses("1" * 30) == []`,
       },
     ],
   },
+  'dsa-graphs': {
+    choice: [
+      choice('gr-model', 'An app has 1 million users with about 200 friends each. Why not store a table with one cell for every **pair** of users?',
+        ['It has 10¹² cells, and almost all of them are empty', 'It cannot show that a friendship goes both ways', 'Checking whether two users are friends would take O(n)', 'It must be rebuilt completely after each new friendship'],
+        'An adjacency list needs about 200 million entries, 5,000 times fewer. The table is fast for checking one pair, O(1), but it is far too big here.'),
+      choice('gr-visited', 'Your BFS marks a node as seen when it comes **out** of the queue, and skips it if it is marked already. What is the effect?',
+        ['The result is right, but nodes are queued many times', 'Some nodes that can be reached are never visited', 'The search never ends when the graph has a circle', 'Every distance is one step too long'],
+        'Until a node comes out, every neighbour adds it again. In a dense graph the queue can grow to E entries. Mark it when you put it in.'),
+      choice('gr-bfs', 'You want the **fewest clicks** from one web page to another. Which search do you choose, and why?',
+        ['BFS: it finds every page by the shortest way first', 'DFS: it goes deep, so it arrives at the page sooner', 'DFS: it finds the same path and needs less memory', 'Either: both visit every page exactly once'],
+        'BFS visits all pages 1 click away, then 2 clicks away, and so on. DFS visits every page too, but the way it finds can be a long detour.'),
+      choice('gr-topo', 'A topological sort of 5 tasks ends with an empty queue and only 3 tasks in the result. What do you know?',
+        ['There is a circle, so the other 2 can never start', 'The other 2 are not connected to the first 3', 'The other 2 can be done first, in any order', 'The queue began with the wrong task'],
+        'A task enters the queue when it waits for nothing. Tasks without any connection wait for nothing from the beginning, so only a circle keeps tasks out.'),
+      choice('gr-union', 'Edges are added one by one. For a new edge, `find` returns the **same leader** for both ends. What does this edge do?',
+        ['It closes a circle', 'It joins two groups into one', 'It adds a new node to the group', 'It gives the group a new leader'],
+        'The same leader means there is a way between the two ends already. One more edge between them makes a second way: a circle.'),
+      choice('gr-tool', 'You search the cheapest trip between two cities, and every flight has a different price. Why is a plain BFS wrong?',
+        ['It finds the fewest flights, not the lowest price', 'It cannot be used on a graph that contains circles', 'It works only if all flights go in both directions', 'It is correct, but it needs too much memory'],
+        'Two cheap flights can cost less than one direct flight. BFS counts edges. For different costs use Dijkstra.'),
+    ],
+    code: [
+      {
+        id: 'two-tables',
+        title: 'Two tables',
+        prompt: 'You have `n` guests, numbered from 0, and two tables. For each pair `(a, b)` in `dislikes`, a and b must not sit at the same table. Is there a way to seat everybody? Return `True` or `False`.',
+        starter: `def two_tables(n, dislikes):
+    # your code here
+    pass`,
+        tests: `assert two_tables(4, [(0, 1), (1, 2), (2, 3), (3, 0)]) is True
+assert two_tables(3, [(0, 1), (1, 2), (2, 0)]) is False
+assert two_tables(5, []) is True
+assert two_tables(6, [(0, 1), (3, 4), (4, 5), (5, 3)]) is False
+assert two_tables(4, [(2, 3), (1, 2), (0, 1)]) is True
+n = 5000
+assert two_tables(n, [(i, i + 1) for i in range(n - 1)]) is True`,
+        hint: 'Seat one guest at table 0. Then there is no choice for the people they dislike, and none for the next ones. When is it impossible? And have you looked at guests who are not connected to the first one?',
+        solution: `def two_tables(n, dislikes):
+    graph = [[] for _ in range(n)]
+    for a, b in dislikes:
+        graph[a].append(b)
+        graph[b].append(a)
+
+    table = {}
+    for start in range(n):
+        if start in table:
+            continue
+        table[start] = 0
+        stack = [start]
+        while stack:
+            guest = stack.pop()
+            for other in graph[guest]:
+                if other not in table:
+                    table[other] = 1 - table[guest]
+                    stack.append(other)
+                elif table[other] == table[guest]:
+                    return False
+    return True`,
+      },
+    ],
+    explain: [
+      {
+        id: 'gr-explain',
+        question: 'A professional network shows “1st”, “2nd” or “3rd” next to each profile: how many steps are between you and that person. How do you model this, how do you compute it, and how do you make it fast for hundreds of millions of users?',
+        points: [
+          'Model: people are nodes, connections are edges in both directions, stored as an adjacency list',
+          'BFS, because every step counts the same and the first arrival is the shortest; keep a `seen` set',
+          'Stop after 3 levels: everything further away gets no label',
+          'With about 200 connections each: 200 → 40,000 → 8 million people on level 3, too slow for each profile view',
+          'Search from both sides: my 2 levels (about 40,000) and the 1st level of the other person (200) must share someone',
+          'Cache my first two levels for some minutes, and refresh them when connections change',
+        ],
+        answer: 'People are the nodes and a connection is an edge that goes both ways. I store it as an adjacency list: for each user the ids of their connections. Every step counts the same and I need the smallest number of steps, so I use BFS from my own profile, with a set of the people I have seen, and I stop after three levels, because further people get no label. The cost is the problem. With about 200 connections each, the first level has 200 people, the second up to 40,000 and the third up to 8 million, and I cannot do that for each profile view. So I search from both sides. If the other person is in my list, it is 1st. If one of their connections is in my list, it is 2nd. If one of their connections is in my second level, it is 3rd. Now I need only about 40,000 ids on my side and 200 on theirs. On one page I see many profiles, and my side is always the same, so I cache my first two levels for a few minutes. The label can be a little old after someone adds a connection, which is fine here. The connections themselves are split over many database servers by user id, so one lookup goes to one server.',
+      },
+    ],
+  },
 }

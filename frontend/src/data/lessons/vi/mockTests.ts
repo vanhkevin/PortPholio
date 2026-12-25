@@ -506,4 +506,63 @@ export const MOCK_TESTS_VI: Record<string, MockVi> = {
       ),
     },
   },
+  '2027-01-24': {
+    code: {
+      'unique-letters': {
+        title: 'Maximum Length of a Concatenated String with Unique Characters',
+        prompt: 'Chọn một số từ trong `words` và nối chúng thành một chuỗi. Không chữ cái nào được xuất hiện hai lần trong đó. Trả về độ dài lớn nhất đạt được, hoặc 0 nếu không dùng được từ nào. Có nhiều nhất 16 từ. Nói cây lựa chọn lớn tới đâu trước khi code.',
+        hint: 'Đây là khuôn mẫu subsets: mỗi từ được lấy hoặc không. Một từ chỉ được thêm khi nó không có chữ nào chung với các chữ đã dùng. Còn một từ như `"aa"` thì sao?',
+      },
+    },
+    explain: {
+      vans: {
+        question: 'Công cụ của bạn xếp kiện hàng vào 5 xe bằng cách thử mọi cách. Với 8 kiện nó trả lời ngay, với 14 kiện thì không bao giờ xong. Vì sao, làm sao cho nhanh hơn, và với 200 kiện thì làm gì?',
+        points: [
+          'Mỗi kiện có 5 lựa chọn: 5⁸ khoảng 390.000 cách, 5¹⁴ khoảng 6 tỷ',
+          'Pruning: dừng ngay khi một xe vượt giới hạn, và xếp kiện lớn nhất trước để chuyện đó xảy ra sớm',
+          'Không thử hai xe đang ở cùng trạng thái, ví dụ hai xe rỗng',
+          'Nhớ lời giải tốt nhất tới giờ và bỏ các nhánh không thể tốt hơn nó',
+          'Với 200 kiện, pruning là chưa đủ: dùng một luật tốt như “kiện lớn nhất trước, vào xe đầu tiên còn chỗ” và chấp nhận kết quả không hoàn hảo',
+        ],
+        answer: 'Mỗi kiện có thể vào một trong 5 xe, nên mỗi kiện mới làm cây lớn gấp năm lần. Với 8 kiện có 5 mũ 8, khoảng 390.000 cách, chẳng là gì với máy tính. Với 14 kiện là khoảng 6 tỷ. Code không hỏng, chỉ là cây đã bùng nổ. Tôi vẫn dùng backtracking nhưng cắt bớt nhánh. Thứ nhất, tôi dừng ngay khi một xe vượt giới hạn trọng lượng, và sắp các kiện từ lớn tới nhỏ, để lựa chọn sai lộ ra ở gần gốc cây, nơi mỗi lần cắt tiết kiệm được nhiều nhất. Thứ hai, các xe rỗng đều như nhau nên tôi chỉ thử một xe; hai xe có cùng chỗ trống cũng vậy. Thứ ba, tôi nhớ lời giải tốt nhất tới giờ và bỏ một nhánh khi nó không thể tốt hơn. Với 14 kiện như vậy thường là đủ. Với 200 kiện thì không, vì trong trường hợp tệ nhất nó vẫn tăng theo hàm mũ. Khi đó tôi hỏi xem đáp án có bắt buộc phải hoàn hảo không. Thường là không, nên tôi dùng một luật đơn giản: lấy các kiện từ lớn tới nhỏ và đặt mỗi kiện vào xe đầu tiên còn chỗ. Cách này chạy trong vài mili giây và thường cho kết quả tốt. Nếu công ty cần kết quả tốt hơn, tôi sẽ thử một thư viện tối ưu hóa có sẵn trước khi tự viết.',
+      },
+      'frozen-transfer': {
+        question: 'Một dịch vụ ngân hàng chuyển tiền giữa các tài khoản. Để an toàn, mỗi lần chuyển sẽ lock tài khoản người gửi, rồi tới tài khoản người nhận. Mỗi tuần một lần, dịch vụ bị treo: không có lỗi nào, và CPU rảnh. Chuyện gì đang xảy ra, bạn chứng minh thế nào, và sửa ra sao?',
+        points: [
+          'Deadlock: lệnh A → B giữ A và chờ B, trong khi lệnh B → A giữ B và chờ A',
+          'CPU rảnh vì mọi thread chỉ đang chờ; ngày càng nhiều request bị kẹt phía sau',
+          'Chứng minh: xem mỗi thread đang chờ gì (thread dump, hoặc log về lock và deadlock của database)',
+          'Sửa: luôn lấy lock theo cùng một thứ tự, ví dụ tài khoản có id nhỏ hơn trước, nên không thể tạo thành vòng',
+          'An toàn thêm: đặt timeout khi chờ, rồi nhả hết và thử lại; giữ phần có lock thật ngắn',
+        ],
+        answer: 'Nghe giống một deadlock. Hãy tưởng tượng cùng một lúc An gửi tiền cho Bình và Bình gửi tiền cho An. Lệnh thứ nhất lock tài khoản của An và chờ tài khoản của Bình. Lệnh thứ hai đã lock tài khoản của Bình và chờ tài khoản của An. Mỗi bên giữ thứ bên kia cần và không bên nào nhường, nên chúng chờ mãi. Điều đó giải thích vì sao CPU rảnh và không có lỗi: chờ không phải là lỗi và không tốn gì. Mọi request sau đó cần một trong hai tài khoản này cũng bị kẹt, cho tới khi hết thread. Nó chỉ xảy ra mỗi tuần một lần vì hai lệnh phải đan vào nhau đúng thời điểm xấu nhất. Để chứng minh, tôi lấy một thread dump trong lúc dịch vụ bị treo: nó cho thấy hai thread, mỗi thread chờ một lock mà thread kia đang giữ. Nếu đó là row lock của database thì log của database sẽ cho thấy. Cách sửa là một thứ tự cố định: tôi luôn lock tài khoản có id nhỏ hơn trước, bất kể ai gửi. Khi đó lệnh thứ hai chờ ngay ở lock đầu tiên mà chưa giữ gì, và không thể tạo thành vòng. Để thêm một lớp an toàn, tôi dùng timeout: nếu sau vài giây chưa có lock, tôi nhả hết và thử lại sau một khoảng nghỉ ngắn ngẫu nhiên.',
+      },
+    },
+    primers: {
+      'unique-letters': md(
+        'Mỗi từ là một quyết định: lấy hoặc bỏ. Khi thử một từ, bạn cần biết ngay nó có chữ nào trùng với các chữ đã dùng không. Set trả lời câu đó bằng `&`:',
+        '',
+        py(
+          'used = set("dog")',
+          'print(used & set("cat"), used & set("go") == {"g", "o"})   # set() True',
+        ),
+        '',
+        'Nhớ bước thứ ba của [[backtracking]]: sau khi thử xong một từ, `used` phải trở lại như thế nào?',
+      ),
+      vans: md(
+        'Đếm trước khi sửa: một kiện có bao nhiêu lựa chọn, và con số đó nhân lên thế nào khi có thêm kiện?',
+        '',
+        'Rồi tìm chỗ cắt ([[pruning]]). Nhánh nào chắc chắn hỏng? Hai nhánh nào giống hệt nhau? Thứ tự nào làm lỗi lộ ra sớm nhất?',
+        '',
+        'Với 200 kiện, hỏi một câu khác: có cần đáp án **tốt nhất**, hay một đáp án **đủ tốt** là được?',
+      ),
+      'frozen-transfer': md(
+        'Hai người gặp nhau ở một cửa hẹp, mỗi người giữ một nửa chìa khóa và chờ người kia đưa nửa còn lại. Không ai làm gì sai, nhưng không ai đi tiếp được: đó là [[deadlock]].',
+        '',
+        'Viết hai lệnh chuyển tiền ngược chiều nhau thành hai cột, và cho chúng chạy xen kẽ từng dòng. Ai giữ gì, ai chờ gì?',
+        '',
+        'Để sửa, tìm một luật mà nếu **mọi** thread đều theo thì vòng chờ không thể xuất hiện.',
+      ),
+    },
+  },
 }

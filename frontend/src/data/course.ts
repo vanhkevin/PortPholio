@@ -120,7 +120,7 @@ export const COURSE: CourseTrack[] = [
           lesson('dsa-tries', 'Tries', 'Tries'),
           lesson('dsa-heap', 'Heap / priority queue', 'Heap'),
           lesson('dsa-backtracking', 'Backtracking', 'Backtracking'),
-          topic('Graphs', { category: 'Graphs' }),
+          lesson('dsa-graphs', 'Graphs', 'Graphs'),
           topic('Advanced graphs', { category: 'Advanced Graphs' }),
           topic('1-D dynamic programming', { category: '1-D DP' }),
           topic('2-D dynamic programming', { category: '2-D DP' }),

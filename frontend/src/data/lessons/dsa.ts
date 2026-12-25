@@ -3018,4 +3018,401 @@ assert can_split([5, 9, 6, 4, 6, 8, 8, 6, 10, 10, 8, 10, 6, 9], 5) is False`,
       { label: 'Python docs: itertools (combinations, permutations)', url: 'https://docs.python.org/3/library/itertools.html' },
     ],
   },
+  {
+    id: 'dsa-graphs',
+    title: 'Graphs',
+    summary:
+      'A graph is a set of things and the connections between them: friends, roads, courses, cells of a map. Learn to see the graph in a problem, then the four tools that solve most of them: DFS, BFS, topological order and union-find.',
+    minutes: 70,
+    videos: [
+      yt('NeetCode: Number of Islands', 'pV2kpPD66nE'),
+      yt('NeetCode: Max Area of Island', 'iJGr1OtmH0c'),
+      yt('NeetCode: Clone Graph', 'mQeF6bN8hMk'),
+      yt('NeetCode: Walls and Gates', 'e69C6xhiSQE'),
+      yt('NeetCode: Rotting Oranges', 'y704fEOx0s0'),
+      yt('NeetCode: Pacific Atlantic Water Flow', 's-VkcjHqkGI'),
+      yt('NeetCode: Surrounded Regions', '9z2BunfoZ5Y'),
+      yt('NeetCode: Course Schedule', 'EgI5nU9etnU'),
+      yt('NeetCode: Course Schedule II', 'Akt3glAwyfY'),
+      yt('NeetCode: Graph Valid Tree', 'bXsUuownnoQ'),
+      yt('NeetCode: Number of Connected Components', '8f1XPm4WOUc'),
+      yt('NeetCode: Redundant Connection', 'FXWRE67PLL0'),
+      yt('NeetCode: Word Ladder', 'h9iTnkgv05E'),
+    ],
+    blocks: [
+      {
+        type: 'text',
+        md: md(
+          '## Dots and lines: find the graph first',
+          'A [[graph]] has **nodes** (the things) and **edges** (the connections). A tree is a small, tidy graph: one root and no circles. A general graph can have circles, separate parts and one-way edges.',
+          '',
+          '| problem | node | edge |',
+          '| --- | --- | --- |',
+          '| friends | a person | they know each other (both ways) |',
+          '| courses | a course | must come before (one way) |',
+          '| map of land and water | a cell | the cell next to it |',
+          '| Word Ladder | a word | differs in one letter |',
+          '',
+          'Problems often give you a list of pairs. First turn it into an [[adjacency list]]: for every node, the list of its neighbours. If edges go both ways, add **both** directions.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'graph-build',
+        caption: 'Memory O(V + E): V nodes and E edges. The loop is almost the same in every graph problem.',
+        code: `from collections import defaultdict
+
+roads = [("A", "B"), ("A", "C"), ("B", "C"), ("D", "E")]
+
+graph = defaultdict(list)
+for a, b in roads:
+    graph[a].append(b)
+    graph[b].append(a)      # leave this out for one-way edges
+
+print(graph["C"])   # ['A', 'B']
+print(graph["D"])   # ['E']`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Visit everything once',
+          'Walk as in a tree, with one addition: a `seen` set. Without it, A → B → C → A goes on forever.',
+          '',
+          'One walk reaches only the nodes that are connected to the start: one **component**. To find all of them, try every node as a start and skip the ones you have seen. Each node and each edge is handled a fixed number of times, so the total is **O(V + E)**, even with two loops inside each other.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'graph-components',
+        caption: 'DFS with a list as stack. Change `pop()` to `popleft()` on a deque and it is BFS.',
+        code: `graph = {"A": ["B", "C"], "B": ["A", "C"], "C": ["A", "B"], "D": ["E"], "E": ["D"], "F": []}
+
+def components(graph):
+    seen = set()
+    groups = []
+    for start in graph:
+        if start in seen:
+            continue
+        seen.add(start)
+        stack, group = [start], []
+        while stack:
+            node = stack.pop()
+            group.append(node)
+            for nxt in graph[node]:
+                if nxt not in seen:
+                    seen.add(nxt)        # mark now, so it is added only once
+                    stack.append(nxt)
+        groups.append(sorted(group))
+    return groups
+
+print(components(graph))   # [['A', 'B', 'C'], ['D', 'E'], ['F']]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## A grid is a graph too',
+          'You do not have to build anything: the neighbours of `(r, c)` are the four cells around it, if they are inside the grid. An island is a component of land cells.',
+          '',
+          'Two tips for grids:',
+          '',
+          '- Python stops at about 1,000 nested calls, and an island can have many more cells. A stack or a queue is safer than recursion.',
+          '- Sometimes it is easier to **start from the border**. “Which regions are closed in?” is hard to check for each region. Walk in from the border instead, mark what you reach, and the rest is closed in. Surrounded Regions and Pacific Atlantic Water Flow use this idea.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'graph-border',
+        caption: 'Lakes are water cells (~) that the border water cannot reach.',
+        code: `def lake_cells(rows):
+    height, width = len(rows), len(rows[0])
+    stack = [(r, c) for r in range(height) for c in range(width)
+             if rows[r][c] == "~" and (r in (0, height - 1) or c in (0, width - 1))]
+    open_water = set(stack)
+    while stack:
+        r, c = stack.pop()
+        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if (0 <= nr < height and 0 <= nc < width
+                    and rows[nr][nc] == "~" and (nr, nc) not in open_water):
+                open_water.add((nr, nc))
+                stack.append((nr, nc))
+    return sum(row.count("~") for row in rows) - len(open_water)
+
+print(lake_cells(["#####",
+                  "#~~##",
+                  "####~",
+                  "#~#~~"]))   # 2`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Fewest steps: BFS goes in rings',
+          '[[bfs|BFS]] first visits everything 1 step away, then everything 2 steps away, and so on. So the **first** time it reaches a node, it has used the fewest steps. DFS may arrive by a long detour.',
+          '',
+          'This is true only if every step costs the same. With different costs you need Dijkstra, which belongs to the advanced graphs.',
+          '',
+          '**Many starts at once**: for “how far is the nearest shop from each house?”, do not search from every house. Put **all shops** into the queue at the beginning, with distance 0. The rings grow from all of them together, and every house is reached by its nearest shop first. Rotting Oranges and Walls and Gates work like this.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'graph-bfs',
+        caption: 'One search, two starts. `dist` is also the `seen` set.',
+        code: `from collections import deque
+
+streets = {"shop1": ["a"], "a": ["shop1", "b"], "b": ["a", "c"],
+           "c": ["b", "d"], "d": ["c", "shop2"], "shop2": ["d"]}
+
+def nearest(graph, starts):
+    dist = {s: 0 for s in starts}
+    queue = deque(starts)
+    while queue:
+        node = queue.popleft()
+        for nxt in graph[node]:
+            if nxt not in dist:
+                dist[nxt] = dist[node] + 1
+                queue.append(nxt)
+    return dist
+
+d = nearest(streets, ["shop1", "shop2"])
+print([d[house] for house in "abcd"])   # [1, 2, 2, 1]`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## What must come first: topological order',
+          'With one-way edges “X before Y”, you often need an order in which every arrow points forward. That is a [[topological sort]]. Do it as you would in real life:',
+          '',
+          '1. Count for each node how many things it still waits for (its **in-degree**).',
+          '2. Everything with 0 can start now: put it in a queue.',
+          '3. Take one out, and lower the count of all that waited for it. A count that becomes 0 goes into the queue.',
+          '',
+          'If the queue is empty but some nodes are left, they wait for each other in a circle. So the same code also answers “is there a cycle?”, which is Course Schedule.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'graph-topo',
+        caption: 'The second call has a circle: a needs c, c needs b, b needs a.',
+        code: `from collections import defaultdict, deque
+
+def order(tasks, before):              # (x, y): x must come before y
+    after = defaultdict(list)
+    waits_for = {t: 0 for t in tasks}
+    for x, y in before:
+        after[x].append(y)
+        waits_for[y] += 1
+
+    queue = deque(t for t in tasks if waits_for[t] == 0)
+    done = []
+    while queue:
+        task = queue.popleft()
+        done.append(task)
+        for nxt in after[task]:
+            waits_for[nxt] -= 1
+            if waits_for[nxt] == 0:
+                queue.append(nxt)
+    return done if len(done) == len(tasks) else None
+
+print(order(["bake", "mix", "shop", "eat"],
+            [("shop", "mix"), ("mix", "bake"), ("bake", "eat")]))
+# ['shop', 'mix', 'bake', 'eat']
+print(order(["a", "b", "c"], [("a", "b"), ("b", "c"), ("c", "a")]))
+# None`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Union-find: are these two connected?',
+          'Sometimes edges arrive one by one, and after each you ask “are these two connected now?”. A new DFS each time is slow. [[union-find]] keeps one **leader** for each group:',
+          '',
+          '- `find(x)`: follow the parents up to the leader. Same leader means same group.',
+          '- `union(a, b)`: let one leader point to the other.',
+          '',
+          'If both ends already have the same leader, the new edge closes a **circle**. That is the answer to Redundant Connection. Each successful union makes the number of groups one smaller, so n nodes with n − 1 successful unions form one **tree**: connected and without a circle.',
+        ),
+      },
+      {
+        type: 'code',
+        id: 'graph-union',
+        caption: 'The line in the loop makes the paths shorter while walking, so both functions are almost O(1).',
+        code: `parent = list(range(5))      # at first everyone leads their own group
+
+def find(x):
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]   # skip one step: shorter next time
+        x = parent[x]
+    return x
+
+def union(a, b):
+    a, b = find(a), find(b)
+    if a == b:
+        return False                    # already connected: this edge closes a circle
+    parent[a] = b
+    return True
+
+for a, b in [(0, 1), (2, 3), (1, 2), (0, 3)]:
+    print(a, b, union(a, b))
+# 0 1 True
+# 2 3 True
+# 1 2 True
+# 0 3 False
+print(find(0) == find(3), find(0) == find(4))   # True False`,
+      },
+      {
+        type: 'text',
+        md: md(
+          '## Which tool?',
+          '| the question | tool | cost |',
+          '| --- | --- | --- |',
+          '| What can I reach? How many groups? | DFS or BFS | O(V + E) |',
+          '| Fewest steps, every step costs the same | BFS | O(V + E) |',
+          '| Distance to the nearest of many starts | BFS from all starts | O(V + E) |',
+          '| An order with “X before Y”; is there a circle? | topological sort | O(V + E) |',
+          '| Edges arrive one by one: connected? circle? | union-find | almost O(1) per edge |',
+          '| Cheapest way, steps have different costs | Dijkstra (advanced graphs) | O(E log V) |',
+          '',
+          'In a grid V is rows · columns, and E is about twice that, so O(V + E) is simply O(rows · columns).',
+        ),
+      },
+      {
+        type: 'callout',
+        tone: 'compare',
+        md: '**Python** has a topological sort in the standard library: `graphlib.TopologicalSorter`. It raises `CycleError` when there is a circle. **Java**, **JavaScript** and **Go** have nothing like it, and no language here has union-find built in, so practise writing both. In **JavaScript** do not use `array.shift()` for a big BFS queue: it can move all items each time. Keep an index instead.',
+      },
+      {
+        type: 'callout',
+        tone: 'interview',
+        md: 'Begin with the model: “The nodes are …, there is an edge when …, the edges go one way / both ways.” Then name the tool and why: “I need the fewest steps and each step costs the same, so BFS.” Give the cost with V and E, then say what V and E are in this problem. Ask about circles, separate parts and an empty input.',
+      },
+      {
+        type: 'exercise',
+        id: 'all-connected',
+        title: 'When is everybody connected?',
+        prompt: 'There are `n` computers, numbered from 0, and no cables. `links` is a list of cables `(a, b)` in the order they are plugged in. After how many cables can every computer reach every other one? Return -1 if that never happens. One computer alone is connected after 0 cables.',
+        starter: `def all_connected(n, links):
+    # your code here
+    pass`,
+        tests: `assert all_connected(4, [(0, 1), (2, 3), (0, 1), (1, 2), (0, 3)]) == 4
+assert all_connected(3, [(0, 1), (1, 0), (1, 2)]) == 3
+assert all_connected(3, [(0, 1)]) == -1
+assert all_connected(1, []) == 0
+assert all_connected(2, []) == -1
+n = 20000
+assert all_connected(n, [(i, i + 1) for i in range(n - 1)]) == n - 1`,
+        hint: 'You start with n groups. Which cables make the number of groups smaller, and which ones change nothing?',
+        solution: `def all_connected(n, links):
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    groups = n
+    if groups == 1:
+        return 0
+    for used, (a, b) in enumerate(links, start=1):
+        a, b = find(a), find(b)
+        if a != b:
+            parent[a] = b
+            groups -= 1
+            if groups == 1:
+                return used
+    return -1`,
+      },
+      {
+        type: 'exercise',
+        id: 'bike-lock',
+        title: 'The bike lock',
+        prompt: 'A lock has 4 wheels with the digits 0–9 and shows `"0000"`. One turn moves **one wheel by one**, up or down; after 9 comes 0 again. If the lock ever shows a code from `blocked`, it is stuck. Return the fewest turns to reach `target`, or -1 if it is impossible.',
+        starter: `from collections import deque
+
+def fewest_turns(target, blocked):
+    # your code here
+    pass`,
+        tests: `assert fewest_turns("0202", ["0201", "0101", "0102", "1212", "2002"]) == 6
+assert fewest_turns("0009", ["8888"]) == 1
+assert fewest_turns("8888", ["8887", "8889", "8878", "8898", "8788", "8988", "7888", "9888"]) == -1
+assert fewest_turns("1234", ["0000"]) == -1
+assert fewest_turns("0000", []) == 0
+assert fewest_turns("5555", []) == 20`,
+        hint: 'No graph is given, but there is one: each code is a node. Which codes are its neighbours, and how many are there? “Fewest” tells you which search to use.',
+        solution: `from collections import deque
+
+def fewest_turns(target, blocked):
+    start = "0000"
+    seen = set(blocked)
+    if start in seen:
+        return -1
+    seen.add(start)
+    queue = deque([(start, 0)])
+    while queue:
+        code, turns = queue.popleft()
+        if code == target:
+            return turns
+        for i in range(4):
+            for step in (1, -1):
+                digit = str((int(code[i]) + step) % 10)
+                nxt = code[:i] + digit + code[i + 1:]
+                if nxt not in seen:
+                    seen.add(nxt)
+                    queue.append((nxt, turns + 1))
+    return -1`,
+      },
+      {
+        type: 'exercise',
+        id: 'semesters',
+        title: 'How many semesters?',
+        prompt: 'There are `n` courses, numbered from 0. A pair `(a, b)` in `before` means: finish course a in an **earlier** semester than course b. You can take any number of courses in one semester. Return the smallest number of semesters for all courses, or -1 if it is impossible.',
+        starter: `from collections import defaultdict
+
+def semesters(n, before):
+    # your code here
+    pass`,
+        tests: `assert semesters(3, [(0, 2), (1, 2)]) == 2
+assert semesters(3, [(0, 1), (1, 2), (2, 0)]) == -1
+assert semesters(4, []) == 1
+assert semesters(5, [(0, 1), (1, 2), (0, 2), (3, 4)]) == 3
+assert semesters(4, [(0, 1), (1, 2), (2, 1), (2, 3)]) == -1
+assert semesters(1, []) == 1`,
+        hint: 'All courses that wait for nothing go into the first semester. When they are done, which ones wait for nothing now? Work with a whole group at a time, as in a level-by-level BFS.',
+        solution: `from collections import defaultdict
+
+def semesters(n, before):
+    after = defaultdict(list)
+    waits_for = [0] * n
+    for a, b in before:
+        after[a].append(b)
+        waits_for[b] += 1
+
+    now = [c for c in range(n) if waits_for[c] == 0]
+    count = done = 0
+    while now:
+        count += 1
+        done += len(now)
+        later = []
+        for course in now:
+            for nxt in after[course]:
+                waits_for[nxt] -= 1
+                if waits_for[nxt] == 0:
+                    later.append(nxt)
+        now = later
+    return count if done == n else -1`,
+      },
+      {
+        type: 'quiz',
+        items: [
+          { question: 'Why does a graph search need a `seen` set when a tree search does not?', answer: 'A graph can have circles and several ways to one node. In a tree there is only one way down to each node.' },
+          { question: 'What does it mean if a topological sort does not output all nodes?', answer: 'The missing nodes are in a circle, or wait for something in a circle. No valid order exists.' },
+        ],
+      },
+    ],
+    furtherReading: [
+      { label: 'Tech Interview Handbook: Graph', url: `${TIH}/graph/` },
+      { label: 'Wikipedia: Topological sorting', url: 'https://en.wikipedia.org/wiki/Topological_sorting' },
+      { label: 'Wikipedia: Disjoint-set data structure (union-find)', url: 'https://en.wikipedia.org/wiki/Disjoint-set_data_structure' },
+      { label: 'Python docs: graphlib', url: 'https://docs.python.org/3/library/graphlib.html' },
+    ],
+  },
 ]

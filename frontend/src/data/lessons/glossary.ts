@@ -408,6 +408,21 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     en: 'skip a whole part of a search because you already know there is no answer in it',
     example: 'You look for a shirt under $20. A shop says “everything from $50”, so you do not go in.',
   },
+  'adjacency list': {
+    area: 'DSA',
+    en: 'a graph stored as a list of neighbours for each node',
+    example: 'The contact list on each phone: together, all the lists show who knows whom.',
+  },
+  'topological sort': {
+    area: 'DSA',
+    en: 'an order of tasks in which everything comes after the things it depends on',
+    example: 'Socks before shoes, shirt before jacket: any order that breaks no rule is fine.',
+  },
+  'union-find': {
+    area: 'DSA',
+    en: 'a structure that keeps items in groups, merges two groups and tells if two items are in the same group; also called disjoint set',
+    example: 'Clubs with one leader each: two people are in the same club if they name the same leader.',
+  },
   prefix: {
     area: 'DSA',
     en: 'the start of a sequence: everything before a position',

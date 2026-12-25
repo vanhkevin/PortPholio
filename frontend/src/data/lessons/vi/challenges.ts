@@ -76,6 +76,13 @@ export const CHALLENGES_VI: Record<string, ChallengeVi> = {
     explain: 'Nhờ tiếng tách, bạn xong một vòng rồi mới sang vòng kế: mỗi vòng thử nhiều nhất 10 lần, 4 · 10 = 40. Không có nó thì tới cuối bạn mới biết đúng sai, và có 10 · 10 · 10 · 10 = 10.000 mã.',
     lookFor: 'Tìm “tiếng tách” trong mỗi bài: bạn thấy được một lựa chọn sai sớm tới mức nào?',
   },
+  'dsa-graphs': {
+    title: 'Bệnh viện gần nhất',
+    question: 'Một thành phố có 1.000 ngôi nhà và 5 bệnh viện. Với mỗi ngôi nhà, bạn cần khoảng cách tới bệnh viện gần nhất, tính bằng số con phố. Bạn cần tìm kiếm qua cả thành phố bao nhiêu lượt?',
+    options: ['Một', '5, mỗi bệnh viện một lượt', '1.000, mỗi ngôi nhà một lượt', '5.000, mỗi cặp một lượt'],
+    explain: 'Bắt đầu một lượt tìm kiếm từ cả 5 bệnh viện cùng lúc và cho nó lan ra từng con phố. Mỗi ngôi nhà được bệnh viện gần nó nhất chạm tới trước.',
+    lookFor: 'Tìm xem vì sao cách tìm này luôn tới nơi bằng đường ngắn nhất, và nó phải nhớ những gì.',
+  },
   'net-latency-tcp': {
     title: 'Mạng nhanh gấp 10 lần',
     question: 'Bạn mở một trang nhỏ 10 KB từ server ở nửa bên kia trái đất. Một lượt đi và về mất 200 ms. Bạn nâng mạng từ 100 Mbps lên 1.000 Mbps. Trang mở nhanh hơn bao nhiêu?',

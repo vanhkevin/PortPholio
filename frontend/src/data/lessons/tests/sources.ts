@@ -445,6 +445,22 @@ export const TEST_SOURCES: Record<string, { sources: TaskLink[]; refs: Record<st
       'ip-addresses': leet('Restore IP Addresses', 'restore-ip-addresses'),
     },
   },
+  'dsa-graphs': {
+    sources: [
+      l('Tech Interview Handbook: Graph', 'https://www.techinterviewhandbook.org/algorithms/graph/'),
+      l('Wikipedia: Breadth-first search', `${WIKI}/Breadth-first_search`),
+      l('NeetCode 150: Graphs', 'https://neetcode.io/practice'),
+    ],
+    refs: {
+      'gr-model': l('Wikipedia: Graph (abstract data type)', `${WIKI}/Graph_(abstract_data_type)`),
+      'gr-visited': leet('Number of Islands', 'number-of-islands'),
+      'gr-bfs': l('Wikipedia: Breadth-first search', `${WIKI}/Breadth-first_search`),
+      'gr-topo': l('Wikipedia: Topological sorting', `${WIKI}/Topological_sorting`),
+      'gr-union': leet('Redundant Connection', 'redundant-connection'),
+      'gr-tool': l('Tech Interview Handbook: Graph', 'https://www.techinterviewhandbook.org/algorithms/graph/'),
+      'two-tables': leet('Is Graph Bipartite?', 'is-graph-bipartite'),
+    },
+  },
   'os-processes-threads': {
     sources: [
       l('OSTEP ch.4: The abstraction: the process (PDF)', `${OSTEP}/cpu-intro.pdf`),

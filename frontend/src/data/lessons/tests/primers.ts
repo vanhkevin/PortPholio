@@ -40,6 +40,40 @@ const HASH_TABLE = md(
 
 export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
   ...WEEK_3_4_PRIMERS,
+  'dsa-graphs': {
+    'gr-model': {
+      section: 'Dots and lines: find the graph first',
+      read: 'An adjacency list stores only the connections that **exist**. Compare it with what you would store otherwise: multiply the numbers. Then take one edge and walk it from each side: does the list of **each** end know about the other?',
+    },
+    'gr-visited': {
+      section: 'Visit everything once',
+      read: '`seen` has two jobs: it stops circles, and it keeps the same work from being done twice. Take three friends who all know each other and follow the queue step by step: who is added, by whom, and how often? One walk reaches everything that is connected to its start.',
+    },
+    'gr-bfs': {
+      section: 'Fewest steps: BFS goes in rings',
+      read: 'Drop a stone into water: the rings grow in all directions at the same speed, so the ring reaches near things first. With two stones, each point is reached by the ring of the nearer stone. Write the numbers of the rings on paper.',
+    },
+    'gr-topo': {
+      section: 'What must come first: topological order',
+      read: 'Getting dressed: socks come before shoes, but a hat can come at any time. Something can start when it waits for **nothing** that is not done yet. Now think of two tasks that each wait for the other: when can they start?',
+    },
+    'gr-union': {
+      section: 'Union-find: are these two connected?',
+      read: 'Think of clubs with one leader each. At first every person is a club of one. A connection between two clubs makes one club out of them. What changes when both people are members of the same club already? Keep a count of the clubs.',
+    },
+    'gr-tool': {
+      section: 'Which tool?',
+      read: 'Read what the question asks for: the number of steps, a sum of costs, an order, or only yes or no. Then ask where a search could **start** so that one walk answers everything, not one walk for each cell.',
+    },
+    'two-tables': {
+      section: 'Visit everything once',
+      read: 'Guests are nodes, and a dislike is an edge. Remember more than “seen”: remember the **table** of each guest in a dict. A line of people is easy: 0, 1, 0, 1. What happens when the line closes to a circle of 3, or of 4?\n\n```python\nprint([1 - t for t in (0, 1)])  # [1, 0]\n```\n\nAlso remember that the graph can have several separate parts.',
+    },
+    'gr-explain': {
+      section: 'Fewest steps: BFS goes in rings',
+      read: 'Answer in this order: 1. nodes and edges, 2. which search and why, 3. when you may stop, 4. the numbers: how many people are on each level if everybody knows 200 others? Then look for a way to make the biggest number disappear. Two people who walk towards each other meet in the middle.',
+    },
+  },
   'dsa-backtracking': {
     'bt-copy': {
       section: 'Choose, explore, undo',
@@ -554,6 +588,44 @@ export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
         '`if tickets > 0: tickets -= 1` looks like one action, but the computer does several: read, compare, read, subtract, write. Write the steps of two threads in two columns and look for an order that gives a wrong result. That is a [[race condition]].',
         '',
         'Then decide which steps belong together, and who is protected by a [[mutex|lock]] that lives in the memory of one process.',
+      ),
+    },
+  },
+  'mock-2027-01-24': {
+    'unique-letters': {
+      lessonId: 'dsa-backtracking',
+      section: 'Choose, explore, undo',
+      read: md(
+        'Every word is one decision: take it or leave it. When you try a word, you must see at once if it shares a letter with the letters used so far. Sets answer that with `&`:',
+        '',
+        py(
+          'used = set("dog")',
+          'print(used & set("cat"), used & set("go") == {"g", "o"})   # set() True',
+        ),
+        '',
+        'Remember the third step of [[backtracking]]: what must `used` look like again after a word was tried?',
+      ),
+    },
+    vans: {
+      lessonId: 'dsa-backtracking',
+      section: 'Stop early: pruning',
+      read: md(
+        'Count before you fix: how many choices does one parcel have, and how does that number multiply with more parcels?',
+        '',
+        'Then look for places to cut ([[pruning]]). Which branches are certainly bad? Which two branches are exactly the same? Which order shows mistakes as early as possible?',
+        '',
+        'For 200 parcels ask another question: do you need the **best** answer, or is a **good** one enough?',
+      ),
+    },
+    'frozen-transfer': {
+      lessonId: 'os-processes-threads',
+      section: 'Locks fix it — and can cause deadlocks',
+      read: md(
+        'Two people meet at a narrow door. Each holds one half of the key and waits for the other half. Nobody does anything wrong, but nobody can go on: a [[deadlock]].',
+        '',
+        'Write two transfers in opposite directions in two columns and let them run line by line in turns. Who holds what, and who waits for what?',
+        '',
+        'For the fix, look for a rule: if **every** thread follows it, a circle of waiting cannot appear.',
       ),
     },
   },
