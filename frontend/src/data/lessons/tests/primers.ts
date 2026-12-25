@@ -450,4 +450,77 @@ export const TEST_PRIMERS: Record<string, Record<string, Primer>> = {
       ),
     },
   },
+  'mock-2027-01-10': {
+    'buildable-word': {
+      lessonId: 'dsa-tries',
+      section: 'Word or only a prefix?',
+      read: md(
+        'In a [[trie]], the path from the root to a node spells a prefix, and the flag of the node says if that prefix is also a word. Words with the same beginning share their path.',
+        '',
+        'Draw `a`, `ap`, `appl` and mark where the words end. How far can you walk from the root if **every** node on the way must be marked?',
+        '',
+        'Comparing two strings with `<` uses alphabetical order:',
+        '',
+        py('print("apple" < "apply")   # True'),
+      ),
+    },
+    'kth-in-bst': {
+      lessonId: 'dsa-trees',
+      section: 'Binary search trees',
+      read: md(
+        'The three DFS orders visit the same nodes in a different order. For a [[binary search tree|BST]], one of them gives the values in a very useful order. Try it on a tree with root 5 and the children 3 and 8.',
+        '',
+        'For the second part, think about one node: which number about its **left subtree** would it need, to decide between left and right without counting?',
+      ),
+    },
+    'memory-slow': {
+      lessonId: 'os-processes-threads',
+      section: 'A program is a file; a process is a program running',
+      read: md(
+        'Every process sees its own memory, cut into **pages** (usually 4 KB). The OS remembers where each page really is: in RAM, or on disk. Touching a page that is not in RAM is a [[page fault]].',
+        '',
+        'Imagine a desk with space for 4 books while your work needs 6, and the others are in the library across the street. How much do you read, and how much do you walk?',
+        '',
+        'Use the symptoms in the question as evidence: who is busy, who is waiting? Then answer in the order cause → check → fix.',
+      ),
+    },
+  },
+  'mock-2027-01-17': {
+    'furthest-building': {
+      lessonId: 'dsa-heap',
+      section: 'Top k: keep only k items',
+      read: md(
+        'A min-heap with the k largest numbers shows you the **weakest** of them at the top. When a new number arrives and the heap is too full, the weakest one leaves:',
+        '',
+        py(
+          'import heapq',
+          'h = [5, 8]',
+          'heapq.heapify(h)',
+          'print(heapq.heappushpop(h, 6), sorted(h))   # 5 [6, 8]',
+        ),
+        '',
+        'Now read the task again: what do you have only a limited number of, and who has to give up their place when it runs out?',
+      ),
+    },
+    'job-starvation': {
+      lessonId: 'dsa-heap',
+      section: 'heapq in practice',
+      read: md(
+        'Start with what you would push into the [[heap]]. Two jobs can have the same priority: what decides then, and can Python compare the jobs themselves?',
+        '',
+        'Then play a day where a new urgent job arrives every minute and each job takes one minute. When does the low-priority job from the morning run?',
+        '',
+        'For the fix, think about what should **change while a job waits**.',
+      ),
+    },
+    'last-ticket': {
+      lessonId: 'os-processes-threads',
+      section: 'Race conditions: when sharing goes wrong',
+      read: md(
+        '`if tickets > 0: tickets -= 1` looks like one action, but the computer does several: read, compare, read, subtract, write. Write the steps of two threads in two columns and look for an order that gives a wrong result. That is a [[race condition]].',
+        '',
+        'Then decide which steps belong together, and who is protected by a [[mutex|lock]] that lives in the memory of one process.',
+      ),
+    },
+  },
 }

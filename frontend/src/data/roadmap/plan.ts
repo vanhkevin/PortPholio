@@ -409,6 +409,7 @@ const weekSpecs: WeekSpec[] = [
       withReference(ostep(15, 'Address translation', 'vm-mechanism'), CS_REFERENCES.virtualMemory),
       withReference(ostep(18, 'Paging', 'vm-paging'), CS_REFERENCES.virtualMemory),
     ],
+    sunday: [weekMock],
   },
   {
     label: 'Week 9',
@@ -425,6 +426,7 @@ const weekSpecs: WeekSpec[] = [
       ostep(28, 'Locks', 'threads-locks'),
       ostep(29, 'Lock-based data structures', 'threads-locks-usage'),
     ],
+    sunday: [weekMock],
   },
   {
     label: 'Week 10',

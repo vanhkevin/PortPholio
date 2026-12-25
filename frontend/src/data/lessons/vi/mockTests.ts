@@ -391,4 +391,119 @@ export const MOCK_TESTS_VI: Record<string, MockVi> = {
     },
     primers: {},
   },
+  '2027-01-10': {
+    code: {
+      'buildable-word': {
+        title: 'Longest Word in Dictionary',
+        prompt: 'Trả về từ dài nhất trong `words` có thể **ghép dần từng chữ cái**, trong đó mỗi bước cũng là một từ có trong list: `"a"`, `"ap"`, `"app"`. Nếu nhiều từ dài bằng nhau, trả về từ đứng trước theo bảng chữ cái. Nếu không có từ nào, trả về `""`. Dùng [[trie]], và nói chi phí trước khi code.',
+        hint: 'Thêm mọi từ vào trie. Rồi đi từ root xuống, nhưng chỉ bước vào node con nào có một từ **kết thúc** ở đó. Mọi node tới được theo cách này đều là một từ ghép được.',
+      },
+    },
+    explain: {
+      'kth-in-bst': {
+        question: '“Tìm giá trị nhỏ thứ k trong một BST. Và bạn thay đổi gì nếu hàm này được gọi hàng nghìn lần trong khi giá trị liên tục được thêm và xóa?”',
+        points: [
+          'Duyệt in-order (trái, node, phải) cho các giá trị của BST theo thứ tự đã sắp xếp',
+          'Vừa đi vừa đếm và dừng ở giá trị thứ k; không gom cả cây ra trước',
+          'Thời gian O(h + k), bộ nhớ O(h), với h là chiều cao',
+          'Câu hỏi thêm: lưu ở mỗi node số node trong subtree của nó, rồi rẽ trái hay phải bằng cách so k với kích thước bên trái → O(h)',
+          'Mỗi lần thêm và xóa phải cập nhật kích thước trên đường đi; O(h) chỉ là O(log n) nếu cây còn cân bằng',
+        ],
+        answer: 'Trong BST, mọi thứ bên trái nhỏ hơn và mọi thứ bên phải lớn hơn, nên duyệt in-order sẽ thăm các giá trị theo thứ tự đã sắp xếp. Tôi duyệt in-order bằng một stack: đi trái hết mức có thể, lấy ra một node, đếm nó, rồi sang con phải của nó. Khi đếm tới k, tôi trả về giá trị đó và dừng. Cách này tốn thời gian O(h + k) và bộ nhớ O(h), tốt hơn việc chép cả n giá trị ra list trước. Nếu câu hỏi được gọi rất thường xuyên, tôi lưu ở mỗi node kích thước subtree của nó. Khi đó tôi không phải đếm từng node nữa: nếu cây con trái có L node và k không quá L, tôi rẽ trái; nếu k bằng L + 1, node này là đáp án; còn lại tôi rẽ phải và tìm k − L − 1. Đó là một đường đi xuống, O(h). Cái giá là mỗi lần thêm và xóa phải cập nhật kích thước dọc đường đi. Và h chỉ bằng log n khi cây còn cân bằng, nên trong hệ thống thật tôi dùng một cây tự cân bằng.',
+      },
+      'memory-slow': {
+        question: 'Sau một bản release mới, server chậm đi khoảng 100 lần. CPU gần như rảnh, nhưng ổ đĩa bận liên tục. Process dùng nhiều bộ nhớ hơn trước. Chuyện gì có thể đang xảy ra, bạn kiểm tra thế nào, và sửa ra sao?',
+        points: [
+          'Các chương trình cần nhiều bộ nhớ hơn lượng RAM có, nên OS chuyển các page qua lại giữa RAM và ổ đĩa (swap)',
+          'Virtual memory che giấu điều này: chạm vào một page không có trong RAM gây ra page fault, và OS nạp nó từ ổ đĩa',
+          'Đọc SSD (~100 µs) chậm hơn RAM (~100 ns) khoảng 1.000 lần, nên CPU chỉ ngồi chờ; page fault liên tục gọi là thrashing',
+          'Kiểm tra: bộ nhớ còn dùng được, hoạt động swap, và bộ nhớ của từng process (RSS) trước và sau release',
+          'Sửa: rollback, rồi tìm chỗ leak hoặc chỗ nạp toàn bộ dữ liệu một lần; chạy ít worker hơn hoặc thêm RAM nếu thật sự cần',
+        ],
+        answer: 'CPU rảnh mà ổ đĩa bận cho tôi biết server đang chờ, không phải đang tính toán. Tôi đoán các chương trình giờ cần nhiều bộ nhớ hơn máy có. Mỗi process làm việc với địa chỉ ảo, và OS ánh xạ chúng theo từng page tới RAM thật. Khi RAM đầy, OS chuyển một số page xuống ổ đĩa. Chương trình không hay biết, nhưng lần sau chạm vào page đó thì có page fault và OS phải đọc nó lên lại. Truy cập bộ nhớ mất khoảng 100 nano giây còn đọc SSD khoảng 100 micro giây, gấp một nghìn lần, nên khi chuyện này xảy ra liên tục thì gần như không việc gì chạy xong. Đó gọi là thrashing. Để kiểm tra, tôi xem bộ nhớ còn dùng được, hoạt động swap và RSS của từng process, rồi so với trước release. Trước tiên tôi rollback để người dùng ổn trở lại. Sau đó tôi tìm nguyên nhân: một chỗ leak, một cache không có giới hạn, hoặc một file hay kết quả query lớn được nạp trọn vẹn thay vì từng phần nhỏ. Nếu thật sự cần từng đó bộ nhớ, tôi chạy ít worker hơn trên mỗi máy hoặc thêm RAM. Trong container, triệu chứng có thể khác: chạm giới hạn bộ nhớ thì process bị kill chứ không chậm đi.',
+      },
+    },
+    primers: {
+      'buildable-word': md(
+        'Trong một [[trie]], đường đi từ root tới một node đánh vần một prefix, và cờ của node cho biết prefix đó có phải là một từ hay không. Hai từ chung phần đầu thì chung đường đi.',
+        '',
+        'Vẽ `a`, `ap`, `appl` và đánh dấu chỗ các từ kết thúc. Bạn đi được từ root tới đâu nếu **mọi** node trên đường đều phải được đánh dấu?',
+        '',
+        'So sánh hai string bằng `<` là theo thứ tự bảng chữ cái:',
+        '',
+        py('print("apple" < "apply")   # True'),
+      ),
+      'kth-in-bst': md(
+        'Ba kiểu duyệt DFS thăm cùng các node nhưng khác thứ tự. Với [[binary search tree|BST]], một kiểu cho ra các giá trị theo thứ tự rất hữu ích. Thử trên cây có root 5 với hai con 3 và 8.',
+        '',
+        'Với phần sau, nghĩ về một node: nó cần biết con số nào về **cây con trái** để quyết định rẽ trái hay phải mà không phải đếm?',
+      ),
+      'memory-slow': md(
+        'Mỗi process nhìn thấy bộ nhớ riêng của nó, chia thành các **page** (thường 4 KB). OS nhớ mỗi page thật ra nằm ở đâu: trong RAM, hoặc trên ổ đĩa. Chạm vào page không có trong RAM là một [[page fault]].',
+        '',
+        'Tưởng tượng một cái bàn chỉ đủ chỗ cho 4 quyển sách trong khi công việc cần 6 quyển, và số còn lại nằm ở thư viện bên kia đường. Bạn đọc được bao nhiêu, và đi bộ bao nhiêu?',
+        '',
+        'Dùng các triệu chứng trong câu hỏi làm bằng chứng: ai bận, ai đang chờ? Rồi trả lời theo thứ tự nguyên nhân → kiểm tra → sửa.',
+      ),
+    },
+  },
+  '2027-01-17': {
+    code: {
+      'furthest-building': {
+        title: 'Furthest Building You Can Reach',
+        prompt: 'Bạn đi qua các tòa nhà từ trái sang phải, bắt đầu ở index 0. Đi xuống hoặc đi ngang thì miễn phí. Để leo lên `d` mét, bạn dùng **`d` viên gạch** hoặc **một cái thang** (thang dùng được cho mọi độ cao). Trả về index của tòa nhà xa nhất tới được khi dùng cả hai theo cách tốt nhất. Nói heap của bạn chứa gì trước khi code.',
+        hint: 'Thang nên dành cho các lần leo cao nhất, nhưng bạn không biết trước tương lai. Cứ cho mỗi lần leo một cái thang trước. Khi dùng quá một cái, lần leo nào nên đổi sang gạch?',
+      },
+    },
+    explain: {
+      'job-starvation': {
+        question: 'Bạn xây một job queue: job khẩn chạy trước, và các job cùng độ ưu tiên chạy theo thứ tự tới. Nó chạy được, nhưng một số job ưu tiên thấp đã chờ hai ngày. Bạn xây queue thế nào, sai ở đâu, và sửa ra sao?',
+        points: [
+          'Một heap chứa (priority, counter, job): thêm và lấy ra là O(log n), xem job tiếp theo là O(1)',
+          'Counter giữ đúng thứ tự tới trước phục vụ trước khi cùng độ ưu tiên, và tránh phải so sánh chính các job',
+          'Starvation: chừng nào job khẩn mới còn tới, job ưu tiên thấp không bao giờ lên được đỉnh',
+          'Sửa bằng aging: job chờ càng lâu thì càng quan trọng (hoặc thỉnh thoảng nâng ưu tiên cho mọi job cũ)',
+          'Hoặc dành một phần cố định số worker cho ưu tiên thấp; đo thời gian chờ lâu nhất, và thêm worker nếu đơn giản là quá nhiều việc',
+        ],
+        answer: 'Tôi giữ các job đang chờ trong một min-heap gồm các tuple: độ ưu tiên, một counter tăng thêm một cho mỗi job, và chính job đó. Thêm một job và lấy job tiếp theo tốn O(log n). Nhờ counter, các job cùng độ ưu tiên ra theo đúng thứ tự tới, và Python không bao giờ phải so sánh hai job. Vấn đề là starvation. Heap luôn đưa tôi job khẩn nhất, nên khi job khẩn tới nhanh hơn tốc độ worker làm xong, job ưu tiên thấp không bao giờ lên tới đỉnh. Scheduler của hệ điều hành gặp đúng vấn đề này và có cùng câu trả lời: aging, nghĩa là việc chờ làm cho job quan trọng hơn. Một cách đơn giản là sắp theo thời điểm tới cộng một khoản phạt cố định, ví dụ 0 phút cho job khẩn và 60 phút cho job thấp. Khi đó job khẩn vẫn vượt qua hầu hết job khác, nhưng không vượt được job thấp đã tới trước nó hơn một giờ. Thứ tự giữa hai job không bao giờ đổi, nên tôi không phải dựng lại heap. Cách khác là dành riêng vài worker cho job ưu tiên thấp. Tôi cũng đặt cảnh báo cho thời gian chờ lâu nhất. Và nếu mọi queue cứ dài ra, vấn đề không phải là thứ tự: ta cần thêm worker hoặc bớt việc.',
+      },
+      'last-ticket': {
+        question: 'Shop bán vé của bạn xử lý mỗi request trong một thread riêng. Code viết `if tickets > 0: tickets -= 1`. Còn một vé, nhưng hai khách đều mua được. Vì sao chuyện đó xảy ra, bạn sửa thế nào, và cách sửa đó còn đúng với ba server không?',
+        points: [
+          'Race condition: cả hai thread kiểm tra `tickets > 0` trước khi một trong hai kịp trừ',
+          'GIL của Python không giúp được: thread có thể bị chuyển giữa lúc kiểm tra và lúc cập nhật',
+          'Sửa: một lock bao **cả** kiểm tra lẫn cập nhật (`with lock:`)',
+          'Giữ phần có lock thật nhỏ: không gọi thanh toán hay làm việc chậm khi đang giữ lock',
+          'Ba server không dùng chung một lock trong bộ nhớ: để database chung làm kiểm tra và cập nhật trong một bước',
+        ],
+        answer: 'Đây là race condition. Kiểm tra và cập nhật là hai bước riêng. Thread A đọc thấy còn một vé và qua được bước kiểm tra. Trước khi nó trừ, scheduler chuyển sang thread B, thread này cũng đọc thấy một và cũng qua. Giờ cả hai cùng trừ và cả hai khách đều có vé. GIL không ngăn được chuyện này, vì nó chỉ cho một thread chạy tại một thời điểm nhưng vẫn có thể chuyển thread giữa hai bước bất kỳ. Cách sửa là gộp kiểm tra và cập nhật thành một khối mà thread khác không chen vào được: tôi đặt cả hai trong `with lock:`. Chỉ lock phần trừ là chưa đủ, vì kết quả kiểm tra vẫn có thể đã cũ. Tôi giữ phần có lock thật ngắn, nên không gọi dịch vụ thanh toán khi đang giữ lock; mọi người khác sẽ phải chờ. Với ba server thì chưa đủ, vì mỗi process có bộ nhớ riêng và lock riêng. Khi đó số vé phải nằm ở một nơi chung là database, và một câu lệnh làm cả hai việc: `UPDATE events SET tickets = tickets - 1 WHERE id = 7 AND tickets > 0`. Nếu nó đổi một row, khách có vé; nếu không đổi row nào, vé đã hết.',
+      },
+    },
+    primers: {
+      'furthest-building': md(
+        'Một min-heap giữ k số lớn nhất cho bạn thấy số **yếu nhất** trong đó ở trên đỉnh. Khi có số mới tới và heap quá đầy, số yếu nhất rời đi:',
+        '',
+        py(
+          'import heapq',
+          'h = [5, 8]',
+          'heapq.heapify(h)',
+          'print(heapq.heappushpop(h, 6), sorted(h))   # 5 [6, 8]',
+        ),
+        '',
+        'Giờ đọc lại bài: thứ gì có số lượng giới hạn, và khi nó hết thì ai phải nhường chỗ?',
+      ),
+      'job-starvation': md(
+        'Bắt đầu với những gì bạn sẽ push vào [[heap]]. Hai job có thể cùng độ ưu tiên: khi đó cái gì quyết định thứ tự, và Python có so sánh được chính các job không?',
+        '',
+        'Rồi thử một ngày mà cứ mỗi phút có một job khẩn mới, và mỗi job mất một phút. Khi nào job ưu tiên thấp từ sáng được chạy?',
+        '',
+        'Để sửa, nghĩ xem điều gì nên **thay đổi trong lúc job chờ**.',
+      ),
+      'last-ticket': md(
+        '`if tickets > 0: tickets -= 1` trông như một hành động, nhưng máy tính làm nhiều bước: đọc, so sánh, đọc, trừ, ghi. Viết các bước của hai thread thành hai cột và tìm một thứ tự cho kết quả sai. Đó là [[race condition]].',
+        '',
+        'Rồi quyết định những bước nào phải đi cùng nhau, và một [[mutex|lock]] trong bộ nhớ của một process bảo vệ được ai.',
+      ),
+    },
+  },
 }

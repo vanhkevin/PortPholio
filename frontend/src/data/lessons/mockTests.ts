@@ -614,6 +614,147 @@ def zigzag(root):
       },
     ],
   },
+  '2027-01-10': {
+    kind: 'week',
+    title: 'Week 8 mock interview',
+    minutes: 40,
+    quizSize: 12,
+    code: [
+      {
+        id: 'buildable-word',
+        title: 'Longest Word in Dictionary',
+        prompt: 'Return the longest word in `words` that can be **built one letter at a time**, where every step is also a word in the list: `"a"`, `"ap"`, `"app"`. If several words have the same length, return the one that comes first in the alphabet. If there is none, return `""`. Use a [[trie]], and say the cost before you code.',
+        starter: `def longest_word(words):
+    # your code here
+    pass`,
+        tests: `assert longest_word(["w", "wo", "wor", "worl", "world"]) == "world"
+assert longest_word(["a", "banana", "app", "appl", "ap", "apply", "apple"]) == "apple"
+assert longest_word(["a", "ab", "abcd"]) == "ab"
+assert longest_word(["ab", "abc"]) == ""
+assert longest_word(["b", "a"]) == "a"
+assert longest_word([]) == ""`,
+        hint: 'Insert all words. Then walk down from the root, but only step into a child where a word **ends**. Every node you reach this way is a word you can build.',
+        solution: `class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+def longest_word(words):
+    root = TrieNode()
+    for word in words:
+        node = root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_word = True
+
+    best = ""
+    stack = [(root, "")]
+    while stack:
+        node, text = stack.pop()
+        if len(text) > len(best) or (len(text) == len(best) and text < best):
+            best = text
+        for ch, child in node.children.items():
+            if child.is_word:
+                stack.append((child, text + ch))
+    return best`,
+        ref: leet('Longest Word in Dictionary', 'longest-word-in-dictionary'),
+      },
+    ],
+    explain: [
+      {
+        id: 'kth-in-bst',
+        question: '“Find the k-th smallest value in a BST. And what would you change if this is called thousands of times while values are added and removed?”',
+        points: [
+          'In-order traversal (left, node, right) gives the values of a BST in sorted order',
+          'Count while walking and stop at the k-th value; do not collect the whole tree first',
+          'O(h + k) time and O(h) memory, where h is the height',
+          'Follow-up: store in every node how many nodes its subtree has, then go left or right by comparing k with the left size → O(h)',
+          'Each insert and delete must update the sizes on its path; O(h) is O(log n) only if the tree stays balanced',
+        ],
+        answer: 'In a BST everything on the left is smaller and everything on the right is bigger, so an in-order walk visits the values in sorted order. I walk in-order with a stack: go left as far as possible, pop a node, count it, then go to its right child. When the count reaches k, I return that value and stop. This takes O(h + k) time and O(h) memory, which is better than writing all n values into a list first. If the question is asked very often, I store in every node the size of its subtree. Then I never have to count one by one: if the left subtree has L nodes and k is at most L, I go left; if k is L + 1, this node is the answer; otherwise I go right and look for k − L − 1. That is one path down, O(h). The price is that every insert and delete must update the sizes along its path. And h is log n only while the tree is balanced, so in a real system I would use a balanced tree.',
+      },
+      {
+        id: 'memory-slow',
+        question: 'After a new release, a server becomes about 100 times slower. The CPU is almost idle, but the disk is busy all the time. The process uses more memory than before. What is probably happening, how do you check it, and how do you fix it?',
+        points: [
+          'The programs need more memory than there is RAM, so the OS moves pages between RAM and disk (swap)',
+          'Virtual memory hides this: touching a page that is not in RAM causes a page fault, and the OS loads it from disk',
+          'An SSD read (~100 µs) is about 1,000 times slower than RAM (~100 ns), so the CPU just waits; constant faulting is called thrashing',
+          'Check: available memory, swap activity, and the memory of each process (RSS) before and after the release',
+          'Fix: roll back, then find the leak or the data loaded all at once; run fewer workers or add RAM if the need is real',
+        ],
+        answer: 'An idle CPU and a busy disk tell me that the server is waiting, not computing. My guess is that the programs now need more memory than the machine has. Each process works with virtual addresses, and the OS maps them page by page to real RAM. When RAM is full, the OS moves some pages to disk. The program does not notice, but the next time it touches such a page there is a page fault and the OS must read it back. Memory takes about 100 nanoseconds and an SSD read about 100 microseconds, a thousand times more, so when this happens all the time almost nothing gets done. That is called thrashing. To check it, I look at the available memory, at the swap activity and at the RSS of each process, and compare with the time before the release. First I roll back, so users are fine again. Then I look for the cause: a leak, a cache without a limit, or a big file or query result loaded completely instead of in small parts. If the memory is really needed, I run fewer workers per machine or add RAM. In a container the symptom can be different: at its memory limit the process is killed instead of getting slow.',
+      },
+    ],
+  },
+  '2027-01-17': {
+    kind: 'week',
+    title: 'Week 9 mock interview',
+    minutes: 40,
+    quizSize: 12,
+    code: [
+      {
+        id: 'furthest-building',
+        title: 'Furthest Building You Can Reach',
+        prompt: 'You walk over buildings from left to right, starting at index 0. Going down or staying level is free. To climb `d` metres you use **`d` bricks** or **one ladder** (a ladder works for any height). Return the index of the furthest building you can reach with the best use of both. Say what your heap holds before you code.',
+        starter: `import heapq
+
+def furthest(heights, bricks, ladders):
+    # your code here
+    pass`,
+        tests: `assert furthest([4, 2, 7, 6, 9, 14, 12], 5, 1) == 4
+assert furthest([4, 12, 2, 7, 3, 18, 20, 3, 19], 10, 2) == 7
+assert furthest([14, 3, 19, 3], 17, 0) == 3
+assert furthest([1, 5, 1, 2, 3, 4, 10000], 4, 1) == 5
+assert furthest([9, 5, 5, 1], 0, 0) == 3
+assert furthest([5], 0, 0) == 0`,
+        hint: 'Ladders should go to the biggest climbs, but you do not know the future. Give every climb a ladder first. When you have used one too many, which climb should get bricks instead?',
+        solution: `import heapq
+
+def furthest(heights, bricks, ladders):
+    on_ladders = []
+    for i in range(len(heights) - 1):
+        climb = heights[i + 1] - heights[i]
+        if climb <= 0:
+            continue
+        heapq.heappush(on_ladders, climb)
+        if len(on_ladders) > ladders:
+            bricks -= heapq.heappop(on_ladders)
+            if bricks < 0:
+                return i
+    return len(heights) - 1`,
+        ref: leet('Furthest Building You Can Reach', 'furthest-building-you-can-reach'),
+      },
+    ],
+    explain: [
+      {
+        id: 'job-starvation',
+        question: 'You build a job queue: urgent jobs run first, and jobs with the same priority run in the order they arrived. It works, but some low-priority jobs have been waiting for two days. How did you build the queue, what went wrong, and how do you fix it?',
+        points: [
+          'A heap of (priority, counter, job): add and take are O(log n), looking at the next job is O(1)',
+          'The counter keeps first come, first served for equal priorities and avoids comparing the jobs themselves',
+          'Starvation: as long as new urgent jobs keep arriving, a low-priority job never reaches the top',
+          'Fix with aging: the longer a job waits, the more important it becomes (or boost all old jobs from time to time)',
+          'Or keep a fixed share of the workers for low priority; measure the longest wait, and add workers if there is simply too much work',
+        ],
+        answer: 'I keep the waiting jobs in a min-heap of tuples: priority, a counter that goes up by one for each job, and the job itself. Adding a job and taking the next one cost O(log n). The counter means that jobs with the same priority leave in the order they came, and Python never has to compare two jobs. The problem is starvation. The heap always gives me the most urgent job, so while urgent jobs arrive faster than the workers finish them, a low-priority job never gets to the top. An operating system scheduler has the same problem, and the same answer: aging, which means that waiting makes a job more important. A simple way is to sort by arrival time plus a fixed penalty, for example zero minutes for urgent and 60 minutes for low. Then an urgent job still passes most others, but not a low job that arrived more than an hour before it. The order between two jobs never changes, so I do not have to rebuild the heap. Another way is to reserve some workers for low-priority jobs. I would also put an alert on the longest waiting time. And if all queues keep growing, order is not the problem: we need more workers or less work.',
+      },
+      {
+        id: 'last-ticket',
+        question: 'Your ticket shop handles each request in its own thread. The code says `if tickets > 0: tickets -= 1`. One ticket was left, but two customers bought it. How can that happen, how do you fix it, and does your fix still work with three servers?',
+        points: [
+          'Race condition: both threads check `tickets > 0` before either of them subtracts',
+          'Python’s GIL does not help: a thread can be switched between the check and the update',
+          'Fix: one lock around the check **and** the update together (`with lock:`)',
+          'Keep the locked part small: no payment call or other slow work while holding the lock',
+          'Three servers do not share a lock in memory: let the shared database do check and update in one step',
+        ],
+        answer: 'This is a race condition. The check and the update are separate steps. Thread A reads one ticket left and passes the check. Before it subtracts, the scheduler switches to thread B, which also reads one and also passes. Now both subtract and both customers get a ticket. The GIL does not prevent this, because it lets only one thread run at a time but it can switch between any two steps. The fix is to make check and update one unit that no other thread can enter: I put both inside `with lock:`. A lock only around the subtraction is not enough, because the check would still be old. I keep the locked part short, so I do not call the payment service while holding the lock; everybody else would have to wait. With three servers this is not enough, since each process has its own memory and its own lock. Then the number of tickets must live in one shared place, the database, and one statement does both: `UPDATE events SET tickets = tickets - 1 WHERE id = 7 AND tickets > 0`. If it changed one row, the customer has the ticket; if it changed none, it is sold out.',
+      },
+    ],
+  },
 }
 
 // A mock item's primer always names its lesson (the test spans several).
