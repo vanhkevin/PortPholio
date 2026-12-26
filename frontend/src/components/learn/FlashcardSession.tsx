@@ -26,11 +26,13 @@ function shuffledOrder(count: number): number[] {
 
 interface FlashcardSessionProps {
   today: string
+  // Goes up by one each time the session is started from outside this card.
+  startRequest?: number
 }
 
 // Daily spaced review of wrong answers, looked-up words, hard coding tasks and missed interview
 // points (1 → 3 → 7 → 30 days).
-export function FlashcardSession({ today }: FlashcardSessionProps) {
+export function FlashcardSession({ today, startRequest = 0 }: FlashcardSessionProps) {
   const deck = useReviewDeck()
   // The session works on a snapshot, so grading a card does not reshuffle the queue.
   const [queue, setQueue] = useState<ResolvedCard[] | null>(null)
@@ -41,6 +43,7 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
   const [correctCount, setCorrectCount] = useState(0)
   // A coding card was solved (Submit passed) in this session.
   const [isSolved, setIsSolved] = useState(false)
+  const [lastRequest, setLastRequest] = useState(startRequest)
 
   if (!deck?.isReady) return null
   const cards = Object.values(deck.deck)
@@ -73,6 +76,11 @@ export function FlashcardSession({ today }: FlashcardSessionProps) {
     const nextIndex = index + 1
     setIndex(nextIndex)
     prepare(queue[nextIndex])
+  }
+
+  if (startRequest !== lastRequest) {
+    setLastRequest(startRequest)
+    if (due.length > 0 && (!queue || index >= queue.length)) start()
   }
 
   const header = (

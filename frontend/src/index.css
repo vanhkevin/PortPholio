@@ -105,6 +105,41 @@
   }
 }
 
+/* A colour per course: put data-course="<id>" on a parent. */
+@layer base {
+  [data-course] {
+    --course: #0b7347;
+    --on-course: #fff;
+    --course-soft: color-mix(in srgb, var(--course) 13%, var(--background));
+  }
+  [data-course='systems'] { --course: #1a5fbd; }
+  [data-course='python'] { --course: #7d5900; }
+  [data-course='dsa'] { --course: #6238c9; }
+  [data-course='ai'] { --course: #ad3f16; }
+  [data-course='goa'] { --course: #0b6f78; }
+  [data-course='claude-code'] { --course: #a8326b; }
+
+  .dark [data-course] { --course: #35d28c; --on-course: #04160d; }
+  .dark [data-course='systems'] { --course: #62acff; --on-course: #04101f; }
+  .dark [data-course='python'] { --course: #f3c64f; --on-course: #1a1300; }
+  .dark [data-course='dsa'] { --course: #b69aff; --on-course: #10082a; }
+  .dark [data-course='ai'] { --course: #ff9068; --on-course: #230a00; }
+  .dark [data-course='goa'] { --course: #4fd0d6; --on-course: #031819; }
+  .dark [data-course='claude-code'] { --course: #ff8fc0; --on-course: #26030f; }
+}
+
+/* The current day on the course path */
+@keyframes course-glow {
+  50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--course) 10%, transparent); }
+}
+.course-glow {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--course) 24%, transparent);
+  animation: course-glow 2.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-glow { animation: none; }
+}
+
 /* Display font utility */
 .font-display {
   font-family: 'Syne', system-ui, sans-serif;

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronDown, Clock } from 'lucide-react'
+import { ChevronDown, Flame } from 'lucide-react'
 import { addMonths, format, getDaysInMonth, parseISO, startOfMonth } from 'date-fns'
 import { cn } from '@/lib/utils'
 import { EASE_OUT } from '@/lib/motion'
@@ -10,11 +10,17 @@ import { getLang, tr } from '@/lib/i18n'
 interface StudyTimeCardProps {
   days: DaySeconds
   today: string
+  dueCards: number
+  streak: number
   isSignedIn: boolean
+  onReviewCards: () => void
   onRequestSignIn: () => void
 }
 
 const MONTHS_SHOWN = 6
+const cellClass = 'min-w-0 px-3 py-2 text-left transition-colors hover:bg-foreground/[0.03] sm:px-6'
+const valueClass = 'block text-2xl font-bold leading-tight tracking-tight tabular-nums sm:text-3xl'
+const labelClass = 'mt-0.5 block text-[13px] leading-snug text-muted-foreground sm:text-sm'
 
 const sumMonth = (days: DaySeconds, month: string) =>
   Object.entries(days).reduce((sum, [day, seconds]) => (day.startsWith(month) ? sum + seconds : sum), 0)
@@ -25,8 +31,8 @@ function formatMonth(month: string, style: 'long' | 'short') {
   )
 }
 
-// Study time of this month, first on the Study page. Tap for every day of the month and the last six months.
-export function StudyTimeCard({ days, today, isSignedIn, onRequestSignIn }: StudyTimeCardProps) {
+// Cards due, time studied today and the streak. Tap the time for every day of the month and the last six months.
+export function StudyTimeCard({ days, today, dueCards, streak, isSignedIn, onReviewCards, onRequestSignIn }: StudyTimeCardProps) {
   const [isOpen, setIsOpen] = useState(false)
   const thisMonth = today.slice(0, 7)
   const monthStart = startOfMonth(parseISO(today))
@@ -46,43 +52,25 @@ export function StudyTimeCard({ days, today, isSignedIn, onRequestSignIn }: Stud
   const monthMax = Math.max(...monthTotals.map((m) => m.seconds), 1)
 
   return (
-    <section className="mb-5 rounded-2xl border border-border bg-foreground/[0.02]">
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-expanded={isOpen}
-        className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left hover:bg-foreground/[0.03] transition-colors"
-      >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
-          <Clock className="h-4.5 w-4.5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            {tr('Study time')} · {formatMonth(thisMonth, 'long')}
+    <section aria-label={tr('Your numbers')} className="mt-6 border-t border-border">
+      <div className="grid grid-cols-3 divide-x divide-border py-3">
+        <button type="button" onClick={onReviewCards} disabled={dueCards === 0} className={cn(cellClass, 'pl-0 sm:pl-0 disabled:hover:bg-transparent')}>
+          <span className={valueClass}>{dueCards}</span>
+          <span className={labelClass}>{dueCards === 1 ? tr('card to review') : tr('cards to review')}</span>
+        </button>
+        <button type="button" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} className={cellClass}>
+          <span className={valueClass}>{formatStudySeconds(todaySeconds)}</span>
+          <span className={cn(labelClass, 'flex items-center gap-1')}>
+            {tr('studied today')} <ChevronDown className={cn('h-4 w-4 shrink-0 transition-transform duration-200', isOpen && 'rotate-180')} />
           </span>
-          <span className="flex flex-wrap items-baseline gap-x-2">
-            <span className="font-display text-xl font-bold tabular-nums">{formatStudySeconds(monthSeconds)}</span>
-            <span className="text-xs text-muted-foreground">
-              {tr('Today {0}', formatStudySeconds(todaySeconds))}
-              {lastMonthSeconds > 0 && (
-                <span className={cn('ml-2', diff >= 0 ? 'text-emerald-500' : 'text-muted-foreground')}>
-                  {diff >= 0 ? tr('+{0} vs last month', formatStudySeconds(diff)) : tr('−{0} vs last month', formatStudySeconds(-diff))}
-                </span>
-              )}
-            </span>
+        </button>
+        <p className={cn(cellClass, 'hover:bg-transparent')}>
+          <span className={cn(valueClass, 'flex items-center gap-1.5')}>
+            {streak} {streak > 0 && <Flame className="h-5 w-5 text-orange-500" aria-hidden />}
           </span>
-        </span>
-        <span className="hidden h-8 shrink-0 items-end gap-[2px] sm:flex" aria-hidden>
-          {monthDays.map((d) => (
-            <span
-              key={d}
-              className={cn('w-[3px] rounded-full', d > today ? 'bg-foreground/[0.06]' : (days[d] ?? 0) > 0 ? 'bg-emerald-500' : 'bg-foreground/15')}
-              style={{ height: `${Math.max(8, ((days[d] ?? 0) / dayMax) * 100)}%` }}
-            />
-          ))}
-        </span>
-        <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200', isOpen && 'rotate-180')} />
-      </button>
+          <span className={labelClass}>{tr('streak')}</span>
+        </p>
+      </div>
 
       <AnimatePresence initial={false}>
         {isOpen && (
@@ -93,7 +81,15 @@ export function StudyTimeCard({ days, today, isSignedIn, onRequestSignIn }: Stud
             transition={{ duration: 0.25, ease: EASE_OUT }}
             className="overflow-hidden"
           >
-            <div className="border-t border-border px-4 pb-4 pt-3">
+            <div className="mb-2 rounded-2xl border border-border bg-foreground/[0.02] px-4 pb-4 pt-3">
+              <p className="mb-3 text-sm">
+                <span className="font-semibold">{formatMonth(thisMonth, 'long')}: {formatStudySeconds(monthSeconds)}</span>
+                {lastMonthSeconds > 0 && (
+                  <span className={cn('ml-2', diff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground')}>
+                    {diff >= 0 ? tr('+{0} vs last month', formatStudySeconds(diff)) : tr('−{0} vs last month', formatStudySeconds(-diff))}
+                  </span>
+                )}
+              </p>
               <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Every day this month')}</p>
               <div className="mt-2 flex h-20 items-end gap-[2px]">
                 {monthDays.map((d, i) => {

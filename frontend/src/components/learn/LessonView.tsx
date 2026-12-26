@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock, Info, Languages, Lightbulb, PlayCircle, Search, Shuffle, Target, TriangleAlert, Zap, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -53,6 +53,8 @@ interface LessonViewProps {
   isDesktop: boolean
   isTestPassed: boolean
   onOpenLesson: (lessonId: string) => void
+  // The end of the lesson came on screen.
+  onReadToEnd: () => void
   // The problem to try before reading; the lesson stays closed while its status is 'locked'.
   gate: ChallengeGate
 }
@@ -74,6 +76,7 @@ export function LessonView({
   isDesktop,
   isTestPassed,
   onOpenLesson,
+  onReadToEnd,
   gate,
 }: LessonViewProps) {
   const position = LESSONS.findIndex((l) => l.id === lesson.id)
@@ -94,6 +97,22 @@ export function LessonView({
   }
 
   const isClosed = gate.status === 'locked' || gate.status === 'loading'
+
+  const readToEndRef = useRef(onReadToEnd)
+  useEffect(() => {
+    readToEndRef.current = onReadToEnd
+  })
+  useEffect(() => {
+    const end = articleRef.current?.querySelector(`#${LESSON_ANCHORS.finish}`)
+    if (isClosed || !end) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      readToEndRef.current()
+    })
+    observer.observe(end)
+    return () => observer.disconnect()
+  }, [lesson.id, isClosed])
 
   function renderBlock(block: LessonBlock, index: number) {
     switch (block.type) {
@@ -367,7 +386,7 @@ export function LessonView({
             <Zap className="h-4 w-4 shrink-0 text-amber-500" /> {tr('Try the challenge again with what you know now')}
           </button>
         )}
-        <div id={LESSON_ANCHORS.finish} className="scroll-mt-32" />
+        <div id={LESSON_ANCHORS.finish} className="h-px scroll-mt-32" />
         {LESSON_TESTS[lesson.id] && (
           <div className="mt-8">
             <LessonTestCard

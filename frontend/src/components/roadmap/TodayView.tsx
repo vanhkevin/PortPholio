@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarCheck, CircleCheck, Lock, Timer } from 'lucide-react'
+import { CalendarCheck, ChevronDown, CircleCheck, Code2, Lock, NotebookPen, Paperclip, type LucideIcon } from 'lucide-react'
 import { ChoiceTest } from '@/components/learn/ChoiceTest'
 import { FlashcardSession } from '@/components/learn/FlashcardSession'
 import { useReviewDeck } from '@/components/learn/ReviewDeckContext'
@@ -13,16 +13,22 @@ import { TaskItem } from '@/components/roadmap/TaskItem'
 import { TheoryCard } from '@/components/roadmap/TheoryCard'
 import { ReviewList } from '@/components/roadmap/ReviewList'
 import type { RoadmapReview } from '@/hooks/useRoadmapReviews'
-import { formatMinutes } from '@/hooks/useStudySessions'
 import type { Course } from '@/data/courses'
 import type { RoadmapTask } from '@/data/roadmap/types'
 import { MODULE_TEST_SIZE, getMixedKey, getModuleTest, isModuleTestPassed } from '@/lib/moduleTests'
-import { CourseMapSheet } from '@/components/roadmap/CourseMapSheet'
+import { CourseList } from '@/components/roadmap/CourseList'
+import { DayPath } from '@/components/roadmap/DayPath'
+import { NextStepCard } from '@/components/roadmap/NextStepCard'
+import { Sheet } from '@/components/roadmap/Sheet'
+import { StudyTimeCard } from '@/components/roadmap/StudyTimeCard'
+import type { SideTool } from '@/components/roadmap/SidePanel'
+import { getDayStages, getNextStep } from '@/lib/nextStep'
+import { DAILY_CARD_LIMIT, getDueCards } from '@/lib/reviewDeck'
+import type { DaySeconds } from '@/lib/studyTime'
 import type { RoadmapNote } from '@/hooks/useRoadmapNotes'
 import type { NoteTopic } from '@/data/roadmap/topics'
 import type { RoadmapResource } from '@/hooks/useRoadmapResources'
-import { formatStudyTime, isPlanTrack, type StudyDay } from '@/data/roadmap/studyDays'
-import { cn } from '@/lib/utils'
+import { getDayState, getTrackDays, isPlanTrack, type StudyDay } from '@/data/roadmap/studyDays'
 import { appear, listContainer, section, slide } from '@/lib/motion'
 import { tr } from '@/lib/i18n'
 
@@ -51,9 +57,16 @@ interface TodayViewProps {
   isReviewBusy: boolean
   onToggleReview: (task: RoadmapTask, isScheduled: boolean) => void
   onCompleteReview: (review: RoadmapReview, isStillHard: boolean) => void
-  focusMinutes: number
+  // The day before the current one was finished today.
+  isResting: boolean
+  studyTimeDays: DaySeconds
+  streak: number
+  // Shown on the path next to the number of days done.
+  pathExtra?: string
+  // Notes, resources and the scratchpad open in a drawer on desktop.
+  tools: SideTool[]
+  onOpenTool: (tool: SideTool) => void
   onOpenLesson: (task: RoadmapTask) => void
-  // On desktop the week list and the notes/resources live in side columns.
   isDesktop: boolean
   // Signed-in account (any, not only the owner): test answers and progress are saved for it.
   canSaveAnswers: boolean
@@ -67,6 +80,15 @@ interface TodayViewProps {
   onSaveCode: (key: string, code: string) => void
   onTestPassed: (lessonId: string, itemId: string) => void
 }
+
+const TOOLS: Record<SideTool, { label: string; icon: LucideIcon }> = {
+  notes: { label: 'Notes', icon: NotebookPen },
+  resources: { label: 'Resources', icon: Paperclip },
+  scratchpad: { label: 'Scratchpad', icon: Code2 },
+}
+
+// After the next render, and after another day has slid in.
+const scrollToId = (id: string) => setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
 
 function SectionTitle({ children }: { children: string }) {
   return <h3 className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-2 mt-8">{children}</h3>
@@ -93,7 +115,12 @@ export function TodayView({
   isReviewBusy,
   onToggleReview,
   onCompleteReview,
-  focusMinutes,
+  isResting,
+  studyTimeDays,
+  streak,
+  pathExtra,
+  tools,
+  onOpenTool,
   onOpenLesson,
   isDesktop,
   canSaveAnswers,
@@ -128,6 +155,31 @@ export function TodayView({
     setLastFocusTestId(focusTestId)
     if (focusTestId && !openTestIds.has(focusTestId)) setOpenTestIds(new Set(openTestIds).add(focusTestId))
   }
+  const [isPickerOpen, setIsPickerOpen] = useState(false)
+  const closePicker = useCallback(() => setIsPickerOpen(false), [])
+  // The day started on the same day as the one before it.
+  const [aheadDay, setAheadDay] = useState<string | null>(null)
+  const [cardRequest, setCardRequest] = useState(0)
+  const allDueCards = reviewDeck?.isReady ? getDueCards(reviewDeck.deck, today).length : 0
+  const dueCards = isCurrent ? Math.min(allDueCards, DAILY_CARD_LIMIT) : 0
+  const step = getNextStep({ day, doneIds, passed, savedCode, dueCards, isResting: isCurrent && isResting && aheadDay !== day.key })
+
+  function reviewCards() {
+    if (!isCurrent) onSelectDay(currentDay.number)
+    setCardRequest((n) => n + 1)
+    scrollToId('daily-review')
+  }
+
+  function openTest(task: RoadmapTask) {
+    if (task.isWeekTest) {
+      scrollToId('day-test')
+      return
+    }
+    if (!task.lessonId) return
+    setOpenTestIds((prev) => new Set(prev).add(task.lessonId ?? ''))
+    scrollToId(`test-${task.lessonId}`)
+  }
+
   function toggleTest(id: string) {
     const next = new Set(openTestIds)
     if (next.has(id)) next.delete(id)
@@ -151,79 +203,93 @@ export function TodayView({
   }
 
   return (
-    <div>
-      {!isDesktop && courses.length > 1 && (
-        <div role="tablist" aria-label={tr('Course')} className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-foreground/[0.05] p-1 sm:grid-cols-4">
-          {courses.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={t.id === day.track}
-              onClick={() => t.id !== day.track && onSelectTrack(t.id)}
-              className={cn(
-                'flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-sm font-semibold transition-colors',
-                t.id === day.track ? 'bg-background shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:bg-foreground/[0.05]'
-              )}
-            >
-              <t.icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{tr(t.title)}</span>
-            </button>
-          ))}
+    <div data-course={day.track}>
+      <div className="mb-3 flex min-h-10 items-center gap-1">
+        {isDesktop ? (
+          <p className="min-w-0 truncate text-sm text-muted-foreground">
+            {tr(week.label)}
+            {hasLessons && ` · ${tr(week.goal)}`}
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsPickerOpen(true)}
+            aria-haspopup="dialog"
+            className="-ml-2 flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-2 text-[17px] font-bold hover:bg-foreground/[0.05] transition-colors"
+          >
+            <span className="h-3 w-3 shrink-0 rounded-full bg-[var(--course)]" />
+            <span className="truncate">{tr(courses.find((c) => c.id === day.track)?.title ?? 'Course')}</span>
+            <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground" />
+          </button>
+        )}
+        <div className="-mr-2 ml-auto flex shrink-0 items-center">
+          {tools.map((id) => {
+            const { label, icon: Icon } = TOOLS[id]
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => (isDesktop ? onOpenTool(id) : scrollToId(`day-${id}`))}
+                aria-label={tr(label)}
+                className="flex h-11 items-center gap-2 rounded-xl px-3 text-sm text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
+              >
+                <Icon className="h-[18px] w-[18px]" />
+                <span className="hidden lg:inline">{tr(label)}</span>
+              </button>
+            )
+          })}
         </div>
-      )}
-      {!isDesktop && <CourseMapSheet day={day} currentDay={currentDay} doneIds={doneIds} onSelect={onSelectDay} passed={passed} onOpenTest={onOpenModuleTest} />}
+      </div>
+      <Sheet isOpen={isPickerOpen} title={tr('Your courses')} onClose={closePicker}>
+        <div className="overflow-y-auto overscroll-contain px-3 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+          <CourseList
+            courses={courses}
+            activeId={day.track}
+            doneIds={doneIds}
+            onSelect={(id) => {
+              closePicker()
+              if (id !== day.track) onSelectTrack(id)
+            }}
+          />
+        </div>
+      </Sheet>
+
+      <NextStepCard
+        day={day}
+        nextDay={getTrackDays(day.track)[day.number]}
+        isCurrent={isCurrent}
+        isDayDone={getDayState(day, doneIds) === 'done'}
+        step={step}
+        stages={getDayStages(day, doneIds, passed, savedCode, dueCards)}
+        dueCards={dueCards}
+        isLoading={!isAnswersReady && !isAnswersFailed}
+        onOpenLesson={onOpenLesson}
+        onOpenTest={openTest}
+        onTick={(task) => onToggle(task.id, true)}
+        onReviewCards={reviewCards}
+        onStudyAhead={() => setAheadDay(day.key)}
+        onBackToToday={() => onSelectDay(currentDay.number)}
+      />
+      <DayPath
+        day={day}
+        currentDay={currentDay}
+        doneIds={doneIds}
+        passed={passed}
+        extra={pathExtra}
+        isDesktop={isDesktop}
+        onSelect={onSelectDay}
+        onOpenTest={onOpenModuleTest}
+      />
+      <StudyTimeCard days={studyTimeDays} today={today} dueCards={allDueCards} streak={streak} isSignedIn={isSignedIn} onReviewCards={reviewCards} onRequestSignIn={onRequestSignIn} />
 
       <AnimatePresence mode="wait" initial={false} custom={direction}>
-        <motion.div key={`${day.track}-${day.number}`} custom={direction} variants={slide} initial="enter" animate="center" exit="exit">
-          <motion.div variants={section} className={cn('flex items-end justify-between gap-3', !isDesktop && 'mt-5')}>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-muted-foreground">
-                {tr(week.label)}
-                {isCurrent ? ` · ${tr('Today')}` : ''}
-              </p>
-              <h2 className="font-display font-bold text-2xl leading-tight">{tr('Day')}{' '}{day.number}</h2>
-            </div>
-            <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-              <span>
-                {formatStudyTime(day.minutes)}
-                {tasks.length > 0 && ` · ${tr('{0}/{1} done', done, tasks.length)}`}
-              </span>
-              {!isCurrent && (
-                <button
-                  type="button"
-                  onClick={() => onSelectDay(currentDay.number)}
-                  className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:border-foreground/40 hover:bg-foreground/[0.06] transition-colors"
-                >
-                  {tr('Today')}
-                </button>
-              )}
-            </div>
+        <motion.div key={`${day.track}-${day.number}`} custom={direction} variants={slide} initial="enter" animate="center" exit="exit" className="max-w-4xl">
+          <motion.div variants={section} className="mt-6 flex items-baseline justify-between gap-3">
+            <h2 className="text-xl font-bold tracking-tight">{isCurrent ? tr('Today’s tasks') : tr('Tasks of Day {0}', day.number)}</h2>
+            {tasks.length > 0 && <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{tr('{0}/{1} done', done, tasks.length)}</span>}
           </motion.div>
-          <motion.p variants={section} className="mt-1 text-sm text-muted-foreground">
-            {hasLessons ? tr(week.goal) : tr(day.title)}
-          </motion.p>
-          {focusMinutes > 0 && (
-            <motion.p variants={section} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <Timer className="h-3.5 w-3.5" /> {tr('Focused')}{' '}{formatMinutes(focusMinutes)}
-            </motion.p>
-          )}
 
-          {isCurrent && hasFlashcards && (
-            <motion.section variants={section} layout="position">
-              <SectionTitle>{tr('Daily review')}</SectionTitle>
-              <FlashcardSession today={today} />
-            </motion.section>
-          )}
-
-          {isOwner && dueReviews.length > 0 && (
-            <motion.section variants={section} layout="position">
-              <SectionTitle>{tr('Review · {0}', dueReviews.length)}</SectionTitle>
-              <ReviewList reviews={dueReviews} today={today} isBusy={isReviewBusy} onComplete={onCompleteReview} />
-            </motion.section>
-          )}
-
-          <motion.section variants={section} layout="position" className="mt-6">
+          <motion.section variants={section} layout="position" className="mt-3">
             {tasks.length === 0 ? (
               <p className="text-sm text-muted-foreground">{tr('Rest day. Recharge.')}</p>
             ) : (
@@ -279,7 +345,7 @@ export function TodayView({
                 })}
               </motion.ul>
             )}
-            {!isSignedIn && !isDesktop && (
+            {!isSignedIn && (
               <button
                 type="button"
                 onClick={onRequestSignIn}
@@ -370,6 +436,20 @@ export function TodayView({
             </motion.section>
           )}
 
+          {isCurrent && hasFlashcards && (
+            <motion.section variants={section} layout="position" id="daily-review" className="scroll-mt-20">
+              <SectionTitle>{tr('Daily review')}</SectionTitle>
+              <FlashcardSession today={today} startRequest={cardRequest} />
+            </motion.section>
+          )}
+
+          {isOwner && dueReviews.length > 0 && (
+            <motion.section variants={section} layout="position">
+              <SectionTitle>{tr('Review · {0}', dueReviews.length)}</SectionTitle>
+              <ReviewList reviews={dueReviews} today={today} isBusy={isReviewBusy} onComplete={onCompleteReview} />
+            </motion.section>
+          )}
+
           {references.length > 0 && (
             <motion.section variants={section} layout="position">
               <SectionTitle>{tr('Theory')}</SectionTitle>
@@ -383,7 +463,7 @@ export function TodayView({
 
           {!isDesktop && hasNotes && isSignedIn && (
             <>
-              <motion.section variants={section} layout="position">
+              <motion.section variants={section} layout="position" id="day-notes" className="scroll-mt-20">
                 <SectionTitle>{tr('Notes')}</SectionTitle>
                 <AnimatePresence mode="wait" initial={false}>
                   {isNotesReady ? (
@@ -395,7 +475,7 @@ export function TodayView({
                   )}
                 </AnimatePresence>
               </motion.section>
-              <motion.section variants={section} layout="position">
+              <motion.section variants={section} layout="position" id="day-resources" className="scroll-mt-20">
                 <SectionTitle>{tr('Resources')}</SectionTitle>
                 <ResourceList day={day.key} resources={dayResources} />
               </motion.section>

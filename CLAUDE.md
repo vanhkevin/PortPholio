@@ -147,6 +147,11 @@ Mỗi bài mới phải có đủ:
 - Key lưu đáp án của test luôn bắt đầu bằng id của test (`<id>:test:…`). Đừng đặt tên biến cục bộ là `id`
   trong `LessonTestCard` (12–16/11/2026 lỗi này làm đáp án lưu sai key; có đọc bù key cũ).
 - Ba tab: **Study** (id `today`), **Courses**, **Notes**; các khóa trong `data/courses.ts`. Link cũ `/roadmap/plan…`, `/roadmap/library…` tự chuyển.
+- **Trang Study** (thiết kế lại 26/12/2026): thẻ lớn `NextStepCard` nêu đúng một việc tiếp theo (`lib/nextStep.ts`: học bài → test → tick → việc khác; vừa xong một Day
+  trong hôm nay thì ôn thẻ rồi "Hôm nay xong rồi"), con đường các Day (`DayPath`, bản đồ đầy đủ mở bằng "All days"), hàng 3 số (`StudyTimeCard`), rồi danh sách task.
+  Đọc tới cuối bài thì lưu roadmap_code key `<bài>:read`. Màu mỗi khóa ở `index.css` (`data-course`, biến `--course`), hình ở `CourseArt`; khóa mới thêm cả hai.
+  Ghi chú/tài liệu/Scratchpad mở bằng nút (`Sheet`, máy tính); điện thoại thì cuộn tới phần đó trong trang (tránh lỗi bàn phím iOS với `fixed`).
+  Syne không có chữ tiếng Việt: tiêu đề lớn bản VI dùng Inter.
 - Tìm kiếm (`lib/searchIndex.ts`, `SearchDialog`) đọc mọi Day của mọi khóa, xếp theo khóa → Day; từ, hàm Python, thẻ lý thuyết hiện ngay
   thành câu trả lời. **Không đưa đáp án, giải thích, lời giải, gợi ý, flag vào chỉ mục.** Block bài mới phải thêm vào `lessonEntries`.
   Đọc được câu hỏi: `getQueryTokens` (`lib/normalize.ts`) bỏ từ để hỏi ("what is", "là gì"); chữ 1 ký tự chỉ khớp nguyên từ ("o" trong
