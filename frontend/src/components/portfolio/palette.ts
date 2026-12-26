@@ -10,19 +10,19 @@ export interface Tone {
 
 type ToneName = 'base' | 'deep' | 'end'
 
-const DARK_INK = { foreground: '#18221f', muted: '#475750' }
-const LIGHT_INK = { foreground: '#e3e9e3', muted: '#a5b3ab' }
+const DARK_INK = { foreground: '#241a1c', muted: '#5f5053' }
+const LIGHT_INK = { foreground: '#efe8e6', muted: '#b9abab' }
 
 export const TONES: Record<Theme, Record<ToneName, Tone>> = {
   dark: {
-    base: { background: '#1c2623', ...LIGHT_INK },
-    deep: { background: '#141b19', ...LIGHT_INK },
-    end: { background: '#a9bfb0', ...DARK_INK, muted: '#34443d' },
+    base: { background: '#241c1e', ...LIGHT_INK },
+    deep: { background: '#1a1516', ...LIGHT_INK },
+    end: { background: '#4b1b28', ...LIGHT_INK, muted: '#d3b9bc' },
   },
   light: {
-    base: { background: '#d7e1d9', ...DARK_INK },
-    deep: { background: '#e9ece7', ...DARK_INK },
-    end: { background: '#25332e', ...LIGHT_INK },
+    base: { background: '#f1e8e6', ...DARK_INK },
+    deep: { background: '#f3efec', ...DARK_INK },
+    end: { background: '#5a2030', ...LIGHT_INK, muted: '#dcc4c6' },
   },
 }
 

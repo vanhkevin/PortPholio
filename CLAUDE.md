@@ -32,7 +32,7 @@ mọi lưu ý cần giữ lâu dài phải nằm ở đây.
 ## Trang chủ `/` — khối 3D
 
 - `components/portfolio/stackScene.ts` vẽ khối 4 tầng (Three.js, tải sau khi chữ đã hiện). Mỗi phần của `HomePage.tsx` có `data-scene="..."`, khớp tên với bảng `POSES`; thêm hoặc bớt phần thì sửa cả hai nơi.
-- Màu nằm ở `palette.ts` (men ngọc, có bản sáng và tối). Scene ghi màu vào biến CSS trên `<html>` theo vị trí cuộn, rời trang chủ thì xóa. Người dùng thấy đỏ và vàng kim chói mắt, đừng quay lại hai màu đó.
+- Màu nằm ở `palette.ts` (nền trung tính ấm, điểm nhấn đỏ `CRIMSON` cùng tông với các web khách, có bản sáng và tối). Scene ghi màu vào biến CSS trên `<html>` theo vị trí cuộn, rời trang chủ thì xóa. Bản nền đỏ tươi và vàng kim từng bị chê chói mắt: chỉ dùng đỏ làm điểm nhấn.
 - Dưới 1024px chữ nằm trên nền đặc ở dưới khối 3D, để cuộn qua khối vẫn đọc được.
 - Ảnh dự án: `src/assets/work/*.webp`, 1280×800.
 

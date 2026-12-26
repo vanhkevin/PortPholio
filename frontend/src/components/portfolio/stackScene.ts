@@ -43,6 +43,9 @@ const POSES: Array<[SceneName, Partial<Pose>, Partial<Pose>]> = [
   ['end', { tone: 'end', x: 0.42, y: -0.12, scale: 1.02, rx: 0.62, ry: -5.65, rz: -0.1, open: 0.3 }, { x: 0, y: -0.1, scale: 0.88 }],
 ]
 
+// The red of the client sites (hue 346), a little darker so that a large surface stays calm.
+const CRIMSON = '#a62541'
+
 const NARROW = 1024
 const WIDTH = 4.6
 const DEPTH = 2.875
@@ -57,7 +60,7 @@ const { lerp, clamp, smoothstep } = THREE.MathUtils
 // Reflections: long soft boxes in a dim studio.
 function createStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
   const room = new THREE.Scene()
-  room.background = new THREE.Color('#1a211f')
+  room.background = new THREE.Color('#211c1d')
   const addBox = (w: number, h: number, position: [number, number, number], color: string, power: number) => {
     const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide })
     const box = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material)
@@ -65,11 +68,11 @@ function createStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
     box.lookAt(0, 0, 0)
     room.add(box)
   }
-  addBox(9, 2.2, [0, 8, 2], '#f6fbf7', 6)
-  addBox(1.4, 9, [-8, 2, 4], '#eaf3ee', 5)
-  addBox(1, 8, [8, 1, 3], '#fff4e2', 3.5)
+  addBox(9, 2.2, [0, 8, 2], '#fffaf8', 6)
+  addBox(1.4, 9, [-8, 2, 4], '#f6eeee', 5)
+  addBox(1, 8, [8, 1, 3], '#fff1ea', 3.5)
   addBox(12, 1, [0, 3, 9], '#ffffff', 2)
-  addBox(10, 5, [0, -7, 0], '#5b7568', 1)
+  addBox(10, 5, [0, -7, 0], '#75595e', 1)
   const generator = new THREE.PMREMGenerator(renderer)
   const { texture } = generator.fromScene(room, 0.03)
   generator.dispose()
@@ -81,10 +84,11 @@ function createStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
 
 function createObject(images: string[]) {
   const glaze = (color: string, roughness = 0.36) => new THREE.MeshPhysicalMaterial({ color, roughness, clearcoat: 0.9, clearcoatRoughness: 0.1 })
-  const ink = glaze('#1d2926')
-  const celadon = glaze('#86aa96')
+  const ink = glaze('#2b2224')
+  const crimson = glaze(CRIMSON)
+  const rose = glaze('#b58c8d', 0.45)
   const ivory = glaze('#ffffff', 0.45)
-  const brass = new THREE.MeshStandardMaterial({ color: '#c9b182', metalness: 1, roughness: 0.32 })
+  const metal = new THREE.MeshStandardMaterial({ color: '#d3c4bb', metalness: 1, roughness: 0.32 })
   const slab = new RoundedBoxGeometry(WIDTH, THICK, DEPTH, 5, 0.09)
 
   const addMesh = (parent: THREE.Object3D, geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
@@ -117,7 +121,7 @@ function createObject(images: string[]) {
     tiles.setMatrixAt(i, place.matrix)
     // Hand-made tiles: no two the same shade.
     const shade = 0.68 + ((i * 37) % 17) / 100
-    tiles.setColorAt(i, row === 0 ? new THREE.Color('#86aa96') : new THREE.Color().setHSL(0.13, 0.2, shade))
+    tiles.setColorAt(i, row === 0 ? new THREE.Color(CRIMSON) : new THREE.Color().setHSL(0.05, 0.16, shade))
   })
   tiles.castShadow = true
   tiles.receiveShadow = true
@@ -136,19 +140,19 @@ function createObject(images: string[]) {
   }
   const barAcross = new THREE.BoxGeometry(0.05, 0.17, innerDepth)
   const barAlong = new THREE.BoxGeometry(innerWidth, 0.17, 0.05)
-  for (let c = 1; c < GATE_COLUMNS; c++) addMesh(rules, barAcross, brass, -innerWidth / 2 + c * gateWidth)
-  for (let r = 1; r < GATE_ROWS; r++) addMesh(rules, barAlong, brass, 0, 0, -innerDepth / 2 + r * gateDepth)
+  for (let c = 1; c < GATE_COLUMNS; c++) addMesh(rules, barAcross, metal, -innerWidth / 2 + c * gateWidth)
+  for (let r = 1; r < GATE_ROWS; r++) addMesh(rules, barAlong, metal, 0, 0, -innerDepth / 2 + r * gateDepth)
   const plate = new RoundedBoxGeometry(gateWidth - 0.07, 0.1, gateDepth - 0.07, 2, 0.03)
   const gates = Array.from({ length: GATE_COLUMNS * GATE_ROWS }, (_, i) => {
     const column = i % GATE_COLUMNS
     const row = Math.floor(i / GATE_COLUMNS)
     const gate = { x: -innerWidth / 2 + (column + 0.5) * gateWidth, z: -innerDepth / 2 + (row + 0.5) * gateDepth, isOpen: OPEN_GATES.has(`${column},${row}`) }
-    if (!gate.isOpen) addMesh(rules, plate, celadon, gate.x, 0, gate.z)
+    if (!gate.isOpen) addMesh(rules, plate, rose, gate.x, 0, gate.z)
     return gate
   })
 
   // Server functions: turning drums.
-  addMesh(server, slab, celadon)
+  addMesh(server, slab, crimson)
   const drumBase = new THREE.CylinderGeometry(0.43, 0.46, 0.13, 48)
   const drumRing = new THREE.TorusGeometry(0.33, 0.028, 12, 48)
   const drumHand = new THREE.BoxGeometry(0.3, 0.04, 0.06)
@@ -156,8 +160,8 @@ function createObject(images: string[]) {
     const drum = new THREE.Group()
     drum.position.set(((i % 4) - 1.5) * 1.08, THICK / 2, (Math.floor(i / 4) - 0.5) * 1.25)
     addMesh(drum, drumBase, ink, 0, 0.05)
-    addMesh(drum, drumRing, brass, 0, 0.12).rotation.x = Math.PI / 2
-    addMesh(drum, drumHand, brass, 0.16, 0.12)
+    addMesh(drum, drumRing, metal, 0, 0.12).rotation.x = Math.PI / 2
+    addMesh(drum, drumHand, metal, 0.16, 0.12)
     server.add(drum)
     return drum
   })
@@ -173,10 +177,10 @@ function createObject(images: string[]) {
     map.colorSpace = THREE.SRGBColorSpace
     map.anisotropy = 8
     // A little under full brightness: white pages would glare next to the quiet background.
-    const face = addMesh(screen, screenFace, new THREE.MeshBasicMaterial({ map, color: '#dfe3df', toneMapped: false }), 0, THICK / 2 + 0.004)
+    const face = addMesh(screen, screenFace, new THREE.MeshBasicMaterial({ map, color: '#e4dfde', toneMapped: false }), 0, THICK / 2 + 0.004)
     face.rotation.x = -Math.PI / 2
     face.castShadow = false
-    addMesh(screen, screenEdge, brass).castShadow = false
+    addMesh(screen, screenEdge, metal).castShadow = false
     return screen
   })
 
@@ -184,7 +188,7 @@ function createObject(images: string[]) {
   const beadShape = new THREE.SphereGeometry(0.075, 20, 14)
   const beads = Array.from({ length: 16 }, (_, i) => {
     const choices = gates.filter((g) => g.isOpen === (i % 3 !== 2))
-    return { mesh: addMesh(body, beadShape, brass), gate: choices[(i * 5) % choices.length], phase: i / 16 }
+    return { mesh: addMesh(body, beadShape, metal), gate: choices[(i * 5) % choices.length], phase: i / 16 }
   })
 
   return { body, layers: [database, rules, server], drums, screens, beads }
