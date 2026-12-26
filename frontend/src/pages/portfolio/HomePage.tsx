@@ -75,7 +75,7 @@ const stats = [
 ]
 
 const button = 'inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-transform duration-300 hover:-translate-y-0.5'
-const solid = cn(button, 'bg-[#b8234a] text-white')
+const solid = cn(button, 'bg-foreground text-background')
 const outline = cn(button, 'border-[1.5px] border-foreground/70')
 const shell = 'relative z-10 mx-auto flex w-full max-w-[1400px] flex-col px-5 md:px-10'
 const display = 'font-display font-extrabold tracking-tight'

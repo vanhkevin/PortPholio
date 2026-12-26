@@ -32,7 +32,7 @@ const ROUTE_META: RouteMeta[] = [
     route: 'resume',
     title: 'Resume · Hoang Cao Viet Anh',
     description: 'Resume of Hoang Cao Viet Anh, full stack product engineer building RegTech and corporate services products with React, TypeScript and Supabase.',
-    image: '/og-portfolio.png',
+    image: '/og-portfolio.png?v=2',
   },
 ]
 

@@ -43,9 +43,6 @@ const POSES: Array<[SceneName, Partial<Pose>, Partial<Pose>]> = [
   ['end', { tone: 'end', x: 0.42, y: -0.12, scale: 1.02, rx: 0.62, ry: -5.65, rz: -0.1, open: 0.3 }, { x: 0, y: -0.1, scale: 0.88 }],
 ]
 
-// The red of the client sites (hue 346), a little darker so that a large surface stays calm.
-const CRIMSON = '#a62541'
-
 const NARROW = 1024
 const WIDTH = 4.6
 const DEPTH = 2.875
@@ -60,7 +57,7 @@ const { lerp, clamp, smoothstep } = THREE.MathUtils
 // Reflections: long soft boxes in a dim studio.
 function createStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
   const room = new THREE.Scene()
-  room.background = new THREE.Color('#211c1d')
+  room.background = new THREE.Color('#1e1e1e')
   const addBox = (w: number, h: number, position: [number, number, number], color: string, power: number) => {
     const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide })
     const box = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material)
@@ -68,11 +65,11 @@ function createStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
     box.lookAt(0, 0, 0)
     room.add(box)
   }
-  addBox(9, 2.2, [0, 8, 2], '#fffaf8', 6)
-  addBox(1.4, 9, [-8, 2, 4], '#f6eeee', 5)
-  addBox(1, 8, [8, 1, 3], '#fff1ea', 3.5)
+  addBox(9, 2.2, [0, 8, 2], '#ffffff', 6)
+  addBox(1.4, 9, [-8, 2, 4], '#f4f4f4', 5)
+  addBox(1, 8, [8, 1, 3], '#f8f8f8', 3.5)
   addBox(12, 1, [0, 3, 9], '#ffffff', 2)
-  addBox(10, 5, [0, -7, 0], '#75595e', 1)
+  addBox(10, 5, [0, -7, 0], '#666666', 1)
   const generator = new THREE.PMREMGenerator(renderer)
   const { texture } = generator.fromScene(room, 0.03)
   generator.dispose()
@@ -84,11 +81,11 @@ function createStudio(renderer: THREE.WebGLRenderer): THREE.Texture {
 
 function createObject(images: string[]) {
   const glaze = (color: string, roughness = 0.36) => new THREE.MeshPhysicalMaterial({ color, roughness, clearcoat: 0.9, clearcoatRoughness: 0.1 })
-  const ink = glaze('#2b2224')
-  const crimson = glaze(CRIMSON)
-  const rose = glaze('#b58c8d', 0.45)
+  const ink = glaze('#262626')
+  const white = glaze('#d6d6d6')
+  const grey = glaze('#8c8c8c', 0.45)
   const ivory = glaze('#ffffff', 0.45)
-  const metal = new THREE.MeshStandardMaterial({ color: '#d3c4bb', metalness: 1, roughness: 0.32 })
+  const metal = new THREE.MeshStandardMaterial({ color: '#cfcfcf', metalness: 1, roughness: 0.32 })
   const slab = new RoundedBoxGeometry(WIDTH, THICK, DEPTH, 5, 0.09)
 
   const addMesh = (parent: THREE.Object3D, geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
@@ -121,7 +118,7 @@ function createObject(images: string[]) {
     tiles.setMatrixAt(i, place.matrix)
     // Hand-made tiles: no two the same shade.
     const shade = 0.68 + ((i * 37) % 17) / 100
-    tiles.setColorAt(i, row === 0 ? new THREE.Color(CRIMSON) : new THREE.Color().setHSL(0.05, 0.16, shade))
+    tiles.setColorAt(i, row === 0 ? new THREE.Color('#6e6e6e') : new THREE.Color().setHSL(0, 0, shade))
   })
   tiles.castShadow = true
   tiles.receiveShadow = true
@@ -147,12 +144,12 @@ function createObject(images: string[]) {
     const column = i % GATE_COLUMNS
     const row = Math.floor(i / GATE_COLUMNS)
     const gate = { x: -innerWidth / 2 + (column + 0.5) * gateWidth, z: -innerDepth / 2 + (row + 0.5) * gateDepth, isOpen: OPEN_GATES.has(`${column},${row}`) }
-    if (!gate.isOpen) addMesh(rules, plate, rose, gate.x, 0, gate.z)
+    if (!gate.isOpen) addMesh(rules, plate, grey, gate.x, 0, gate.z)
     return gate
   })
 
   // Server functions: turning drums.
-  addMesh(server, slab, crimson)
+  addMesh(server, slab, white)
   const drumBase = new THREE.CylinderGeometry(0.43, 0.46, 0.13, 48)
   const drumRing = new THREE.TorusGeometry(0.33, 0.028, 12, 48)
   const drumHand = new THREE.BoxGeometry(0.3, 0.04, 0.06)
@@ -177,7 +174,7 @@ function createObject(images: string[]) {
     map.colorSpace = THREE.SRGBColorSpace
     map.anisotropy = 8
     // A little under full brightness: white pages would glare next to the quiet background.
-    const face = addMesh(screen, screenFace, new THREE.MeshBasicMaterial({ map, color: '#e4dfde', toneMapped: false }), 0, THICK / 2 + 0.004)
+    const face = addMesh(screen, screenFace, new THREE.MeshBasicMaterial({ map, color: '#e2e2e2', toneMapped: false }), 0, THICK / 2 + 0.004)
     face.rotation.x = -Math.PI / 2
     face.castShadow = false
     addMesh(screen, screenEdge, metal).castShadow = false
@@ -235,7 +232,7 @@ export function createStackScene({ host, sections, images, theme: firstTheme }: 
   scene.environment = studio
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60)
   camera.position.z = 17
-  const sun = new THREE.DirectionalLight('#fffaf0', 2)
+  const sun = new THREE.DirectionalLight('#ffffff', 2)
   sun.position.set(-5, 9, 7)
   sun.castShadow = true
   sun.shadow.mapSize.set(1024, 1024)
