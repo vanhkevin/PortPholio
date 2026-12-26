@@ -8,7 +8,7 @@ export function Footer() {
   const items = Array.from({ length: 12 }, (_, i) => i)
 
   return (
-    <footer className="border-t border-border overflow-hidden">
+    <footer className="relative z-10 bg-background border-t border-border overflow-hidden">
       {/* Scrolling name marquee */}
       <motion.div
         initial={{ opacity: 0 }}

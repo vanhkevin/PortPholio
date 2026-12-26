@@ -29,6 +29,13 @@ mọi lưu ý cần giữ lâu dài phải nằm ở đây.
   Bấm thông báo kiến thức mở `/roadmap/term/<từ>` (`useSavedView.ts`): bài có `[[từ]]` (`getTermPlace`), không có thì bài đầu tiên nhắc
   tới từ đó (`getTermMention`), không có nữa thì mở ô tìm kiếm với từ đó (`state.searchFor` → `SearchDialog initialQuery`).
 
+## Trang chủ `/` — khối 3D
+
+- `components/portfolio/stackScene.ts` vẽ khối 4 tầng (Three.js, tải sau khi chữ đã hiện). Mỗi phần của `HomePage.tsx` có `data-scene="..."`, khớp tên với bảng `POSES`; thêm hoặc bớt phần thì sửa cả hai nơi.
+- Màu nằm ở `palette.ts` (men ngọc, có bản sáng và tối). Scene ghi màu vào biến CSS trên `<html>` theo vị trí cuộn, rời trang chủ thì xóa. Người dùng thấy đỏ và vàng kim chói mắt, đừng quay lại hai màu đó.
+- Dưới 1024px chữ nằm trên nền đặc ở dưới khối 3D, để cuộn qua khối vẫn đọc được.
+- Ảnh dự án: `src/assets/work/*.webp`, 1280×800.
+
 ## App `/roadmap` — "Road to Big Tech"
 App học tập cá nhân (PWA), người dùng học hằng ngày trên iPhone 15 (PWA) và máy tính. Mọi thay đổi lên
 `main` đến tay người dùng ngay, nên luôn kiểm tra trước khi push.

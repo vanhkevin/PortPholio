@@ -8,9 +8,9 @@ import { useHireModal } from '@/components/HireModal'
 import { useRoadmapProgress } from '@/hooks/useRoadmapProgress'
 
 const navLinks = [
+  { label: 'Stack', href: '#stack' },
   { label: 'Works', href: '#works' },
   { label: 'About', href: '#about' },
-  { label: 'Stack', href: '#stack' },
   { label: 'Contact', href: '#contact' },
 ]
 
