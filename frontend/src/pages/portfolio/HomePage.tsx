@@ -83,15 +83,14 @@ const inlineLink = 'text-foreground underline decoration-foreground/40 underline
 
 interface PartProps {
   scene: string
-  isRight?: boolean
   children: React.ReactNode
 }
 
 // One step of the scroll. On a phone the text is a sheet under the 3D object, with its own background.
-function Part({ scene, isRight = false, children }: PartProps) {
+function Part({ scene, children }: PartProps) {
   return (
     <section data-scene={scene} data-sheet="" className={cn(shell, 'min-h-[124svh] justify-end lg:min-h-[100svh] lg:justify-center')}>
-      <div className={cn('-mx-5 bg-background px-5 pb-[7svh] pt-6 md:-mx-10 md:px-10 lg:mx-0 lg:w-[min(500px,42vw)] lg:bg-transparent lg:p-0', isRight && 'lg:ml-auto')}>
+      <div data-scene-text="" className="-mx-5 bg-background px-5 pb-[7svh] pt-6 md:-mx-10 md:px-10 lg:mx-0 lg:w-[min(500px,42vw)] lg:bg-transparent lg:p-0">
         {children}
       </div>
     </section>
@@ -106,11 +105,11 @@ export default function HomePage() {
       <StackCanvas images={projectImages} />
 
       <section data-scene="hero" className={cn(shell, 'min-h-[100svh] justify-between pt-24 md:pt-28 lg:cursor-grab lg:active:cursor-grabbing')}>
-        <h1 className={cn(display, 'cursor-auto text-[8.7vw] uppercase leading-[0.9] lg:text-[min(9vw,134px,20svh)]')}>
+        <h1 data-scene-title="" className={cn(display, 'cursor-auto text-[8.7vw] uppercase leading-[0.9] lg:text-[min(8.4vw,130px,16.5svh)]')}>
           <span className="block whitespace-nowrap">Hoang Cao</span>
           <span className="block whitespace-nowrap">Viet Anh</span>
         </h1>
-        <div className="-mx-5 flex flex-col items-start gap-6 bg-background px-5 pb-10 pt-5 md:-mx-10 md:px-10 lg:mx-0 lg:bg-transparent lg:px-0">
+        <div data-scene-text="" className="-mx-5 flex flex-col items-start gap-6 bg-background px-5 pb-10 pt-5 md:-mx-10 md:px-10 lg:mx-0 lg:w-fit lg:bg-transparent lg:px-0">
           <p className="max-w-[440px] cursor-auto text-[17px] leading-relaxed md:text-[19px]">
             Full stack product engineer. I build every layer, from the Postgres schema to the screen your clients use.
           </p>
@@ -145,7 +144,7 @@ export default function HomePage() {
 
       <div id="works" className="-scroll-mt-[24svh] lg:scroll-mt-0">
         {projects.map((project, i) => (
-          <Part key={project.title} scene={`work${i}`} isRight={i % 2 === 0}>
+          <Part key={project.title} scene={`work${i}`}>
             <h2 className={cn(display, 'text-[27px] leading-[1.02] lg:text-[clamp(32px,3.2vw,48px)]')}>{project.title}</h2>
             <p className="mt-4 text-base font-medium">{project.role}</p>
             <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground lg:text-lg">{project.summary}</p>
@@ -162,9 +161,9 @@ export default function HomePage() {
       </div>
 
       <section id="about" data-scene="about" className={cn(shell, 'min-h-[100svh] justify-center bg-background py-28 lg:bg-transparent')}>
-        <div className="lg:w-[min(660px,54vw)]">
+        <div data-scene-text="" className="lg:w-[min(600px,48vw)]">
           <h2 className="sr-only">About me</h2>
-          <p className="text-pretty text-2xl font-medium leading-snug lg:text-[clamp(26px,2.4vw,34px)]">
+          <p className="text-pretty text-2xl font-medium leading-snug lg:text-[clamp(24px,2.1vw,30px)]">
             I build complete products for corporate services firms in Singapore and Malaysia: corporate secretarial and tax portals, work pass and payroll
             systems with CPF and automated compliance reminders.
           </p>
@@ -182,24 +181,24 @@ export default function HomePage() {
             </Link>
             . Guided by my mentor <span className="text-foreground">Dũng</span> throughout this journey.
           </p>
+          <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 lg:mt-12">
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col-reverse justify-end gap-1">
+                <dt className="text-base text-muted-foreground">{stat.label}</dt>
+                <dd className={cn(display, 'whitespace-nowrap text-[26px] leading-tight lg:text-[clamp(30px,2.9vw,42px)]')}>{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <dl className="mt-16 grid grid-cols-2 gap-x-6 gap-y-8 lg:mt-20 lg:grid-cols-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="flex flex-col-reverse justify-end gap-1">
-              <dt className="text-base text-muted-foreground">{stat.label}</dt>
-              <dd className={cn(display, 'whitespace-nowrap text-[26px] leading-tight lg:text-[clamp(30px,3.6vw,54px)]')}>{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
       </section>
 
       <section id="contact" data-scene="end" className={cn(shell, 'min-h-[100svh] justify-between pb-12 pt-28 md:pt-36')}>
-        <h2 className={cn(display, 'whitespace-nowrap text-[8.6vw] uppercase leading-[0.9] lg:text-[min(6.7vw,100px)]')}>
+        <h2 data-scene-title="" className={cn(display, 'w-fit whitespace-nowrap text-[8.6vw] uppercase leading-[0.9] lg:text-[min(5.6vw,88px)]')}>
           Let's work
           <br />
           together
         </h2>
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+        <div data-scene-text="" className="flex w-fit flex-col items-start gap-6">
           <a href={`mailto:${EMAIL}`} className="font-display text-[clamp(19px,2.6vw,36px)] font-bold underline decoration-2 underline-offset-8">
             {EMAIL}
           </a>

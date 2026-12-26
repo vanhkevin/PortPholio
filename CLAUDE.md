@@ -33,7 +33,9 @@ mọi lưu ý cần giữ lâu dài phải nằm ở đây.
 
 - `components/portfolio/stackScene.ts` vẽ khối 4 tầng (Three.js, tải sau khi chữ đã hiện). Mỗi phần của `HomePage.tsx` có `data-scene="..."`, khớp tên với bảng `POSES`; thêm hoặc bớt phần thì sửa cả hai nơi.
 - Màu nằm ở `palette.ts` (đen trắng, có bản sáng và tối). Scene ghi màu vào biến CSS trên `<html>` theo vị trí cuộn, rời trang chủ thì xóa. Đã thử đỏ và vàng kim, xanh ngọc, đỏ thương hiệu; người dùng chọn đen trắng (26/12/2026), đừng tự thêm màu.
-- Dưới 1024px chữ nằm trên nền đặc ở dưới khối 3D, để cuộn qua khối vẫn đọc được.
+- **Chữ không bao giờ được đè lên khối 3D**, ở mọi cỡ màn hình. Vị trí và cỡ khối không ghi sẵn: `measure()` đo chữ thật (`data-scene-title`, `data-scene-text`)
+  rồi `fitPose` đặt khối vào chỗ trống, `keepOffText` giữ khoảng cách khi cuộn hoặc kéo xoay. Từ 1024px cột phải chỉ dành cho khối 3D, chữ luôn ở cột trái (trừ tên ở đầu trang);
+  dưới 1024px chữ nằm trên nền đặc ở dưới khối. Phần mới phải gắn các thuộc tính này.
 - Ảnh dự án: `src/assets/work/*.webp`, 1280×800.
 
 ## App `/roadmap` — "Road to Big Tech"
