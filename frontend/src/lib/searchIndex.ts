@@ -18,7 +18,8 @@ import { CATEGORY_REFERENCES, CS_REFERENCES, PYTHON_REFERENCES, SD_REFERENCES } 
 import { AI_REFERENCES, CAREER_REFERENCES } from '@/data/roadmap/practicalReferences'
 import { MAIN_TRACK, formatPlanDay, getStudyDayByDate, getTrackDays, isPlanTrack, type PlanTrack } from '@/data/roadmap/studyDays'
 import type { TaskReference } from '@/data/roadmap/types'
-import { getQueryTokens, normalize } from '@/lib/normalize'
+import { removeAccents, toKey } from '@/lib/normalize'
+import { findInKey, findInText, parseQuery, type SearchQuery, type SearchTerm } from '@/lib/searchQuery'
 import { tr } from '@/lib/i18n'
 
 // Search over every study day of every course: lessons and their parts, tests (questions only, never
@@ -54,8 +55,11 @@ export interface SearchEntry {
   card?: SearchCard
   // Plain text, for the snippet.
   text: string
+  // `toKey` of the title and of title + text, and the same without accents.
   titleKey: string
+  titlePlain: string
   textKey: string
+  textPlain: string
 }
 
 export interface SearchNote {
@@ -68,6 +72,8 @@ export interface SearchNote {
 export interface SearchHit {
   entry: SearchEntry
   snippet: string | null
+  // The words as they stand in the entry, to look for on the page it opens ('' = go to its anchor).
+  find: string
 }
 
 export interface DayHits {
@@ -80,13 +86,18 @@ export interface SearchResults {
   cards: SearchHit[]
   courses: Array<{ course: SearchCourse; days: DayHits[]; dayCount: number }>
   notes: SearchHit[]
+  // What to mark in titles and snippets.
+  terms: SearchTerm[]
+  // The query with its typing mistakes corrected; null when nothing was corrected.
+  corrected: string | null
 }
 
-type EntryInput = Omit<SearchEntry, 'titleKey' | 'textKey'> & { aliases?: string }
+type EntryInput = Omit<SearchEntry, 'titleKey' | 'titlePlain' | 'textKey' | 'textPlain'> & { aliases?: string }
 
 function toEntry({ aliases, ...input }: EntryInput): SearchEntry {
-  const titleKey = normalize(`${input.title} ${aliases ?? ''}`)
-  return { ...input, titleKey, textKey: normalize(`${input.title} ${aliases ?? ''} ${input.text}`) }
+  const titleKey = toKey(`${input.title} ${aliases ?? ''}`)
+  const textKey = toKey(`${input.title} ${aliases ?? ''} ${input.text}`)
+  return { ...input, titleKey, titlePlain: removeAccents(titleKey), textKey, textPlain: removeAccents(textKey) }
 }
 
 function referenceText(ref: TaskReference): string {
@@ -99,7 +110,7 @@ function referenceText(ref: TaskReference): string {
     ref.example ?? '',
     ...(ref.pitfalls ?? []).flatMap((p) => [p.title, p.fix]),
     ref.interview?.when ?? '',
-    ...(ref.quiz ?? []).flatMap((q) => [q.question, q.answer]),
+    ...(ref.quiz ?? []).map((q) => q.question),
   ]
     .join('\n')
     .replace(/`/g, '')
@@ -291,124 +302,199 @@ export function getNoteEntries(notes: SearchNote[]): SearchEntry[] {
   )
 }
 
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
 // A short piece of the text around the first match.
-function getSnippet(text: string, tokens: string[]): string | null {
-  const flat = text.replace(/\s+/g, ' ')
-  for (const token of tokens) {
-    const match = new RegExp(`(^|[^a-z0-9])${escape(token)}`, 'i').exec(flat)
-    if (!match) continue
-    const at = match.index + match[1].length
-    let start = Math.max(0, at - 50)
-    if (start > 0) start = flat.indexOf(' ', start) + 1
-    const end = Math.min(flat.length, at + 110)
-    return `${start > 0 ? '…' : ''}${flat.slice(start, end).trim()}${end < flat.length ? '…' : ''}`
-  }
-  return null
+function getSnippet(text: string, at: number): string {
+  let start = Math.max(0, at - 50)
+  if (start > 0) start = text.indexOf(' ', start) + 1
+  const end = Math.min(text.length, at + 110)
+  return `${start > 0 ? '…' : ''}${text.slice(start, end).trim()}${end < text.length ? '…' : ''}`
 }
 
 const CARD_LIMIT = 4
 const MENTION_LIMIT = 2
 const HITS_PER_DAY = 4
 const DAYS_PER_COURSE = 4
+const TOPIC_DAYS_PER_COURSE = 8
 const NOTE_LIMIT = 6
+// Entries far below the best one are left out.
+const MIN_SHARE_OF_BEST = 0.2
+const MIN_CARD_SHARE = 0.4
+const MIN_COVERAGE = 0.6
+// How much of the query a card must have in its name to be shown as the answer.
+const MIN_CARD_COVERAGE = 0.4
+// How much the best day, the second and the third say about how well a course fits.
+const DAY_WEIGHTS = [1, 0.3, 0.3]
+// Another course goes above the one being studied only when it fits the query clearly better.
+const ACTIVE_COURSE_BONUS = 1.1
 
-const isCard = (entry: SearchEntry) => entry.card !== undefined
+const KIND_BONUS: Partial<Record<SearchKind, number>> = { word: 2, lesson: 1.5, section: 1, test: -1 }
 
 interface Scored {
   entry: SearchEntry
   score: number
-  matched: number
-  titleMatches: number
+  // The part of the query found in the entry, and in its title (0 to 1; rare words count more).
+  coverage: number
+  titleCoverage: number
   isTitleInQuery: boolean
+  // Best matching term, for the snippet.
+  terms: SearchTerm[]
 }
 
-// Question words are ignored ("what is", "how does"). A word must start a word of the text; a one-letter
-// word must be a whole word ("o" in "big o"). When nothing has every word, entries with the most of
-// them are shown.
-function score(entries: SearchEntry[], tokens: string[]): Scored[] {
-  const phrase = tokens.join(' ')
-  const patterns = tokens.map((t) => ({
-    start: new RegExp(`(^|[^a-z0-9])${escape(t)}${t.length === 1 ? '($|[^a-z0-9])' : ''}`),
-    whole: new RegExp(`(^|[^a-z0-9])${escape(t)}(s|es)?($|[^a-z0-9])`),
-  }))
-  const phraseRe = tokens.length > 1 ? new RegExp(`(^|[^a-z0-9])${escape(phrase)}($|[^a-z0-9])`) : null
-  const scored: Scored[] = []
-  for (const entry of entries) {
-    let points = 0
-    let matched = 0
-    let titleMatches = 0
-    for (const { start, whole } of patterns) {
-      if (start.test(entry.titleKey)) {
-        points += whole.test(entry.titleKey) ? 10 : 6
-        matched++
-        titleMatches++
-      } else if (start.test(entry.textKey)) {
-        points += whole.test(entry.textKey) ? 2.5 : 1
-        matched++
+// Every part of the query is looked for in the title and the text. Rare words weigh more than common
+// ones, and words that stand next to each other in the query should do so in the text too.
+function score(entries: SearchEntry[], query: SearchQuery): Scored[] {
+  const { units } = query
+  const matches = units.map((unit) =>
+    entries.map((entry) => {
+      let points = 0
+      let isInTitle = false
+      let best: SearchTerm | null = null
+      for (const term of unit.terms) {
+        const title = findInKey(entry.titleKey, entry.titlePlain, term)
+        // A subject is looked for in names only: its parts are mentioned everywhere.
+        if (term.isTopic) {
+          if (title.count > 0 && 10 * term.factor > points) {
+            points = 10 * term.factor
+            best = term
+          }
+          continue
+        }
+        const text = title.count > 0 ? title : findInKey(entry.textKey, entry.textPlain, term)
+        if (text.count === 0) continue
+        const value =
+          title.count > 0
+            ? (title.isWhole ? 10 : 6) * (0.8 + (0.2 * term.key.length) / Math.max(term.key.length, entry.titleKey.length)) + (entry.titleKey === term.key ? 6 : 0)
+            : (text.isWhole ? 2.5 : 1) + Math.min(text.count - 1, 4) * 0.25
+        if (value * term.factor > points) {
+          points = value * term.factor
+          best = term
+        }
+        if (title.count > 0) isInTitle = true
       }
-    }
-    if (matched === 0) continue
-    if (entry.titleKey === phrase) points += 8
-    if (phraseRe?.test(entry.titleKey)) points += 10
-    else if (phraseRe?.test(entry.textKey)) points += 8
+      return { points, isInTitle, best }
+    })
+  )
+  const weights = matches.map((m) => {
+    const found = m.filter((x) => x.points > 0).length
+    return found === 0 ? 0 : Math.log(1 + entries.length / found)
+  })
+  const total = weights.reduce((a, b) => a + b, 0)
+  if (total === 0) return []
+
+  const scored: Scored[] = []
+  entries.forEach((entry, e) => {
+    let points = 0
+    let found = 0
+    let inTitle = 0
+    const terms: SearchTerm[] = []
+    units.forEach((_, u) => {
+      const match = matches[u][e]
+      if (!match.best) return
+      points += weights[u] * match.points
+      found += weights[u]
+      if (match.isInTitle) inTitle += weights[u]
+      terms.push(match.best)
+    })
     // The whole title is in the question: "what is big o notation" → the word "big o".
-    const isTitleInQuery = tokens.length > 1 && entry.titleKey.length > 1 && ` ${phrase} `.includes(` ${entry.titleKey} `)
-    if (isTitleInQuery) points += 10
-    if (entry.kind === 'lesson' || entry.kind === 'section') points += 1
-    scored.push({ entry, score: points, matched, titleMatches, isTitleInQuery })
+    const isTitleInQuery = entry.kind === 'word' && query.key.includes(' ') && entry.titleKey.length > 1 && ` ${query.key} `.includes(` ${entry.titleKey} `)
+    if (terms.length === 0 && !isTitleInQuery) return
+    const coverage = found / total
+    let value = (points / total) * coverage
+    if (units.length > 1) {
+      const pairs = query.pairs.filter((pair) => findInKey(entry.textKey, entry.textPlain, pair).count > 0)
+      if (pairs.length > 0) {
+        terms.unshift(...pairs)
+        value *= 1 + (0.6 * pairs.length) / query.pairs.length
+      } else if (terms.length > 1) value *= query.isAccented ? 0.35 : 0.6
+    }
+    if (isTitleInQuery) value += 10
+    // Weak matches do not get the bonus: a lesson must not win by being a lesson.
+    if (value > 1) value += KIND_BONUS[entry.kind] ?? 0
+    scored.push({ entry, score: value, coverage, titleCoverage: inTitle / total, isTitleInQuery, terms })
+  })
+  const bestCoverage = Math.max(0, ...scored.map((s) => s.coverage))
+  const kept = scored.filter((s) => s.isTitleInQuery || s.coverage >= bestCoverage * MIN_COVERAGE)
+  // Cards have their own limit: a word named in the query must not push out the lessons about it.
+  const bestScore = Math.max(0, ...kept.filter((s) => s.entry.card === undefined).map((s) => s.score))
+  return kept.filter((s) => s.score >= bestScore * MIN_SHARE_OF_BEST).sort((a, b) => b.score - a.score)
+}
+
+function toHit({ entry, terms }: Scored): SearchHit {
+  const flat = entry.text.normalize('NFC').replace(/\s+/g, ' ')
+  const title = entry.title.normalize('NFC')
+  for (const term of terms) {
+    const [range] = findInText(flat, [term])
+    if (range) return { entry, snippet: getSnippet(flat, range[0]), find: flat.slice(range[0], range[1]) }
   }
-  const best = Math.max(0, ...scored.map((s) => s.matched))
-  return scored
-    .filter((s) => s.isTitleInQuery || (s.matched === best && (best === tokens.length || best >= 2 || tokens.length <= 2)))
-    .sort((a, b) => b.score - a.score)
+  const [inTitle] = findInText(title, terms)
+  return { entry, snippet: null, find: inTitle ? title.slice(inTitle[0], inTitle[1]) : '' }
+}
+
+function toCard(scored: Scored): SearchHit {
+  // A word opens at the place that explains it; a theory card is found by its name on the day's page.
+  return { entry: scored.entry, snippet: null, find: scored.entry.kind === 'theory' ? scored.entry.title : '' }
+}
+
+function getUniqueCards(found: Scored[], limit: number): Scored[] {
+  const titles = new Set<string>()
+  return found.filter((s) => !titles.has(s.entry.titleKey) && Boolean(titles.add(s.entry.titleKey))).slice(0, limit)
 }
 
 interface SearchOptions {
   courses: SearchCourse[]
-  // Shown first.
+  // Shown first, unless another course fits much better.
   activeCourse: string
   // Only this course; null = everything.
   course: string | null
 }
 
-export function search(entries: SearchEntry[], query: string, { courses, activeCourse, course }: SearchOptions): SearchResults {
-  const tokens = getQueryTokens(query)
-  if (tokens.length === 0) return { cards: [], courses: [], notes: [] }
-  const toHit = ({ entry }: Scored): SearchHit => ({ entry, snippet: getSnippet(entry.text, tokens) })
-  const found = score(
-    entries.filter((e) => course === null || e.course === course),
-    tokens
-  )
-  // A word, function or theory card is an answer when it is named; otherwise theory cards that mention it.
-  const named = found.filter((s) => isCard(s.entry) && s.titleMatches > 0)
-  const cards = named.length > 0 ? named.slice(0, CARD_LIMIT) : found.filter((s) => s.entry.kind === 'theory').slice(0, MENTION_LIMIT)
+export function search(entries: SearchEntry[], input: string, { courses, activeCourse, course }: SearchOptions): SearchResults {
+  const query = parseQuery(input, entries)
+  const empty: SearchResults = { cards: [], courses: [], notes: [], terms: query.terms, corrected: query.corrected }
+  if (query.units.length === 0) return empty
+  const found = score(course === null ? entries : entries.filter((e) => e.course === course), query)
 
-  const ordered = [...courses].sort((a, b) => Number(b.id === activeCourse) - Number(a.id === activeCourse))
-  const results = ordered.flatMap((c) => {
-    const byDay = new Map<number | null, Scored[]>()
-    for (const s of found) {
-      if (s.entry.course !== c.id || isCard(s.entry)) continue
-      byDay.set(s.entry.day, [...(byDay.get(s.entry.day) ?? []), s])
-    }
-    if (byDay.size === 0) return []
-    const days = [...byDay.entries()].sort(([, a], [, b]) => b[0].score - a[0].score)
-    const titles = new Map(getTrackDays(c.id).map((d) => [d.number, d.title]))
-    const shown = course === null ? days.slice(0, DAYS_PER_COURSE) : days
-    return [
-      {
-        course: c,
-        dayCount: days.length,
-        days: shown.map(([day, hits]) => ({
-          day,
-          title: day === null ? tr('Not in a day yet') : tr(titles.get(day) ?? ''),
-          // The day itself is the header; list it only when nothing inside it matched.
-          hits: (hits.length > 1 ? hits.filter((h) => h.entry.kind !== 'day') : hits).slice(0, HITS_PER_DAY).map(toHit),
-        })),
-      },
-    ]
-  })
+  // A word, function or theory card is an answer when it is named in the query.
+  const named = found.filter((s) => s.entry.card !== undefined && (s.isTitleInQuery || s.titleCoverage >= MIN_CARD_COVERAGE))
+  const cards = getUniqueCards(
+    named.filter((s) => s.score >= named[0].score * MIN_CARD_SHARE),
+    CARD_LIMIT
+  )
+  const cardEntries = new Set(cards.map((s) => s.entry))
+  const cardTitles = new Set(cards.map((s) => s.entry.titleKey))
+  // Theory cards that only mention the words are listed under their day.
+  const isListed = ({ entry }: Scored) => entry.card === undefined || (entry.kind === 'theory' && entry.day !== null && !cardEntries.has(entry) && !cardTitles.has(entry.titleKey))
+
+  const dayLimit = course !== null ? Infinity : query.isTopic ? TOPIC_DAYS_PER_COURSE : DAYS_PER_COURSE
+  const results = courses
+    .flatMap((c) => {
+      const byDay = new Map<number | null, Scored[]>()
+      for (const s of found) {
+        if (s.entry.course !== c.id || !isListed(s)) continue
+        byDay.set(s.entry.day, [...(byDay.get(s.entry.day) ?? []), s])
+      }
+      if (byDay.size === 0) return []
+      const days = [...byDay.entries()].sort(([, a], [, b]) => b[0].score - a[0].score)
+      const titles = new Map(getTrackDays(c.id).map((d) => [d.number, d.title]))
+      return [
+        {
+          course: c,
+          best: DAY_WEIGHTS.reduce((sum, weight, i) => sum + weight * (days[i]?.[1][0].score ?? 0), 0) * (c.id === activeCourse ? ACTIVE_COURSE_BONUS : 1),
+          dayCount: days.length,
+          days: days.slice(0, dayLimit).map(([day, hits]) => ({
+            day,
+            title: day === null ? tr('Not in a day yet') : tr(titles.get(day) ?? ''),
+            // The day itself is the header; list it only when nothing inside it matched.
+            hits: (hits.length > 1 ? hits.filter((h) => h.entry.kind !== 'day') : hits).slice(0, HITS_PER_DAY).map(toHit),
+          })),
+        },
+      ]
+    })
+    .sort((a, b) => b.best - a.best)
+    .map(({ course: c, days, dayCount }) => ({ course: c, days, dayCount }))
   const notes = found.filter((s) => s.entry.kind === 'note').slice(0, NOTE_LIMIT).map(toHit)
-  return { cards: cards.map(toHit), courses: results, notes }
+  // Nothing to open: show the cards that mention the words instead of an empty page.
+  const isEmpty = cards.length === 0 && results.length === 0 && notes.length === 0
+  const shownCards = isEmpty ? getUniqueCards(found, MENTION_LIMIT) : cards
+  return { ...empty, cards: shownCards.map(toCard), courses: results, notes }
 }

@@ -4,12 +4,12 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, BookOpen, Bug, CalendarDays, ClipboardCheck, Clock, Crosshair, FileText, Languages, NotebookPen, PlayCircle, Search, SquareCode, SquareFunction, X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EASE_OUT } from '@/lib/motion'
-import { getQueryTokens, getSearchPhrase } from '@/lib/normalize'
+import { findInText, type SearchTerm } from '@/lib/searchQuery'
 import { getNoteEntries, getSearchEntries, search, type SearchCourse, type SearchEntry, type SearchHit, type SearchKind, type SearchNote } from '@/lib/searchIndex'
 import { InlineText } from '@/components/learn/InlineText'
 import { ReferenceCard } from '@/components/roadmap/ReferenceCard'
 import { TheoryCard } from '@/components/roadmap/TheoryCard'
-import { tr } from '@/lib/i18n'
+import { getLang, tr, trNodes } from '@/lib/i18n'
 
 const KIND_ICON: Record<SearchKind, LucideIcon> = {
   day: CalendarDays,
@@ -28,7 +28,10 @@ const KIND_ICON: Record<SearchKind, LucideIcon> = {
   theory: BookOpen,
 }
 const RECENT_KEY = 'roadmap:recent-searches'
-const SUGGESTIONS = ['sorted', 'Counter', 'latency', 'two sum', 'pipe', 'threat model']
+const SUGGESTIONS =
+  getLang() === 'vi'
+    ? ['lỗi bảo mật thường gặp', 'tìm kiếm nhị phân', 'cân bằng tải', 'sorted', 'two sum', 'threat model']
+    : ['common vulnerabilities', 'binary search', 'load balancing', 'sorted', 'two sum', 'threat model']
 
 function readRecent(): string[] {
   try {
@@ -48,21 +51,21 @@ function saveRecent(query: string) {
   }
 }
 
-// Marks the query words where they start a word.
-function Marked({ text, tokens }: { text: string; tokens: string[] }) {
-  if (tokens.length === 0) return text
-  const words = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
-  return text.split(new RegExp(`((?<![a-z0-9])(?:${words}))`, 'i')).length < 2
-    ? text
-    : text.split(new RegExp(`((?<![a-z0-9])(?:${words}))`, 'gi')).map((part, i) =>
-        i % 2 === 1 ? (
-          <mark key={i} className="rounded bg-amber-400/30 text-inherit">
-            {part}
-          </mark>
-        ) : (
-          <Fragment key={i}>{part}</Fragment>
-        )
-      )
+// Marks what was found: the words typed, or the synonym that matched.
+function Marked({ text, terms }: { text: string; terms: SearchTerm[] }) {
+  const shown = text.normalize('NFC')
+  const parts: ReactNode[] = []
+  let at = 0
+  for (const [start, end] of findInText(shown, terms)) {
+    parts.push(
+      <Fragment key={at}>{shown.slice(at, start)}</Fragment>,
+      <mark key={`m${start}`} className="rounded bg-amber-400/30 text-inherit">
+        {shown.slice(start, end)}
+      </mark>
+    )
+    at = end
+  }
+  return [...parts, <Fragment key="end">{shown.slice(at)}</Fragment>]
 }
 
 interface SearchDialogProps {
@@ -71,7 +74,7 @@ interface SearchDialogProps {
   activeCourse: string
   notes: SearchNote[]
   onClose: () => void
-  // `query` is what was typed, so the page can jump to the first place it appears.
+  // `query` is the matching text of the result, so the page can jump to the first place it appears.
   onSelect: (entry: SearchEntry, query: string) => void
   // Typed in when the dialog opens (a knowledge notification for a word no lesson teaches yet).
   initialQuery?: string
@@ -90,7 +93,7 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
   const results = useMemo(() => search(entries, deferredQuery, { courses, activeCourse, course }), [entries, deferredQuery, courses, activeCourse, course])
   const flat = [...results.courses.flatMap((c) => c.days.flatMap((d) => d.hits)), ...results.notes]
   const isEmpty = flat.length === 0 && results.cards.length === 0
-  const tokens = getQueryTokens(deferredQuery)
+  const { terms } = results
   const recent = isOpen ? readRecent() : []
 
   useEffect(() => {
@@ -119,9 +122,9 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
     if (listRef.current) listRef.current.scrollTop = 0
   }
 
-  function choose(entry: SearchEntry) {
+  function choose({ entry, find }: SearchHit) {
     if (query.trim()) saveRecent(query.trim())
-    onSelect(entry, getSearchPhrase(query))
+    onSelect(entry, find)
     onClose()
   }
 
@@ -137,7 +140,7 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
       setCursor((c) => Math.max(c - 1, 0))
     } else if (e.key === 'Enter' && flat[cursor]) {
       e.preventDefault()
-      choose(flat[cursor].entry)
+      choose(flat[cursor])
     }
   }
 
@@ -153,25 +156,26 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
         type="button"
         data-index={index}
         onMouseMove={() => setCursor(index)}
-        onClick={() => choose(entry)}
+        onClick={() => choose(hit)}
         className={cn('flex w-full items-start gap-3 rounded-xl px-3 py-2 text-left transition-colors', index === cursor ? 'bg-foreground/[0.07]' : 'hover:bg-foreground/[0.04]')}
       >
         <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium leading-snug">
-            <Marked text={entry.title} tokens={tokens} />
+            <Marked text={entry.title} terms={terms} />
           </span>
-          <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{snippet ? <Marked text={snippet} tokens={tokens} /> : entry.subtitle}</span>
+          <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{snippet ? <Marked text={snippet} terms={terms} /> : entry.subtitle}</span>
         </span>
       </button>
     )
   }
 
-  function renderCard({ entry }: SearchHit): ReactNode {
+  function renderCard(hit: SearchHit): ReactNode {
+    const { entry } = hit
     const { card } = entry
     if (!card) return null
     const open = entry.action && (
-      <button type="button" onClick={() => choose(entry)} className="mt-1.5 inline-flex max-w-full items-center gap-1 text-left text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300">
+      <button type="button" onClick={() => choose(hit)} className="mt-1.5 inline-flex max-w-full items-center gap-1 text-left text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300">
         <span className="truncate">
           {entry.course ? `${courseTitle(entry.course)}${entry.day !== null ? tr(' · Day {0}', entry.day) : ''}` : tr('Open')}
           {entry.kind === 'word' && ` · ${entry.subtitle}`}
@@ -183,7 +187,7 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
       return (
         <div key={entry.id} className="rounded-2xl border border-violet-500/25 bg-violet-500/[0.04] px-4 py-3">
           <p className="text-sm font-semibold">
-            <Marked text={card.title} tokens={tokens} />
+            <Marked text={card.title} terms={terms} />
           </p>
           <p className="mt-0.5 text-sm text-muted-foreground">
             <InlineText text={card.en} />
@@ -304,6 +308,9 @@ export function SearchDialog({ isOpen, courses, activeCourse, notes, onClose, on
                 <p className="p-6 text-center text-sm text-muted-foreground">{tr('No results for “{0}”.', query)}</p>
               ) : (
                 <>
+                  {results.corrected && (
+                    <p className="px-3 pb-2 pt-1 text-xs text-muted-foreground">{trNodes('Showing results for {0}', <strong className="font-semibold text-foreground">{results.corrected}</strong>)}</p>
+                  )}
                   {results.cards.length > 0 && <div className="space-y-2 px-1 pb-1 pt-1">{results.cards.map(renderCard)}</div>}
                   {results.courses.map(({ course: c, days, dayCount }) => (
                     <section key={c.id}>

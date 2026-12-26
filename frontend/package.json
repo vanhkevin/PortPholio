@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint . --report-unused-disable-directives",
     "typecheck": "tsc --noEmit",
-    "check:lessons": "npx -y tsx scripts/check-lessons.ts"
+    "check:lessons": "npx -y tsx scripts/check-lessons.ts",
+    "check:search": "npx -y tsx scripts/check-search.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.1",

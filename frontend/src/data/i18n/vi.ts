@@ -367,6 +367,7 @@ export const VI: Record<string, string> = {
   'Results show the day that teaches it. Opening one jumps to the place your words appear.':
     'Kết quả cho biết Day nào dạy nội dung đó. Mở một kết quả sẽ nhảy tới đúng chỗ có từ bạn tìm.',
   'No results for “{0}”.': 'Không có kết quả cho “{0}”.',
+  'Showing results for {0}': 'Đang hiện kết quả cho {0}',
   '{0} more day in {1}': 'thêm {0} Day trong {1}',
   '{0} more days in {1}': 'thêm {0} Day trong {1}',
   '↑↓ to choose': '↑↓ để chọn',

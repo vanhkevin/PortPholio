@@ -154,8 +154,10 @@ Mỗi bài mới phải có đủ:
   Syne không có chữ tiếng Việt: tiêu đề lớn bản VI dùng Inter.
 - Tìm kiếm (`lib/searchIndex.ts`, `SearchDialog`) đọc mọi Day của mọi khóa, xếp theo khóa → Day; từ, hàm Python, thẻ lý thuyết hiện ngay
   thành câu trả lời. **Không đưa đáp án, giải thích, lời giải, gợi ý, flag vào chỉ mục.** Block bài mới phải thêm vào `lessonEntries`.
-  Đọc được câu hỏi: `getQueryTokens` (`lib/normalize.ts`) bỏ từ để hỏi ("what is", "là gì"); chữ 1 ký tự chỉ khớp nguyên từ ("o" trong
-  "big o"); câu hỏi hay gặp mà chưa có từ trong glossary thì thêm vào glossary.
+  Câu tìm được đọc ở `lib/searchQuery.ts`: bỏ từ đệm (`lib/normalize.ts`), gõ có dấu thì phải khớp dấu (không dấu thì khớp mọi dấu), từ đồng nghĩa Việt – Anh
+  và câu hỏi theo chủ đề ("lỗi bảo mật" → SQL injection, XSS…) ở `data/searchSynonyms.ts`, sửa lỗi gõ khi từ đó không có trong bài. Từ hiếm nặng điểm hơn từ hay gặp;
+  thẻ chỉ lên đầu khi tên thẻ khớp. Bài mới có thuật ngữ tiếng Anh mà người học hay gõ tiếng Việt thì thêm vào `SEARCH_SYNONYMS`; câu hỏi hay gặp mà chưa có từ trong
+  glossary thì thêm vào glossary. Sửa tìm kiếm hoặc thêm nhiều bài thì chạy `npm run check:search` (câu tìm thật kèm Day phải ra, cả EN và VI).
 - **Weak spots** (`lib/weakSpots.ts`, Courses → khóa → Weak spots): ý sai lấy từ flashcard (level < 2) và lần làm gần nhất của bài test; luyện ở đây
   không đẩy sớm thẻ chưa tới hạn (`practiceCard`). **Module test** của khóa riêng (`lib/moduleTests.ts`, id `module-<khóa>-<module>`): 15 câu trộn, ở Day cuối
   module, không khóa gì. Id câu hỏi chỉ duy nhất trong một bài: test trộn nhiều bài phải truyền `keyOf={getMixedKey}` cho `ChoiceTest`.
