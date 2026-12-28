@@ -22,23 +22,12 @@ const experience = [
       'Ship fast with Lovable and Claude Code, using AI agents in my daily development work',
     ],
   },
-  {
-    role: 'Frontend Developer',
-    company: 'Personal Projects & Self-study',
-    period: '2023 – 2024',
-    location: 'Ha Noi City, Vietnam',
-    bullets: [
-      'Built SPAs with React + TypeScript, integrated Tailwind CSS and Framer Motion for polished UIs',
-      'Studied React ecosystem in depth: React Query, Zustand, React Router, Zod schema validation',
-      'Practiced Docker, CI/CD with GitHub Actions, deployed to Vercel and Railway',
-    ],
-  },
 ]
 
 const projects = [
   {
     name: 'nullifymatter.com.sg',
-    stack: 'lovable.dev · React · TypeScript · Supabase · Tailwind CSS',
+    stack: 'React · TypeScript · Supabase · Tailwind CSS · Lovable',
     link: 'nullifymatter.com.sg',
     bullets: [
       'Company website and client platform for NullifyMatter, a Singapore-based tech company',
@@ -48,7 +37,7 @@ const projects = [
   },
   {
     name: 'gatewayoftalent.com',
-    stack: 'lovable.dev · React · TypeScript · Supabase · Tailwind CSS',
+    stack: 'React · TypeScript · Supabase · Tailwind CSS · Lovable',
     link: 'gatewayoftalent.com',
     bullets: [
       'Platform for a Singapore HR firm: work pass applications, CV submissions and recruitment',
@@ -58,12 +47,22 @@ const projects = [
   },
   {
     name: 'client.gatewayofasia.com',
-    stack: 'lovable.dev · React · TypeScript · Supabase · Tailwind CSS',
+    stack: 'React · TypeScript · Supabase · Tailwind CSS · Lovable',
     link: 'client.gatewayofasia.com',
     bullets: [
       'Operations platform and client portal for a corporate services firm in Singapore and Malaysia',
       'Tasks, CRM, invoices, resolutions, tax letters, KYC uploads and automated compliance reminders',
       'Client portal with OTP sign-in, 2FA and row level security so each client sees only its own company',
+    ],
+  },
+  {
+    name: 'Personal projects and self-study',
+    stack: 'React · TypeScript · Tailwind CSS · Framer Motion · Docker',
+    link: '2023 – 2024',
+    bullets: [
+      'Built SPAs with React + TypeScript, integrated Tailwind CSS and Framer Motion for polished UIs',
+      'Studied React ecosystem in depth: React Query, Zustand, React Router, Zod schema validation',
+      'Practiced Docker, CI/CD with GitHub Actions, deployed to Vercel and Railway',
     ],
   },
 ]
@@ -83,7 +82,22 @@ export default function ResumePage() {
         @media print {
           .no-print { display: none !important; }
           body { background: white !important; }
-          @page { margin: 1.2cm 1.5cm; size: A4; }
+          @page { margin: 1cm 1.4cm; size: A4; }
+          /* One A4 page: tighter spacing, no paper frame. */
+          .resume-sheet {
+            width: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+            box-shadow: none !important; font-size: 12px !important; line-height: 1.35 !important;
+          }
+          .resume-sheet header { margin-bottom: 10px !important; }
+          .resume-sheet hr { margin-bottom: 10px !important; }
+          .resume-sheet section { margin-bottom: 10px !important; }
+          .resume-sheet h2 { margin-bottom: 6px !important; break-after: avoid; }
+          .resume-sheet li { margin-bottom: 0 !important; }
+          .resume-sheet img { width: 64px !important; height: 64px !important; }
+          .resume-contact { row-gap: 2px !important; margin-top: 8px !important; }
+          .resume-stack { margin: 0 0 2px !important; }
+          .resume-entry { margin-bottom: 7px !important; break-inside: avoid; }
+          .resume-sheet td { padding-bottom: 2px !important; }
         }
         @media screen {
           body { background: #f0f0f0; }
@@ -109,7 +123,7 @@ export default function ResumePage() {
 
       {/* A4 Resume */}
       <div
-        className="mx-auto my-8 bg-white shadow-xl"
+        className="resume-sheet mx-auto my-8 bg-white shadow-xl"
         style={{
           width: 'min(794px, 100vw)',
           minHeight: '1123px',
@@ -144,11 +158,8 @@ export default function ResumePage() {
               <h1 style={{ fontSize: '28px', fontWeight: 700, letterSpacing: '-0.5px', margin: 0, lineHeight: 1.1 }}>
                 Hoang Cao Viet Anh
               </h1>
-              <p style={{ margin: '4px 0 2px', fontSize: '14px', color: '#555', fontWeight: 500 }}>
+              <p style={{ margin: '4px 0 10px', fontSize: '14px', color: '#555', fontWeight: 500 }}>
                 Full Stack Product Engineer
-              </p>
-              <p style={{ margin: '0 0 10px', fontSize: '12.5px', color: '#888' }}>
-                Mentored by Dũng
               </p>
             </div>
             </div>
@@ -163,7 +174,7 @@ export default function ResumePage() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', fontSize: '12.5px', color: '#444' }}>
+          <div className="resume-contact" style={{ display: 'flex', columnGap: '14px', rowGap: '6px', marginTop: '14px', flexWrap: 'wrap', fontSize: '12.5px', color: '#444' }}>
             <span>📍 Ha Noi City, Vietnam</span>
             <a href="mailto:vanhleg2301@gmail.com" style={{ color: '#111', textDecoration: 'none' }}>
               vanhleg2301@gmail.com
@@ -204,7 +215,7 @@ export default function ResumePage() {
         {/* ── Experience ── */}
         <Section title="Experience">
           {experience.map((exp) => (
-            <div key={exp.role} style={{ marginBottom: '16px' }}>
+            <div key={exp.role} className="resume-entry" style={{ marginBottom: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px' }}>
                 <span style={{ fontWeight: 700, fontSize: '13.5px' }}>{exp.role}</span>
                 <span style={{ color: '#666', fontSize: '12px' }}>{exp.period}</span>
@@ -213,7 +224,7 @@ export default function ResumePage() {
                 <span style={{ color: '#444', fontWeight: 500 }}>{exp.company}</span>
                 <span style={{ color: '#888', fontSize: '12px' }}>{exp.location}</span>
               </div>
-              <ul style={{ margin: 0, paddingLeft: '16px' }}>
+              <ul className="list-disc" style={{ margin: 0, paddingLeft: '16px' }}>
                 {exp.bullets.map((b, i) => (
                   <li key={i} style={{ color: '#333', marginBottom: '3px' }}>{b}</li>
                 ))}
@@ -225,13 +236,13 @@ export default function ResumePage() {
         {/* ── Projects ── */}
         <Section title="Projects">
           {projects.map((p) => (
-            <div key={p.name} style={{ marginBottom: '14px' }}>
+            <div key={p.name} className="resume-entry" style={{ marginBottom: '14px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px' }}>
                 <span style={{ fontWeight: 700, fontSize: '13.5px' }}>{p.name}</span>
                 <span style={{ color: '#666', fontSize: '11.5px' }}>{p.link}</span>
               </div>
-              <p style={{ color: '#555', fontStyle: 'italic', margin: '2px 0 6px', fontSize: '12px' }}>{p.stack}</p>
-              <ul style={{ margin: 0, paddingLeft: '16px' }}>
+              <p className="resume-stack" style={{ color: '#555', fontStyle: 'italic', margin: '2px 0 6px', fontSize: '12px' }}>{p.stack}</p>
+              <ul className="list-disc" style={{ margin: 0, paddingLeft: '16px' }}>
                 {p.bullets.map((b, i) => (
                   <li key={i} style={{ color: '#333', marginBottom: '3px' }}>{b}</li>
                 ))}
@@ -268,13 +279,6 @@ export default function ResumePage() {
               ))}
             </tbody>
           </table>
-        </Section>
-
-        {/* ── Mentor ── */}
-        <Section title="Acknowledgements">
-          <p style={{ color: '#333', margin: 0 }}>
-            Principal mentor: <strong>Dũng</strong>, whose guidance has been essential to my growth as a developer.
-          </p>
         </Section>
       </div>
 
