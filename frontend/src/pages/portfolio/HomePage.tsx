@@ -52,7 +52,7 @@ const projects = [
     title: 'Gateway of Asia',
     role: 'Corporate secretarial and tax client portal',
     summary:
-      'Tasks, CRM, invoices, tax letters and compliance reminders for a firm in Singapore and Malaysia. Clients sign in with OTP and 2FA and see only their own company.',
+      'Tasks, CRM, invoices, tax letters, cap tables and compliance reminders for a firm in Singapore and Malaysia. Clients sign in with OTP and 2FA and see only their own company.',
     link: 'https://client.gatewayofasia.com',
     image: asiaImage,
   },
