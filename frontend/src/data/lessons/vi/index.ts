@@ -28,8 +28,11 @@ import { DSA_BACKTRACKING_VI } from './dsaBacktracking'
 import { DSA_GRAPHS_VI } from './dsaGraphs'
 import { DSA_TWO_POINTERS_VI } from './dsaTwoPointers'
 import { SD_BASICS_VI } from './sdBasics'
+import { LESSON_CHECKS } from '../checks'
 import { CHALLENGES } from '../challenges'
 import { CHALLENGES_VI } from './challenges'
+import { CYBER_CHECKS_VI } from './checks/cyber'
+import { SYSTEM_DESIGN_CHECKS_VI } from './checks/systemDesign'
 import { AI_AGENTS_VI, AI_EVALS_VI, AI_LLM_BASICS_VI, AI_PROMPTS_API_VI, AI_RAG_VI } from './ai'
 import { CYBER_ACCESS_CONTROL_VI, CYBER_BACKUPS_VI, CYBER_CIA_THREATS_VI, CYBER_ENCRYPTION_VI, CYBER_HARDENING_VI, CYBER_HASHING_VI, CYBER_INCIDENT_RESPONSE_VI, CYBER_INJECTION_VI, CYBER_LEAST_PRIVILEGE_VI, CYBER_LOGGING_DETECTION_VI, CYBER_MALWARE_VI, CYBER_NETWORK_DEFENSE_VI, CYBER_OAUTH_VI, CYBER_PACKET_CAPTURE_VI, CYBER_PASSWORDS_VI, CYBER_PASSWORD_ATTACKS_VI, CYBER_PORT_SCANNING_VI, CYBER_SECRETS_SUPPLY_CHAIN_VI, CYBER_SECURITY_REVIEW_VI, CYBER_SESSIONS_JWT_VI, CYBER_SIGNATURES_VI, CYBER_SOCIAL_ENGINEERING_VI, CYBER_THREAT_MODELING_VI, CYBER_TLS_MITM_VI, CYBER_XSS_CSRF_VI, CYBER_ZERO_TRUST_VI } from './cyber'
 import { NN_BIGRAM_VI, NN_MICROGRAD_VI, NN_GPT_VI, NN_MLP_VI, NN_TOKENIZER_VI, NN_TRAINING_HEALTH_VI } from './nn'
@@ -305,6 +308,12 @@ export function applyVietnameseLessons(): string[] {
     const matches = challenge?.kind === 'guess' ? 'options' in vi && vi.options.length === challenge.options.length : challenge?.kind === 'code' && 'prompt' in vi
     if (matches) Object.assign(challenge, vi)
     else skipped.push(`${id} (challenge)`)
+  }
+  const checksVi = { ...SYSTEM_DESIGN_CHECKS_VI, ...CYBER_CHECKS_VI }
+  for (const [id, checks] of Object.entries(LESSON_CHECKS)) {
+    const rows = checksVi[id]
+    if (rows?.length === checks.length) checks.forEach((check, i) => Object.assign(check, { question: rows[i][0], options: rows[i].slice(1, 4), explain: rows[i][4] }))
+    else skipped.push(`${id} (checks)`)
   }
   if (skipped.length > 0 && import.meta.env?.DEV) console.warn('Vietnamese lessons and tests that no longer match their English version (shown in English):', skipped)
   return skipped

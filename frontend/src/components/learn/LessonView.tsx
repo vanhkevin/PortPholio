@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock, Info, Languages, Lightbulb, PlayCircle, Search, Shuffle, Target, TriangleAlert, Zap, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock, Footprints, Info, Languages, Lightbulb, PlayCircle, ScrollText, Search, Shuffle, Target, TriangleAlert, Zap, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { AgentBadge } from '@/components/learn/AgentBadge'
 import { ChallengeCard } from '@/components/learn/ChallengeCard'
@@ -16,9 +16,12 @@ import { listContainer, listItem } from '@/lib/motion'
 import { CHALLENGE_ANCHOR, LESSONS, LESSON_ANCHORS, LESSON_TESTS, blockAnchor, getExerciseIds, getLessonTerms, sectionAnchor, splitTextSections } from '@/data/lessons'
 import { LessonTestCard } from '@/components/learn/LessonTestCard'
 import { LessonOutlineSheet, scrollToAnchor } from '@/components/learn/LessonOutline'
+import { LessonStepper, StepBar } from '@/components/learn/LessonStepper'
 import { LessonFind, type LessonFindRequest } from '@/components/learn/LessonFind'
 import { GLOSSARY } from '@/data/lessons/glossary'
 import { challengeCodeKey, type ChallengeGate } from '@/hooks/useChallengeGate'
+import type { LessonStepsView } from '@/hooks/useLessonSteps'
+import type { LessonStep } from '@/lib/lessonSteps'
 import type { CalloutTone, Lesson, LessonBlock } from '@/data/lessons/types'
 import { tr, trNodes } from '@/lib/i18n'
 
@@ -57,6 +60,7 @@ interface LessonViewProps {
   onReadToEnd: () => void
   // The problem to try before reading; the lesson stays closed while its status is 'locked'.
   gate: ChallengeGate
+  stepsView: LessonStepsView
 }
 
 export function LessonView({
@@ -78,6 +82,7 @@ export function LessonView({
   onOpenLesson,
   onReadToEnd,
   gate,
+  stepsView,
 }: LessonViewProps) {
   const position = LESSONS.findIndex((l) => l.id === lesson.id)
   const previous = position > 0 ? LESSONS[position - 1] : null
@@ -97,6 +102,10 @@ export function LessonView({
   }
 
   const isClosed = gate.status === 'locked' || gate.status === 'loading'
+  // Null while the lesson shows as one page.
+  const steps = stepsView.active
+  const stepKind = steps?.steps[steps.current].kind
+  const isEndShown = !isClosed && (!steps || stepKind === 'test')
 
   const readToEndRef = useRef(onReadToEnd)
   useEffect(() => {
@@ -104,7 +113,7 @@ export function LessonView({
   })
   useEffect(() => {
     const end = articleRef.current?.querySelector(`#${LESSON_ANCHORS.finish}`)
-    if (isClosed || !end) return
+    if (!isEndShown || !end) return
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return
       observer.disconnect()
@@ -112,7 +121,7 @@ export function LessonView({
     })
     observer.observe(end)
     return () => observer.disconnect()
-  }, [lesson.id, isClosed])
+  }, [lesson.id, isEndShown])
 
   function renderBlock(block: LessonBlock, index: number) {
     switch (block.type) {
@@ -247,64 +256,28 @@ export function LessonView({
     }
   }
 
-  return (
-    <motion.article ref={articleRef} variants={listContainer} initial={false} animate="show" className="pb-10">
-      <LessonFind rootRef={articleRef} isOpen={isFindOpen} onClose={() => setIsFindOpen(false)} request={activeRequest} onMiss={onFindMiss} />
-      <motion.div variants={listItem}>
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onBack}
-            className="-ml-2 flex items-center gap-1.5 rounded-full px-2 py-1 text-sm text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" /> {tr('Back')}
-          </button>
-          {!isClosed && <button
-            type="button"
-            data-find-skip
-            onClick={() => setIsFindOpen(true)}
-            className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
-          >
-            <Search className="h-4 w-4" /> {tr('Find in lesson')}
-          </button>}
-        </div>
-        <p className="mt-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-          {tr('Lesson')} <span>·</span> <Clock className="h-3.5 w-3.5" /> {tr('{0} min', lesson.minutes)}
-          {exerciseIds.length > 0 && (
-            <>
-              <span>·</span> {tr(hasMissions ? '{0}/{1} challenges' : '{0}/{1} exercises', passedCount, exerciseIds.length)}
-            </>
-          )}
+  const renderStep = (step: LessonStep) => (
+    <div className="space-y-6">
+      {step.blocks.map(({ index, part }) => {
+        const block = lesson.blocks[index]
+        return (
+          <div key={`${index}-${part ?? 0}`}>
+            {block.type === 'text' && part !== undefined ? <MarkdownPreview content={splitTextSections(block.md)[part]} withGlossary /> : renderBlock(block, index)}
+          </div>
+        )
+      })}
+    </div>
+  )
+
+  const intro = (
+    <>
+      <motion.div variants={listItem} className="mt-4">
+        <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{lesson.summary}</p>
+        <p className="mt-3 text-xs text-muted-foreground">
+          {trNodes('Words with a {0} are technical terms — hover over one (or tap it on a phone) to see what it means. Tapping also adds it to your flashcards.', <span className="underline decoration-sky-500/70 decoration-dotted decoration-2 underline-offset-4">{tr('dotted line')}</span>)}
         </p>
-        <h1 className="mt-1 font-display text-3xl font-bold leading-tight">{lesson.title}</h1>
-        {hasMissions && <AgentBadge passed={passed} savedCode={savedCode} />}
       </motion.div>
-
-      {gate.status === 'loading' && <div className="mt-6 h-64 animate-pulse rounded-2xl bg-foreground/[0.04]" />}
-      {gate.challenge && gate.status !== 'loading' && (
-        <ChallengeCard
-          key={lesson.id}
-          lessonId={lesson.id}
-          challenge={gate.challenge}
-          isLocked={gate.status === 'locked'}
-          result={gate.result}
-          onResult={gate.onResult}
-          savedCode={savedCode.get(challengeCodeKey(lesson.id))}
-          onSaveCode={canSave ? (code) => onSaveCode(challengeCodeKey(lesson.id), code) : undefined}
-        />
-      )}
-
-      {/* Below the challenge, so answering it does not move the card. */}
-      {!isClosed && (
-        <motion.div variants={listItem} className="mt-4">
-          <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{lesson.summary}</p>
-          <p className="mt-3 text-xs text-muted-foreground">
-            {trNodes('Words with a {0} are technical terms — hover over one (or tap it on a phone) to see what it means. Tapping also adds it to your flashcards.', <span className="underline decoration-sky-500/70 decoration-dotted decoration-2 underline-offset-4">{tr('dotted line')}</span>)}
-          </p>
-        </motion.div>
-      )}
-
-      {!isClosed && lesson.videos && lesson.videos.length > 0 && (
+      {lesson.videos && lesson.videos.length > 0 && (
         <motion.div variants={listItem} className="mt-6">
           <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
             <PlayCircle className="h-3.5 w-3.5" /> {tr('Best videos')}
@@ -324,136 +297,233 @@ export function LessonView({
           </div>
         </motion.div>
       )}
+    </>
+  )
 
-      {!isClosed && lesson.blocks.map((block, i) => (
-        <motion.div key={i} id={blockAnchor(i)} variants={listItem} className="mt-6 scroll-mt-32">
-          {renderBlock(block, i)}
-        </motion.div>
-      ))}
+  const words = terms.length > 0 && (
+    <motion.section id={LESSON_ANCHORS.words} variants={listItem} className="mt-10 scroll-mt-32 border-t border-border pt-6">
+      <p className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <Languages className="h-3.5 w-3.5" /> {tr('Words in this lesson')}
+      </p>
+      <p className="mb-3 text-xs text-muted-foreground">{tr('Plain-English explanations with a real-life example, written by Claude (AI).')}</p>
+      <dl className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+        {terms.map((key) => (
+          <div key={key} className="text-sm">
+            <dt className="font-semibold">{key}</dt>
+            <dd className="text-muted-foreground">
+              <InlineText text={GLOSSARY[key].en} />
+            </dd>
+            <dd className="mt-0.5 text-[13px] text-muted-foreground/80">
+              <span className="font-medium">{tr('e.g.')}</span> <InlineText text={GLOSSARY[key].example} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </motion.section>
+  )
 
-      {!isClosed && terms.length > 0 && (
-        <motion.section id={LESSON_ANCHORS.words} variants={listItem} className="mt-10 scroll-mt-32 border-t border-border pt-6">
-          <p className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <Languages className="h-3.5 w-3.5" /> {tr('Words in this lesson')}
-          </p>
-          <p className="mb-3 text-xs text-muted-foreground">{tr('Plain-English explanations with a real-life example, written by Claude (AI).')}</p>
-          <dl className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
-            {terms.map((key) => (
-              <div key={key} className="text-sm">
-                <dt className="font-semibold">{key}</dt>
-                <dd className="text-muted-foreground">
-                  <InlineText text={GLOSSARY[key].en} />
-                </dd>
-                <dd className="mt-0.5 text-[13px] text-muted-foreground/80">
-                  <span className="font-medium">{tr('e.g.')}</span> <InlineText text={GLOSSARY[key].example} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </motion.section>
+  const reading = (
+    <motion.section id={LESSON_ANCHORS.reading} variants={listItem} className="mt-10 scroll-mt-32 border-t border-border pt-6">
+      <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Further reading')}</p>
+      <div className="flex flex-wrap gap-2">
+        {lesson.furtherReading.map((l) => (
+          <a
+            key={l.url + l.label}
+            href={l.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-full bg-foreground/[0.06] px-3 py-1.5 text-xs font-medium hover:bg-foreground/[0.12] transition-colors"
+          >
+            {l.label} <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        ))}
+      </div>
+
+      <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+        <span className="font-semibold text-foreground">{tr('How this lesson was made.')}</span> {tr('Written for this app by Claude (Anthropic’s AI), based on the official docs and books in “Further reading” above.')}{' '}
+        {hasMissions
+          ? tr('Missions run inside this page: the companies and servers are invented, and no request leaves your device. Each mission was solved step by step to check it, and every Python example was run.')
+          : tr('Every code example was run in Python 3 and its printed output matches the comments; every exercise’s solution passes its tests.')}{' '}
+        {tr('Videos are made by their creators and only linked here.')}
+      </p>
+    </motion.section>
+  )
+
+  const ending = (
+    <motion.footer variants={listItem}>
+      {gate.challenge?.kind === 'code' && gate.result === 'stuck' && (
+        <button
+          type="button"
+          onClick={() => scrollToAnchor(CHALLENGE_ANCHOR)}
+          className="mt-6 flex w-full items-center gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/[0.05] px-4 py-3 text-left text-sm font-semibold hover:bg-amber-500/10 transition-colors"
+        >
+          <Zap className="h-4 w-4 shrink-0 text-amber-500" /> {tr('Try the challenge again with what you know now')}
+        </button>
+      )}
+      <div id={LESSON_ANCHORS.finish} className="h-px scroll-mt-32" />
+      {LESSON_TESTS[lesson.id] && (
+        <div className="mt-8">
+          <LessonTestCard
+            id={lesson.id}
+            title={tr('Test: {0}', lesson.title)}
+            test={LESSON_TESTS[lesson.id]}
+            canSave={canSave}
+            passed={passed}
+            savedCode={savedCode}
+            isOpenByDefault={Boolean(steps)}
+            onSaveCode={onSaveCode}
+            onPassed={onTestPassed}
+          />
+        </div>
+      )}
+      {isTaskDone === false && isTestPending ? (
+        <p className="mt-4 flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-3.5 text-sm text-muted-foreground">
+          <ClipboardCheck className="h-4 w-4" /> {tr('Pass the test above to finish this lesson')}
+        </p>
+      ) : isTaskDone !== null && (
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.98 }}
+          onClick={() => onToggleDone(!isTaskDone)}
+          className={cn(
+            'mt-4 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold transition-colors',
+            isTaskDone
+              ? 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15'
+              : 'bg-foreground text-background hover:bg-foreground/85'
+          )}
+        >
+          <Check className="h-4 w-4" /> {isTaskDone ? tr('Lesson done') : tr('Mark lesson as done')}
+        </motion.button>
       )}
 
-      {!isClosed && <motion.footer id={LESSON_ANCHORS.reading} variants={listItem} className="mt-10 scroll-mt-32 border-t border-border pt-6">
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Further reading')}</p>
-        <div className="flex flex-wrap gap-2">
-          {lesson.furtherReading.map((l) => (
-            <a
-              key={l.url + l.label}
-              href={l.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full bg-foreground/[0.06] px-3 py-1.5 text-xs font-medium hover:bg-foreground/[0.12] transition-colors"
+      {(previous || next) && (
+        <nav aria-label={tr('Other lessons')} className="mt-8 grid grid-cols-2 gap-3">
+          {previous ? (
+            <button
+              type="button"
+              onClick={() => onOpenLesson(previous.id)}
+              className="group rounded-2xl border border-border p-3 text-left hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
             >
-              {l.label} <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          ))}
-        </div>
+              <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+                <ChevronLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" /> {tr('Previous')}
+              </span>
+              <span className="mt-1 block text-sm font-semibold leading-snug">{previous.title}</span>
+            </button>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <button
+              type="button"
+              onClick={() => onOpenLesson(next.id)}
+              className="group rounded-2xl border border-border p-3 text-right hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
+            >
+              <span className="flex items-center justify-end gap-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+                {tr('Next')}{' '}<ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+              <span className="mt-1 block text-sm font-semibold leading-snug">{next.title}</span>
+            </button>
+          )}
+        </nav>
+      )}
+    </motion.footer>
+  )
 
-        <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-          <span className="font-semibold text-foreground">{tr('How this lesson was made.')}</span> {tr('Written for this app by Claude (Anthropic’s AI), based on the official docs and books in “Further reading” above.')}{' '}
-          {hasMissions
-            ? tr('Missions run inside this page: the companies and servers are invented, and no request leaves your device. Each mission was solved step by step to check it, and every Python example was run.')
-            : tr('Every code example was run in Python 3 and its printed output matches the comments; every exercise’s solution passes its tests.')}{' '}
-          {tr('Videos are made by their creators and only linked here.')}
-        </p>
-
-        {gate.challenge?.kind === 'code' && gate.result === 'stuck' && (
+  return (
+    <motion.article ref={articleRef} variants={listContainer} initial={false} animate="show" className="pb-10">
+      <LessonFind rootRef={articleRef} isOpen={isFindOpen} onClose={() => setIsFindOpen(false)} request={activeRequest} onMiss={onFindMiss} />
+      <motion.div variants={listItem}>
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => scrollToAnchor(CHALLENGE_ANCHOR)}
-            className="mt-6 flex w-full items-center gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/[0.05] px-4 py-3 text-left text-sm font-semibold hover:bg-amber-500/10 transition-colors"
+            onClick={onBack}
+            className="-ml-2 flex items-center gap-1.5 rounded-full px-2 py-1 text-sm text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
           >
-            <Zap className="h-4 w-4 shrink-0 text-amber-500" /> {tr('Try the challenge again with what you know now')}
+            <ArrowLeft className="h-4 w-4" /> {tr('Back')}
           </button>
-        )}
-        <div id={LESSON_ANCHORS.finish} className="h-px scroll-mt-32" />
-        {LESSON_TESTS[lesson.id] && (
-          <div className="mt-8">
-            <LessonTestCard
-              id={lesson.id}
-              title={tr('Test: {0}', lesson.title)}
-              test={LESSON_TESTS[lesson.id]}
-              canSave={canSave}
-              passed={passed}
-              savedCode={savedCode}
-              isOpenByDefault={false}
-              onSaveCode={onSaveCode}
-              onPassed={onTestPassed}
-            />
-          </div>
-        )}
-        {isTaskDone === false && isTestPending ? (
-          <p className="mt-4 flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-3.5 text-sm text-muted-foreground">
-            <ClipboardCheck className="h-4 w-4" /> {tr('Pass the test above to finish this lesson')}
-          </p>
-        ) : isTaskDone !== null && (
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.98 }}
-            onClick={() => onToggleDone(!isTaskDone)}
-            className={cn(
-              'mt-4 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-semibold transition-colors',
-              isTaskDone
-                ? 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15'
-                : 'bg-foreground text-background hover:bg-foreground/85'
-            )}
-          >
-            <Check className="h-4 w-4" /> {isTaskDone ? tr('Lesson done') : tr('Mark lesson as done')}
-          </motion.button>
-        )}
+          {!isClosed && (
+            <div className="flex items-center gap-1">
+              {stepsView.isAvailable && (
+                <button
+                  type="button"
+                  data-find-skip
+                  onClick={() => (steps ? stepsView.showPage(true) : stepsView.showSteps())}
+                  className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
+                >
+                  {steps ? <ScrollText className="h-4 w-4" /> : <Footprints className="h-4 w-4" />} {steps ? tr('One page') : tr('Step by step')}
+                </button>
+              )}
+              <button
+                type="button"
+                data-find-skip
+                aria-label={tr('Find in lesson')}
+                onClick={() => {
+                  if (steps) stepsView.showPage(false)
+                  setIsFindOpen(true)
+                }}
+                className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground transition-colors"
+              >
+                <Search className="h-4 w-4" /> <span className={cn(stepsView.isAvailable && 'hidden sm:inline')}>{tr('Find in lesson')}</span>
+              </button>
+            </div>
+          )}
+        </div>
+        <p className="mt-4 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+          {tr('Lesson')} <span>·</span> <Clock className="h-3.5 w-3.5" /> {tr('{0} min', lesson.minutes)}
+          {exerciseIds.length > 0 && (
+            <>
+              <span>·</span> {tr(hasMissions ? '{0}/{1} challenges' : '{0}/{1} exercises', passedCount, exerciseIds.length)}
+            </>
+          )}
+        </p>
+        <h1 className={cn('mt-1 font-display font-bold leading-tight', steps && !isClosed && stepKind !== 'start' ? 'text-xl' : 'text-3xl')}>{lesson.title}</h1>
+        {steps && !isClosed && <StepBar steps={steps} />}
+        {hasMissions && <AgentBadge passed={passed} savedCode={savedCode} />}
+      </motion.div>
 
-        {(previous || next) && (
-          <nav aria-label={tr('Other lessons')} className="mt-8 grid grid-cols-2 gap-3">
-            {previous ? (
-              <button
-                type="button"
-                onClick={() => onOpenLesson(previous.id)}
-                className="group rounded-2xl border border-border p-3 text-left hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
-              >
-                <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  <ChevronLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" /> {tr('Previous')}
-                </span>
-                <span className="mt-1 block text-sm font-semibold leading-snug">{previous.title}</span>
-              </button>
-            ) : (
-              <span />
-            )}
-            {next && (
-              <button
-                type="button"
-                onClick={() => onOpenLesson(next.id)}
-                className="group rounded-2xl border border-border p-3 text-right hover:border-foreground/40 hover:bg-foreground/[0.03] transition-colors"
-              >
-                <span className="flex items-center justify-end gap-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  {tr('Next')}{' '}<ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                </span>
-                <span className="mt-1 block text-sm font-semibold leading-snug">{next.title}</span>
-              </button>
-            )}
-          </nav>
-        )}
-      </motion.footer>}
-      {!isDesktop && !isClosed && <LessonOutlineSheet lesson={lesson} passed={passed} isTestPassed={isTestPassed} />}
+      {gate.status === 'loading' && <div className="mt-6 h-64 animate-pulse rounded-2xl bg-foreground/[0.04]" />}
+      {gate.challenge && gate.status !== 'loading' && (isClosed || !steps || stepKind === 'start') && (
+        <ChallengeCard
+          key={lesson.id}
+          lessonId={lesson.id}
+          challenge={gate.challenge}
+          isLocked={gate.status === 'locked'}
+          result={gate.result}
+          onResult={gate.onResult}
+          savedCode={savedCode.get(challengeCodeKey(lesson.id))}
+          onSaveCode={canSave ? (code) => onSaveCode(challengeCodeKey(lesson.id), code) : undefined}
+        />
+      )}
+
+      {steps && !isClosed ? (
+        <LessonStepper
+          key={`${lesson.id}-steps`}
+          lessonId={lesson.id}
+          steps={steps}
+          renderBlocks={renderStep}
+          intro={intro}
+          words={
+            <>
+              {words}
+              {reading}
+            </>
+          }
+          test={ending}
+        />
+      ) : !isClosed && (
+        <>
+          {intro}
+          {lesson.blocks.map((block, i) => (
+            <motion.div key={i} id={blockAnchor(i)} variants={listItem} className="mt-6 scroll-mt-32">
+              {renderBlock(block, i)}
+            </motion.div>
+          ))}
+          {words}
+          {reading}
+          {ending}
+        </>
+      )}
+      {!isDesktop && !isClosed && !steps && <LessonOutlineSheet lesson={lesson} passed={passed} isTestPassed={isTestPassed} />}
     </motion.article>
   )
 }

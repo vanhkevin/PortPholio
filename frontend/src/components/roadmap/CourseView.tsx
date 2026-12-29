@@ -1,8 +1,10 @@
 import { ArrowRight, History } from 'lucide-react'
-import { COURSE, COURSE_PARTS, MOCK_TEST_DAYS, SCHEDULED_LESSONS, type CourseItem } from '@/data/course'
+import { COURSE, COURSE_PARTS, JOURNEY_COURSES, MOCK_TEST_DAYS, SCHEDULED_LESSONS, type CourseItem } from '@/data/course'
 import { LESSON_BY_ID, LESSON_TESTS, isLessonTestPassed } from '@/data/lessons'
 import { CourseGraph, type GraphBranch, type GraphItem, type GraphStatus } from '@/components/roadmap/CourseGraph'
+import { CourseJourney } from '@/components/roadmap/CourseJourney'
 import { CourseRoadmap, type RoadmapPart } from '@/components/roadmap/CourseRoadmap'
+import { getStepCount, stepsKey } from '@/lib/lessonSteps'
 import { getDayMockTest, isMockPassed } from '@/lib/testGate'
 import { formatPlanDay, getModuleTitle, getPlanDay, getStudyDayByDate, getTrackModules, type StudyDay } from '@/data/roadmap/studyDays'
 import type { Lesson } from '@/data/lessons/types'
@@ -82,7 +84,7 @@ export function CourseView({ courseId, currentDay, passed, savedCode, onOpenLess
     const lesson = item.lesson
     if (lesson) {
       const detail = [item.date && labelOf(item.date, isLessonOf(lesson.id)), tr('{0} min', lesson.minutes)].filter(Boolean).join(' · ')
-      return { id: item.key, title: tr(item.title), detail, status, onOpen: () => onOpenLesson(lesson.id) }
+      return { id: item.key, title: tr(item.title), detail, status, progress: getStepCount(lesson, savedCode.get(stepsKey(lesson.id))) ?? undefined, onOpen: () => onOpenLesson(lesson.id) }
     }
     const date = item.date
     const pick = (task: RoadmapTask) => task.id === item.taskId
@@ -125,6 +127,8 @@ export function CourseView({ courseId, currentDay, passed, savedCode, onOpenLess
     isNext: false,
     modules: [{ title: tr('Mock interviews'), items: mockItems }],
   })
+
+  const parts = privateCourse?.parts ?? toParts(branches, partIds ?? [])
 
   return (
     <div>
@@ -174,7 +178,7 @@ export function CourseView({ courseId, currentDay, passed, savedCode, onOpenLess
       </section>
 
       <div className="mt-6">
-        {courseId ? <CourseRoadmap parts={privateCourse?.parts ?? toParts(branches, partIds ?? [])} nextId={next?.lesson.id} /> : <CourseGraph branches={branches} />}
+        {!courseId ? <CourseGraph branches={branches} /> : JOURNEY_COURSES.has(courseId) ? <CourseJourney parts={parts} nextId={next?.lesson.id} /> : <CourseRoadmap parts={parts} nextId={next?.lesson.id} />}
       </div>
     </div>
   )

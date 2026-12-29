@@ -8,6 +8,8 @@ import { FocusSheet } from '@/components/roadmap/FocusSheet'
 import { DesktopSidebar } from '@/components/roadmap/DesktopSidebar'
 import { Sheet } from '@/components/roadmap/Sheet'
 import { SidePanel, type SideTool } from '@/components/roadmap/SidePanel'
+import { JOURNEY_COURSES } from '@/data/course'
+import { LessonStepsPanel } from '@/components/learn/LessonStepper'
 import { LessonView } from '@/components/learn/LessonView'
 import type { LessonFindRequest } from '@/components/learn/LessonFind'
 import { flashFirstMatch } from '@/lib/textHighlight'
@@ -35,6 +37,7 @@ import { TodayView } from '@/components/roadmap/TodayView'
 import { NEETCODE_150_TOTAL } from '@/data/roadmap/neetcode'
 import { useOwnerSession } from '@/hooks/useOwnerSession'
 import { useChallengeGate } from '@/hooks/useChallengeGate'
+import { useLessonSteps } from '@/hooks/useLessonSteps'
 import { useStudyTime, useStudyTimeTracking } from '@/hooks/useStudyTime'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useRoadmapRoute } from '@/hooks/useSavedView'
@@ -386,6 +389,13 @@ export default function RoadmapPage() {
     hasTarget: Boolean(lesson) && (hash !== '' || pendingAnchor !== null || lessonFind?.lessonId === lesson?.id),
     onSave: canSaveAnswers ? handleSaveCode : undefined,
   })
+  const stepsView = useLessonSteps({
+    lesson,
+    savedCode,
+    isRead: Boolean(lesson) && (savedCode.has(lessonReadKey(lesson?.id ?? '')) || isLessonTestPassed(lesson?.id ?? '', passedItems)),
+    target: lesson && (hash || pendingAnchor || lessonFind?.lessonId === lesson.id) ? `${lesson.id}#${hash || pendingAnchor}#${lessonFind?.id}` : null,
+    onSave: canSaveAnswers ? handleSaveCode : undefined,
+  })
   const isLessonClosed = challengeGate.status === 'locked' || challengeGate.status === 'loading'
 
   function handleSaveCode(key: string, code: string) {
@@ -564,6 +574,7 @@ export default function RoadmapPage() {
                     if (canSaveAnswers && !savedCode.has(key)) handleSaveCode(key, today)
                   }}
                   gate={challengeGate}
+                  stepsView={stepsView}
                   onPassed={(itemId) => {
                     markPassed.mutate({ lessonId: lesson.id, itemId })
                     setToast(tr('Exercise passed'))
@@ -624,7 +635,7 @@ export default function RoadmapPage() {
             doneIds={doneIds}
             onOpen={(id) => {
               scrollToTopNext()
-              goTo({ course: id, courseMode: 'map' })
+              goTo({ course: id, courseMode: id && JOURNEY_COURSES.has(id) ? 'topics' : 'map' })
             }}
             onOpenWeak={(id) => {
               scrollToTopNext()
@@ -684,7 +695,7 @@ export default function RoadmapPage() {
         </main>
         {showSidePanel && (
           <aside className="sticky top-24 self-start max-h-[calc(100dvh-7rem)] overflow-y-auto overflow-x-hidden pb-8 no-scrollbar">
-            {lesson && !isLessonClosed && <LessonOutlinePanel lesson={lesson} passed={passedItems} isTestPassed={isLessonTestPassed(lesson.id, passedItems)} />}
+            {lesson && !isLessonClosed && (stepsView.active ? <LessonStepsPanel steps={stepsView.active} /> : <LessonOutlinePanel lesson={lesson} passed={passedItems} isTestPassed={isLessonTestPassed(lesson.id, passedItems)} />)}
             {renderSidePanel(CODE_COURSES.has(lessonTrack) ? ['notes', 'resources', 'scratchpad'] : ['notes', 'resources'])}
           </aside>
         )}

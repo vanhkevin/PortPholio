@@ -12,6 +12,8 @@ export interface GraphItem {
   title: string
   detail: string
   status: GraphStatus
+  // Steps done and in total, for a lesson begun step by step.
+  progress?: [number, number]
   // Missing = not written and not scheduled yet.
   onOpen?: () => void
 }

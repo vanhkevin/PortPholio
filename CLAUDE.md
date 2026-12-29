@@ -96,6 +96,12 @@ Mỗi bài mới phải có đủ:
   kiểu `guess` (đoán, đáp án đúng đứng đầu) hoặc `code`. Làm được bằng kiến thức có trước bài, không nhắc tên kỹ thuật của bài; `lookFor` = điều cần tìm khi đọc.
   Bài bị đóng cho tới khi trả lời hoặc bấm "I’m stuck" (`hooks/useChallengeGate.ts`); bài đã có tiến độ, link có `#mục` và kết quả tìm kiếm thì mở thẳng.
   Kết quả lưu ở roadmap_code key `<bài>:challenge`, code ở `<bài>:challenge-code`. Không đưa thử thách vào chỉ mục tìm kiếm.
+- **Học từng bước** (12/2026, khóa System Design và Cybersecurity): bài có câu kiểm tra nhanh trong `checks/<khóa>.ts` (bản Việt `vi/checks/<khóa>.ts`)
+  thì mở theo từng bước: đọc một mục `## `, chữ ẩn đi, trả lời một câu, đi tiếp; câu sai quay lại ở bước "Once more" trước bài test.
+  **Mỗi mục `## ` đúng một câu, cùng thứ tự** (thêm/bớt mục phải sửa cả hai file, lệch thì bài tự về dạng một trang và `check:lessons` báo lỗi).
+  Câu hỏi là tình huống ngắn, chỉ dùng kiến thức của mục đó, không trùng câu trong test, không đưa vào chỉ mục tìm kiếm.
+  Bước dựng ở `lib/lessonSteps.ts`, trạng thái ở `hooks/useLessonSteps.ts` (roadmap_code key `<bài>:steps`), giao diện `learn/LessonStepper.tsx`.
+  Link có `#mục`, tìm trong bài và nút "One page" thì hiện cả bài. Lộ trình của khóa có bài kiểu này là `CourseJourney.tsx` (`JOURNEY_COURSES`).
 - "Learn first" cho từng concept, bài code và câu phỏng vấn trong `tests/primers.ts` (cả bài phỏng vấn thử, key
   `mock-<ngày>`, phải ghi `lessonId`): giải thích ý cần để trả lời bằng chữ đơn giản + một ví dụ nhỏ, **không lộ đáp án**
   của cả hai câu cùng concept, và `section` = tên một mục trong mục lục bài. Ví dụ Python ghi output bằng `# comment`

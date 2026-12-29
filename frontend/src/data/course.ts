@@ -1,5 +1,6 @@
 import { LESSON_BY_ID } from './lessons'
 import { MOCK_TESTS } from './lessons/mockTests'
+import { hasLessonSteps } from '../lib/lessonSteps'
 import type { Lesson } from './lessons/types'
 import { WEEKS } from './roadmap/plan'
 import type { RoadmapTask } from './roadmap/types'
@@ -313,6 +314,11 @@ export const COURSE_PARTS: Record<string, string[]> = {
   ai: ['ai'],
   cyber: ['cyber'],
 }
+
+// Courses whose lessons can be studied step by step; their roadmap is a path of lessons.
+export const JOURNEY_COURSES = new Set(
+  Object.keys(COURSE_PARTS).filter((id) => COURSE.some((part) => COURSE_PARTS[id].includes(part.id) && part.modules.some((m) => m.items.some((i) => i.lesson && hasLessonSteps(i.lesson.id)))))
+)
 
 export interface MockTestEntry {
   date: string

@@ -21,6 +21,8 @@ import { CHALLENGES } from '../src/data/lessons/challenges'
 import { CHALLENGES_VI } from '../src/data/lessons/vi/challenges'
 import { PRINT } from '../src/data/lessons/tests/helpers'
 import { MOCK_TESTS } from '../src/data/lessons/mockTests'
+import { LESSON_CHECKS } from '../src/data/lessons/checks'
+import { getLessonSteps } from '../src/lib/lessonSteps'
 import { applyVietnameseLessons } from '../src/data/lessons/vi'
 
 const dir = mkdtempSync(join(tmpdir(), 'lesson-check-'))
@@ -105,6 +107,19 @@ for (const [id, c] of Object.entries(CHALLENGES)) {
   }
 }
 console.log(`checked ${Object.keys(CHALLENGES).length} challenges`)
+
+// Quick checks: one per "## " section (or the lesson falls back to one page), distinct options, never a question of the test.
+for (const [id, checks] of Object.entries(LESSON_CHECKS)) {
+  const lesson = LESSONS.find((l) => l.id === id)
+  if (!lesson) fail(`checks ${id}: no lesson with this id`)
+  else if (!getLessonSteps(lesson, {})) fail(`checks ${id}: not one check per section`)
+  const testQuestions = new Set((LESSON_TESTS[id]?.choice ?? []).map((q) => q.question))
+  for (const q of checks) {
+    if (new Set(q.options).size !== q.options.length) fail(`checks ${id}/${q.id}: duplicate options`)
+    if (testQuestions.has(q.question)) fail(`checks ${id}/${q.id}: the same question is in the test`)
+  }
+}
+console.log(`checked quick checks of ${Object.keys(LESSON_CHECKS).length} lessons`)
 
 // Week and month mock interviews: every coding task is solvable and not solved by its starter.
 for (const [day, mock] of Object.entries(MOCK_TESTS)) {
