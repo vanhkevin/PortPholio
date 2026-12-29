@@ -6,7 +6,6 @@ import { StackCanvas } from '@/components/portfolio/StackCanvas'
 import nullifyImage from '@/assets/work/nullifymatter.webp'
 import talentImage from '@/assets/work/gateway-of-talent.webp'
 import asiaImage from '@/assets/work/gateway-of-asia.webp'
-import roadImage from '@/assets/work/road-to-big-tech.webp'
 
 const EMAIL = 'vanhleg2301@gmail.com'
 
@@ -57,18 +56,11 @@ const projects = [
     link: 'https://client.gatewayofasia.com',
     image: asiaImage,
   },
-  {
-    title: 'Road to Big Tech',
-    role: 'Study app with Python in the browser',
-    summary: 'My study app for algorithms, system design, AI engineering and cybersecurity, with Python running in the browser.',
-    link: '/roadmap',
-    image: roadImage,
-  },
 ]
 const projectImages = projects.map((p) => p.image)
 
 const stats = [
-  { value: '4', label: 'Products shipped' },
+  { value: '3', label: 'Products shipped' },
   { value: '3', label: 'Live client platforms' },
   { value: '2+', label: 'Years building products' },
   { value: 'SG, MY', label: 'Markets served' },
@@ -150,8 +142,8 @@ export default function HomePage() {
             <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground lg:text-lg">{project.summary}</p>
             <a
               href={project.link}
-              target={project.link.startsWith('/') ? undefined : '_blank'}
-              rel={project.link.startsWith('/') ? undefined : 'noopener noreferrer'}
+              target="_blank"
+              rel="noopener noreferrer"
               className={cn(solid, 'mt-7')}
             >
               Open {project.title} <ArrowUpRight className="h-4 w-4" />
@@ -175,11 +167,7 @@ export default function HomePage() {
             , a Singapore-based tech company. Every day I work with Lovable, Claude Code, the Claude API, Cloudflare Workers, Vercel, GitHub Actions and Docker.
           </p>
           <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">
-            I also study algorithms, system design and security in public on my{' '}
-            <Link to="/roadmap" className={inlineLink}>
-              Road to Big Tech
-            </Link>
-            . Guided by my mentor <span className="text-foreground">Dũng</span> throughout this journey.
+            I also study algorithms, system design and security, guided by my mentor <span className="text-foreground">Dũng</span>.
           </p>
           <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 lg:mt-12">
             {stats.map((stat) => (

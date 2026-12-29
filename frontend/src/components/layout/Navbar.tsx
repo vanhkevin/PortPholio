@@ -6,6 +6,7 @@ import { Moon, Sun, Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useHireModal } from '@/components/HireModal'
 import { useRoadmapProgress } from '@/hooks/useRoadmapProgress'
+import { IS_ROADMAP_HIDDEN } from '@/lib/roadmapAccess'
 
 const navLinks = [
   { label: 'Stack', href: '#stack' },
@@ -27,7 +28,7 @@ export function Navbar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   // The Journey page only shows logged progress: hide it until there is some, so visitors never land on a page of zeros.
-  const hasProgress = (useRoadmapProgress().data?.length ?? 0) > 0
+  const hasProgress = (useRoadmapProgress().data?.length ?? 0) > 0 && !IS_ROADMAP_HIDDEN
 
   // Section anchors live on the home page; leave other routes first and wait for the page transition.
   function goToSection(id: string) {

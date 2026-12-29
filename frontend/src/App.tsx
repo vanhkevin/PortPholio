@@ -8,6 +8,7 @@ import HomePage from '@/pages/portfolio/HomePage'
 import ResumePage from '@/pages/ResumePage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import { getLang } from '@/lib/lang'
+import { IS_ROADMAP_HIDDEN } from '@/lib/roadmapAccess'
 
 // In Vietnamese, the translated lessons go into the lesson data before any roadmap module reads it.
 const RoadmapPage = lazy(async () => {
@@ -36,7 +37,8 @@ export default function App() {
   // the roadmap page reads the session from the URL, so it goes there with the hash and query kept.
   const isRoadmap = location.pathname === '/roadmap' || location.pathname.startsWith('/roadmap/')
   const isSignInReturn = /[#&](access_token|error_description)=/.test(location.hash) || new URLSearchParams(location.search).has('code')
-  if (isSignInReturn && !isRoadmap) return <Navigate to={`/roadmap${location.search}${location.hash}`} replace />
+  if (IS_ROADMAP_HIDDEN && (isRoadmap || location.pathname === '/journey')) return <Navigate to="/" replace />
+  if (!IS_ROADMAP_HIDDEN && isSignInReturn && !isRoadmap) return <Navigate to={`/roadmap${location.search}${location.hash}`} replace />
 
   // App-style page: no portfolio chrome, and kept outside the transformed motion wrapper so its fixed bars stay fixed.
   if (isRoadmap) {

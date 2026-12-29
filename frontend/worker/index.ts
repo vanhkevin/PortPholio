@@ -5,6 +5,7 @@
 // Plain fetch instead of supabase-js, to stay inside the free plan's 10 ms of CPU per run.
 import { GLOSSARY } from '../src/data/lessons/glossary'
 import { GLOSSARY_VI } from '../src/data/lessons/vi/glossary'
+import { IS_ROADMAP_HIDDEN } from '../src/lib/roadmapAccess'
 import { getNoticeBody } from './notice'
 import { sendPush, type PushSubscriptionRow } from './webPush'
 
@@ -165,5 +166,9 @@ async function sendKnowledge(env: Env): Promise<void> {
 export default {
   // Only paths with no file reach this: the assets binding answers them with index.html.
   fetch: (request: Request, env: Env): Promise<Response> => env.ASSETS.fetch(request),
-  scheduled: (event: { cron: string }, env: Env): Promise<void> => (event.cron === DAILY_CRON ? sendReminders(env) : sendKnowledge(env)),
+  // Every notification opens the study app: none are sent while it is hidden.
+  scheduled: async (event: { cron: string }, env: Env): Promise<void> => {
+    if (IS_ROADMAP_HIDDEN) return
+    await (event.cron === DAILY_CRON ? sendReminders(env) : sendKnowledge(env))
+  },
 }

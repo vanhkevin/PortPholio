@@ -1,9 +1,9 @@
 {
-  "name": "Road to Big Tech",
-  "short_name": "Roadmap",
-  "description": "Daily study plan: DSA, CS fundamentals, system design and AI engineering.",
+  "name": "Hoang Cao Viet Anh",
+  "short_name": "Viet Anh",
+  "description": "Portfolio of Hoang Cao Viet Anh, full stack product engineer.",
   "id": "/roadmap",
-  "start_url": "/roadmap",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

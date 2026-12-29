@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import fs from 'fs'
 import path from 'path'
+import { IS_ROADMAP_HIDDEN } from './src/lib/roadmapAccess'
 
 const SITE_URL = 'https://portpholio.vanhkevin.workers.dev'
 
@@ -48,7 +49,8 @@ function routeMetaPages(): Plugin {
     },
     closeBundle() {
       const base = fs.readFileSync(path.join(outDir, 'index.html'), 'utf-8')
-      for (const meta of ROUTE_META) {
+      const pages = ROUTE_META.filter(({ route }) => !IS_ROADMAP_HIDDEN || route === 'resume')
+      for (const meta of pages) {
         const title = escapeHtml(meta.title)
         const description = escapeHtml(meta.description)
         const image = `${SITE_URL}${meta.image}`

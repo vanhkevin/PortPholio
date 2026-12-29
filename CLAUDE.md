@@ -39,6 +39,11 @@ mọi lưu ý cần giữ lâu dài phải nằm ở đây.
 - Ảnh dự án: `src/assets/work/*.webp`, 1280×800.
 
 ## App `/roadmap` — "Road to Big Tech"
+**Đang ẩn từ 29/12/2026** (người dùng chuyển sang học với Claude Code trong VS Code; project này giờ chỉ phát triển portfolio). Đừng viết thêm bài hay
+tính năng cho app. Công tắc: `IS_ROADMAP_HIDDEN` trong `frontend/src/lib/roadmapAccess.ts`: khi `true`, `/roadmap` và `/journey` chuyển về `/`, menu không có
+Journey, Worker không gửi thông báo. Code và dữ liệu Supabase giữ nguyên. Mở lại: đổi thành `false`; tên và `start_url` trong `manifest.webmanifest`,
+tiêu đề PWA trong `index.html`, dự án thứ 4 ở trang chủ (`HomePage.tsx`, pose `work3` trong `stackScene.ts`) lấy lại từ commit ẩn app. Ticket Cyber 3–6 viết dở nằm trong `git stash`.
+
 App học tập cá nhân (PWA), người dùng học hằng ngày trên iPhone 15 (PWA) và máy tính. Mọi thay đổi lên
 `main` đến tay người dùng ngay, nên luôn kiểm tra trước khi push.
 

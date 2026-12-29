@@ -5,7 +5,7 @@ import { TONES, applyTone, type Theme, type Tone } from './palette'
 // The 3D object of the home page: four glazed slabs, one per layer of a product. The scroll position
 // picks a pose and everything eases towards it.
 
-export type SceneName = 'hero' | 'layer0' | 'layer1' | 'layer2' | 'layer3' | 'work0' | 'work1' | 'work2' | 'work3' | 'about' | 'end'
+export type SceneName = 'hero' | 'layer0' | 'layer1' | 'layer2' | 'layer3' | 'work0' | 'work1' | 'work2' | 'about' | 'end'
 
 interface Pose {
   // Largest size. The object gets smaller when the space next to the text is smaller.
@@ -52,7 +52,6 @@ const POSES: Array<[SceneName, Partial<Pose>, Partial<Pose>]> = [
   ['work0', { tone: 'base', scale: 1.28, rx: 0, ry: -0.32, focus: -1, face: 1 }, { scale: 0.98, ry: -0.2 }],
   ['work1', { work: 1 }, {}],
   ['work2', { work: 2 }, {}],
-  ['work3', { work: 3 }, {}],
   ['about', { tone: 'deep', scale: 0.85, rx: 0.42, ry: -3.9, open: 0.02, face: 0 }, {}],
   ['end', { tone: 'end', scale: 1.02, rx: 0.62, ry: -5.65, rz: -0.1, open: 0.3 }, { scale: 0.88 }],
 ]
