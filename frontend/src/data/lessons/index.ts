@@ -17,6 +17,7 @@ import { PYTHON_FOUNDATION_TESTS, PYTHON_FOUNDATION_VARIANTS } from './tests/pyt
 import { TEST_PRIMERS } from './tests/primers'
 import { TEST_SOURCES } from './tests/sources'
 import { CHOICE_VARIANTS } from './tests/variants'
+import { LESSON_TICKETS } from './tickets'
 import type { ChoiceQuestion, Lesson, LessonTest, Primer, VisualId } from './types'
 
 // Week 0 order: if / else, how Python runs, for, while, Python vs other languages, then the rest.
@@ -116,6 +117,9 @@ export function getExerciseIds(lesson: Lesson): string[] {
 export function getPassMark(total: number): number {
   return Math.ceil(total * PASS_RATIO)
 }
+
+// Progress item of a lesson's practice ticket.
+export const TICKET_ITEM = 'ticket'
 
 export const missionItemId = (missionId: string) => `test:mission:${missionId}`
 
@@ -230,7 +234,7 @@ export function toPlainText(md: string): string {
     .trim()
 }
 
-export type OutlineKind = 'section' | 'visual' | 'exercise' | 'mission' | 'spot' | 'quiz' | 'words' | 'reading' | 'finish'
+export type OutlineKind = 'section' | 'visual' | 'exercise' | 'mission' | 'spot' | 'quiz' | 'ticket' | 'words' | 'reading' | 'finish'
 
 export interface OutlineItem {
   // DOM id of the place to scroll to.
@@ -243,7 +247,7 @@ export interface OutlineItem {
 // DOM ids used by LessonView, so the menu and search can jump to a block.
 export const blockAnchor = (index: number) => `lesson-block-${index}`
 export const CHALLENGE_ANCHOR = 'lesson-challenge'
-export const LESSON_ANCHORS = { words: 'lesson-words', reading: 'lesson-reading', finish: 'lesson-finish' } as const
+export const LESSON_ANCHORS = { ticket: 'lesson-ticket', words: 'lesson-words', reading: 'lesson-reading', finish: 'lesson-finish' } as const
 
 // A text block can hold several "## " sections. The first part keeps the block's own anchor, so
 // older links still land in the same place; later parts get "<block anchor>-<part>".
@@ -288,6 +292,8 @@ export function getLessonOutline(lesson: Lesson): OutlineItem[] {
       items.push({ anchor, label: 'Check yourself', kind: 'quiz' })
     }
   })
+  const ticket = LESSON_TICKETS[lesson.id]
+  if (ticket) items.push({ anchor: LESSON_ANCHORS.ticket, label: ticket.title, kind: 'ticket', exerciseId: TICKET_ITEM })
   if (getLessonTerms(lesson).length > 0) items.push({ anchor: LESSON_ANCHORS.words, label: 'Words in this lesson', kind: 'words' })
   items.push({ anchor: LESSON_ANCHORS.reading, label: 'Further reading', kind: 'reading' })
   items.push({ anchor: LESSON_ANCHORS.finish, label: LESSON_TESTS[lesson.id] ? 'Finish · test' : 'Finish', kind: 'finish' })

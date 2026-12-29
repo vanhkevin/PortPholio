@@ -11,6 +11,7 @@ import {
   splitTextSections,
   toPlainText,
 } from '@/data/lessons'
+import { LESSON_TICKETS } from '@/data/lessons/tickets'
 import { GLOSSARY } from '@/data/lessons/glossary'
 import type { Lesson, LessonTest } from '@/data/lessons/types'
 import { PYTHON_REFERENCE, type ReferenceItem } from '@/data/reference/python'
@@ -177,6 +178,8 @@ function lessonEntries(lesson: Lesson, course: string, day: number | null): Sear
         break
     }
   })
+  const ticket = LESSON_TICKETS[lesson.id]
+  if (ticket) add('mission', ticket.id, ticket.title, tr('Ticket · {0}', lesson.title), LESSON_ANCHORS.ticket, toPlainText(ticket.story))
   const test = LESSON_TESTS[lesson.id]
   if (test) add('test', '', tr('Test: {0}', lesson.title), tr('Questions of the test'), LESSON_ANCHORS.finish, testText(test))
   return entries.map(toEntry)

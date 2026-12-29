@@ -13,11 +13,13 @@ import { MermaidDiagram } from '@/components/learn/MermaidDiagram'
 import { MarkdownPreview } from '@/components/roadmap/MarkdownPreview'
 import { QuizItem } from '@/components/roadmap/TheoryCard'
 import { listContainer, listItem } from '@/lib/motion'
-import { CHALLENGE_ANCHOR, LESSONS, LESSON_ANCHORS, LESSON_TESTS, blockAnchor, getExerciseIds, getLessonTerms, sectionAnchor, splitTextSections } from '@/data/lessons'
+import { CHALLENGE_ANCHOR, LESSONS, LESSON_ANCHORS, LESSON_TESTS, TICKET_ITEM, blockAnchor, getExerciseIds, getLessonTerms, sectionAnchor, splitTextSections } from '@/data/lessons'
 import { LessonTestCard } from '@/components/learn/LessonTestCard'
 import { LessonOutlineSheet, scrollToAnchor } from '@/components/learn/LessonOutline'
 import { LessonStepper, StepBar } from '@/components/learn/LessonStepper'
 import { LessonFind, type LessonFindRequest } from '@/components/learn/LessonFind'
+import { LESSON_TICKETS } from '@/data/lessons/tickets'
+import { ticketKey } from '@/lib/ticketEngine'
 import { GLOSSARY } from '@/data/lessons/glossary'
 import { challengeCodeKey, type ChallengeGate } from '@/hooks/useChallengeGate'
 import type { LessonStepsView } from '@/hooks/useLessonSteps'
@@ -25,6 +27,7 @@ import type { LessonStep } from '@/lib/lessonSteps'
 import type { CalloutTone, Lesson, LessonBlock } from '@/data/lessons/types'
 import { tr, trNodes } from '@/lib/i18n'
 
+const TicketCard = lazy(() => import('@/components/learn/TicketCard'))
 const LessonVisual = lazy(() => import('@/components/learn/visuals'))
 
 const CALLOUT: Record<CalloutTone, { icon: LucideIcon; label: string; className: string }> = {
@@ -300,6 +303,23 @@ export function LessonView({
     </>
   )
 
+  const practice = LESSON_TICKETS[lesson.id] && (
+    <motion.section id={LESSON_ANCHORS.ticket} variants={listItem} className="mt-8 scroll-mt-32">
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-foreground/[0.04]" />}>
+        <TicketCard
+          key={lesson.id}
+          ticket={LESSON_TICKETS[lesson.id]}
+          isPassed={passed.has(`${lesson.id}:${TICKET_ITEM}`)}
+          savedState={savedCode.get(ticketKey(lesson.id))}
+          onSave={canSave ? (json) => onSaveCode(ticketKey(lesson.id), json) : undefined}
+          onSolved={() => {
+            if (canSave) onPassed(TICKET_ITEM)
+          }}
+        />
+      </Suspense>
+    </motion.section>
+  )
+
   const words = terms.length > 0 && (
     <motion.section id={LESSON_ANCHORS.words} variants={listItem} className="mt-10 scroll-mt-32 border-t border-border pt-6">
       <p className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
@@ -502,6 +522,7 @@ export function LessonView({
           steps={steps}
           renderBlocks={renderStep}
           intro={intro}
+          ticket={practice}
           words={
             <>
               {words}
@@ -518,6 +539,7 @@ export function LessonView({
               {renderBlock(block, i)}
             </motion.div>
           ))}
+          {practice}
           {words}
           {reading}
           {ending}

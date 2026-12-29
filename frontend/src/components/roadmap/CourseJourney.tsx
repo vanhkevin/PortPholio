@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Flag, Play } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Flag, Play, Ticket } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { tr } from '@/lib/i18n'
@@ -14,18 +14,29 @@ const HEX_SHAPE = 'polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)'
 
 const offsetOf = (index: number) => OFFSETS[index % OFFSETS.length]
 
+export interface JourneyTicket {
+  id: string
+  title: string
+  detail: string
+  isSolved: boolean
+  onOpen: () => void
+}
+
 interface CourseJourneyProps {
   parts: RoadmapPart[]
   // The item of the next lesson to learn.
   nextId?: string
+  // Practice tickets of the course's lessons.
+  tickets: JourneyTicket[]
 }
 
 // A course studied step by step: one winding path of lessons per module.
-export function CourseJourney({ parts, nextId }: CourseJourneyProps) {
+export function CourseJourney({ parts, nextId, tickets }: CourseJourneyProps) {
   // In a course of several parts, each part is one path: its modules are only months of the plan.
   const modules = parts.length > 1 ? parts.map((part) => ({ title: part.title, items: part.modules.flatMap((m) => m.items) })) : (parts[0]?.modules ?? [])
   return (
     <div className="mx-auto max-w-2xl space-y-5">
+      {tickets.length > 0 && <TicketDesk tickets={tickets} />}
       {modules.map((module, i) => (
         <JourneyModule key={module.title} number={i + 1} module={module} nextId={nextId} />
       ))}
@@ -35,6 +46,34 @@ export function CourseJourney({ parts, nextId }: CourseJourneyProps) {
         </span>
       </p>
     </div>
+  )
+}
+
+// The tickets on top of the path: practice that can be started from here, without opening the lesson first.
+function TicketDesk({ tickets }: { tickets: JourneyTicket[] }) {
+  return (
+    <section className="rounded-3xl border border-border bg-card/40 p-4 sm:p-6">
+      <h3 className="flex items-center gap-2 font-display text-lg font-bold leading-snug">
+        <Ticket className="h-5 w-5 shrink-0" /> {tr('Security desk')}
+      </h3>
+      <p className="mt-1 text-sm text-muted-foreground">{tr('You are the only security person at a small company. Look into what people report, act, and close the ticket. Read the lesson first if the topic is new.')}</p>
+      <ul className="mt-3 divide-y divide-border/60">
+        {tickets.map((ticket) => (
+          <li key={ticket.id}>
+            <button type="button" onClick={ticket.onOpen} className="group flex w-full items-center gap-3 py-3 text-left">
+              <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full', ticket.isSolved ? 'bg-emerald-500 text-white' : 'bg-foreground/[0.06] text-muted-foreground')}>
+                {ticket.isSolved ? <Check className="h-4 w-4" strokeWidth={3} aria-label={tr('Solved')} /> : <Ticket className="h-4 w-4" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold leading-snug group-hover:underline group-hover:decoration-foreground/30 group-hover:underline-offset-4">{ticket.title}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{ticket.detail}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

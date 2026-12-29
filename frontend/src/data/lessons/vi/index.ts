@@ -29,6 +29,8 @@ import { DSA_GRAPHS_VI } from './dsaGraphs'
 import { DSA_TWO_POINTERS_VI } from './dsaTwoPointers'
 import { SD_BASICS_VI } from './sdBasics'
 import { LESSON_CHECKS } from '../checks'
+import { LESSON_TICKETS } from '../tickets'
+import { applyVietnameseTicket } from './tickets'
 import { CHALLENGES } from '../challenges'
 import { CHALLENGES_VI } from './challenges'
 import { CYBER_CHECKS_VI } from './checks/cyber'
@@ -309,6 +311,7 @@ export function applyVietnameseLessons(): string[] {
     if (matches) Object.assign(challenge, vi)
     else skipped.push(`${id} (challenge)`)
   }
+  for (const [id, ticket] of Object.entries(LESSON_TICKETS)) if (!applyVietnameseTicket(id, ticket)) skipped.push(`${id} (ticket)`)
   const checksVi = { ...SYSTEM_DESIGN_CHECKS_VI, ...CYBER_CHECKS_VI }
   for (const [id, checks] of Object.entries(LESSON_CHECKS)) {
     const rows = checksVi[id]

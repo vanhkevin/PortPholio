@@ -1,4 +1,4 @@
-import { BookOpen, BriefcaseBusiness, ClipboardCheck, FileText, Languages, MessageCircle, RotateCcw, SquareCode, type LucideIcon } from 'lucide-react'
+import { BookOpen, BriefcaseBusiness, ClipboardCheck, FileText, Languages, MessageCircle, RotateCcw, SquareCode, Ticket, type LucideIcon } from 'lucide-react'
 import type { StepKind } from '@/lib/lessonSteps'
 
 export const STEP_ICON: Record<StepKind, LucideIcon> = {
@@ -7,6 +7,7 @@ export const STEP_ICON: Record<StepKind, LucideIcon> = {
   practice: BriefcaseBusiness,
   exercise: SquareCode,
   quiz: MessageCircle,
+  ticket: Ticket,
   again: RotateCcw,
   words: Languages,
   test: ClipboardCheck,

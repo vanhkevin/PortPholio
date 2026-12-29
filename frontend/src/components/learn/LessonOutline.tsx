@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookOpen, Bug, CircleCheck, ClipboardCheck, Crosshair, FileText, HelpCircle, Languages, ListTree, PlayCircle, SquareCode, X, type LucideIcon } from 'lucide-react'
+import { BookOpen, Bug, CircleCheck, ClipboardCheck, Crosshair, FileText, HelpCircle, Languages, ListTree, PlayCircle, SquareCode, Ticket, X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { EASE_OUT } from '@/lib/motion'
 import { getLessonOutline, type OutlineItem, type OutlineKind } from '@/data/lessons'
@@ -14,6 +14,7 @@ const KIND_ICON: Record<OutlineKind, LucideIcon> = {
   mission: Crosshair,
   spot: Bug,
   quiz: HelpCircle,
+  ticket: Ticket,
   words: Languages,
   reading: BookOpen,
   finish: ClipboardCheck,

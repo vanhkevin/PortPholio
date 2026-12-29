@@ -102,6 +102,12 @@ Mỗi bài mới phải có đủ:
   Câu hỏi là tình huống ngắn, chỉ dùng kiến thức của mục đó, không trùng câu trong test, không đưa vào chỉ mục tìm kiếm.
   Bước dựng ở `lib/lessonSteps.ts`, trạng thái ở `hooks/useLessonSteps.ts` (roadmap_code key `<bài>:steps`), giao diện `learn/LessonStepper.tsx`.
   Link có `#mục`, tìm trong bài và nút "One page" thì hiện cả bài. Lộ trình của khóa có bài kiểu này là `CourseJourney.tsx` (`JOURNEY_COURSES`).
+- **Ticket thực hành** (12/2026, khóa Cybersecurity): tình huống ở công ty hư cấu Paperkite (`tickets/company.ts`), mỗi ticket một file trong `tickets/`,
+  đăng ký theo id bài ở `tickets/index.ts`, chữ tiếng Việt ở `vi/tickets/index.ts` (cùng số goals/hints/steps, cùng id rules/questions; email và log giữ tiếng Anh).
+  Người học điều tra bằng terminal (`miniShell`, chỉ đọc) và các tab Mail/People/Machines/Blocklist, chấm bằng **trạng thái công ty sau cùng** + báo cáo
+  (`lib/ticketEngine.ts`, `rules`), giao diện `learn/TicketCard.tsx`. Không bắt buộc để qua bài: là một bước trước "Once more", anchor `#lesson-ticket`,
+  danh sách ở đầu lộ trình (`CourseJourney`). Trạng thái lưu ở roadmap_code key `<bài>:ticket`, xong = item `ticket`. `miss` chỉ chỗ sai, không nói đáp án.
+  Mỗi ticket nên có một bẫy (người vô tội trông đáng ngờ) và một dấu hiệu lặng lẽ không ai báo. `check:lessons` chạy lời giải, bỏ từng bước và thử xử lý nhầm từng người/máy/email.
 - "Learn first" cho từng concept, bài code và câu phỏng vấn trong `tests/primers.ts` (cả bài phỏng vấn thử, key
   `mock-<ngày>`, phải ghi `lessonId`): giải thích ý cần để trả lời bằng chữ đơn giản + một ví dụ nhỏ, **không lộ đáp án**
   của cả hai câu cùng concept, và `section` = tên một mục trong mục lục bài. Ví dụ Python ghi output bằng `# comment`

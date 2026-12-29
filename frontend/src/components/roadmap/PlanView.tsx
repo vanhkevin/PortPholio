@@ -28,7 +28,7 @@ interface PlanViewProps {
   sessions: StudySession[]
   passed: Set<string>
   savedCode: Map<string, string>
-  onOpenLesson: (lessonId: string) => void
+  onOpenLesson: (lessonId: string, anchor?: string) => void
   // One course as a roadmap (topics only); missing = every course as one map.
   courseId?: string
   // Everything to learn by topic, or progress week by week.

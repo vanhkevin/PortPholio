@@ -1,6 +1,7 @@
 import { ArrowRight, History } from 'lucide-react'
 import { COURSE, COURSE_PARTS, JOURNEY_COURSES, MOCK_TEST_DAYS, SCHEDULED_LESSONS, type CourseItem } from '@/data/course'
-import { LESSON_BY_ID, LESSON_TESTS, isLessonTestPassed } from '@/data/lessons'
+import { LESSON_BY_ID, LESSON_ANCHORS, LESSON_TESTS, TICKET_ITEM, isLessonTestPassed } from '@/data/lessons'
+import { LESSON_TICKETS } from '@/data/lessons/tickets'
 import { CourseGraph, type GraphBranch, type GraphItem, type GraphStatus } from '@/components/roadmap/CourseGraph'
 import { CourseJourney } from '@/components/roadmap/CourseJourney'
 import { CourseRoadmap, type RoadmapPart } from '@/components/roadmap/CourseRoadmap'
@@ -18,7 +19,7 @@ interface CourseViewProps {
   // "lessonId:itemId" keys of passed exercises and test parts.
   passed: Set<string>
   savedCode: Map<string, string>
-  onOpenLesson: (lessonId: string) => void
+  onOpenLesson: (lessonId: string, anchor?: string) => void
   onOpenDay: (day: StudyDay) => void
 }
 
@@ -32,8 +33,10 @@ const labelOf = (date: string, pick?: (task: RoadmapTask) => boolean) => formatP
 const courseDayOf = (date: string, pick?: (task: RoadmapTask) => boolean) => getPlanDay(getStudyDayByDate(date), pick)
 
 function hasKeyFor(prefix: string, passed: Set<string>, savedCode: Map<string, string>): boolean {
-  for (const key of passed) if (key.startsWith(prefix)) return true
-  for (const key of savedCode.keys()) if (key.startsWith(prefix)) return true
+  // A ticket can be played before its lesson is begun.
+  const isWork = (key: string) => key.startsWith(prefix) && key !== `${prefix}${TICKET_ITEM}`
+  for (const key of passed) if (isWork(key)) return true
+  for (const key of savedCode.keys()) if (isWork(key)) return true
   return false
 }
 
@@ -128,6 +131,11 @@ export function CourseView({ courseId, currentDay, passed, savedCode, onOpenLess
     modules: [{ title: tr('Mock interviews'), items: mockItems }],
   })
 
+  const tickets = scheduled.flatMap(({ lesson }) => {
+    const ticket = LESSON_TICKETS[lesson.id]
+    if (!ticket) return []
+    return [{ id: ticket.id, title: ticket.title, detail: `${tr('{0} min', ticket.minutes)} · ${tr(lesson.title)}`, isSolved: passed.has(`${lesson.id}:${TICKET_ITEM}`), onOpen: () => onOpenLesson(lesson.id, LESSON_ANCHORS.ticket) }]
+  })
   const parts = privateCourse?.parts ?? toParts(branches, partIds ?? [])
 
   return (
@@ -178,7 +186,7 @@ export function CourseView({ courseId, currentDay, passed, savedCode, onOpenLess
       </section>
 
       <div className="mt-6">
-        {!courseId ? <CourseGraph branches={branches} /> : JOURNEY_COURSES.has(courseId) ? <CourseJourney parts={parts} nextId={next?.lesson.id} /> : <CourseRoadmap parts={parts} nextId={next?.lesson.id} />}
+        {!courseId ? <CourseGraph branches={branches} /> : JOURNEY_COURSES.has(courseId) ? <CourseJourney parts={parts} nextId={next?.lesson.id} tickets={tickets} /> : <CourseRoadmap parts={parts} nextId={next?.lesson.id} />}
       </div>
     </div>
   )

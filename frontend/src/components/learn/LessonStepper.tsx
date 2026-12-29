@@ -60,12 +60,13 @@ interface LessonStepperProps {
   // The lesson text, code and cards of a step.
   renderBlocks: (step: LessonStep) => ReactNode
   intro: ReactNode
+  ticket: ReactNode
   words: ReactNode
   test: ReactNode
 }
 
 // One step of a lesson at a time: read a short section, answer a question about it, go on.
-export function LessonStepper({ lessonId, steps, renderBlocks, intro, words, test }: LessonStepperProps) {
+export function LessonStepper({ lessonId, steps, renderBlocks, intro, ticket, words, test }: LessonStepperProps) {
   const { current, progress, goTo, goNext } = steps
   const step = steps.steps[current]
   const topRef = useRef<HTMLDivElement>(null)
@@ -96,6 +97,7 @@ export function LessonStepper({ lessonId, steps, renderBlocks, intro, words, tes
         ) : (
           <>
             {step.kind === 'start' && intro}
+            {step.kind === 'ticket' && ticket}
             {step.kind === 'words' && words}
             {step.kind === 'test' && <TestStep steps={steps}>{test}</TestStep>}
             {step.kind === 'practice' && <h2 className="mb-4 font-display text-xl font-bold">{tr(step.label)}</h2>}

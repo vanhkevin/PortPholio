@@ -1,14 +1,15 @@
 import { getLessonTerms, getSectionHeading, splitTextSections } from '@/data/lessons'
 import { LESSON_CHECKS } from '@/data/lessons/checks'
+import { LESSON_TICKETS } from '@/data/lessons/tickets'
 import type { ChoiceQuestion, Lesson } from '@/data/lessons/types'
 
-export type StepKind = 'start' | 'section' | 'exercise' | 'practice' | 'quiz' | 'again' | 'words' | 'test'
+export type StepKind = 'start' | 'section' | 'exercise' | 'practice' | 'quiz' | 'ticket' | 'again' | 'words' | 'test'
 
 export interface LessonStep {
   // Saved with the learner's progress, so it must stay the same when the text of a lesson changes.
   id: string
   kind: StepKind
-  // English UI text, except for sections and exercises (their own title).
+  // English UI text, except for sections, exercises and tickets (their own title).
   label: string
   // Lesson blocks on this step; `part` = one "## " section of a text block.
   blocks: Array<{ index: number; part?: number }>
@@ -49,7 +50,7 @@ export function parseStepProgress(json: string | undefined): StepProgress | null
 
 /*
   A lesson as short steps: every "## " section with the diagrams, code and warnings that follow it and its
-  quick check, then the interview notes, exercises, open questions, words and the test. Null for a lesson
+  quick check, then the interview notes, exercises, open questions, practice ticket, words and the test. Null for a lesson
   without checks, or whose checks no longer match its sections: it stays one page.
 */
 export function getLessonSteps(lesson: Lesson, picks: Record<string, number>): LessonStep[] | null {
@@ -77,6 +78,8 @@ export function getLessonSteps(lesson: Lesson, picks: Record<string, number>): L
     } else last.blocks.push({ index })
   })
   if (sections !== checks.length) return null
+  const ticket = LESSON_TICKETS[lesson.id]
+  if (ticket) steps.push({ id: 'ticket', kind: 'ticket', label: ticket.title, blocks: [] })
   if (getMissedSteps(steps, picks).length > 0) steps.push({ id: 'again', kind: 'again', label: 'Once more', blocks: [] })
   if (getLessonTerms(lesson).length > 0 || lesson.furtherReading.length > 0) steps.push({ id: 'words', kind: 'words', label: 'Words and links', blocks: [] })
   steps.push({ id: 'test', kind: 'test', label: 'Final test', blocks: [] })

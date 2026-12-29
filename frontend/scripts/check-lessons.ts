@@ -22,6 +22,10 @@ import { CHALLENGES_VI } from '../src/data/lessons/vi/challenges'
 import { PRINT } from '../src/data/lessons/tests/helpers'
 import { MOCK_TESTS } from '../src/data/lessons/mockTests'
 import { LESSON_CHECKS } from '../src/data/lessons/checks'
+import { LESSON_TICKETS } from '../src/data/lessons/tickets'
+import { NEW_TICKET_STATE, gradeTicket, parseTicketState } from '../src/lib/ticketEngine'
+import { SHELL_HOME, runShell } from '../src/lib/miniShell'
+import type { TicketWorld } from '../src/data/lessons/tickets/types'
 import { getLessonSteps } from '../src/lib/lessonSteps'
 import { applyVietnameseLessons } from '../src/data/lessons/vi'
 
@@ -121,6 +125,40 @@ for (const [id, checks] of Object.entries(LESSON_CHECKS)) {
 }
 console.log(`checked quick checks of ${Object.keys(LESSON_CHECKS).length} lessons`)
 
+// Practice tickets: the solution closes the ticket, every part of it is needed, no extra action on an honest person,
+// computer or email passes, and each command of the walkthrough shows its evidence.
+for (const [id, ticket] of Object.entries(LESSON_TICKETS)) {
+  const where = `ticket ${id}`
+  if (!LESSONS.some((l) => l.id === id)) fail(`${where}: no lesson with this id`)
+  const solved: TicketWorld = { ...NEW_TICKET_STATE.world, ...ticket.solution.world }
+  const { report } = ticket.solution
+  const isClosed = (world: TicketWorld, answers = report) => gradeTicket(ticket, { world, report: answers }).every((f) => f.isMet)
+  if (!isClosed(solved)) fail(`${where}: the solution does not close it`)
+  if (!isClosed(parseTicketState(JSON.stringify({ world: solved, report, misses: 0 }))?.world ?? NEW_TICKET_STATE.world)) fail(`${where}: the saved state does not load back`)
+  for (const key of Object.keys(solved) as Array<keyof TicketWorld>) {
+    for (const item of solved[key]) if (isClosed({ ...solved, [key]: solved[key].filter((i) => i !== item) })) fail(`${where}: closes without ${key} ${item}`)
+  }
+  for (const q of ticket.questions) if (isClosed(solved, { ...report, [q.id]: '' })) fail(`${where}: closes without the answer ${q.id}`)
+  for (const m of ticket.mails) if (isClosed({ ...solved, deleted: [m.id] })) fail(`${where}: closes with email ${m.id} deleted`)
+  for (const m of ticket.mails) if (!solved.quarantined.includes(m.id) && isClosed({ ...solved, quarantined: [...solved.quarantined, m.id] })) fail(`${where}: closes with the real email ${m.id} in quarantine`)
+  for (const p of ticket.people) {
+    if (isClosed({ ...solved, locked: [p.user] })) fail(`${where}: closes with ${p.user} locked`)
+    if (isClosed({ ...solved, isolated: [p.host] })) fail(`${where}: closes with ${p.host} cut off`)
+  }
+  for (const target of ['192.0.2.10', 'paperkite.example', 'freemail.example', 'northmill-paper.example']) {
+    if (isClosed({ ...solved, blocked: [...solved.blocked, target] })) fail(`${where}: closes with ${target} blocked`)
+  }
+  for (const step of ticket.steps) {
+    checkTerms(where, step.md)
+    if (step.command && !runShell(step.command, ticket.files, SHELL_HOME).text.includes(step.shows ?? step.command)) fail(`${where}: \`${step.command}\` does not show ${step.shows}`)
+  }
+  for (const hint of ticket.hints) {
+    for (const m of hint.matchAll(/`([^`]+ \/var\/[^`]+)`/g)) if (!runShell(m[1], ticket.files, SHELL_HOME).text.includes('user=')) fail(`${where}: the hint \`${m[1]}\` shows nothing`)
+  }
+  checkTerms(where, ticket.debrief)
+}
+console.log(`checked ${Object.keys(LESSON_TICKETS).length} tickets`)
+
 // Week and month mock interviews: every coding task is solvable and not solved by its starter.
 for (const [day, mock] of Object.entries(MOCK_TESTS)) {
   for (const q of mock.code) {
@@ -213,6 +251,7 @@ for (const lesson of LESSONS) {
     if (p.section && !getPrimerLink({ ...p, lessonId: p.lessonId ?? lesson.id })) fail(`vi/${lesson.id}: primer section "${p.section}" not found`)
   }
 }
+for (const [id, ticket] of Object.entries(LESSON_TICKETS)) checkTerms(`vi/ticket ${id}`, [ticket.debrief, ...ticket.steps.map((s) => s.md)].join('\n'))
 console.log(`checked Vietnamese lessons: ${viCount}`)
 for (const [day, mock] of Object.entries(MOCK_TESTS)) {
   for (const q of mock.code) checkTerms(`vi/mock ${day}/${q.id}`, [q.prompt, q.primer?.read ?? ''].join('\n'))

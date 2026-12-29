@@ -18,7 +18,7 @@ import { SelectionTranslator } from '@/components/learn/SelectionTranslator'
 import { LessonOutlinePanel, scrollToAnchor } from '@/components/learn/LessonOutline'
 import { SearchDialog } from '@/components/roadmap/SearchDialog'
 import type { SearchEntry } from '@/lib/searchIndex'
-import { LESSON_BY_ID, LESSON_TESTS, isLessonTestPassed } from '@/data/lessons'
+import { LESSON_BY_ID, LESSON_TESTS, TICKET_ITEM, isLessonTestPassed } from '@/data/lessons'
 import { isModuleTestId } from '@/lib/moduleTests'
 import { WEEK_TEST_LESSON, getDayMockTest, isMockPassed, isTaskLocked } from '@/lib/testGate'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -577,7 +577,7 @@ export default function RoadmapPage() {
                   stepsView={stepsView}
                   onPassed={(itemId) => {
                     markPassed.mutate({ lessonId: lesson.id, itemId })
-                    setToast(tr('Exercise passed'))
+                    setToast(itemId === TICKET_ITEM ? tr('Ticket closed') : tr('Exercise passed'))
                   }}
                 />
               </motion.div>
@@ -659,7 +659,7 @@ export default function RoadmapPage() {
                 sessions={sessions}
                 passed={passedItems}
                 savedCode={savedCode}
-                onOpenLesson={(id) => openLessonById(id)}
+                onOpenLesson={(id, anchor) => openLessonById(id, anchor)}
                 mode="topics"
               />
             )}
@@ -673,7 +673,7 @@ export default function RoadmapPage() {
                 sessions={sessions}
                 passed={passedItems}
                 savedCode={savedCode}
-                onOpenLesson={(id) => openLessonById(id)}
+                onOpenLesson={(id, anchor) => openLessonById(id, anchor)}
                 mode="schedule"
               />
             }
